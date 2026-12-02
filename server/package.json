@@ -1,0 +1,48 @@
+{
+  "name": "allport-server",
+  "version": "1.0.0",
+  "description": "Backend API for Allport",
+  "main": "dist/index.js",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "db:migrate": "tsx src/db/migrate.ts",
+    "db:seed": "tsx src/db/seed.ts",
+    "db:setup": "tsx src/db/migrate.ts && tsx src/db/seed.ts",
+    "test:db": "tsx src/db/verify.ts",
+    "test:auth": "tsx src/tests/auth.test.ts",
+    "test:patients": "tsx src/tests/patient.test.ts",
+    "test:sessions": "tsx src/tests/session.test.ts",
+    "test:appointments": "tsx src/tests/appointment.test.ts",
+    "test:quicknotes": "tsx src/tests/quick-note.test.ts",
+    "test:files": "tsx src/tests/patient-file.test.ts",
+    "test:authz": "tsx src/tests/authorization.test.ts",
+    "test:sharing": "tsx src/tests/patient_sharing.test.ts",
+    "test:notifications": "tsx src/tests/notification.test.ts",
+    "test": "npm run test:db && npm run test:auth && npm run test:patients && npm run test:sessions && npm run test:appointments && npm run test:quicknotes && npm run test:files && npm run test:authz && npm run test:sharing && npm run test:notifications"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "better-sqlite3": "^13.0.3",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "jsonwebtoken": "^9.0.3",
+    "multer": "^2.5.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/bcryptjs": "^2.4.6",
+    "@types/better-sqlite3": "^9.6.0",
+    "@types/cookie-parser": "^1.4.10",
+    "@types/cors": "^2.8.17",
+    "@types/express": "^4.17.21",
+    "@types/jsonwebtoken": "^9.0.10",
+    "@types/multer": "^2.3.0",
+    "@types/node": "^20.17.10",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  }
+}

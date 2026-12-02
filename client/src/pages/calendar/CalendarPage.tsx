@@ -1,0 +1,301 @@
+import { useState, useEffect, useCallback, useMemo } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import {
+  Plus,
+  Clock,
+  CheckCircle2,
+  AlertCircle,
+  CalendarCheck,
+  RefreshCw,
+  Users,
+} from 'lucide-react';
+import { appointmentService } from '../../services/appointment.service';
+import type { Appointment, AppointmentStatus } from '../../types/appointment';
+import { CalendarView, type CalendarViewMode } from '../../components/calendar';
+import AppointmentModal from '../../components/calendar/AppointmentModal';
+
+function pad2(n: number): string {
+  return n < 10 ? `0${n}` : `${n}`;
+}
+
+function formatDateStr(d: Date): string {
+  return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+}
+
+export default function CalendarPage() {
+  const [searchParams] = useSearchParams();
+  const [currentDate, setCurrentDate] = useState<Date>(() => {
+    const d = searchParams.get('date');
+    return d ? new Date(d + 'T12:00:00') : new Date();
+  });
+  const [viewMode, setViewMode] = useState<CalendarViewMode>(() => {
+    const v = searchParams.get('view');
+    return (v === 'day' || v === 'week' || v === 'month') ? v : 'month';
+  });
+  const [appointments, setAppointments] = useState<Appointment[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
+
+  // Modal State
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [selectedAppointment, setSelectedAppointment] = useState<Appointment | null>(null);
+  const [initialSlotDate, setInitialSlotDate] = useState<string | null>(null);
+  const [initialSlotTime, setInitialSlotTime] = useState<string | null>(null);
+
+  // Scroll to appointment from dashboard link
+  useEffect(() => {
+    const apptId = searchParams.get('appt');
+    if (!apptId) return;
+    const tryScroll = (attempts = 0) => {
+      const el = document.getElementById(`appt-${apptId}`);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        el.classList.add('ring-2', 'ring-[#3F5E4D]', 'ring-offset-2');
+        setTimeout(() => el.classList.remove('ring-2', 'ring-[#3F5E4D]', 'ring-offset-2'), 2500);
+      } else if (attempts < 10) {
+        setTimeout(() => tryScroll(attempts + 1), 300);
+      }
+    };
+    setTimeout(() => tryScroll(), 400);
+  }, [searchParams]);
+
+  const showToast = (msg: string) => {
+    setToastMessage(msg);
+    setTimeout(() => {
+      setToastMessage(null);
+    }, 4000);
+  };
+
+  // Calculate date range for current view
+  const fetchRange = useMemo(() => {
+    const year = currentDate.getFullYear();
+    const month = currentDate.getMonth();
+
+    if (viewMode === 'month') {
+      // Fetch entire month plus padding days
+      const start = new Date(year, month - 1, 20);
+      const end = new Date(year, month + 2, 10);
+      return {
+        startDate: formatDateStr(start),
+        endDate: formatDateStr(end),
+      };
+    } else if (viewMode === 'week') {
+      const d = new Date(currentDate);
+      const day = d.getDay();
+      const diff = d.getDate() - day + (day === 0 ? -6 : 1);
+      const start = new Date(d.setDate(diff));
+      const end = new Date(start);
+      end.setDate(end.getDate() + 7);
+      return {
+        startDate: formatDateStr(start),
+        endDate: formatDateStr(end),
+      };
+    } else {
+      // Day view
+      return {
+        startDate: formatDateStr(currentDate),
+        endDate: formatDateStr(currentDate),
+      };
+    }
+  }, [currentDate, viewMode]);
+
+  const loadAppointments = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const data = await appointmentService.getAll({
+        startDate: fetchRange.startDate,
+        endDate: fetchRange.endDate,
+        limit: 500,
+      });
+      setAppointments(data);
+    } catch (err: any) {
+      console.error('Error fetching calendar appointments:', err);
+      setError('No se pudieron cargar las citas. Por favor intenta de nuevo.');
+    } finally {
+      setLoading(false);
+    }
+  }, [fetchRange]);
+
+  useEffect(() => {
+    loadAppointments();
+  }, [loadAppointments]);
+
+  // Handlers for modal interactions
+  const handleOpenCreateModal = (dateStr?: string, timeStr?: string) => {
+    setSelectedAppointment(null);
+    setInitialSlotDate(dateStr || formatDateStr(currentDate));
+    setInitialSlotTime(timeStr || '10:00');
+    setIsModalOpen(true);
+  };
+
+  const handleOpenEditModal = (appointment: Appointment) => {
+    setSelectedAppointment(appointment);
+    setInitialSlotDate(null);
+    setInitialSlotTime(null);
+    setIsModalOpen(true);
+  };
+
+  const handleAppointmentSaved = (saved: Appointment) => {
+    setAppointments((prev) => {
+      const index = prev.findIndex((a) => a.id === saved.id);
+      if (index >= 0) {
+        const next = [...prev];
+        next[index] = saved;
+        return next;
+      }
+      return [saved, ...prev];
+    });
+    showToast(
+      selectedAppointment ? 'Cita actualizada correctamente' : 'Nueva cita agendada exitosamente'
+    );
+    loadAppointments();
+  };
+
+  const handleAppointmentDeleted = (deletedId: number) => {
+    setAppointments((prev) => prev.filter((a) => a.id !== deletedId));
+    showToast('Cita eliminada de la agenda');
+  };
+
+  const handleQuickStatusUpdate = async (id: number, status: AppointmentStatus) => {
+    try {
+      const updated = await appointmentService.updateStatus(id, status);
+      setAppointments((prev) => prev.map((a) => (a.id === id ? { ...a, status: updated.status } : a)));
+      showToast(`Estado actualizado a: ${status}`);
+    } catch (err: any) {
+      setError(err?.message || 'Error al actualizar el estado de la cita');
+    }
+  };
+
+  // Stats computation
+  const todayKey = formatDateStr(new Date());
+  const todayCount = appointments.filter((a) => formatDateStr(new Date(a.start_datetime)) === todayKey).length;
+  const confirmedCount = appointments.filter((a) => a.status === 'confirmed').length;
+  const pendingCount = appointments.filter((a) => a.status === 'pending').length;
+  const completedCount = appointments.filter((a) => a.status === 'completed').length;
+
+  return (
+    <div className="space-y-6">
+      {/* Toast Notification */}
+      {toastMessage && (
+        <div className="fixed bottom-6 right-6 z-50 flex items-center gap-2.5 rounded-lg bg-[#2C2824] text-[#FDFCFA] border border-[#3F5E4D]/40 px-4 py-3 text-sm animate-in fade-in slide-in-from-bottom-4 duration-200">
+          <CheckCircle2 className="h-4 w-4 text-[#C9D9CB] shrink-0" />
+          <span>{toastMessage}</span>
+        </div>
+      )}
+
+      {/* Page Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <div className="flex items-center gap-2.5">
+            <h1 className="font-serif text-2xl font-semibold tracking-tight text-[#2C2824]">
+              Calendario y Agenda
+            </h1>
+            <span className="rounded border border-[#C9D9CB] bg-[#EFF4F0] px-2.5 py-0.5 text-[10px] uppercase tracking-[0.14em] font-semibold text-[#3F5E4D]">
+              En Vivo
+            </span>
+          </div>
+          <p className="mt-1 text-sm text-[#7A7269]">
+            Organiza consultas, visualiza estados clínicos por colores y administra horarios de terapia.
+          </p>
+        </div>
+
+        <div className="flex items-center gap-2.5">
+          <button
+            type="button"
+            onClick={() => loadAppointments()}
+            disabled={loading}
+            title="Refrescar agenda"
+            className="flex items-center gap-1.5 rounded-lg border border-[#DDD5C7] bg-[#FDFCFA] px-3 py-2 text-sm font-medium text-[#2C2824] hover:bg-[#F7F4EE] hover:border-[#D5CEC2] active:bg-[#F2EEE6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3F5E4D]/30 transition-colors disabled:bg-[#EDE9E0] disabled:text-[#A39B91] disabled:cursor-not-allowed"
+          >
+            <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
+            <span className="hidden sm:inline">Actualizar</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => handleOpenCreateModal()}
+            className="flex items-center gap-2 rounded-lg bg-[#3F5E4D] px-4 py-2 text-sm font-semibold text-white hover:bg-[#35503F] active:bg-[#2E4739] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3F5E4D]/30 transition-colors"
+          >
+            <Plus className="h-4 w-4" />
+            <span>Nueva Cita</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Stats Summary Strip */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="rounded-lg border border-[#E6E1D8] bg-[#FDFCFA] p-4 flex items-center justify-between">
+          <div>
+            <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#7A7269]">Citas para Hoy</p>
+            <p className="mt-1 text-2xl font-mono tabular-nums font-bold text-[#2C2824]">{todayCount}</p>
+          </div>
+          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#F2EEE6] border border-[#E6E1D8] text-[#3F5E4D]">
+            <CalendarCheck className="h-5 w-5" />
+          </div>
+        </div>
+
+        <div className="rounded-lg border border-[#C9D9CB] bg-[#EFF4F0] p-4 flex items-center justify-between">
+          <div>
+            <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#3F5E4D]">Confirmadas</p>
+            <p className="mt-1 text-2xl font-mono tabular-nums font-bold text-[#2E4739]">{confirmedCount}</p>
+          </div>
+          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#FDFCFA] border border-[#C9D9CB] text-[#3F5E4D]">
+            <CheckCircle2 className="h-5 w-5" />
+          </div>
+        </div>
+
+        <div className="rounded-lg border border-[#E8D9B4] bg-[#FBF7EE] p-4 flex items-center justify-between">
+          <div>
+            <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#7A6035]">Pendientes</p>
+            <p className="mt-1 text-2xl font-mono tabular-nums font-bold text-[#7A6035]">{pendingCount}</p>
+          </div>
+          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#FDFCFA] border border-[#E8D9B4] text-[#7A6035]">
+            <Clock className="h-5 w-5" />
+          </div>
+        </div>
+
+        <div className="rounded-lg border border-[#D8D3CB] bg-[#F4F3F0] p-4 flex items-center justify-between">
+          <div>
+            <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#5C554E]">Completadas</p>
+            <p className="mt-1 text-2xl font-mono tabular-nums font-bold text-[#2C2824]">{completedCount}</p>
+          </div>
+          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#FDFCFA] border border-[#D8D3CB] text-[#5C554E]">
+            <Users className="h-5 w-5" />
+          </div>
+        </div>
+      </div>
+
+      {error && (
+        <div className="flex items-center gap-2.5 rounded-lg bg-[#F9ECEA] p-4 text-sm text-[#8E3B33] border border-[#E7C8C3]">
+          <AlertCircle className="h-5 w-5 shrink-0" />
+          <span>{error}</span>
+        </div>
+      )}
+
+      {/* Main Interactive Calendar View */}
+      <CalendarView
+        appointments={appointments}
+        currentDate={currentDate}
+        onDateChange={setCurrentDate}
+        viewMode={viewMode}
+        onViewModeChange={setViewMode}
+        onSelectAppointment={handleOpenEditModal}
+        onCreateAppointment={handleOpenCreateModal}
+        onUpdateStatus={handleQuickStatusUpdate}
+        loading={loading}
+      />
+
+      {/* Interactive Appointment Modal */}
+      <AppointmentModal
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+        onSaved={handleAppointmentSaved}
+        onDeleted={handleAppointmentDeleted}
+        appointmentToEdit={selectedAppointment}
+        initialDate={initialSlotDate}
+        initialTime={initialSlotTime}
+      />
+    </div>
+  );
+}

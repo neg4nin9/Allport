@@ -1,0 +1,26 @@
+# Project notes
+*.txt
+
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+
+# Environment variables
+.env
+.env.local
+
+# Database
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+server/data/
+
+# Uploads
+server/uploads/
+
+# OS
+.DS_Store
+Thumbs.db

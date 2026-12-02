@@ -1,0 +1,45 @@
+import { api } from './api';
+import type {
+  Appointment,
+  CreateAppointmentInput,
+  UpdateAppointmentInput,
+  AppointmentQueryParams,
+  AppointmentStatus,
+} from '../types/appointment';
+
+export const appointmentService = {
+  async getAll(params?: AppointmentQueryParams): Promise<Appointment[]> {
+    const searchParams = new URLSearchParams();
+    if (params?.patient_id !== undefined) searchParams.set('patient_id', String(params.patient_id));
+    if (params?.therapist_id !== undefined) searchParams.set('therapist_id', String(params.therapist_id));
+    if (params?.status) searchParams.set('status', params.status);
+    if (params?.startDate) searchParams.set('startDate', params.startDate);
+    if (params?.endDate) searchParams.set('endDate', params.endDate);
+    if (params?.limit !== undefined) searchParams.set('limit', String(params.limit));
+    if (params?.offset !== undefined) searchParams.set('offset', String(params.offset));
+
+    const queryString = searchParams.toString();
+    const endpoint = queryString ? `/appointments?${queryString}` : '/appointments';
+    return api.get<Appointment[]>(endpoint);
+  },
+
+  async getById(id: number): Promise<Appointment> {
+    return api.get<Appointment>(`/appointments/${id}`);
+  },
+
+  async create(data: CreateAppointmentInput): Promise<Appointment> {
+    return api.post<Appointment>('/appointments', data);
+  },
+
+  async update(id: number, data: UpdateAppointmentInput): Promise<Appointment> {
+    return api.put<Appointment>(`/appointments/${id}`, data);
+  },
+
+  async updateStatus(id: number, status: AppointmentStatus): Promise<Appointment> {
+    return api.patch<Appointment>(`/appointments/${id}/status`, { status });
+  },
+
+  async delete(id: number): Promise<{ message: string; id: number }> {
+    return api.delete<{ message: string; id: number }>(`/appointments/${id}`);
+  },
+};

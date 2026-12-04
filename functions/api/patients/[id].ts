@@ -1,0 +1,133 @@
+import { withApi } from '../../lib/http';
+import { getDatabase } from '../../lib/db';
+import {
+  badRequest,
+  notFound,
+  serviceUnavailable,
+  validationError,
+  type ValidationIssue,
+} from '../../lib/errors';
+import { requireAdmin, requireAuth } from '../../lib/auth';
+import {
+  findPatientById,
+  requirePatientAccess,
+} from '../../lib/patients';
+import {
+  dateOnly,
+  email,
+  idParam,
+  integer,
+  nullable,
+  object,
+  optional,
+  parseBody,
+  parseParams,
+  string,
+} from '../../lib/validation';
+
+const idSchema = object({ id: idParam() });
+
+const updatePatientSchema = object({
+  first_name: string({ trim: true, min: 1, max: 100 }).optional(),
+  last_name: string({ trim: true, min: 1, max: 100 }).optional(),
+  dob: nullable(optional(dateOnly())),
+  phone: nullable(optional(string({ trim: true, min: 1, max: 40 }))),
+  email: nullable(optional(email())),
+  emergency_contact_name: nullable(optional(string({ trim: true, min: 1, max: 150 }))),
+  emergency_contact_phone: nullable(optional(string({ trim: true, min: 1, max: 40 }))),
+  medical_history: nullable(optional(string({ trim: true, min: 1, max: 10_000 }))),
+  // Se detecta para rechazarlo: el responsable solo cambia con /transfer.
+  therapist_id: nullable(optional(integer({ min: 1 }))),
+});
+
+function todayIsoDate(): string {
+  return new Date().toISOString().slice(0, 10);
+}
+
+export const onRequestGet: PagesFunction<Env> = withApi<Env>(async (context) => {
+  const actor = await requireAuth(context);
+  const { id } = parseParams(context.params, idSchema);
+  const db = getDatabase(context.env);
+
+  const patient = await requirePatientAccess(db, actor, id);
+  return context.ok(patient);
+});
+
+export const onRequestPut: PagesFunction<Env> = withApi<Env>(async (context) => {
+  const actor = await requireAuth(context);
+  const { id } = parseParams(context.params, idSchema);
+  const db = getDatabase(context.env);
+
+  const existing = await requirePatientAccess(db, actor, id);
+  const body = await parseBody(context.request, updatePatientSchema);
+
+  if (Object.keys(body).length === 0) {
+    throw badRequest('Debes enviar al menos un campo para actualizar.');
+  }
+  if (body.therapist_id !== undefined) {
+    throw badRequest('El responsable del paciente solo cambia mediante la transferencia.');
+  }
+
+  const issues: ValidationIssue[] = [];
+  if (body.dob && body.dob > todayIsoDate()) {
+    issues.push({ path: 'dob', message: 'La fecha de nacimiento no puede ser futura.' });
+  }
+  if (issues.length > 0) throw validationError(issues);
+
+  await db.run(
+    `UPDATE patients
+     SET first_name = ?, last_name = ?, dob = ?, phone = ?, email = ?,
+         emergency_contact_name = ?, emergency_contact_phone = ?, medical_history = ?
+     WHERE id = ?`,
+    [
+      body.first_name ?? existing.first_name,
+      body.last_name ?? existing.last_name,
+      body.dob === undefined ? existing.dob : body.dob,
+      body.phone === undefined ? existing.phone : body.phone,
+      body.email === undefined ? existing.email : body.email,
+      body.emergency_contact_name === undefined
+        ? existing.emergency_contact_name
+        : body.emergency_contact_name,
+      body.emergency_contact_phone === undefined
+        ? existing.emergency_contact_phone
+        : body.emergency_contact_phone,
+      body.medical_history === undefined ? existing.medical_history : body.medical_history,
+      id,
+    ],
+  );
+
+  const updated = await findPatientById(db, id);
+  if (!updated) throw new Error('El paciente actualizado no se pudo leer.');
+
+  return context.ok(updated);
+});
+
+export const onRequestDelete: PagesFunction<Env> = withApi<Env>(async (context) => {
+  const actor = await requireAuth(context);
+  requireAdmin(actor);
+
+  const { id } = parseParams(context.params, idSchema);
+  const db = getDatabase(context.env);
+  const patient = await findPatientById(db, id);
+  if (!patient) throw notFound('El paciente solicitado no existe.');
+
+  // Los binarios se eliminan antes de confirmar el borrado en D1 (contrato
+  // 5.5 y 9.11). Si R2 falla, la fila D1 se conserva y se devuelve 503.
+  const files = await db.all<{ object_key: string }>(
+    'SELECT object_key FROM patient_files WHERE patient_id = ?',
+    [id],
+  );
+  try {
+    for (const file of files) {
+      await context.env.FILES.delete(file.object_key);
+    }
+  } catch {
+    throw serviceUnavailable(
+      'No se pudieron eliminar los archivos del paciente. La operación no se completó.',
+    );
+  }
+
+  await db.run('DELETE FROM patients WHERE id = ?', [id]);
+
+  return context.deleted(id, 'Paciente eliminado correctamente');
+});

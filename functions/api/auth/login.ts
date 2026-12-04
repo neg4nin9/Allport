@@ -1,0 +1,37 @@
+import { withApi } from '../../lib/http';
+import { getDatabase } from '../../lib/db';
+import { unauthorized } from '../../lib/errors';
+import { object, parseBody, string } from '../../lib/validation';
+import {
+  createSession,
+  sessionCookie,
+  toPublicUser,
+} from '../../lib/auth';
+import { DUMMY_PASSWORD_HASH, verifyPassword } from '../../lib/password';
+import { findUserForLogin } from '../../lib/users';
+
+const loginSchema = object({
+  email: string({ trim: true, lowercase: true, max: 254, pattern: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, patternMessage: 'El formato del correo electrónico no es válido.' }),
+  password: string({ min: 1, max: 128 }),
+});
+
+export const onRequestPost: PagesFunction<Env> = withApi<Env>(async ({ request, env, json }) => {
+  const body = await parseBody(request, loginSchema);
+  const db = getDatabase(env);
+  const user = await findUserForLogin(db, body.email);
+
+  // Mismo coste de derivación y mensaje tanto si el correo no existe como si
+  // la contraseña es incorrecta o la cuenta está inactiva.
+  const storedHash = user?.password_hash ?? DUMMY_PASSWORD_HASH;
+  const passwordMatches = await verifyPassword(body.password, storedHash);
+  if (!user || user.is_active !== 1 || !passwordMatches) {
+    throw unauthorized('Correo o contraseña incorrectos.');
+  }
+
+  const { token } = await createSession(db, user.id, env);
+
+  return json(
+    { message: 'Sesión iniciada correctamente', user: toPublicUser(user) },
+    { headers: { 'Set-Cookie': sessionCookie(token, env) } },
+  );
+});

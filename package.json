@@ -1,23 +1,27 @@
 {
   "name": "allport",
   "private": true,
-  "type": "module",
-  "workspaces": [
-    "server",
-    "client"
-  ],
+  "version": "0.1.0",
   "scripts": {
-    "dev:server": "npm run dev --workspace=server",
-    "dev:client": "npm run dev --workspace=client",
-    "build": "npm run build --workspaces",
-    "lint": "eslint .",
-    "format": "prettier --write \"**/*.{ts,tsx,js,jsx,json,md,css}\""
+    "dev": "npm run build:client && wrangler pages dev ./client/dist",
+    "dev:pages": "wrangler pages dev ./client/dist",
+    "dev:client": "npm --prefix client run dev",
+    "build:client": "npm --prefix client run build",
+    "build": "npm run build:client",
+    "deploy": "npm run build && wrangler pages deploy ./client/dist",
+    "db:migrate:local": "wrangler d1 migrations apply allport-db --local",
+    "db:migrate:remote": "wrangler d1 migrations apply allport-db --remote",
+    "db:migrate:staging": "wrangler d1 migrations apply allport-db-staging --remote --env staging",
+    "db:migrate:production": "wrangler d1 migrations apply allport-db-production --remote --env production",
+    "db:seed:local": "node scripts/seed-dev.mjs",
+    "db:create-admin": "node scripts/create-admin.mjs",
+    "db:verify:local": "node scripts/verify-db.mjs"
   },
   "devDependencies": {
-    "@eslint/js": "^9.0.0",
-    "eslint": "^9.0.0",
-    "prettier": "^3.2.0",
-    "typescript": "^5.4.0",
-    "typescript-eslint": "^8.72.1"
+    "wrangler": "^3.99.0"
+  },
+  "allowScripts": {
+    "esbuild@0.17.19": true,
+    "workerd@1.20250718.0": true
   }
 }

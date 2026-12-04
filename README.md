@@ -16,16 +16,17 @@ A clinical management web application for therapists and their teams. Allport he
 | Layer | Technology |
 |---|---|
 | Frontend | React 18, TypeScript, Vite, Tailwind CSS, React Router v7 |
-| Backend | Node.js, Express, TypeScript, Zod |
-| Database | SQLite via `better-sqlite3` |
-| Auth | JWT (HTTP-only cookies) + bcryptjs |
-| File uploads | Multer |
+| Backend | Cloudflare Pages Functions, TypeScript |
+| Database | Cloudflare D1 (SQLite) |
+| File storage | Private Cloudflare R2 bucket |
+| Auth | HttpOnly session cookies with hashed tokens in D1 |
+| Local runtime | Wrangler Pages dev |
 
 ## Project Structure
 
 ```
 Allport/
-├── client/          # React frontend (Vite)
+├── client/              # React frontend (Vite)
 │   └── src/
 │       ├── components/
 │       ├── contexts/
@@ -33,15 +34,12 @@ Allport/
 │       ├── pages/
 │       ├── services/
 │       └── types/
-└── server/          # Express backend
-    └── src/
-        ├── controllers/
-        ├── db/
-        ├── middlewares/
-        ├── routes/
-        ├── schemas/
-        ├── services/
-        └── tests/
+├── functions/           # Cloudflare Pages Functions
+│   ├── api/             # Rutas HTTP bajo /api
+│   ├── db/migrations/   # Migraciones D1
+│   └── lib/             # Utilidades compartidas (acceso a D1, etc.)
+├── scripts/             # Seed, alta de administrador y verificación
+└── docs/                # Contrato de API y documentación de base de datos
 ```
 
 ## Getting Started
@@ -54,44 +52,63 @@ Allport/
 ### Installation
 
 ```bash
-# Install all dependencies (root, client, server)
 npm install
+npm --prefix client install
 ```
 
 ### Database setup
 
 ```bash
-cd server
-npm run db:setup   # runs migrations + seed
+npm run db:migrate:local   # aplica las migraciones D1 locales
+npm run db:seed:local      # datos sintéticos + credenciales de desarrollo
+npm run db:verify:local    # comprueba claves foráneas y conteos
 ```
+
+El seed muestra una contraseña aleatoria por usuario solo durante esa
+ejecución. Para una instalación real, crea el primer administrador con:
+
+```bash
+npm run db:create-admin
+```
+
+No hay contraseña por defecto ni credenciales en el repositorio. Consulta
+[`docs/database.md`](docs/database.md) para el esquema, las reglas de borrado y
+el flujo de migraciones.
 
 ### Development
 
-Run the backend and frontend in separate terminals:
-
 ```bash
-# Terminal 1 — backend (port 3001)
-npm run dev:server
-
-# Terminal 2 — frontend (port 5173)
-npm run dev:client
+npm run dev
 ```
 
-The app will be available at `http://localhost:5173`.
+El comando compila la SPA y levanta Pages localmente con los bindings D1 y R2.
+La aplicación y la API quedan disponibles en el mismo origen.
 
 ### Environment variables
 
-Copy `server/.env.example` to `server/.env` and fill in the values:
+Las variables no sensibles se declaran por entorno en `wrangler.jsonc`. Los
+secretos se configuran con `wrangler secret` y nunca se guardan en el
+repositorio. Para desarrollo local se puede usar `.dev.vars`, que está ignorado
+por git.
 
 ```env
-PORT=3001
-FRONTEND_URL=http://localhost:5173
-JWT_SECRET=your_secret_here
+# .dev.vars (ejemplo, no versionado)
+CLINIC_TIMEZONE=America/Mexico_City
 ```
 
 ## API
 
-All endpoints are prefixed with `/api` and protected by JWT authentication (except `/api/auth`).
+El contrato normativo de la API (roles, permisos, entradas, salidas, errores,
+filtros, fechas, archivos y retención) está en
+[`docs/api-contract.md`](docs/api-contract.md). El esquema D1, las reglas de
+borrado y el flujo local están en [`docs/database.md`](docs/database.md). La
+validación, los errores comunes y los envoltorios de respuesta están en
+[`docs/api-common.md`](docs/api-common.md). La autenticación, las sesiones y la
+gestión de usuarios están descritas en [`docs/auth.md`](docs/auth.md). La
+autorización y los pacientes, en [`docs/patients.md`](docs/patients.md).
+
+All endpoints are prefixed with `/api` and protected by session-cookie
+authentication (except the public health and login endpoints).
 
 | Resource | Base path |
 |---|---|
@@ -105,22 +122,18 @@ All endpoints are prefixed with `/api` and protected by JWT authentication (exce
 | Notifications | `/api/notifications` |
 | Dashboard | `/api/dashboard` |
 
-## Running Tests
+## Database commands
 
 ```bash
-cd server
-npm test          # runs the full test suite
+npm run db:migrate:local     # migraciones D1 locales
+npm run db:seed:local        # datos sintéticos (solo local)
+npm run db:verify:local      # integridad y conteos
+npm run db:create-admin      # alta segura del primer administrador
 ```
 
-Individual suites:
-
-```bash
-npm run test:auth
-npm run test:patients
-npm run test:authz
-npm run test:sharing
-npm run test:notifications
-```
+Para staging o producción, usa los comandos `db:migrate:staging` y
+`db:migrate:production` con las credenciales de Cloudflare correspondientes.
+Las pruebas de integración de endpoints se añaden en la Fase 13.
 
 ## User Roles
 

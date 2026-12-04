@@ -1,0 +1,144 @@
+import { withApi } from '../../lib/http';
+import { getDatabase } from '../../lib/db';
+import { badRequest, validationError, type ValidationIssue } from '../../lib/errors';
+import { requireAuth } from '../../lib/auth';
+import { findActiveTherapist } from '../../lib/users';
+import {
+  clinicalScope,
+  findPatientById,
+  listPatients,
+} from '../../lib/patients';
+import {
+  dateOnly,
+  email,
+  integer,
+  nullable,
+  object,
+  paginationFields,
+  parseBody,
+  parseQuery,
+  search,
+  string,
+  optional,
+} from '../../lib/validation';
+
+const patientBodyFields = {
+  first_name: string({ trim: true, min: 1, max: 100 }),
+  last_name: string({ trim: true, min: 1, max: 100 }),
+  dob: nullable(optional(dateOnly())),
+  phone: nullable(optional(string({ trim: true, min: 1, max: 40 }))),
+  email: nullable(optional(email())),
+  emergency_contact_name: nullable(optional(string({ trim: true, min: 1, max: 150 }))),
+  emergency_contact_phone: nullable(optional(string({ trim: true, min: 1, max: 40 }))),
+  medical_history: nullable(optional(string({ trim: true, min: 1, max: 10_000 }))),
+};
+
+const createPatientSchema = object({
+  ...patientBodyFields,
+  therapist_id: nullable(optional(integer({ min: 1 }))),
+});
+
+/** Fecha de hoy en UTC; `dob` no puede ser futura. */
+function todayIsoDate(): string {
+  return new Date().toISOString().slice(0, 10);
+}
+
+export const onRequestGet: PagesFunction<Env> = withApi<Env>(async (context) => {
+  const actor = await requireAuth(context);
+  const scope = clinicalScope(actor);
+
+  const query = parseQuery(context.request, object({
+    search: search(),
+    therapist_id: integer({ min: 1, coerce: true }).optional(),
+    ...paginationFields(200, 50),
+  }));
+
+  if (query.therapist_id !== undefined && actor.role !== 'admin') {
+    throw validationError([
+      { path: 'therapist_id', message: 'Solo un administrador puede filtrar por responsable.' },
+    ]);
+  }
+
+  const db = getDatabase(context.env);
+  const result = await listPatients(db, scope, {
+    search: query.search,
+    therapistId: query.therapist_id,
+    limit: query.limit,
+    offset: query.offset,
+  });
+
+  return context.paginated(result.data, result.total, query.limit, query.offset);
+});
+
+export const onRequestPost: PagesFunction<Env> = withApi<Env>(async (context) => {
+  const actor = await requireAuth(context);
+  // Lanza 403 para asistentes sin tutor antes de cualquier lectura clínica.
+  clinicalScope(actor);
+
+  const body = await parseBody(context.request, createPatientSchema);
+  const issues: ValidationIssue[] = [];
+
+  if (body.dob && body.dob > todayIsoDate()) {
+    issues.push({ path: 'dob', message: 'La fecha de nacimiento no puede ser futura.' });
+  }
+
+  if (actor.role !== 'admin' && body.therapist_id !== undefined) {
+    issues.push({ path: 'therapist_id', message: 'Solo un administrador puede asignar el responsable.' });
+  }
+
+  if (issues.length > 0) throw validationError(issues);
+
+  const db = getDatabase(context.env);
+
+  let therapistId: number;
+  if (actor.role === 'admin') {
+    if (body.therapist_id === null) {
+      throw validationError([
+        { path: 'therapist_id', message: 'El responsable debe ser un terapeuta activo.' },
+      ]);
+    }
+    if (body.therapist_id === undefined) {
+      therapistId = actor.id;
+    } else {
+      const target = await findActiveTherapist(db, body.therapist_id);
+      if (!target) {
+        throw validationError([
+          { path: 'therapist_id', message: 'El responsable debe ser un terapeuta activo.' },
+        ]);
+      }
+      therapistId = body.therapist_id;
+    }
+  } else if (actor.role === 'therapist') {
+    therapistId = actor.id;
+  } else {
+    // clinicalScope ya garantizó que el asistente tiene tutor.
+    if (actor.tutor_id === null) {
+      throw badRequest('El asistente no tiene un tutor asignado.');
+    }
+    therapistId = actor.tutor_id;
+  }
+
+  const result = await db.run(
+    `INSERT INTO patients
+       (therapist_id, first_name, last_name, dob, phone, email,
+        emergency_contact_name, emergency_contact_phone, medical_history)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    [
+      therapistId,
+      body.first_name,
+      body.last_name,
+      body.dob ?? null,
+      body.phone ?? null,
+      body.email ?? null,
+      body.emergency_contact_name ?? null,
+      body.emergency_contact_phone ?? null,
+      body.medical_history ?? null,
+    ],
+  );
+
+  const id = Number(result.meta.last_row_id);
+  const patient = await findPatientById(db, id);
+  if (!patient) throw new Error('El paciente recién creado no se pudo leer.');
+
+  return context.created(patient);
+});

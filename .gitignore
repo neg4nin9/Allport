@@ -1,5 +1,6 @@
 # Project notes
 *.txt
+!.gitkeep
 
 # Dependencies
 node_modules/
@@ -10,16 +11,16 @@ dist/
 # Environment variables
 .env
 .env.local
+.dev.vars
 
 # Database
 *.db
 *.db-journal
 *.db-wal
 *.db-shm
-server/data/
 
-# Uploads
-server/uploads/
+# Wrangler
+.wrangler/
 
 # OS
 .DS_Store

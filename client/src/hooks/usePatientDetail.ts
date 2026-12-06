@@ -76,7 +76,7 @@ export function usePatientDetail(patientId: number) {
       setLoadingAppointments(true);
       patientService
         .getAppointments(patientId)
-        .then((res) => setAppointments(res || []))
+        .then((res: any) => setAppointments(res?.data ?? res ?? []))
         .catch((err) => console.error('Error fetching appointments:', String(err?.message ?? err).replace(/[\r\n\t\x00-\x1F\x7F[\]]/g, ' ')))
         .finally(() => setLoadingAppointments(false));
     } else if (activeTab === 'archivos') {

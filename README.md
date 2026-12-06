@@ -141,6 +141,7 @@ npm run db:create-admin      # alta segura del primer administrador
 ## Tests
 
 ```bash
+npm run build                # compila client/dist (requerido antes de los tests)
 npm test                     # fallos R2/D1 + integración HTTP completa
 npm run test:files           # solo fallos parciales R2/D1
 npm run test:api             # solo endpoints (D1/R2 locales aislados)
@@ -148,7 +149,7 @@ npm run test:api             # solo endpoints (D1/R2 locales aislados)
 
 La suite HTTP aplica las migraciones desde cero, carga datos sintéticos con una
 contraseña efímera y recorre todos los endpoints con los seis roles del seed.
-Requiere `client/dist` (`npm run build:client`). No toca `.wrangler/state` ni
+Requiere `client/dist` (`npm run build`). No toca `.wrangler/state` ni
 ningún entorno remoto. El detalle está en
 [`docs/verification-phase-13.md`](docs/verification-phase-13.md).
 

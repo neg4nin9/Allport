@@ -32,7 +32,7 @@
 	"env": {
 		"preview": {
 			"vars": {
-				"APP_ENV": "staging",
+				"APP_ENV": "preview",
 				"CLINIC_TIMEZONE": "America/Mexico_City",
 				"CORS_ORIGINS": ""
 			},

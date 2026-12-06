@@ -269,7 +269,7 @@ export default function PatientDetailPage() {
               <button
   type="button"
   onClick={handleOpenNewSession}
-  className="inline-flex items-center gap-2 rounded-md border border-[#35503F] bg-[#3F5E4D] px-4 py-2 text-sm font-medium text-[#FDFCFA] transition-colors hover:bg-[#35503F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3F5E4D]/40 focus-visible:ring-offset-2 focus-visible:ring-offset-[#FDFCFA] active:bg-[#2E4739] self-start sm:self-auto"
+  className="inline-flex items-center gap-2 self-start sm:self-auto flex-shrink-0 rounded bg-[#3F5E4D] px-4 py-2 text-xs font-semibold text-white hover:bg-[#35503F] active:bg-[#2E4739] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3F5E4D] focus-visible:ring-offset-2 transition-colors"
 >
   <Plus className="h-4 w-4" strokeWidth={1.75} />
   Nueva Sesión (SOAP)

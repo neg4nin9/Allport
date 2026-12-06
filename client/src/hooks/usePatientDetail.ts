@@ -90,8 +90,8 @@ export function usePatientDetail(patientId: number) {
     if (!patientId || isNaN(patientId)) return;
     setLoadingFiles(true);
     try {
-      const res = await patientService.getFiles(patientId);
-      setFiles(res || []);
+      const res: any = await patientService.getFiles(patientId);
+      setFiles(res?.data ?? res ?? []);
     } catch (err) {
       console.error('Error fetching files:', err);
     } finally {
@@ -103,8 +103,8 @@ export function usePatientDetail(patientId: number) {
     if (!patientId || isNaN(patientId)) return;
     setLoadingNotes(true);
     try {
-      const res = await patientService.getQuickNotes(patientId);
-      setQuickNotes(res || []);
+      const res: any = await patientService.getQuickNotes(patientId);
+      setQuickNotes(res?.data ?? res ?? []);
     } catch (err) {
       console.error('Error fetching quick notes:', err);
     } finally {

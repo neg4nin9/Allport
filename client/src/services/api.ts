@@ -111,4 +111,11 @@ export const api = {
     request<T>(endpoint, { ...options, method: 'DELETE' }),
 };
 
+export interface Paginated<T> {
+  data: T[];
+  total: number;
+  limit: number;
+  offset: number;
+}
+
 export { ApiError };

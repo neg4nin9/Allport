@@ -1,4 +1,5 @@
 import { api } from './api';
+import type { Paginated } from './api';
 import type {
   Appointment,
   CreateAppointmentInput,
@@ -20,7 +21,8 @@ export const appointmentService = {
 
     const queryString = searchParams.toString();
     const endpoint = queryString ? `/appointments?${queryString}` : '/appointments';
-    return api.get<Appointment[]>(endpoint);
+    const result = await api.get<Paginated<Appointment>>(endpoint);
+    return result.data;
   },
 
   async getById(id: number): Promise<Appointment> {

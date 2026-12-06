@@ -13,21 +13,6 @@
 		"CLINIC_TIMEZONE": "America/Mexico_City",
 		"CORS_ORIGINS": ""
 	},
-	// Preview — bindings usados por `wrangler preview`
-	"previews": {
-		"d1_databases": [
-			{
-				"binding": "DB",
-				"database_id": "2c927a9b-abc2-4223-b418-9d0f187584a0"
-			}
-		],
-		"r2_buckets": [
-			{
-				"binding": "FILES",
-				"bucket_name": "allport-files-staging"
-			}
-		]
-	},
 	// D1 — base de datos relacional
 	"d1_databases": [
 		{
@@ -45,7 +30,7 @@
 		}
 	],
 	"env": {
-		"staging": {
+		"preview": {
 			"vars": {
 				"APP_ENV": "staging",
 				"CLINIC_TIMEZONE": "America/Mexico_City",

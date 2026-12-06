@@ -11,7 +11,7 @@
     "deploy": "npm run build && wrangler pages deploy ./client/dist",
     "db:migrate:local": "wrangler d1 migrations apply allport-db --local",
     "db:migrate:remote": "wrangler d1 migrations apply allport-db --remote",
-    "db:migrate:staging": "wrangler d1 migrations apply allport-db-staging --remote --env staging",
+    "db:migrate:staging": "wrangler d1 migrations apply allport-db-staging --remote --env preview",
     "db:migrate:production": "wrangler d1 migrations apply allport-db-production --remote --env production",
     "db:seed:local": "node scripts/seed-dev.mjs",
     "db:seed:staging": "node scripts/seed-staging.mjs",

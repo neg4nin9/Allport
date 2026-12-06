@@ -108,7 +108,7 @@ export const onRequestGet: PagesFunction<Env> = withApi<Env>(async (context) => 
     status: optional(oneOf(APPOINTMENT_STATUSES)),
     startDate: optional(dateOrDateTime()),
     endDate: optional(dateOrDateTime()),
-    ...paginationFields(200, 100),
+    ...paginationFields(500, 100),
   }));
 
   const timeZone = clinicTimeZone(context.env);

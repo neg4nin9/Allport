@@ -9,6 +9,10 @@
  *
  * Uso:
  *   npm run db:seed:local
+ *
+ * Opciones internas para pruebas de integración:
+ *   --persist-to <dir>              Usa un estado local aislado (no `.wrangler/state`).
+ *   ALLPORT_SEED_PASSWORD=<valor>   Contraseña fija efímera para todos los usuarios.
  */
 
 import { randomBytes } from 'node:crypto';
@@ -24,6 +28,10 @@ if (argv.includes('--remote') || argv.includes('--env')) {
   process.exit(1);
 }
 
+const persistToIndex = argv.indexOf('--persist-to');
+const persistTo = persistToIndex >= 0 ? argv[persistToIndex + 1] : undefined;
+const fixedPassword = process.env.ALLPORT_SEED_PASSWORD;
+
 const database = 'allport-db';
 const local = true;
 
@@ -38,6 +46,7 @@ function iso(...modifiers) {
 
 function devPassword() {
   // Mayúscula y dígito garantizados para cumplir la política de desarrollo.
+  if (fixedPassword) return fixedPassword;
   return `Dev-${randomBytes(9).toString('base64url')}-7`;
 }
 
@@ -62,6 +71,7 @@ const statements = [];
 // Borrado en orden hijo -> padre para respetar las claves foráneas.
 statements.push('PRAGMA foreign_keys = ON;');
 for (const table of [
+  'file_cleanup_queue',
   'notifications',
   'patient_files',
   'quick_notes',
@@ -75,7 +85,7 @@ for (const table of [
   statements.push(`DELETE FROM ${table};`);
 }
 statements.push(
-  "DELETE FROM sqlite_sequence WHERE name IN ('users','patients','patient_shares','patient_transfers','sessions','appointments','quick_notes','patient_files','notifications');",
+  "DELETE FROM sqlite_sequence WHERE name IN ('users','patients','patient_shares','patient_transfers','sessions','appointments','quick_notes','patient_files','file_cleanup_queue','notifications');",
 );
 
 for (const user of users) {
@@ -209,14 +219,15 @@ writeFileSync(temporaryFile, sql, { encoding: 'utf8', mode: 0o600 });
 
 try {
   console.log('\nAplicando migraciones D1 locales...');
-  applyMigrations({ database, local });
+  applyMigrations({ database, local, persistTo });
 
   console.log('Insertando datos sintéticos...');
-  executeD1File({ database, file: temporaryFile, local });
+  executeD1File({ database, file: temporaryFile, local, persistTo });
 
   const foreignKeyProblems = queryD1({
     database,
     local,
+    persistTo,
     sql: 'PRAGMA foreign_key_check;',
   });
   if (foreignKeyProblems.length > 0) {
@@ -226,6 +237,7 @@ try {
   const counts = queryD1({
     database,
     local,
+    persistTo,
     sql: `
       SELECT
         (SELECT COUNT(*) FROM users) AS users,

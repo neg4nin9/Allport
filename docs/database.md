@@ -14,6 +14,7 @@ Las migraciones viven en `functions/db/migrations/` y se aplican en orden:
 | `0002_indexes.sql` | Índices de relaciones, filtros y orden |
 | `0003_constraints_and_triggers.sql` | Reglas que no caben en un `CHECK`: tutor terapeuta, accesos compartidos válidos y `updated_at` automático |
 | `0004_auth_sessions.sql` | Sesiones de autenticación con hash del token, expiración y revocación |
+| `0005_file_cleanup_queue.sql` | Cola de objetos R2 huérfanos para reconciliación (Fase 9) |
 
 Comandos:
 
@@ -27,7 +28,7 @@ npm run db:migrate:production
 Las migraciones son acumulativas: una migración ya aplicada no se edita. Los
 cambios posteriores se añaden como un archivo nuevo con el siguiente número
 (`0004_...sql`), de modo que local, staging y producción puedan aplicar los
-mismos pasos. `0001` a `0004` son la base inicial; cualquier despliegue nuevo
+mismos pasos. `0001` a `0005` son la base inicial; cualquier despliegue nuevo
 se reconstruye con `db:migrate:*` desde cero.
 
 D1 ejecuta cada archivo con claves foráneas activas. No se importan datos de
@@ -47,6 +48,7 @@ producción se crean desde el producto.
 | `appointments` | Citas y estados | `patient_id → patients.id`, `therapist_id → users.id` |
 | `quick_notes` | Notas rápidas por paciente | `patient_id → patients.id`, `created_by_id → users.id` |
 | `patient_files` | Metadatos de archivos clínicos | `patient_id → patients.id`, `uploaded_by_id → users.id` |
+| `file_cleanup_queue` | Claves R2 huérfanas pendientes de borrado | Sin FK: el objeto puede no existir en D1 |
 | `notifications` | Recordatorios y avisos | `sender_id`, `recipient_id → users.id` |
 
 Campos de control:

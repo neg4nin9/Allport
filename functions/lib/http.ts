@@ -1,18 +1,23 @@
 /**
- * Respuestas HTTP comunes (Fase 3).
+ * Respuestas HTTP comunes (Fase 3 + Fase 12).
  *
  * Centraliza:
  *   - el identificador de petición (`X-Request-Id` y `request_id`);
  *   - las cabeceras mínimas de toda respuesta de la API;
+ *   - cabeceras de seguridad por entorno (HSTS, CSP, Permissions-Policy);
+ *   - CORS configurable por allowlist;
  *   - los envoltorios de éxito (recurso, creación, borrado y listado);
  *   - el envoltorio único de error, sin filtrar detalles internos;
- *   - `withApi`, que captura errores y normaliza la respuesta de una ruta.
+ *   - `withApi`, que captura errores, normaliza la respuesta y registra métricas.
  */
 
 import { ApiError, isApiError } from './errors';
+import { applySecurityHeaders, corsHeaders, handleCorsPreflightOrNull } from './security';
+import { logRequest, pathOf } from './logger';
 
 export interface ApiEnvironment {
   APP_ENV?: 'development' | 'staging' | 'production' | string;
+  CORS_ORIGINS?: string;
 }
 
 export interface ResponseContext {
@@ -50,12 +55,14 @@ export function requestIdFor(request: Request): string {
 
 /** Cabeceras presentes en toda respuesta de la API. */
 export function responseHeaders(context: ResponseContext): Headers {
-  return new Headers({
+  const headers = new Headers({
     'X-Request-Id': context.requestId,
     'X-Content-Type-Options': 'nosniff',
     'Referrer-Policy': 'no-referrer',
     'Cache-Control': 'no-store',
   });
+  if (context.env) applySecurityHeaders(headers, context.env);
+  return headers;
 }
 
 /** Respuesta JSON con las cabeceras comunes aplicadas. */
@@ -168,6 +175,8 @@ export interface ApiContext<E extends ApiEnvironment = ApiEnvironment> extends R
   created<T>(data: T): Response;
   deleted(id: number, message?: string): Response;
   paginated<T>(data: T[], total: number, limit: number, offset: number): Response;
+  /** Registra el usuario autenticado para incluirlo en el log de la petición. */
+  setUser(userId: number, role: string): void;
 }
 
 export interface ApiEvent<E extends ApiEnvironment = ApiEnvironment> {
@@ -190,7 +199,14 @@ export function withApi<E extends ApiEnvironment>(
   handler: (context: ApiContext<E>) => Response | Promise<Response>,
 ): (event: ApiEvent<E>) => Promise<Response> {
   return async (event) => {
+    // Preflight CORS antes de cualquier otra lógica.
+    const preflight = handleCorsPreflightOrNull(event.request, event.env);
+    if (preflight) return preflight;
+
     const requestId = requestIdFor(event.request);
+    const startMs = Date.now();
+    let logUserId: number | undefined;
+    let logRole: string | undefined;
     const context: ApiContext<E> = {
       request: event.request,
       env: event.env,
@@ -203,21 +219,64 @@ export function withApi<E extends ApiEnvironment>(
       deleted: (id, message) => deleted(id, { requestId, env: event.env }, message),
       paginated: (data, total, limit, offset) =>
         paginated(data, total, limit, offset, { requestId, env: event.env }),
+      setUser: (userId, role) => { logUserId = userId; logRole = role; },
     };
 
+    let status = 500;
+    let errorLabel: string | undefined;
     try {
       const response = await handler(context);
-      return ensureResponseHeaders(response, { requestId, env: event.env });
+      const final = ensureResponseHeaders(response, { requestId, env: event.env });
+      status = final.status;
+      applyCorsHeaders(final.headers, event.request, event.env);
+      logRequest({
+        event: 'api_request',
+        request_id: requestId,
+        method: event.request.method,
+        path: pathOf(event.request.url),
+        status,
+        duration_ms: Date.now() - startMs,
+        user_id: logUserId,
+        role: logRole,
+      });
+      return final;
     } catch (error) {
-      return errorResponse(error, { requestId, env: event.env, request: event.request });
+      const response = errorResponse(error, { requestId, env: event.env, request: event.request });
+      status = response.status;
+      errorLabel = isApiError(error) ? error.error : 'Internal Server Error';
+      applyCorsHeaders(response.headers, event.request, event.env);
+      logRequest({
+        event: 'api_request',
+        request_id: requestId,
+        method: event.request.method,
+        path: pathOf(event.request.url),
+        status,
+        duration_ms: Date.now() - startMs,
+        user_id: logUserId,
+        role: logRole,
+        error_label: errorLabel,
+      });
+      return response;
     }
   };
+}
+
+/** Aplica cabeceras CORS al objeto `Headers` de una respuesta ya construida. */
+function applyCorsHeaders(headers: Headers, request: Request, env: ApiEnvironment): void {
+  const cors = corsHeaders(request, env);
+  if (!cors) return;
+  for (const [key, value] of Object.entries(cors)) headers.set(key, value);
 }
 
 /** Garantiza las cabeceras comunes si el handler devolvió un `Response` directo. */
 function ensureResponseHeaders(response: Response, context: ResponseContext): Response {
   const headers = new Headers(response.headers);
-  responseHeaders(context).forEach((value, key) => headers.set(key, value));
+  responseHeaders(context).forEach((value, key) => {
+    // Las descargas binarias fijan `Cache-Control: private, no-store, max-age=0`;
+    // se conserva esa variante privada en lugar del `no-store` genérico.
+    if (key.toLowerCase() === 'cache-control' && headers.has('Cache-Control')) return;
+    headers.set(key, value);
+  });
 
   return new Response(response.body, {
     status: response.status,

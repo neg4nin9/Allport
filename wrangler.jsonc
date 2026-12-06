@@ -1,60 +1,76 @@
 {
-  "name": "allport",
-  "compatibility_date": "2024-09-23",
-  "pages_build_output_dir": "./client/dist",
-  "compatibility_flags": ["nodejs_compat"],
-  // Variables compartidas; los valores sensibles se configuran como secretos
-  // por entorno en Cloudflare y nunca se guardan en este archivo.
-  "vars": {
-    "APP_ENV": "development"
-  },
-
-  // D1 — base de datos relacional
-  "d1_databases": [
-    {
-      "binding": "DB",
-      "database_name": "allport-db",
-      "database_id": "<YOUR_D1_DATABASE_ID>",
-      "migrations_dir": "./functions/db/migrations"
-    }
-  ],
-
-  // R2 — archivos clínicos (bucket privado)
-  "r2_buckets": [
-    {
-      "binding": "FILES",
-      "bucket_name": "allport-files"
-    }
-  ],
-
-  "env": {
-    "staging": {
-      "vars": { "APP_ENV": "staging" },
-      "d1_databases": [
-        {
-          "binding": "DB",
-          "database_name": "allport-db-staging",
-          "database_id": "<YOUR_STAGING_D1_DATABASE_ID>",
-          "migrations_dir": "./functions/db/migrations"
-        }
-      ],
-      "r2_buckets": [
-        { "binding": "FILES", "bucket_name": "allport-files-staging" }
-      ]
-    },
-    "production": {
-      "vars": { "APP_ENV": "production" },
-      "d1_databases": [
-        {
-          "binding": "DB",
-          "database_name": "allport-db-production",
-          "database_id": "<YOUR_PRODUCTION_D1_DATABASE_ID>",
-          "migrations_dir": "./functions/db/migrations"
-        }
-      ],
-      "r2_buckets": [
-        { "binding": "FILES", "bucket_name": "allport-files-production" }
-      ]
-    }
-  }
+	"name": "allport",
+	"compatibility_date": "2024-09-23",
+	"pages_build_output_dir": "./client/dist",
+	"compatibility_flags": [
+		"nodejs_compat"
+	],
+	// Variables compartidas; los valores sensibles se configuran como secretos
+	// por entorno en Cloudflare y nunca se guardan en este archivo.
+	// CORS_ORIGINS: lista de orígenes separados por coma; vacío = mismo origen.
+	"vars": {
+		"APP_ENV": "development",
+		"CLINIC_TIMEZONE": "America/Mexico_City",
+		"CORS_ORIGINS": ""
+	},
+	// D1 — base de datos relacional
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "allport-db",
+			"database_id": "<YOUR_D1_DATABASE_ID>",
+			"migrations_dir": "./functions/db/migrations"
+		}
+	],
+	// R2 — archivos clínicos (bucket privado)
+	"r2_buckets": [
+		{
+			"binding": "FILES",
+			"bucket_name": "allport-files"
+		}
+	],
+	"env": {
+		"staging": {
+			"vars": {
+				"APP_ENV": "staging",
+				"CLINIC_TIMEZONE": "America/Mexico_City",
+				"CORS_ORIGINS": ""
+			},
+			"d1_databases": [
+				{
+					"binding": "DB",
+					"database_name": "allport-db-staging",
+					"database_id": "2c927a9b-abc2-4223-b418-9d0f187584a0",
+					"migrations_dir": "./functions/db/migrations"
+				}
+			],
+			"r2_buckets": [
+				{
+					"binding": "FILES",
+					"bucket_name": "allport-files-staging"
+				}
+			]
+		},
+		"production": {
+			"vars": {
+				"APP_ENV": "production",
+				"CLINIC_TIMEZONE": "America/Mexico_City",
+				"CORS_ORIGINS": ""
+			},
+			"d1_databases": [
+				{
+					"binding": "DB",
+					"database_name": "allport-db-production",
+					"database_id": "cd82d39c-fc2d-49ef-899b-0d1ee9f6bcd6",
+					"migrations_dir": "./functions/db/migrations"
+				}
+			],
+			"r2_buckets": [
+				{
+					"binding": "FILES",
+					"bucket_name": "allport-files-production"
+				}
+			]
+		}
+	}
 }

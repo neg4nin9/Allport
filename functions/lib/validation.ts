@@ -266,7 +266,11 @@ export interface BooleanOptions {
 export function boolean(options: BooleanOptions = {}): Schema<boolean> {
   const schema = makeSchema<boolean>((raw, path, issues) => {
     if (typeof raw === 'boolean') return raw;
-    if (options.coerce && (raw === 'true' || raw === 'false')) return raw === 'true';
+    // Query strings y formularios envían el valor como texto. El contrato de
+    // notificaciones acepta `true/false` y `1/0`.
+    if (options.coerce && (raw === 'true' || raw === 'false' || raw === '1' || raw === '0')) {
+      return raw === 'true' || raw === '1';
+    }
     issues.push({ path, message: 'Debe ser verdadero o falso.' });
     return undefined;
   });

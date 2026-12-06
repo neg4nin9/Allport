@@ -14,11 +14,15 @@
     "db:migrate:staging": "wrangler d1 migrations apply allport-db-staging --remote --env staging",
     "db:migrate:production": "wrangler d1 migrations apply allport-db-production --remote --env production",
     "db:seed:local": "node scripts/seed-dev.mjs",
+    "db:seed:staging": "node scripts/seed-staging.mjs",
     "db:create-admin": "node scripts/create-admin.mjs",
-    "db:verify:local": "node scripts/verify-db.mjs"
+    "db:verify:local": "node scripts/verify-db.mjs",
+    "test:api": "node scripts/test-api.mjs",
+    "test:files": "node scripts/test-file-failures.mjs",
+    "test": "npm run test:files && npm run test:api"
   },
   "devDependencies": {
-    "wrangler": "^3.99.0"
+    "wrangler": "^4.171.0"
   },
   "allowScripts": {
     "esbuild@0.17.19": true,

@@ -9,6 +9,11 @@ import {
 } from '../../lib/auth';
 import { DUMMY_PASSWORD_HASH, verifyPassword } from '../../lib/password';
 import { findUserForLogin } from '../../lib/users';
+import {
+  checkLoginRateLimit,
+  recordLoginFailure,
+  clearLoginAttempts,
+} from '../../lib/rate-limit';
 
 const loginSchema = object({
   email: string({ trim: true, lowercase: true, max: 254, pattern: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, patternMessage: 'El formato del correo electrónico no es válido.' }),
@@ -17,6 +22,10 @@ const loginSchema = object({
 
 export const onRequestPost: PagesFunction<Env> = withApi<Env>(async ({ request, env, json }) => {
   const body = await parseBody(request, loginSchema);
+
+  // Comprobar límite antes de consultar la base de datos.
+  checkLoginRateLimit(request, body.email);
+
   const db = getDatabase(env);
   const user = await findUserForLogin(db, body.email);
 
@@ -25,9 +34,11 @@ export const onRequestPost: PagesFunction<Env> = withApi<Env>(async ({ request, 
   const storedHash = user?.password_hash ?? DUMMY_PASSWORD_HASH;
   const passwordMatches = await verifyPassword(body.password, storedHash);
   if (!user || user.is_active !== 1 || !passwordMatches) {
+    recordLoginFailure(request, body.email);
     throw unauthorized('Correo o contraseña incorrectos.');
   }
 
+  clearLoginAttempts(request, body.email);
   const { token } = await createSession(db, user.id, env);
 
   return json(

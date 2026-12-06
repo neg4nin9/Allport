@@ -172,7 +172,7 @@ export async function listPatients(
   filters: PatientFilters,
 ): Promise<PatientListResult> {
   const conditions: string[] = [];
-  const params: number[] = [];
+  const params: Array<number | string> = [];
 
   const access = patientAccessCondition(scope);
   conditions.push(access.sql);

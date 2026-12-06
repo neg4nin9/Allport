@@ -270,8 +270,8 @@ export default function AppointmentModal({
       return;
     }
 
-    const startIso = `${startDate}T${startTime}:00`;
-    const endIso = `${endDate}T${endTime}:00`;
+    const startIso = new Date(`${startDate}T${startTime}:00`).toISOString();
+    const endIso = new Date(`${endDate}T${endTime}:00`).toISOString();
 
     if (new Date(endIso).getTime() < new Date(startIso).getTime()) {
       setError('La fecha y hora de fin debe ser posterior a la de inicio');

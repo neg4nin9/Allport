@@ -21,7 +21,7 @@ export interface UpdateUserPayload {
 }
 
 export interface ChangePasswordPayload {
-  current_password: string;
+  current_password?: string;
   new_password: string;
   confirm_password: string;
 }

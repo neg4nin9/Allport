@@ -146,7 +146,7 @@ export default function PatientModal({
     'font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-ink-muted';
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#2C2824]/40 p-4 backdrop-blur-[2px]">
+    <div className="fixed h-full inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#2C2824]/40 p-4 backdrop-blur-[2px]">
       <div
         role="dialog"
         aria-modal="true"

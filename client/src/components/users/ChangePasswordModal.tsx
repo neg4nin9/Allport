@@ -7,6 +7,7 @@ interface ChangePasswordModalProps {
   onClose: () => void;
   userId: number;
   userName: string;
+  isAdminReset?: boolean;
   onSuccess?: () => void;
 }
 
@@ -21,6 +22,7 @@ export default function ChangePasswordModal({
   onClose,
   userId,
   userName,
+  isAdminReset = false,
   onSuccess,
 }: ChangePasswordModalProps) {
   const [formData, setFormData] = useState(EMPTY_FORM);
@@ -37,18 +39,10 @@ export default function ChangePasswordModal({
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        onClose();
-      }
+      if (e.key === 'Escape') onClose();
     };
-
-    if (isOpen) {
-      window.addEventListener('keydown', handleKeyDown);
-    }
-
-    return () => {
-      window.removeEventListener('keydown', handleKeyDown);
-    };
+    if (isOpen) window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen, onClose]);
 
   if (!isOpen) return null;
@@ -56,7 +50,6 @@ export default function ChangePasswordModal({
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
-    // Limpia el error del servidor al corregir los campos
     if (error) setError(null);
   };
 
@@ -64,7 +57,7 @@ export default function ChangePasswordModal({
     e.preventDefault();
     setError(null);
 
-    if (!formData.current_password) {
+    if (!isAdminReset && !formData.current_password) {
       setError('La contraseña actual es obligatoria.');
       return;
     }
@@ -103,17 +96,14 @@ export default function ChangePasswordModal({
 
     try {
       await userService.changePassword(userId, {
-        current_password: formData.current_password,
+        ...(isAdminReset ? {} : { current_password: formData.current_password }),
         new_password: formData.new_password,
         confirm_password: formData.confirm_password,
       });
       onSuccess?.();
       onClose();
     } catch (err: any) {
-      setError(
-        err?.message ||
-          'Error al cambiar la contraseña. Por favor intenta de nuevo.',
-      );
+      setError(err?.message || 'Error al cambiar la contraseña. Por favor intenta de nuevo.');
     } finally {
       setLoading(false);
     }
@@ -150,13 +140,13 @@ export default function ChangePasswordModal({
             </div>
             <div className="min-w-0">
               <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-ink-faint">
-                Seguridad de la cuenta
+                {isAdminReset ? 'Administración de cuentas' : 'Seguridad de la cuenta'}
               </p>
               <h3
                 id="change-password-modal-title"
                 className="mt-1 font-serif text-xl leading-snug tracking-tight text-ink"
               >
-                Cambiar Contraseña
+                {isAdminReset ? 'Restablecer Contraseña' : 'Cambiar Contraseña'}
               </h3>
               <p className="mt-1 text-[13px] leading-relaxed text-ink-muted">
                 {userName
@@ -188,41 +178,43 @@ export default function ChangePasswordModal({
               </div>
             )}
 
-            {/* 01 · Contraseña actual */}
-            <section>
-              <div className={sectionRule}>
-                <span className="font-mono text-[10px] tabular-nums tracking-[0.16em] text-[#C9C2B8]">
-                  01
-                </span>
-                <span aria-hidden="true" className="h-1 w-1 rounded-full bg-[#3F5E4D]/60" />
-                <h4 className={sectionLabel}>Contraseña Actual</h4>
-              </div>
-              <div>
-                <label htmlFor="change-password-current" className={labelClass}>
-                  Contraseña Actual <span aria-hidden="true" className="text-xs font-semibold leading-none text-danger-bright-text">*</span>
-                </label>
-                <div className="group relative">
-                  <Lock className={iconClass} strokeWidth={1.75} />
-                  <input
-                    id="change-password-current"
-                    type="password"
-                    name="current_password"
-                    required
-                    autoComplete="current-password"
-                    placeholder="Introduce tu contraseña actual"
-                    value={formData.current_password}
-                    onChange={handleChange}
-                    className={`${fieldClass} pl-10 pr-3.5`}
-                  />
+            {/* 01 · Contraseña actual (solo auto-cambio) */}
+            {!isAdminReset && (
+              <section>
+                <div className={sectionRule}>
+                  <span className="font-mono text-[10px] tabular-nums tracking-[0.16em] text-[#C9C2B8]">
+                    01
+                  </span>
+                  <span aria-hidden="true" className="h-1 w-1 rounded-full bg-[#3F5E4D]/60" />
+                  <h4 className={sectionLabel}>Contraseña Actual</h4>
                 </div>
-              </div>
-            </section>
+                <div>
+                  <label htmlFor="change-password-current" className={labelClass}>
+                    Contraseña Actual <span aria-hidden="true" className="text-xs font-semibold leading-none text-danger-bright-text">*</span>
+                  </label>
+                  <div className="group relative">
+                    <Lock className={iconClass} strokeWidth={1.75} />
+                    <input
+                      id="change-password-current"
+                      type="password"
+                      name="current_password"
+                      required
+                      autoComplete="current-password"
+                      placeholder="Introduce tu contraseña actual"
+                      value={formData.current_password}
+                      onChange={handleChange}
+                      className={`${fieldClass} pl-10 pr-3.5`}
+                    />
+                  </div>
+                </div>
+              </section>
+            )}
 
-            {/* 02 · Nueva contraseña */}
+            {/* Nueva contraseña */}
             <section>
               <div className={sectionRule}>
                 <span className="font-mono text-[10px] tabular-nums tracking-[0.16em] text-[#C9C2B8]">
-                  02
+                  {isAdminReset ? '01' : '02'}
                 </span>
                 <span aria-hidden="true" className="h-1 w-1 rounded-full bg-[#3F5E4D]/60" />
                 <h4 className={sectionLabel}>Nueva Contraseña</h4>
@@ -302,7 +294,7 @@ export default function ChangePasswordModal({
                 {loading && (
                   <div className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-[#FDFCFA]/70 border-t-transparent" />
                 )}
-                Guardar Contraseña
+                {isAdminReset ? 'Restablecer Contraseña' : 'Guardar Contraseña'}
               </button>
             </div>
           </div>

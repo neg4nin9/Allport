@@ -60,9 +60,7 @@ function SettingsSection({
           <Icon className="h-4 w-4" strokeWidth={1.75} />
         </div>
         <div className="min-w-0">
-          <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-ink-faint">
-            Sección {index}
-          </p>
+          
           <h2
             id={`${id}-title`}
             className="mt-0.5 font-serif text-lg leading-snug tracking-tight text-ink"

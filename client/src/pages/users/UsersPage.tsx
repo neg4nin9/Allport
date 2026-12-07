@@ -299,6 +299,7 @@ export default function UsersPage() {
           onClose={handleCloseChangePassword}
           userId={selectedUserId}
           userName={selectedUserName}
+          isAdminReset={selectedUserId !== currentUser?.id}
         />
       )}
 

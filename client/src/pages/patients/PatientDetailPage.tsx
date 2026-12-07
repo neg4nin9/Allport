@@ -44,8 +44,8 @@ export default function PatientDetailPage() {
     return (
       <div className="flex min-h-[400px] items-center justify-center" role="status" aria-live="polite">
         <div className="flex flex-col items-center gap-3">
-          <div className="h-8 w-8 animate-spin rounded-full border-2 border-[#E6E1D8] border-t-[#3F5E4D]" />
-          <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#8A8278]">
+          <div className="h-8 w-8 animate-spin rounded-full border-2 border-line border-t-brand-border" />
+          <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-ink-ghost">
             Cargando expediente del paciente...
           </p>
         </div>
@@ -55,15 +55,15 @@ export default function PatientDetailPage() {
 
   if (patientError || !patient) {
     return (
-      <div className="mx-auto mt-12 max-w-lg rounded-lg border border-[#E7C8C3] bg-[#FDFCFA] p-8 text-center">
-        <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-md border border-[#E7C8C3] bg-[#F9ECEA]">
-          <AlertCircle className="h-6 w-6 text-[#8E3B33]" strokeWidth={1.75} />
+      <div className="mx-auto mt-12 max-w-lg rounded-lg border border-danger-border bg-surface p-8 text-center">
+        <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-md border border-danger-border bg-danger-tint">
+          <AlertCircle className="h-6 w-6 text-danger-text" strokeWidth={1.75} />
         </div>
-        <h2 className="font-serif text-xl text-[#2C2824]">Paciente no encontrado</h2>
-        <p className="mt-1 text-sm text-[#7A7269]">{patientError || 'El expediente solicitado no existe.'}</p>
+        <h2 className="font-serif text-xl text-ink">Paciente no encontrado</h2>
+        <p className="mt-1 text-sm text-ink-muted">{patientError || 'El expediente solicitado no existe.'}</p>
         <Link
           to="/pacientes"
-          className="mt-5 inline-flex items-center gap-2 rounded-md border border-[#3F5E4D]/40 bg-[#FDFCFA] px-4 py-2 text-sm font-medium text-[#2E4739] transition-colors hover:border-[#3F5E4D]/60 hover:bg-[#EFF4F0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3F5E4D]/40 active:bg-[#E4EBE4]"
+          className="mt-5 inline-flex items-center gap-2 rounded-md border border-brand-border/40 bg-surface px-4 py-2 text-sm font-medium text-brand-deep-text transition-colors hover:border-brand-border/60 hover:bg-success-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 active:bg-success-tint-strong"
         >
           <ArrowLeft className="h-4 w-4" strokeWidth={1.75} />
           Volver al Directorio
@@ -95,7 +95,7 @@ export default function PatientDetailPage() {
       {toastMessage && (
         <div
           role="status"
-          className="fixed bottom-6 right-6 z-50 flex items-center gap-3 rounded-lg border border-[#3F5E4D]/30 bg-[#2C2824] px-4 py-3 text-[#F7F4EE] shadow-lg"
+          className="fixed bottom-6 right-6 z-50 flex items-center gap-3 rounded-lg border border-brand-border/30 bg-[#2C2824] px-4 py-3 text-[#F7F4EE] shadow-lg"
         >
           <div className="h-1.5 w-1.5 rounded-full bg-[#8FB59C]" />
           <span className="text-sm">{toastMessage}</span>
@@ -114,7 +114,7 @@ export default function PatientDetailPage() {
       <div>
         <Link
           to="/pacientes"
-          className="group inline-flex items-center gap-1.5 rounded-sm text-xs font-medium text-[#7A7269] transition-colors hover:text-[#2E4739] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3F5E4D]/40"
+          className="group inline-flex items-center gap-1.5 rounded-sm text-xs font-medium text-ink-muted transition-colors hover:text-brand-deep-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40"
         >
           <ArrowLeft className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-0.5" strokeWidth={1.75} />
           Volver a Directorio de Pacientes
@@ -122,40 +122,40 @@ export default function PatientDetailPage() {
       </div>
 
       {/* Profile Header */}
-      <div className="rounded-lg border border-[#E6E1D8] border-t-2 border-t-[#3F5E4D]/60 bg-[#FDFCFA] p-6 sm:p-7">
+      <div className="rounded-lg border border-line border-t-2 border-t-brand-border/60 bg-surface p-6 sm:p-7">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
           <div className="flex min-w-0 items-start gap-5">
-            <div className="flex h-16 w-16 flex-shrink-0 items-center justify-center rounded-md border border-[#E6E1D8] bg-[#F2EEE6] font-serif text-xl tracking-wide text-[#3F5E4D]">
+            <div className="flex h-16 w-16 flex-shrink-0 items-center justify-center rounded-md border border-line bg-surface-muted font-serif text-xl tracking-wide text-brand-text">
               {initials}
             </div>
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                <h1 className="font-serif text-2xl leading-tight text-[#2C2824] sm:text-[1.75rem]">
+                <h1 className="font-serif text-2xl leading-tight text-ink sm:text-[1.75rem]">
                   {patient.first_name} {patient.last_name}
                 </h1>
-                <span className="inline-flex items-center gap-1 rounded border border-[#E6E1D8] bg-[#F7F4EE] px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.14em] text-[#8A8278]">
+                <span className="inline-flex items-center gap-1 rounded border border-line bg-surface-raised px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.14em] text-ink-ghost">
                   Expediente
-                  <span className="tabular-nums text-[#5C554E]">#{patient.id}</span>
+                  <span className="tabular-nums text-ink-soft">#{patient.id}</span>
                 </span>
               </div>
-              <div className="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-[#7A7269]">
+              <div className="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-ink-muted">
                 {age !== null ? (
-                  <span className="font-medium tabular-nums text-[#5C554E]">{age} años</span>
+                  <span className="font-medium tabular-nums text-ink-soft">{age} años</span>
                 ) : (
-                  <span className="italic text-[#A39B91]">Edad sin especificar</span>
+                  <span className="italic text-ink-faint">Edad sin especificar</span>
                 )}
                 {patient.dob && (
                   <>
                     <span aria-hidden="true" className="text-[#C9C2B8]">·</span>
                     <span className="flex items-center gap-1">
-                      <Calendar className="h-3.5 w-3.5 text-[#A39B91]" strokeWidth={1.75} />
-                      <span className="text-[#A39B91]">Nacimiento</span>
-                      <span className="font-mono tabular-nums text-[#8A8278]">{patient.dob}</span>
+                      <Calendar className="h-3.5 w-3.5 text-ink-faint" strokeWidth={1.75} />
+                      <span className="text-ink-faint">Nacimiento</span>
+                      <span className="font-mono tabular-nums text-ink-ghost">{patient.dob}</span>
                     </span>
                   </>
                 )}
                 <span aria-hidden="true" className="text-[#C9C2B8]">·</span>
-                <span className="font-mono tabular-nums text-[#8A8278]">
+                <span className="font-mono tabular-nums text-ink-ghost">
                   Registrado el {new Date(patient.created_at).toLocaleDateString()}
                 </span>
               </div>
@@ -163,33 +163,33 @@ export default function PatientDetailPage() {
                 {patient.phone ? (
                   <a
                     href={`tel:${patient.phone}`}
-                    className="group inline-flex items-center gap-1.5 rounded-md border border-[#E6E1D8] bg-[#FDFCFA] px-2.5 py-1.5 text-xs text-[#5C554E] transition-colors hover:border-[#3F5E4D]/40 hover:bg-[#EFF4F0] hover:text-[#2E4739] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3F5E4D]/40 active:bg-[#F2EEE6]"
+                    className="group inline-flex items-center gap-1.5 rounded-md border border-line bg-surface px-2.5 py-1.5 text-xs text-ink-soft transition-colors hover:border-brand-border/40 hover:bg-success-tint hover:text-brand-deep-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 active:bg-surface-muted"
                   >
-                    <Phone className="h-3.5 w-3.5 text-[#A39B91] transition-colors group-hover:text-[#3F5E4D]" strokeWidth={1.75} />
+                    <Phone className="h-3.5 w-3.5 text-ink-faint transition-colors group-hover:text-brand-text" strokeWidth={1.75} />
                     <span className="tabular-nums">{patient.phone}</span>
                   </a>
                 ) : (
-                  <span className="inline-flex items-center gap-1.5 rounded-md border border-dashed border-[#D5CEC2] px-2.5 py-1.5 text-xs italic text-[#A39B91]">
+                  <span className="inline-flex items-center gap-1.5 rounded-md border border-dashed border-line-emphasis px-2.5 py-1.5 text-xs italic text-ink-faint">
                     <Phone className="h-3.5 w-3.5" strokeWidth={1.75} />Sin teléfono
                   </span>
                 )}
                 {patient.email ? (
                   <a
                     href={`mailto:${patient.email}`}
-                    className="group inline-flex items-center gap-1.5 rounded-md border border-[#E6E1D8] bg-[#FDFCFA] px-2.5 py-1.5 text-xs text-[#5C554E] transition-colors hover:border-[#3F5E4D]/40 hover:bg-[#EFF4F0] hover:text-[#2E4739] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3F5E4D]/40 active:bg-[#F2EEE6]"
+                    className="group inline-flex items-center gap-1.5 rounded-md border border-line bg-surface px-2.5 py-1.5 text-xs text-ink-soft transition-colors hover:border-brand-border/40 hover:bg-success-tint hover:text-brand-deep-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 active:bg-surface-muted"
                   >
-                    <Mail className="h-3.5 w-3.5 text-[#A39B91] transition-colors group-hover:text-[#3F5E4D]" strokeWidth={1.75} />
+                    <Mail className="h-3.5 w-3.5 text-ink-faint transition-colors group-hover:text-brand-text" strokeWidth={1.75} />
                     {patient.email}
                   </a>
                 ) : (
-                  <span className="inline-flex items-center gap-1.5 rounded-md border border-dashed border-[#D5CEC2] px-2.5 py-1.5 text-xs italic text-[#A39B91]">
+                  <span className="inline-flex items-center gap-1.5 rounded-md border border-dashed border-line-emphasis px-2.5 py-1.5 text-xs italic text-ink-faint">
                     <Mail className="h-3.5 w-3.5" strokeWidth={1.75} />Sin correo
                   </span>
                 )}
                 {patient.emergency_contact_name && (
-                  <span className="inline-flex items-center gap-1.5 rounded-md border border-[#E7C8C3] bg-[#F9ECEA] px-2.5 py-1.5 text-xs text-[#8E3B33]">
-                    <HeartPulse className="h-3.5 w-3.5 text-[#8E3B33]" strokeWidth={1.75} />
-                    <span className="text-[#A9695F]">Emergencia:</span>
+                  <span className="inline-flex items-center gap-1.5 rounded-md border border-danger-border bg-danger-tint px-2.5 py-1.5 text-xs text-danger-text">
+                    <HeartPulse className="h-3.5 w-3.5 text-danger-text" strokeWidth={1.75} />
+                    <span className="text-danger-muted-text">Emergencia:</span>
                     {patient.emergency_contact_name}
                     {patient.emergency_contact_phone ? ` (${patient.emergency_contact_phone})` : ''}
                   </span>
@@ -203,23 +203,23 @@ export default function PatientDetailPage() {
               <button
                 type="button"
                 onClick={() => setIsSharingModalOpen(true)}
-                className="inline-flex items-center gap-2 rounded-md border border-[#E6E1D8] bg-[#FDFCFA] px-3.5 py-2 text-sm font-medium text-[#5C554E] transition-colors hover:border-[#3F5E4D]/40 hover:bg-[#EFF4F0] hover:text-[#2E4739] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3F5E4D]/40 active:bg-[#F2EEE6]"
+                className="inline-flex items-center gap-2 rounded-md border border-line bg-surface px-3.5 py-2 text-sm font-medium text-ink-soft transition-colors hover:border-brand-border/40 hover:bg-success-tint hover:text-brand-deep-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 active:bg-surface-muted"
                 title="Compartir o transferir el expediente con otro terapeuta"
               >
-                <Users className="h-4 w-4 text-[#8A8278]" strokeWidth={1.75} />
+                <Users className="h-4 w-4 text-ink-ghost" strokeWidth={1.75} />
                 <span>Compartir / Transferir</span>
               </button>
             )}
             <button
               type="button"
               onClick={() => setIsMarginDrawerOpen(true)}
-              className="inline-flex items-center gap-2 rounded-md border border-[#E6E1D8] bg-[#FDFCFA] px-3.5 py-2 text-sm font-medium text-[#5C554E] transition-colors hover:border-[#3F5E4D]/40 hover:bg-[#F7F4EE] hover:text-[#2C2824] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3F5E4D]/40 active:bg-[#F2EEE6]"
+              className="inline-flex items-center gap-2 rounded-md border border-line bg-surface px-3.5 py-2 text-sm font-medium text-ink-soft transition-colors hover:border-brand-border/40 hover:bg-surface-raised hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 active:bg-surface-muted"
               title="Abrir bloc de notas y adjuntos al margen"
             >
-              <StickyNote className="h-4 w-4 text-[#8A8278]" strokeWidth={1.75} />
+              <StickyNote className="h-4 w-4 text-ink-ghost" strokeWidth={1.75} />
               <span>Notas al Margen</span>
               {(quickNotes.length > 0 || files.length > 0) && (
-                <span className="rounded border border-[#E6E1D8] bg-[#F2EEE6] px-1.5 py-0.5 font-mono text-[10px] font-medium tabular-nums text-[#5C554E]">
+                <span className="rounded border border-line bg-surface-muted px-1.5 py-0.5 font-mono text-[10px] font-medium tabular-nums text-ink-soft">
                   {quickNotes.length + files.length}
                 </span>
               )}
@@ -227,7 +227,7 @@ export default function PatientDetailPage() {
             <button
               type="button"
               onClick={() => setIsEditModalOpen(true)}
-              className="inline-flex items-center gap-2 rounded-md border border-[#35503F] bg-[#3F5E4D] px-4 py-2 text-sm font-medium text-[#FDFCFA] transition-colors hover:bg-[#35503F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3F5E4D]/40 focus-visible:ring-offset-2 focus-visible:ring-offset-[#FDFCFA] active:bg-[#2E4739]"
+              className="inline-flex items-center gap-2 rounded-md border border-brand-border bg-[#3F5E4D] px-4 py-2 text-sm font-medium text-[#FDFCFA] transition-colors hover:bg-[#35503F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 focus-visible:ring-offset-2 focus-visible:ring-offset-surface active:bg-[#2E4739]"
             >
               <Edit2 className="h-4 w-4" strokeWidth={1.75} />
               Editar Paciente
@@ -236,13 +236,13 @@ export default function PatientDetailPage() {
         </div>
 
         {patient.medical_history && (
-          <div className="mt-6 border-t border-[#EDE9E0] pt-5">
-            <div className="border-l-2 border-[#D5CEC2] pl-4">
-              <div className="flex items-center gap-2 text-[10px] font-medium uppercase tracking-[0.16em] text-[#8A8278]">
-                <FileText className="h-3.5 w-3.5 text-[#A39B91]" strokeWidth={1.75} />
+          <div className="mt-6 border-t border-line-soft pt-5">
+            <div className="border-l-2 border-line-emphasis pl-4">
+              <div className="flex items-center gap-2 text-[10px] font-medium uppercase tracking-[0.16em] text-ink-ghost">
+                <FileText className="h-3.5 w-3.5 text-ink-faint" strokeWidth={1.75} />
                 Antecedentes y Resumen Clínico
               </div>
-              <p className="mt-1.5 whitespace-pre-wrap text-sm leading-relaxed text-[#5C554E]">
+              <p className="mt-1.5 whitespace-pre-wrap text-sm leading-relaxed text-ink-soft">
                 {patient.medical_history}
               </p>
             </div>
@@ -263,13 +263,13 @@ export default function PatientDetailPage() {
           <div className="space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
               <div>
-                <h3 className="text-base font-bold text-slate-900">Línea de Tiempo Clínica (Historial y Notas SOAP)</h3>
-                <p className="text-xs text-slate-500">Evolución cronológica de consultas con formato estructurado SOAP y notas clínicas libres.</p>
+                <h3 className="text-base font-bold text-ink">Línea de Tiempo Clínica (Historial y Notas SOAP)</h3>
+                <p className="text-xs text-ink-muted">Evolución cronológica de consultas con formato estructurado SOAP y notas clínicas libres.</p>
               </div>
               <button
   type="button"
   onClick={handleOpenNewSession}
-  className="inline-flex items-center gap-2 self-start sm:self-auto flex-shrink-0 rounded bg-[#3F5E4D] px-4 py-2 text-xs font-semibold text-white hover:bg-[#35503F] active:bg-[#2E4739] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3F5E4D] focus-visible:ring-offset-2 transition-colors"
+  className="inline-flex items-center gap-2 self-start sm:self-auto flex-shrink-0 rounded bg-[#3F5E4D] px-4 py-2 text-xs font-semibold text-white hover:bg-[#35503F] active:bg-[#2E4739] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring focus-visible:ring-offset-2 transition-colors"
 >
   <Plus className="h-4 w-4" strokeWidth={1.75} />
   Nueva Sesión (SOAP)
@@ -296,8 +296,8 @@ export default function PatientDetailPage() {
         {activeTab === 'archivos' && (
           <div className="space-y-5">
             <div>
-              <h3 className="text-base font-semibold text-slate-900">Documentos y Archivos Clínicos</h3>
-              <p className="text-xs text-slate-500">Estudios, consentimientos informados, valoraciones y documentos clínicos del paciente.</p>
+              <h3 className="text-base font-semibold text-ink">Documentos y Archivos Clínicos</h3>
+              <p className="text-xs text-ink-muted">Estudios, consentimientos informados, valoraciones y documentos clínicos del paciente.</p>
             </div>
             <AttachmentsManager
               patientId={patientId}
@@ -313,8 +313,8 @@ export default function PatientDetailPage() {
         {activeTab === 'notas' && (
           <div className="space-y-5">
             <div>
-              <h3 className="text-base font-semibold text-slate-900">Bloc de Notas Rápidas y Anotaciones</h3>
-              <p className="text-xs text-slate-500">Recordatorios breves, acuerdos, etiquetas de colores y apuntes clínicos al margen.</p>
+              <h3 className="text-base font-semibold text-ink">Bloc de Notas Rápidas y Anotaciones</h3>
+              <p className="text-xs text-ink-muted">Recordatorios breves, acuerdos, etiquetas de colores y apuntes clínicos al margen.</p>
             </div>
             <QuickNotesManager
               patientId={patientId}
@@ -345,7 +345,6 @@ export default function PatientDetailPage() {
         onFileUploaded={handleFileUploaded}
         onFileDeleted={handleFileDeleted}
         onNotify={showToast}
-        onOpenFullTab={(tab) => setActiveTab(tab)}
       />
 
       <PatientModal

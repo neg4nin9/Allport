@@ -6,6 +6,7 @@ import {
   CalendarDays,
   UsersRound,
   BellRing,
+  Settings,
   X,
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
@@ -46,7 +47,7 @@ export default function Sidebar({ mobileMenuOpen = false, onClose }: SidebarProp
       {/* Brand Header */}
       <div className="flex h-16 items-center justify-between border-b border-[#243D2F] px-5">
         <div className="flex items-center gap-3">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-[#3F5E4D] bg-[#243D2F] text-[#C9D9CB]">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-brand-border bg-[#243D2F] text-[#C9D9CB]">
             <img src="/brainstem-logo.svg" alt="Logo" className="h-5 w-5 opacity-80 invert" />
           </div>
           <div className="flex flex-col">
@@ -82,7 +83,7 @@ export default function Sidebar({ mobileMenuOpen = false, onClose }: SidebarProp
               className={({ isActive }: { isActive: boolean }) =>
                 `group relative flex items-center gap-3 rounded-md border px-3 py-2.5 text-[13px] tracking-wide transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C9D9CB]/40 ${
                   isActive
-                    ? 'border-[#3F5E4D] bg-[#243D2F] font-semibold text-[#EFF4F0]'
+                    ? 'border-brand-border bg-[#243D2F] font-semibold text-[#EFF4F0]'
                     : 'border-transparent font-medium text-[#A8C9B4] hover:border-transparent hover:bg-[#243D2F] hover:text-[#EFF4F0] active:bg-[#1E3328]'
                 }`
               }
@@ -90,7 +91,7 @@ export default function Sidebar({ mobileMenuOpen = false, onClose }: SidebarProp
               {({ isActive }: { isActive: boolean }) => (
                 <>
                   {isActive && (
-                    <span className="absolute -left-2 top-1/2 h-5 w-[2px] -translate-y-1/2 rounded-full bg-[#C9D9CB]" />
+                    <span className="absolute -left-2 top-1/2 h-5 w-[2px] -translate-y-1/2 rounded-full bg-success-border" />
                   )}
                   <Icon
                     className={`h-4 w-4 flex-shrink-0 transition-colors ${
@@ -106,15 +107,34 @@ export default function Sidebar({ mobileMenuOpen = false, onClose }: SidebarProp
         </div>
       </nav>
 
-      {/* Footer / Status */}
-      <div className="border-t border-[#243D2F] px-5 py-4">
-        <div className="flex items-center justify-between text-[11px] text-[#7FA88E]">
-          <div className="flex items-center gap-2">
-            <span className="inline-block h-1.5 w-1.5 rounded-full bg-[#C9D9CB]" />
-            <span>Sistema activo</span>
-          </div>
-          <span className="font-mono tabular-nums tracking-wide">v1.0</span>
-        </div>
+      {/* Footer / Settings */}
+      <div className="border-t border-[#243D2F] px-3 py-3">
+        <NavLink
+          to="/ajustes"
+          onClick={() => onClose?.()}
+          className={({ isActive }: { isActive: boolean }) =>
+            `group relative flex items-center gap-3 rounded-md border px-3 py-2.5 text-[13px] tracking-wide transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C9D9CB]/40 ${
+              isActive
+                ? 'border-brand-border bg-[#243D2F] font-semibold text-[#EFF4F0]'
+                : 'border-transparent font-medium text-[#A8C9B4] hover:border-transparent hover:bg-[#243D2F] hover:text-[#EFF4F0] active:bg-[#1E3328]'
+            }`
+          }
+        >
+          {({ isActive }: { isActive: boolean }) => (
+            <>
+              {isActive && (
+                <span className="absolute -left-2 top-1/2 h-5 w-[2px] -translate-y-1/2 rounded-full bg-success-border" />
+              )}
+              <Settings
+                className={`h-4 w-4 flex-shrink-0 transition-colors ${
+                  isActive ? 'text-[#C9D9CB]' : 'text-[#7FA88E] group-hover:text-[#C9D9CB]'
+                }`}
+                strokeWidth={1.75}
+              />
+              <span>Ajustes</span>
+            </>
+          )}
+        </NavLink>
       </div>
     </aside>
   );

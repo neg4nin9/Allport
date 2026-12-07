@@ -227,14 +227,14 @@ export default function ReminderModal({
   };
 
   const labelClass =
-    'mb-1.5 block text-[10px] font-medium uppercase tracking-[0.14em] text-[#7A7269]';
+    'mb-1.5 block text-[10px] font-medium uppercase tracking-[0.14em] text-ink-muted';
   const fieldClass =
-    'w-full rounded-md border border-[#DDD5C7] bg-[#FDFCFA] py-2.5 text-sm text-[#2C2824] placeholder:text-[#A39B91] transition-colors hover:border-[#C9C0B1] focus:border-[#3F5E4D] focus:outline-none focus:ring-2 focus:ring-[#3F5E4D]/20 disabled:cursor-not-allowed disabled:bg-[#F2EEE6] disabled:text-[#8A8278]';
+    'w-full rounded-md border border-line-strong bg-surface py-2.5 text-sm text-ink placeholder:text-ink-faint transition-colors hover:border-line-emphasis focus:border-brand-border focus:outline-none focus:ring-2 focus:ring-brand-ring/20 disabled:cursor-not-allowed disabled:bg-surface-muted disabled:text-ink-ghost';
   const iconClass =
-    'pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#A39B91] transition-colors group-focus-within:text-[#3F5E4D]';
-  const sectionRule = 'mb-3 flex items-center gap-2 border-b border-[#EDE9E0] pb-2';
+    'pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-faint transition-colors group-focus-within:text-brand-text';
+  const sectionRule = 'mb-3 flex items-center gap-2 border-b border-line-soft pb-2';
   const sectionLabel =
-    'font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-[#7A7269]';
+    'font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-ink-muted';
 
   const selectedRecipient = recipientOptions.find(
     (recipient) => String(recipient.id) === formData.recipient_id,
@@ -251,28 +251,28 @@ export default function ReminderModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="reminder-modal-title"
-        className="relative flex max-h-[calc(100vh-2rem)] w-full max-w-xl flex-col overflow-hidden rounded-lg border border-[#E6E1D8] bg-[#FDFCFA] shadow-[0_18px_44px_-28px_rgba(44,40,36,0.5)]"
+        className="relative flex max-h-[calc(100vh-2rem)] w-full max-w-xl flex-col overflow-hidden rounded-lg border border-line bg-surface shadow-[0_18px_44px_-28px_rgba(44,40,36,0.5)]"
         onClick={(event) => event.stopPropagation()}
       >
         <div aria-hidden="true" className="absolute inset-x-0 top-0 h-[2px] bg-[#3F5E4D]/70" />
 
         {/* Header */}
-        <div className="flex shrink-0 items-start justify-between gap-4 border-b border-[#E6E1D8] px-6 pb-4 pt-5">
+        <div className="flex shrink-0 items-start justify-between gap-4 border-b border-line px-6 pb-4 pt-5">
           <div className="flex min-w-0 items-start gap-3">
-            <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-md border border-[#E6E1D8] bg-[#F2EEE6] text-[#3F5E4D]">
+            <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-md border border-line bg-surface-muted text-brand-text">
               <BellPlus className="h-4 w-4" strokeWidth={1.75} />
             </div>
             <div className="min-w-0">
-              <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#A39B91]">
+              <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-ink-faint">
                 Agenda clínica
               </p>
               <h3
                 id="reminder-modal-title"
-                className="mt-1 font-serif text-xl leading-snug tracking-tight text-[#2C2824]"
+                className="mt-1 font-serif text-xl leading-snug tracking-tight text-ink"
               >
                 {isEditing ? 'Editar Recordatorio' : 'Nuevo Recordatorio'}
               </h3>
-              <p className="mt-1 text-[13px] leading-relaxed text-[#7A7269]">
+              <p className="mt-1 text-[13px] leading-relaxed text-ink-muted">
                 {isEditing
                   ? 'Actualiza el contenido y la fecha del recordatorio'
                   : 'Programa un aviso para ti o para otro miembro del equipo'}
@@ -284,7 +284,7 @@ export default function ReminderModal({
             onClick={onClose}
             disabled={saving}
             aria-label="Cerrar modal"
-            className="rounded-md p-1.5 text-[#8A8278] transition-colors hover:bg-[#F2EEE6] hover:text-[#2C2824] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3F5E4D]/40 active:bg-[#E6E1D8] disabled:cursor-not-allowed disabled:opacity-50"
+            className="rounded-md p-1.5 text-ink-ghost transition-colors hover:bg-surface-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 active:bg-surface-chip disabled:cursor-not-allowed disabled:opacity-50"
           >
             <X className="h-4 w-4" strokeWidth={1.75} />
           </button>
@@ -296,7 +296,7 @@ export default function ReminderModal({
             {error && (
               <div
                 role="alert"
-                className="flex items-start gap-2.5 rounded-md border border-[#E7C8C3] bg-[#F9ECEA] px-3.5 py-3 text-[13px] leading-snug text-[#8E3B33]"
+                className="flex items-start gap-2.5 rounded-md border border-danger-border bg-danger-tint px-3.5 py-3 text-[13px] leading-snug text-danger-text"
               >
                 <AlertCircle className="mt-0.5 h-4 w-4 flex-shrink-0" strokeWidth={1.75} />
                 <span>{error}</span>
@@ -314,7 +314,7 @@ export default function ReminderModal({
               </div>
               <label htmlFor="reminder-recipient" className={labelClass}>
                 ¿Para quién es el recordatorio?{' '}
-                <span className="text-[#8E3B33]">*</span>
+                <span aria-hidden="true" className="text-xs font-semibold leading-none text-danger-bright-text">*</span>
               </label>
               <div className="group relative">
                 <Users className={iconClass} strokeWidth={1.75} />
@@ -340,20 +340,20 @@ export default function ReminderModal({
                 </select>
                 <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-[#A39B91]"
+                  className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-ink-faint"
                 >
                   ▾
                 </span>
               </div>
               {isEditing ? (
-                <p className="mt-1.5 text-[11px] leading-relaxed text-[#A39B91]">
+                <p className="mt-1.5 text-[11px] leading-relaxed text-ink-faint">
                   El destinatario no puede modificarse una vez creado el recordatorio.
                 </p>
               ) : (
                 selectedRecipient &&
                 user &&
                 selectedRecipient.id === user.id && (
-                  <p className="mt-1.5 text-[11px] leading-relaxed text-[#A39B91]">
+                  <p className="mt-1.5 text-[11px] leading-relaxed text-ink-faint">
                     Es un recordatorio personal; aparecerá en tu bandeja de recibidos.
                   </p>
                 )
@@ -372,7 +372,7 @@ export default function ReminderModal({
               <div className="space-y-4">
                 <div>
                   <label htmlFor="reminder-title" className={labelClass}>
-                    Título <span className="text-[#8E3B33]">*</span>
+                    Título <span aria-hidden="true" className="text-xs font-semibold leading-none text-danger-bright-text">*</span>
                   </label>
                   <div className="group relative">
                     <UserRound className={iconClass} strokeWidth={1.75} />
@@ -391,10 +391,10 @@ export default function ReminderModal({
                 </div>
                 <div>
                   <label htmlFor="reminder-message" className={labelClass}>
-                    Mensaje <span className="normal-case text-[#A39B91]">(opcional)</span>
+                    Mensaje <span className="normal-case text-ink-faint">(opcional)</span>
                   </label>
                   <div className="group relative">
-                    <AlignLeft className="pointer-events-none absolute left-3.5 top-3.5 h-4 w-4 text-[#A39B91] transition-colors group-focus-within:text-[#3F5E4D]" strokeWidth={1.75} />
+                    <AlignLeft className="pointer-events-none absolute left-3.5 top-3.5 h-4 w-4 text-ink-faint transition-colors group-focus-within:text-brand-text" strokeWidth={1.75} />
                     <textarea
                       id="reminder-message"
                       name="message"
@@ -422,7 +422,7 @@ export default function ReminderModal({
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                   <label htmlFor="reminder-remind-at" className={labelClass}>
-                    Fecha y hora <span className="text-[#8E3B33]">*</span>
+                    Fecha y hora <span aria-hidden="true" className="text-xs font-semibold leading-none text-danger-bright-text">*</span>
                   </label>
                   <div className="group relative">
                     <CalendarClock className={iconClass} strokeWidth={1.75} />
@@ -460,14 +460,14 @@ export default function ReminderModal({
                     </select>
                     <span
                       aria-hidden="true"
-                      className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-[#A39B91]"
+                      className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-ink-faint"
                     >
                       ▾
                     </span>
                   </div>
                 </div>
               </div>
-              <p className="mt-2 text-[11px] leading-relaxed text-[#A39B91]">
+              <p className="mt-2 text-[11px] leading-relaxed text-ink-faint">
                 El recordatorio aparecerá en la campana de notificaciones dentro de la ventana de
                 antelación configurada.
               </p>
@@ -475,23 +475,23 @@ export default function ReminderModal({
           </div>
 
           {/* Footer */}
-          <div className="flex shrink-0 flex-col gap-3 border-t border-[#E6E1D8] bg-[#F7F4EE]/60 px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
-            <p className="order-2 text-[10px] uppercase tracking-[0.14em] text-[#A39B91] sm:order-1">
-              Los campos con <span className="text-[#8E3B33]">*</span> son obligatorios
+          <div className="flex shrink-0 flex-col gap-3 border-t border-line bg-surface-raised/60 px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
+            <p className="order-2 text-[10px] uppercase tracking-[0.14em] text-ink-faint sm:order-1">
+              Los campos con <span className="text-xs font-semibold leading-none text-danger-bright-text">*</span> son obligatorios
             </p>
             <div className="order-1 flex items-center justify-end gap-2.5 sm:order-2">
               <button
                 type="button"
                 onClick={onClose}
                 disabled={saving}
-                className="rounded-md border border-[#E6E1D8] bg-[#FDFCFA] px-4 py-2 text-sm font-medium text-[#5C554E] transition-colors hover:border-[#D5CEC2] hover:bg-[#F2EEE6] hover:text-[#2C2824] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3F5E4D]/40 active:bg-[#E9E4D9] disabled:cursor-not-allowed disabled:opacity-60"
+                className="rounded-md border border-line bg-surface px-4 py-2 text-sm font-medium text-ink-soft transition-colors hover:border-line-emphasis hover:bg-surface-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 active:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-60"
               >
                 Cancelar
               </button>
               <button
                 type="submit"
                 disabled={saving}
-                className="inline-flex items-center justify-center gap-2 rounded-md border border-[#35503F] bg-[#3F5E4D] px-5 py-2 text-sm font-medium text-[#FDFCFA] transition-colors hover:bg-[#35503F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3F5E4D]/40 focus-visible:ring-offset-2 focus-visible:ring-offset-[#FDFCFA] active:bg-[#2E4739] disabled:cursor-not-allowed disabled:border-[#E3DCD0] disabled:bg-[#EDE9E0] disabled:text-[#A39B91]"
+                className="inline-flex items-center justify-center gap-2 rounded-md border border-brand-border bg-[#3F5E4D] px-5 py-2 text-sm font-medium text-[#FDFCFA] transition-colors hover:bg-[#35503F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 focus-visible:ring-offset-2 focus-visible:ring-offset-surface active:bg-[#2E4739] disabled:cursor-not-allowed disabled:border-line-soft disabled:bg-surface-hover disabled:text-ink-faint"
               >
                 {saving && (
                   <div className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-[#FDFCFA]/70 border-t-transparent" />

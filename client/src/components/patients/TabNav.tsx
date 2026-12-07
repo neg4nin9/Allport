@@ -23,7 +23,7 @@ export function TabNav({ activeTab, onTabChange, counts }: TabNavProps) {
   ];
 
   return (
-    <div className="border-b border-[#E6E1D8]">
+    <div className="border-b border-line">
       <nav className="flex gap-1 overflow-x-auto whitespace-nowrap" aria-label="Pestañas del paciente">
         {tabs.map((tab) => {
           const isActive = activeTab === tab.id;
@@ -34,15 +34,15 @@ export function TabNav({ activeTab, onTabChange, counts }: TabNavProps) {
               type="button"
               onClick={() => onTabChange(tab.id)}
               aria-current={isActive ? 'page' : undefined}
-              className={`group -mb-px flex items-center gap-2 border-b-2 px-3 py-3.5 text-[13px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#3F5E4D]/30 ${
+              className={`group -mb-px flex items-center gap-2 border-b-2 px-3 py-3.5 text-[13px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-ring/30 ${
                 isActive
-                  ? 'border-[#3F5E4D] text-[#2E4739]'
-                  : 'border-transparent text-[#7A7269] hover:border-[#D5CEC2] hover:text-[#2C2824] active:bg-[#F2EEE6]'
+                  ? 'border-brand-border text-brand-deep-text'
+                  : 'border-transparent text-ink-muted hover:border-line-emphasis hover:text-ink active:bg-surface-muted'
               }`}
             >
               <span
                 className={`transition-colors ${
-                  isActive ? 'text-[#3F5E4D]' : 'text-[#A39B91] group-hover:text-[#7A7269]'
+                  isActive ? 'text-brand-text' : 'text-ink-faint group-hover:text-ink-muted'
                 }`}
               >
                 {tab.icon}
@@ -52,8 +52,8 @@ export function TabNav({ activeTab, onTabChange, counts }: TabNavProps) {
                 <span
                   className={`rounded border px-1.5 py-0.5 font-mono text-[10px] font-medium tabular-nums transition-colors ${
                     isActive
-                      ? 'border-[#3F5E4D]/30 bg-[#EFF4F0] text-[#2E4739]'
-                      : 'border-[#E6E1D8] bg-[#F2EEE6] text-[#8A8278] group-hover:text-[#5C554E]'
+                      ? 'border-brand-border/30 bg-success-tint text-brand-deep-text'
+                      : 'border-line bg-surface-muted text-ink-ghost group-hover:text-ink-soft'
                   }`}
                 >
                   {tab.count}

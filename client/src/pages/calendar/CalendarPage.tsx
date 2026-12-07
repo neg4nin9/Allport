@@ -51,8 +51,8 @@ export default function CalendarPage() {
       const el = document.getElementById(`appt-${apptId}`);
       if (el) {
         el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        el.classList.add('ring-2', 'ring-[#3F5E4D]', 'ring-offset-2');
-        setTimeout(() => el.classList.remove('ring-2', 'ring-[#3F5E4D]', 'ring-offset-2'), 2500);
+        el.classList.add('ring-2', 'ring-brand-ring', 'ring-offset-2');
+        setTimeout(() => el.classList.remove('ring-2', 'ring-brand-ring', 'ring-offset-2'), 2500);
       } else if (attempts < 10) {
         setTimeout(() => tryScroll(attempts + 1), 300);
       }
@@ -179,7 +179,7 @@ export default function CalendarPage() {
     <div className="space-y-6">
       {/* Toast Notification */}
       {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 flex items-center gap-2.5 rounded-lg bg-[#2C2824] text-[#FDFCFA] border border-[#3F5E4D]/40 px-4 py-3 text-sm animate-in fade-in slide-in-from-bottom-4 duration-200">
+        <div className="fixed bottom-6 right-6 z-50 flex items-center gap-2.5 rounded-lg bg-[#2C2824] text-[#FDFCFA] border border-brand-border/40 px-4 py-3 text-sm animate-in fade-in slide-in-from-bottom-4 duration-200">
           <CheckCircle2 className="h-4 w-4 text-[#C9D9CB] shrink-0" />
           <span>{toastMessage}</span>
         </div>
@@ -189,14 +189,14 @@ export default function CalendarPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2.5">
-            <h1 className="font-serif text-2xl font-semibold tracking-tight text-[#2C2824]">
+            <h1 className="font-serif text-2xl font-semibold tracking-tight text-ink">
               Calendario y Agenda
             </h1>
-            <span className="rounded border border-[#C9D9CB] bg-[#EFF4F0] px-2.5 py-0.5 text-[10px] uppercase tracking-[0.14em] font-semibold text-[#3F5E4D]">
+            <span className="rounded border border-success-border bg-success-tint px-2.5 py-0.5 text-[10px] uppercase tracking-[0.14em] font-semibold text-brand-text">
               En Vivo
             </span>
           </div>
-          <p className="mt-1 text-sm text-[#7A7269]">
+          <p className="mt-1 text-sm text-ink-muted">
             Organiza consultas, visualiza estados clínicos por colores y administra horarios de terapia.
           </p>
         </div>
@@ -207,7 +207,7 @@ export default function CalendarPage() {
             onClick={() => loadAppointments()}
             disabled={loading}
             title="Refrescar agenda"
-            className="flex items-center gap-1.5 rounded-lg border border-[#DDD5C7] bg-[#FDFCFA] px-3 py-2 text-sm font-medium text-[#2C2824] hover:bg-[#F7F4EE] hover:border-[#D5CEC2] active:bg-[#F2EEE6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3F5E4D]/30 transition-colors disabled:bg-[#EDE9E0] disabled:text-[#A39B91] disabled:cursor-not-allowed"
+            className="flex items-center gap-1.5 rounded-lg border border-line-strong bg-surface px-3 py-2 text-sm font-medium text-ink hover:bg-surface-raised hover:border-line-emphasis active:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30 transition-colors disabled:bg-surface-hover disabled:text-ink-faint disabled:cursor-not-allowed"
           >
             <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
             <span className="hidden sm:inline">Actualizar</span>
@@ -215,7 +215,7 @@ export default function CalendarPage() {
           <button
             type="button"
             onClick={() => handleOpenCreateModal()}
-            className="flex items-center gap-2 rounded-lg bg-[#3F5E4D] px-4 py-2 text-sm font-semibold text-white hover:bg-[#35503F] active:bg-[#2E4739] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3F5E4D]/30 transition-colors"
+            className="flex items-center gap-2 rounded-lg bg-[#3F5E4D] px-4 py-2 text-sm font-semibold text-white hover:bg-[#35503F] active:bg-[#2E4739] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30 transition-colors"
           >
             <Plus className="h-4 w-4" />
             <span>Nueva Cita</span>
@@ -225,49 +225,49 @@ export default function CalendarPage() {
 
       {/* Stats Summary Strip */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="rounded-lg border border-[#E6E1D8] bg-[#FDFCFA] p-4 flex items-center justify-between">
+        <div className="rounded-lg border border-line bg-surface p-4 flex items-center justify-between">
           <div>
-            <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#7A7269]">Citas para Hoy</p>
-            <p className="mt-1 text-2xl font-mono tabular-nums font-bold text-[#2C2824]">{todayCount}</p>
+            <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-ink-muted">Citas para Hoy</p>
+            <p className="mt-1 text-2xl font-mono tabular-nums font-bold text-ink">{todayCount}</p>
           </div>
-          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#F2EEE6] border border-[#E6E1D8] text-[#3F5E4D]">
+          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-surface-muted border border-line text-brand-text">
             <CalendarCheck className="h-5 w-5" />
           </div>
         </div>
 
-        <div className="rounded-lg border border-[#C9D9CB] bg-[#EFF4F0] p-4 flex items-center justify-between">
+        <div className="rounded-lg border border-success-border bg-success-tint p-4 flex items-center justify-between">
           <div>
-            <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#3F5E4D]">Confirmadas</p>
-            <p className="mt-1 text-2xl font-mono tabular-nums font-bold text-[#2E4739]">{confirmedCount}</p>
+            <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-brand-text">Confirmadas</p>
+            <p className="mt-1 text-2xl font-mono tabular-nums font-bold text-brand-deep-text">{confirmedCount}</p>
           </div>
-          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#FDFCFA] border border-[#C9D9CB] text-[#3F5E4D]">
+          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-surface border border-success-border text-brand-text">
             <CheckCircle2 className="h-5 w-5" />
           </div>
         </div>
 
-        <div className="rounded-lg border border-[#E8D9B4] bg-[#FBF7EE] p-4 flex items-center justify-between">
+        <div className="rounded-lg border border-warning-border bg-warning-tint p-4 flex items-center justify-between">
           <div>
-            <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#7A6035]">Pendientes</p>
-            <p className="mt-1 text-2xl font-mono tabular-nums font-bold text-[#7A6035]">{pendingCount}</p>
+            <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-warning-text">Pendientes</p>
+            <p className="mt-1 text-2xl font-mono tabular-nums font-bold text-warning-text">{pendingCount}</p>
           </div>
-          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#FDFCFA] border border-[#E8D9B4] text-[#7A6035]">
+          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-surface border border-warning-border text-warning-text">
             <Clock className="h-5 w-5" />
           </div>
         </div>
 
-        <div className="rounded-lg border border-[#D8D3CB] bg-[#F4F3F0] p-4 flex items-center justify-between">
+        <div className="rounded-lg border border-line-emphasis bg-surface-elevated p-4 flex items-center justify-between">
           <div>
-            <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#5C554E]">Completadas</p>
-            <p className="mt-1 text-2xl font-mono tabular-nums font-bold text-[#2C2824]">{completedCount}</p>
+            <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-ink-soft">Completadas</p>
+            <p className="mt-1 text-2xl font-mono tabular-nums font-bold text-ink">{completedCount}</p>
           </div>
-          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#FDFCFA] border border-[#D8D3CB] text-[#5C554E]">
+          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-surface border border-line-emphasis text-ink-soft">
             <Users className="h-5 w-5" />
           </div>
         </div>
       </div>
 
       {error && (
-        <div className="flex items-center gap-2.5 rounded-lg bg-[#F9ECEA] p-4 text-sm text-[#8E3B33] border border-[#E7C8C3]">
+        <div className="flex items-center gap-2.5 rounded-lg bg-danger-tint p-4 text-sm text-danger-text border border-danger-border">
           <AlertCircle className="h-5 w-5 shrink-0" />
           <span>{error}</span>
         </div>

@@ -183,15 +183,15 @@ export default function UserModal({
   };
 
   const labelClass =
-    'mb-1.5 block text-[10px] font-medium uppercase tracking-[0.14em] text-[#7A7269]';
+    'mb-1.5 block text-[10px] font-medium uppercase tracking-[0.14em] text-ink-muted';
   const fieldClass =
-    'w-full rounded-md border border-[#DDD5C7] bg-[#FDFCFA] py-2.5 text-sm text-[#2C2824] placeholder:text-[#A39B91] transition-colors hover:border-[#C9C0B1] focus:border-[#3F5E4D] focus:outline-none focus:ring-2 focus:ring-[#3F5E4D]/20';
+    'w-full rounded-md border border-line-strong bg-surface py-2.5 text-sm text-ink placeholder:text-ink-faint transition-colors hover:border-line-emphasis focus:border-brand-border focus:outline-none focus:ring-2 focus:ring-brand-ring/20';
   const iconClass =
-    'pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#A39B91] transition-colors group-focus-within:text-[#3F5E4D]';
+    'pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-faint transition-colors group-focus-within:text-brand-text';
   const sectionRule =
-    'mb-3 flex items-center gap-2 border-b border-[#EDE9E0] pb-2';
+    'mb-3 flex items-center gap-2 border-b border-line-soft pb-2';
   const sectionLabel =
-    'font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-[#7A7269]';
+    'font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-ink-muted';
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#2C2824]/40 p-4 backdrop-blur-[2px]">
@@ -199,29 +199,29 @@ export default function UserModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="user-modal-title"
-        className="relative flex max-h-[calc(100vh-2rem)] w-full max-w-2xl flex-col overflow-hidden rounded-lg border border-[#E6E1D8] bg-[#FDFCFA] shadow-[0_18px_44px_-28px_rgba(44,40,36,0.5)]"
+        className="relative flex max-h-[calc(100vh-2rem)] w-full max-w-2xl flex-col overflow-hidden rounded-lg border border-line bg-surface shadow-[0_18px_44px_-28px_rgba(44,40,36,0.5)]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Filete de margen superior */}
         <div aria-hidden="true" className="absolute inset-x-0 top-0 h-[2px] bg-[#3F5E4D]/70" />
 
         {/* Modal Header */}
-        <div className="flex shrink-0 items-start justify-between gap-4 border-b border-[#E6E1D8] px-6 pb-4 pt-5">
+        <div className="flex shrink-0 items-start justify-between gap-4 border-b border-line px-6 pb-4 pt-5">
           <div className="flex min-w-0 items-start gap-3">
-            <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-md border border-[#E6E1D8] bg-[#F2EEE6] text-[#3F5E4D]">
+            <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-md border border-line bg-surface-muted text-brand-text">
               <User className="h-4 w-4" strokeWidth={1.75} />
             </div>
             <div className="min-w-0">
-              <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#A39B91]">
+              <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-ink-faint">
                 Administración de cuentas
               </p>
               <h3
                 id="user-modal-title"
-                className="mt-1 font-serif text-xl leading-snug tracking-tight text-[#2C2824]"
+                className="mt-1 font-serif text-xl leading-snug tracking-tight text-ink"
               >
                 {isEditing ? 'Editar Usuario' : 'Nuevo Usuario'}
               </h3>
-              <p className="mt-1 text-[13px] leading-relaxed text-[#7A7269]">
+              <p className="mt-1 text-[13px] leading-relaxed text-ink-muted">
                 {isEditing
                   ? 'Modifica los datos de acceso del usuario'
                   : 'Ingresa los datos para registrar una nueva cuenta'}
@@ -232,7 +232,7 @@ export default function UserModal({
             type="button"
             onClick={onClose}
             aria-label="Cerrar modal"
-            className="rounded-md p-1.5 text-[#8A8278] transition-colors hover:bg-[#F2EEE6] hover:text-[#2C2824] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3F5E4D]/40 active:bg-[#E6E1D8]"
+            className="rounded-md p-1.5 text-ink-ghost transition-colors hover:bg-surface-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 active:bg-surface-chip"
           >
             <X className="h-4 w-4" strokeWidth={1.75} />
           </button>
@@ -244,7 +244,7 @@ export default function UserModal({
             {error && (
               <div
                 role="alert"
-                className="flex items-start gap-2.5 rounded-md border border-[#E7C8C3] bg-[#F9ECEA] px-3.5 py-3 text-[13px] leading-snug text-[#8E3B33]"
+                className="flex items-start gap-2.5 rounded-md border border-danger-border bg-danger-tint px-3.5 py-3 text-[13px] leading-snug text-danger-text"
               >
                 <AlertCircle className="mt-0.5 h-4 w-4 flex-shrink-0" strokeWidth={1.75} />
                 <span>{error}</span>
@@ -262,7 +262,7 @@ export default function UserModal({
               </div>
               <div>
                 <label htmlFor="user-full-name" className={labelClass}>
-                  Nombre Completo <span className="text-[#8E3B33]">*</span>
+                  Nombre Completo <span aria-hidden="true" className="text-xs font-semibold leading-none text-danger-bright-text">*</span>
                 </label>
                 <div className="group relative">
                   <User className={iconClass} strokeWidth={1.75} />
@@ -292,7 +292,7 @@ export default function UserModal({
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                   <label htmlFor="user-email" className={labelClass}>
-                    Correo Electrónico <span className="text-[#8E3B33]">*</span>
+                    Correo Electrónico <span aria-hidden="true" className="text-xs font-semibold leading-none text-danger-bright-text">*</span>
                   </label>
                   <div className="group relative">
                     <Mail className={iconClass} strokeWidth={1.75} />
@@ -313,7 +313,7 @@ export default function UserModal({
                 {!isEditing && (
                   <div>
                     <label htmlFor="user-password" className={labelClass}>
-                      Contraseña <span className="text-[#8E3B33]">*</span>
+                      Contraseña <span aria-hidden="true" className="text-xs font-semibold leading-none text-danger-bright-text">*</span>
                     </label>
                     <div className="group relative">
                       <Lock className={iconClass} strokeWidth={1.75} />
@@ -329,7 +329,7 @@ export default function UserModal({
                         className={`${fieldClass} pl-10 pr-3.5`}
                       />
                     </div>
-                    <p className="mt-1.5 text-[11px] leading-relaxed text-[#A39B91]">
+                    <p className="mt-1.5 text-[11px] leading-relaxed text-ink-faint">
                       Mínimo 8 caracteres, al menos 1 mayúscula y 1 número.
                     </p>
                   </div>
@@ -345,13 +345,13 @@ export default function UserModal({
                 </span>
                 <span aria-hidden="true" className="h-1 w-1 rounded-full bg-[#3F5E4D]/60" />
                 <h4 className={`${sectionLabel} flex items-center gap-1.5`}>
-                  <ShieldCheck className="h-3.5 w-3.5 text-[#3F5E4D]" strokeWidth={1.75} />
+                  <ShieldCheck className="h-3.5 w-3.5 text-brand-text" strokeWidth={1.75} />
                   Rol y Permisos
                 </h4>
               </div>
               <div>
                 <label htmlFor="user-role" className={labelClass}>
-                  Rol <span className="text-[#8E3B33]">*</span>
+                  Rol <span aria-hidden="true" className="text-xs font-semibold leading-none text-danger-bright-text">*</span>
                 </label>
                 <div className="group relative">
                   <ShieldCheck className={iconClass} strokeWidth={1.75} />
@@ -371,7 +371,7 @@ export default function UserModal({
                   </select>
                   <span
                     aria-hidden="true"
-                    className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-[#A39B91]"
+                    className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-ink-faint"
                   >
                     ▾
                   </span>
@@ -404,12 +404,12 @@ export default function UserModal({
                     </select>
                     <span
                       aria-hidden="true"
-                      className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-[#A39B91]"
+                      className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-ink-faint"
                     >
                       ▾
                     </span>
                   </div>
-                  <p className="mt-1.5 text-[11px] leading-relaxed text-[#A39B91]">
+                  <p className="mt-1.5 text-[11px] leading-relaxed text-ink-faint">
                     El asistente solo podrá acceder a los pacientes de su terapeuta tutor.
                   </p>
                 </div>
@@ -418,23 +418,23 @@ export default function UserModal({
           </div>
 
           {/* Modal Footer */}
-          <div className="flex shrink-0 flex-col gap-3 border-t border-[#E6E1D8] bg-[#F7F4EE]/60 px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
-            <p className="order-2 text-[10px] uppercase tracking-[0.14em] text-[#A39B91] sm:order-1">
-              Los campos con <span className="text-[#8E3B33]">*</span> son obligatorios
+          <div className="flex shrink-0 flex-col gap-3 border-t border-line bg-surface-raised/60 px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
+            <p className="order-2 text-[10px] uppercase tracking-[0.14em] text-ink-faint sm:order-1">
+              Los campos con <span className="text-xs font-semibold leading-none text-danger-bright-text">*</span> son obligatorios
             </p>
             <div className="order-1 flex items-center justify-end gap-2.5 sm:order-2">
               <button
                 type="button"
                 onClick={onClose}
                 disabled={loading}
-                className="rounded-md border border-[#E6E1D8] bg-[#FDFCFA] px-4 py-2 text-sm font-medium text-[#5C554E] transition-colors hover:border-[#D5CEC2] hover:bg-[#F2EEE6] hover:text-[#2C2824] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3F5E4D]/40 active:bg-[#E9E4D9] disabled:cursor-not-allowed disabled:opacity-60"
+                className="rounded-md border border-line bg-surface px-4 py-2 text-sm font-medium text-ink-soft transition-colors hover:border-line-emphasis hover:bg-surface-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 active:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-60"
               >
                 Cancelar
               </button>
               <button
                 type="submit"
                 disabled={loading}
-                className="inline-flex items-center justify-center gap-2 rounded-md border border-[#35503F] bg-[#3F5E4D] px-5 py-2 text-sm font-medium text-[#FDFCFA] transition-colors hover:bg-[#35503F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3F5E4D]/40 focus-visible:ring-offset-2 focus-visible:ring-offset-[#FDFCFA] active:bg-[#2E4739] disabled:cursor-not-allowed disabled:border-[#E3DCD0] disabled:bg-[#EDE9E0] disabled:text-[#A39B91]"
+                className="inline-flex items-center justify-center gap-2 rounded-md border border-brand-border bg-[#3F5E4D] px-5 py-2 text-sm font-medium text-[#FDFCFA] transition-colors hover:bg-[#35503F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 focus-visible:ring-offset-2 focus-visible:ring-offset-surface active:bg-[#2E4739] disabled:cursor-not-allowed disabled:border-line-soft disabled:bg-surface-hover disabled:text-ink-faint"
               >
                 {loading && (
                   <div className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-[#FDFCFA]/70 border-t-transparent" />

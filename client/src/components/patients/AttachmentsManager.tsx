@@ -160,22 +160,22 @@ export default function AttachmentsManager({
       file.mime_type.includes('pdf') ||
       /\.pdf$/i.test(file.original_name)
     ) {
-      return <FileType className="h-6 w-6 text-[#8E3B33]" />;
+      return <FileType className="h-6 w-6 text-danger-text" />;
     }
     if (
       file.mime_type.startsWith('image/') ||
       /\.(jpg|jpeg|png|gif|webp)$/i.test(file.original_name)
     ) {
-      return <FileText className="h-6 w-6 text-[#3F5E4D]" />;
+      return <FileText className="h-6 w-6 text-brand-text" />;
     }
     if (
       file.mime_type.includes('sheet') ||
       file.mime_type.includes('excel') ||
       file.mime_type.includes('csv')
     ) {
-      return <FileSpreadsheet className="h-6 w-6 text-[#4A7260]" />;
+      return <FileSpreadsheet className="h-6 w-6 text-brand-mid-text" />;
     }
-    return <File className="h-6 w-6 text-[#7A7269]" />;
+    return <File className="h-6 w-6 text-ink-muted" />;
   };
 
   return (
@@ -200,8 +200,8 @@ export default function AttachmentsManager({
           compact ? 'p-4' : 'p-6 sm:p-8'
         } ${
           isDragging
-            ? 'border-[#3F5E4D] bg-[#EFF4F0] ring-2 ring-[#3F5E4D]/20'
-            : 'border-[#D5CEC2] bg-[#F7F4EE] hover:border-[#3F5E4D]/50 hover:bg-[#EFF4F0]/60'
+            ? 'border-brand-border bg-success-tint ring-2 ring-brand-ring/20'
+            : 'border-line-emphasis bg-surface-raised hover:border-brand-border/50 hover:bg-success-tint/60'
         } ${isUploading ? 'pointer-events-none opacity-80' : ''}`}
       >
         <div className="flex flex-col items-center text-center">
@@ -211,18 +211,18 @@ export default function AttachmentsManager({
             } ${
               isDragging
                 ? 'bg-[#3F5E4D] text-white'
-                : 'bg-[#FDFCFA] text-[#3F5E4D] border border-[#E6E1D8]'
+                : 'bg-surface text-brand-text border border-line'
             }`}
           >
             {isUploading ? (
-              <Loader2 className="h-6 w-6 animate-spin text-[#3F5E4D]" />
+              <Loader2 className="h-6 w-6 animate-spin text-brand-text" />
             ) : (
               <Upload className={`${compact ? 'h-5 w-5' : 'h-6 w-6'}`} />
             )}
           </div>
 
           <h4
-            className={`font-serif font-semibold text-[#2C2824] ${
+            className={`font-serif font-semibold text-ink ${
               compact ? 'text-xs' : 'text-sm'
             }`}
           >
@@ -234,7 +234,7 @@ export default function AttachmentsManager({
           </h4>
 
           <p
-            className={`text-[#7A7269] mt-0.5 ${
+            className={`text-ink-muted mt-0.5 ${
               compact ? 'text-[11px]' : 'text-xs'
             }`}
           >
@@ -243,7 +243,7 @@ export default function AttachmentsManager({
             ) : (
               <>
                 o{' '}
-                <span className="font-semibold text-[#3F5E4D] underline decoration-[#C9D9CB] underline-offset-2">
+                <span className="font-semibold text-brand-text underline decoration-[#C9D9CB] underline-offset-2">
                   explora en tu equipo
                 </span>{' '}
                 (PDF, imágenes, Word, Excel, hasta 25 MB)
@@ -254,13 +254,13 @@ export default function AttachmentsManager({
       </div>
 
       {uploadError && (
-        <div className="flex items-center gap-2 p-3 rounded-lg bg-[#F9ECEA] border border-[#E7C8C3] text-[#8E3B33] text-xs">
-          <AlertTriangle className="h-4 w-4 shrink-0 text-[#8E3B33]" />
+        <div className="flex items-center gap-2 p-3 rounded-lg bg-danger-tint border border-danger-border text-danger-text text-xs">
+          <AlertTriangle className="h-4 w-4 shrink-0 text-danger-text" />
           <span className="flex-1">{uploadError}</span>
           <button
             type="button"
             onClick={() => setUploadError(null)}
-            className="text-[#8E3B33] hover:text-[#2C2824] font-bold px-1 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8E3B33]/30"
+            className="text-danger-text hover:text-ink font-bold px-1 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger-text/30"
           >
             ×
           </button>
@@ -271,18 +271,18 @@ export default function AttachmentsManager({
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-1">
         {/* Search */}
         <div className="relative flex-1 max-w-sm">
-          <Search className="absolute left-3 top-2.5 h-4 w-4 text-[#A39B91]" />
+          <Search className="absolute left-3 top-2.5 h-4 w-4 text-ink-faint" />
           <input
             type="text"
             placeholder="Buscar por nombre o tipo..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-9 pr-7 py-1.5 rounded-lg border border-[#DDD5C7] bg-[#FDFCFA] text-xs text-[#2C2824] placeholder-[#A39B91] hover:border-[#C9C0B1] focus:border-[#3F5E4D] focus:outline-none focus:ring-2 focus:ring-[#3F5E4D]/20 transition-colors"
+            className="w-full pl-9 pr-7 py-1.5 rounded-lg border border-line-strong bg-surface text-xs text-ink placeholder-ink-faint hover:border-line-emphasis focus:border-brand-border focus:outline-none focus:ring-2 focus:ring-brand-ring/20 transition-colors"
           />
           {searchTerm && (
             <button
               onClick={() => setSearchTerm('')}
-              className="absolute right-2.5 top-2 text-[#A39B91] hover:text-[#2C2824] text-xs rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3F5E4D]/30"
+              className="absolute right-2.5 top-2 text-ink-faint hover:text-ink text-xs rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30"
             >
               ×
             </button>
@@ -294,10 +294,10 @@ export default function AttachmentsManager({
           <button
             type="button"
             onClick={() => setCategoryFilter('all')}
-            className={`px-2.5 py-1 rounded text-xs tabular-nums transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3F5E4D]/30 ${
+            className={`px-2.5 py-1 rounded text-xs tabular-nums transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30 ${
               categoryFilter === 'all'
                 ? 'bg-[#3F5E4D] text-white font-semibold'
-                : 'bg-[#FDFCFA] border border-[#E6E1D8] text-[#7A7269] font-medium hover:bg-[#F7F4EE] hover:border-[#D5CEC2] hover:text-[#2C2824]'
+                : 'bg-surface border border-line text-ink-muted font-medium hover:bg-surface-raised hover:border-line-emphasis hover:text-ink'
             }`}
           >
             Todos ({files.length})
@@ -305,10 +305,10 @@ export default function AttachmentsManager({
           <button
             type="button"
             onClick={() => setCategoryFilter('images')}
-            className={`px-2.5 py-1 rounded text-xs tabular-nums transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3F5E4D]/30 ${
+            className={`px-2.5 py-1 rounded text-xs tabular-nums transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30 ${
               categoryFilter === 'images'
                 ? 'bg-[#3F5E4D] text-white font-semibold'
-                : 'bg-[#FDFCFA] border border-[#E6E1D8] text-[#7A7269] font-medium hover:bg-[#F7F4EE] hover:border-[#D5CEC2] hover:text-[#2C2824]'
+                : 'bg-surface border border-line text-ink-muted font-medium hover:bg-surface-raised hover:border-line-emphasis hover:text-ink'
             }`}
           >
             Imágenes ({imageCount})
@@ -316,10 +316,10 @@ export default function AttachmentsManager({
           <button
             type="button"
             onClick={() => setCategoryFilter('pdfs')}
-            className={`px-2.5 py-1 rounded text-xs tabular-nums transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3F5E4D]/30 ${
+            className={`px-2.5 py-1 rounded text-xs tabular-nums transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30 ${
               categoryFilter === 'pdfs'
                 ? 'bg-[#3F5E4D] text-white font-semibold'
-                : 'bg-[#FDFCFA] border border-[#E6E1D8] text-[#7A7269] font-medium hover:bg-[#F7F4EE] hover:border-[#D5CEC2] hover:text-[#2C2824]'
+                : 'bg-surface border border-line text-ink-muted font-medium hover:bg-surface-raised hover:border-line-emphasis hover:text-ink'
             }`}
           >
             PDFs ({pdfCount})
@@ -328,10 +328,10 @@ export default function AttachmentsManager({
             <button
               type="button"
               onClick={() => setCategoryFilter('docs')}
-              className={`px-2.5 py-1 rounded text-xs tabular-nums transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3F5E4D]/30 ${
+              className={`px-2.5 py-1 rounded text-xs tabular-nums transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30 ${
                 categoryFilter === 'docs'
                   ? 'bg-[#3F5E4D] text-white font-semibold'
-                  : 'bg-[#FDFCFA] border border-[#E6E1D8] text-[#7A7269] font-medium hover:bg-[#F7F4EE] hover:border-[#D5CEC2] hover:text-[#2C2824]'
+                  : 'bg-surface border border-line text-ink-muted font-medium hover:bg-surface-raised hover:border-line-emphasis hover:text-ink'
               }`}
             >
               Otros ({docCount})
@@ -343,13 +343,13 @@ export default function AttachmentsManager({
         {!compact && (
           <div className="flex items-center gap-2 self-end sm:self-auto shrink-0">
             {/* Sort Dropdown */}
-            <div className="flex items-center gap-1.5 bg-[#FDFCFA] border border-[#DDD5C7] hover:border-[#C9C0B1] rounded-lg px-2.5 py-1 text-xs text-[#5C554E] transition-colors">
-              <ArrowUpDown className="h-3.5 w-3.5 text-[#A39B91]" />
+            <div className="flex items-center gap-1.5 bg-surface border border-line-strong hover:border-line-emphasis rounded-lg px-2.5 py-1 text-xs text-ink-soft transition-colors">
+              <ArrowUpDown className="h-3.5 w-3.5 text-ink-faint" />
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value as SortOption)}
                 aria-label="Ordenar archivos por"
-                className="bg-transparent text-xs font-medium text-[#2C2824] focus:outline-none cursor-pointer"
+                className="bg-transparent text-xs font-medium text-ink focus:outline-none cursor-pointer"
               >
                 <option value="newest">Más recientes</option>
                 <option value="oldest">Más antiguos</option>
@@ -359,14 +359,14 @@ export default function AttachmentsManager({
             </div>
 
             {/* Grid / List Mode */}
-            <div className="flex items-center bg-[#F2EEE6] p-0.5 rounded-lg border border-[#E6E1D8]">
+            <div className="flex items-center bg-surface-muted p-0.5 rounded-lg border border-line">
               <button
                 type="button"
                 onClick={() => setViewMode('grid')}
-                className={`p-1.5 rounded transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3F5E4D]/30 ${
+                className={`p-1.5 rounded transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30 ${
                   viewMode === 'grid'
-                    ? 'bg-[#FDFCFA] text-[#3F5E4D]'
-                    : 'text-[#7A7269] hover:text-[#2C2824]'
+                    ? 'bg-surface text-brand-text'
+                    : 'text-ink-muted hover:text-ink'
                 }`}
                 title="Vista en cuadrícula"
               >
@@ -375,10 +375,10 @@ export default function AttachmentsManager({
               <button
                 type="button"
                 onClick={() => setViewMode('list')}
-                className={`p-1.5 rounded transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3F5E4D]/30 ${
+                className={`p-1.5 rounded transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30 ${
                   viewMode === 'list'
-                    ? 'bg-[#FDFCFA] text-[#3F5E4D]'
-                    : 'text-[#7A7269] hover:text-[#2C2824]'
+                    ? 'bg-surface text-brand-text'
+                    : 'text-ink-muted hover:text-ink'
                 }`}
                 title="Vista en lista"
               >
@@ -403,29 +403,29 @@ export default function AttachmentsManager({
           {[1, 2, 3].map((i) => (
             <div
               key={i}
-              className="rounded-lg border border-[#E6E1D8] bg-[#FDFCFA] p-4 animate-pulse space-y-2"
+              className="rounded-lg border border-line bg-surface p-4 animate-pulse space-y-2"
             >
               <div className="flex items-center gap-3">
-                <div className="h-10 w-10 rounded-lg bg-[#EDE9E0]" />
+                <div className="h-10 w-10 rounded-lg bg-surface-hover" />
                 <div className="space-y-1.5 flex-1">
-                  <div className="h-4 w-3/4 rounded bg-[#EDE9E0]" />
-                  <div className="h-3 w-1/2 rounded bg-[#F2EEE6]" />
+                  <div className="h-4 w-3/4 rounded bg-surface-hover" />
+                  <div className="h-3 w-1/2 rounded bg-surface-muted" />
                 </div>
               </div>
             </div>
           ))}
         </div>
       ) : filteredFiles.length === 0 ? (
-        <div className="rounded-lg border border-dashed border-[#D5CEC2] bg-[#FDFCFA] p-8 sm:p-12 text-center">
-          <div className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-lg bg-[#F2EEE6] border border-[#E6E1D8]">
-            <Paperclip className="h-5 w-5 text-[#A39B91]" />
+        <div className="rounded-lg border border-dashed border-line-emphasis bg-surface p-8 sm:p-12 text-center">
+          <div className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-lg bg-surface-muted border border-line">
+            <Paperclip className="h-5 w-5 text-ink-faint" />
           </div>
-          <h4 className="text-sm font-serif font-semibold text-[#2C2824]">
+          <h4 className="text-sm font-serif font-semibold text-ink">
             {searchTerm || categoryFilter !== 'all'
               ? 'No se encontraron archivos con esos filtros'
               : 'Sin documentos adjuntos'}
           </h4>
-          <p className="mt-1 text-xs text-[#7A7269] max-w-sm mx-auto leading-relaxed">
+          <p className="mt-1 text-xs text-ink-muted max-w-sm mx-auto leading-relaxed">
             {searchTerm || categoryFilter !== 'all'
               ? 'Prueba modificando la búsqueda o seleccionando otra categoría.'
               : 'Arrastra archivos o haz clic arriba para archivar análisis, radiografías o consentimientos.'}
@@ -433,27 +433,27 @@ export default function AttachmentsManager({
         </div>
       ) : compact || viewMode === 'list' ? (
         /* List Mode / Compact Table */
-        <div className="bg-[#FDFCFA] rounded-lg border border-[#E6E1D8] divide-y divide-[#EDE9E0] overflow-hidden">
+        <div className="bg-surface rounded-lg border border-line divide-y divide-line-soft overflow-hidden">
           {filteredFiles.map((file) => (
             <div
               key={file.id}
-              className="flex items-center justify-between p-3 hover:bg-[#F7F4EE] transition-colors gap-3"
+              className="flex items-center justify-between p-3 hover:bg-surface-raised transition-colors gap-3"
             >
               <div
                 onClick={() => setPreviewFile(file)}
                 className="flex items-center gap-3 min-w-0 flex-1 cursor-pointer group"
               >
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#F2EEE6] border border-[#E6E1D8] group-hover:border-[#C9D9CB] group-hover:bg-[#EFF4F0] transition-colors">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-surface-muted border border-line group-hover:border-success-border group-hover:bg-success-tint transition-colors">
                   {renderFileIcon(file)}
                 </div>
                 <div className="min-w-0 flex-1">
                   <p
-                    className="text-xs font-semibold text-[#2C2824] truncate group-hover:text-[#3F5E4D] transition-colors"
+                    className="text-xs font-semibold text-ink truncate group-hover:text-brand-text transition-colors"
                     title={file.original_name}
                   >
                     {file.original_name}
                   </p>
-                  <p className="text-[11px] font-mono tabular-nums text-[#A39B91] flex items-center gap-2 mt-0.5">
+                  <p className="text-[11px] font-mono tabular-nums text-ink-faint flex items-center gap-2 mt-0.5">
                     <span>{formatFileSize(file.size)}</span>
                     <span>•</span>
                     <span>{new Date(file.created_at).toLocaleDateString()}</span>
@@ -466,7 +466,7 @@ export default function AttachmentsManager({
                 <button
                   type="button"
                   onClick={() => setPreviewFile(file)}
-                  className="p-1.5 rounded text-[#7A7269] hover:text-[#3F5E4D] hover:bg-[#EFF4F0] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3F5E4D]/30"
+                  className="p-1.5 rounded text-ink-muted hover:text-brand-text hover:bg-success-tint transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30"
                   title="Vista previa"
                 >
                   <Eye className="h-4 w-4" />
@@ -474,7 +474,7 @@ export default function AttachmentsManager({
                 <button
                   type="button"
                   onClick={() => handleDownloadFile(file)}
-                  className="p-1.5 rounded text-[#7A7269] hover:text-[#3F5E4D] hover:bg-[#EFF4F0] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3F5E4D]/30"
+                  className="p-1.5 rounded text-ink-muted hover:text-brand-text hover:bg-success-tint transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30"
                   title="Descargar archivo"
                 >
                   <Download className="h-4 w-4" />
@@ -482,7 +482,7 @@ export default function AttachmentsManager({
                 <button
                   type="button"
                   onClick={() => setFileToDelete(file)}
-                  className="p-1.5 rounded text-[#A39B91] hover:text-[#8E3B33] hover:bg-[#F9ECEA] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8E3B33]/30"
+                  className="p-1.5 rounded text-ink-faint hover:text-danger-text hover:bg-danger-tint transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger-text/30"
                   title="Eliminar archivo"
                 >
                   <Trash2 className="h-4 w-4" />
@@ -497,23 +497,23 @@ export default function AttachmentsManager({
           {filteredFiles.map((file) => (
             <div
               key={file.id}
-              className="flex flex-col justify-between rounded-lg border border-[#E6E1D8] bg-[#FDFCFA] p-4 hover:border-[#D5CEC2] transition-colors"
+              className="flex flex-col justify-between rounded-lg border border-line bg-surface p-4 hover:border-line-emphasis transition-colors"
             >
               <div
                 onClick={() => setPreviewFile(file)}
                 className="flex items-start gap-3 cursor-pointer group"
               >
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-[#F2EEE6] border border-[#E6E1D8] group-hover:bg-[#EFF4F0] group-hover:border-[#C9D9CB] transition-colors">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-surface-muted border border-line group-hover:bg-success-tint group-hover:border-success-border transition-colors">
                   {renderFileIcon(file)}
                 </div>
                 <div className="flex-1 min-w-0">
                   <p
-                    className="text-xs font-semibold text-[#2C2824] truncate group-hover:text-[#3F5E4D] transition-colors"
+                    className="text-xs font-semibold text-ink truncate group-hover:text-brand-text transition-colors"
                     title={file.original_name}
                   >
                     {file.original_name}
                   </p>
-                  <div className="flex items-center gap-2 text-[11px] font-mono tabular-nums text-[#A39B91] mt-1">
+                  <div className="flex items-center gap-2 text-[11px] font-mono tabular-nums text-ink-faint mt-1">
                     <span>{formatFileSize(file.size)}</span>
                     <span>•</span>
                     <span>{new Date(file.created_at).toLocaleDateString()}</span>
@@ -522,11 +522,11 @@ export default function AttachmentsManager({
               </div>
 
               {/* Action buttons footer */}
-              <div className="mt-3.5 pt-2.5 border-t border-[#EDE9E0] flex items-center justify-between">
+              <div className="mt-3.5 pt-2.5 border-t border-line-soft flex items-center justify-between">
                 <button
                   type="button"
                   onClick={() => setPreviewFile(file)}
-                  className="inline-flex items-center gap-1.5 text-xs font-medium text-[#5C554E] hover:text-[#3F5E4D] hover:bg-[#EFF4F0] rounded px-1.5 py-0.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3F5E4D]/30"
+                  className="inline-flex items-center gap-1.5 text-xs font-medium text-ink-soft hover:text-brand-text hover:bg-success-tint rounded px-1.5 py-0.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30"
                 >
                   <Eye className="h-3.5 w-3.5" />
                   Vista previa
@@ -536,7 +536,7 @@ export default function AttachmentsManager({
                   <button
                     type="button"
                     onClick={() => handleDownloadFile(file)}
-                    className="p-1.5 rounded text-[#7A7269] hover:text-[#3F5E4D] hover:bg-[#EFF4F0] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3F5E4D]/30"
+                    className="p-1.5 rounded text-ink-muted hover:text-brand-text hover:bg-success-tint transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30"
                     title="Descargar archivo"
                   >
                     <Download className="h-3.5 w-3.5" />
@@ -544,7 +544,7 @@ export default function AttachmentsManager({
                   <button
                     type="button"
                     onClick={() => setFileToDelete(file)}
-                    className="p-1.5 rounded text-[#A39B91] hover:text-[#8E3B33] hover:bg-[#F9ECEA] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8E3B33]/30"
+                    className="p-1.5 rounded text-ink-faint hover:text-danger-text hover:bg-danger-tint transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger-text/30"
                     title="Eliminar archivo"
                   >
                     <Trash2 className="h-3.5 w-3.5" />

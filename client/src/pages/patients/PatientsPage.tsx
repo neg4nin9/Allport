@@ -22,7 +22,7 @@ export default function PatientsPage() {
       {toastMessage && (
         <div
           role="status"
-          className="fixed bottom-6 right-6 z-50 flex items-center gap-3 rounded-lg border border-[#3F5E4D]/30 bg-[#2C2824] px-4 py-3 text-[#F7F4EE] shadow-lg"
+          className="fixed bottom-6 right-6 z-50 flex items-center gap-3 rounded-lg border border-brand-border/30 bg-[#2C2824] px-4 py-3 text-[#F7F4EE] shadow-lg"
         >
           <div className="h-1.5 w-1.5 rounded-full bg-[#8FB59C]" />
           <span className="text-sm">{toastMessage}</span>
@@ -38,20 +38,20 @@ export default function PatientsPage() {
       )}
 
       {/* Header */}
-      <div className="flex flex-col gap-4 border-b border-[#E6E1D8] pb-5 sm:flex-row sm:items-end sm:justify-between">
+      <div className="flex flex-col gap-4 border-b border-line pb-5 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="flex items-center gap-2.5 text-2xl font-semibold tracking-tight text-[#2C2824]">
-            <Users className="h-6 w-6 text-[#3F5E4D]" strokeWidth={1.75} />
+          <h1 className="flex items-center gap-2.5 text-2xl font-semibold tracking-tight text-ink">
+            <Users className="h-6 w-6 text-brand-text" strokeWidth={1.75} />
             Directorio de Pacientes
           </h1>
-          <p className="mt-1 text-sm text-[#7A7269]">
+          <p className="mt-1 text-sm text-ink-muted">
             Administra expedientes clínicos, datos de contacto y evolución de tus pacientes.
           </p>
         </div>
         <button
           type="button"
           onClick={handleOpenCreateModal}
-          className="inline-flex items-center justify-center gap-2 rounded-md border border-[#35503F] bg-[#3F5E4D] px-4 py-2.5 text-sm font-medium text-[#FDFCFA] transition-colors hover:bg-[#35503F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3F5E4D]/40 focus-visible:ring-offset-2 focus-visible:ring-offset-[#FDFCFA] active:bg-[#2E4739]"
+          className="inline-flex items-center justify-center gap-2 rounded-md border border-brand-border bg-[#3F5E4D] px-4 py-2.5 text-sm font-medium text-[#FDFCFA] transition-colors hover:bg-[#35503F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 focus-visible:ring-offset-2 focus-visible:ring-offset-surface active:bg-[#2E4739]"
         >
           <UserPlus className="h-4 w-4" strokeWidth={1.75} />
           Nuevo Paciente
@@ -70,27 +70,27 @@ export default function PatientsPage() {
       {loading ? (
         <PatientsSkeleton />
       ) : error ? (
-        <div className="rounded-lg border border-[#E7C8C3] bg-[#FDFCFA] p-8 text-center">
-          <AlertCircle className="mx-auto mb-2 h-8 w-8 text-[#8E3B33]" strokeWidth={1.75} />
-          <h3 className="text-base font-semibold text-[#2C2824]">Error al cargar pacientes</h3>
-          <p className="mt-1 text-sm text-[#8E3B33]">{error}</p>
+        <div className="rounded-lg border border-danger-border bg-surface p-8 text-center">
+          <AlertCircle className="mx-auto mb-2 h-8 w-8 text-danger-text" strokeWidth={1.75} />
+          <h3 className="text-base font-semibold text-ink">Error al cargar pacientes</h3>
+          <p className="mt-1 text-sm text-danger-text">{error}</p>
           <button
             type="button"
             onClick={fetchPatients}
-            className="mt-4 inline-flex items-center gap-2 rounded-md border border-[#E7C8C3] bg-[#F9ECEA] px-4 py-2 text-xs font-medium text-[#8E3B33] transition-colors hover:border-[#8E3B33]/40 hover:bg-[#F4E1DE] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8E3B33]/40 active:bg-[#EFD6D2]"
+            className="mt-4 inline-flex items-center gap-2 rounded-md border border-danger-border bg-danger-tint px-4 py-2 text-xs font-medium text-danger-text transition-colors hover:border-danger-solid-border/40 hover:bg-danger-tint-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger-text/40 active:bg-danger-tint-strong"
           >
             Reintentar
           </button>
         </div>
       ) : filteredPatients.length === 0 ? (
-        <div className="rounded-lg border border-dashed border-[#D5CEC2] bg-[#FDFCFA] p-12 text-center">
-          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-md border border-[#E6E1D8] bg-[#F2EEE6] text-[#3F5E4D]">
+        <div className="rounded-lg border border-dashed border-line-emphasis bg-surface p-12 text-center">
+          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-md border border-line bg-surface-muted text-brand-text">
             <Users className="h-6 w-6" strokeWidth={1.75} />
           </div>
-          <h3 className="text-base font-semibold text-[#2C2824]">
+          <h3 className="text-base font-semibold text-ink">
             {searchQuery ? 'No se encontraron coincidencias' : 'Aún no hay pacientes registrados'}
           </h3>
-          <p className="mx-auto mt-1 max-w-sm text-sm text-[#7A7269]">
+          <p className="mx-auto mt-1 max-w-sm text-sm text-ink-muted">
             {searchQuery
               ? `No se encontró ningún expediente con el término "${searchQuery}". Revisa la ortografía o limpia el filtro.`
               : 'Empieza agregando tu primer paciente para llevar registro de sesiones, notas y citas.'}
@@ -99,7 +99,7 @@ export default function PatientsPage() {
             <button
               type="button"
               onClick={() => setSearchQuery('')}
-              className="mt-4 inline-flex items-center gap-2 rounded-md border border-[#E6E1D8] bg-[#FDFCFA] px-4 py-2 text-sm font-medium text-[#5C554E] transition-colors hover:border-[#3F5E4D]/40 hover:bg-[#F7F4EE] hover:text-[#2C2824] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3F5E4D]/40 active:bg-[#F2EEE6]"
+              className="mt-4 inline-flex items-center gap-2 rounded-md border border-line bg-surface px-4 py-2 text-sm font-medium text-ink-soft transition-colors hover:border-brand-border/40 hover:bg-surface-raised hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 active:bg-surface-muted"
             >
               Limpiar búsqueda
             </button>
@@ -107,7 +107,7 @@ export default function PatientsPage() {
             <button
               type="button"
               onClick={handleOpenCreateModal}
-              className="mt-4 inline-flex items-center gap-2 rounded-md border border-[#35503F] bg-[#3F5E4D] px-4 py-2 text-sm font-medium text-[#FDFCFA] transition-colors hover:bg-[#35503F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3F5E4D]/40 focus-visible:ring-offset-2 focus-visible:ring-offset-[#FDFCFA] active:bg-[#2E4739]"
+              className="mt-4 inline-flex items-center gap-2 rounded-md border border-brand-border bg-[#3F5E4D] px-4 py-2 text-sm font-medium text-[#FDFCFA] transition-colors hover:bg-[#35503F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 focus-visible:ring-offset-2 focus-visible:ring-offset-surface active:bg-[#2E4739]"
             >
               <UserPlus className="h-4 w-4" strokeWidth={1.75} />
               Registrar Paciente

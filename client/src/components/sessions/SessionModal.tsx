@@ -145,13 +145,13 @@ export default function SessionModal({
       hint: 'Motivo de consulta, síntomas expresados, evolución referida y estado emocional.',
       placeholder: 'El paciente refiere mejoría en el estado de ánimo, refiere dificultades para conciliar el sueño...',
       letterBg: 'bg-[#3F5E4D]',
-      sectionBg: 'bg-[#F2EEE6]',
-      sectionBorder: 'border-[#DED7C9]',
-      titleColor: 'text-[#2C2824]',
-      hintColor: 'text-[#8A8278]',
-      fieldBorder: 'border-[#DDD5C7]',
-      fieldFocusBorder: 'focus:border-[#3F5E4D]',
-      fieldFocusRing: 'focus:ring-[#3F5E4D]/20',
+      sectionBg: 'bg-surface-muted',
+      sectionBorder: 'border-line-emphasis',
+      titleColor: 'text-ink',
+      hintColor: 'text-ink-ghost',
+      fieldBorder: 'border-line-strong',
+      fieldFocusBorder: 'focus:border-brand-border',
+      fieldFocusRing: 'focus:ring-brand-ring/20',
     },
     {
       key: 'objective',
@@ -161,13 +161,13 @@ export default function SessionModal({
       hint: 'Conducta observable, signos clínicos, afecto congruente, lenguaje y postura.',
       placeholder: 'Orientado en tiempo y espacio, contacto visual sostenido, discurso coherente sin fuga de ideas...',
       letterBg: 'bg-[#4A7260]',
-      sectionBg: 'bg-[#EFF4F0]',
-      sectionBorder: 'border-[#C9D9CB]',
-      titleColor: 'text-[#2E4739]',
-      hintColor: 'text-[#6A9B80]',
-      fieldBorder: 'border-[#C9D9CB]',
-      fieldFocusBorder: 'focus:border-[#4A7260]',
-      fieldFocusRing: 'focus:ring-[#4A7260]/20',
+      sectionBg: 'bg-success-tint',
+      sectionBorder: 'border-success-border',
+      titleColor: 'text-brand-deep-text',
+      hintColor: 'text-brand-mid-text',
+      fieldBorder: 'border-success-border',
+      fieldFocusBorder: 'focus:border-brand-border',
+      fieldFocusRing: 'focus:ring-brand-ring/20',
     },
     {
       key: 'assessment',
@@ -177,13 +177,13 @@ export default function SessionModal({
       hint: 'Hipótesis diagnóstica, análisis de progreso y respuesta terapéutica observada.',
       placeholder: 'F32.1 Episodio depresivo moderado en fase de remisión parcial. Buena adherencia a tareas conductuales...',
       letterBg: 'bg-[#7A6035]',
-      sectionBg: 'bg-[#F7F5EE]',
-      sectionBorder: 'border-[#E0D8C6]',
-      titleColor: 'text-[#5C4A2A]',
-      hintColor: 'text-[#9A8560]',
-      fieldBorder: 'border-[#DDD3B8]',
-      fieldFocusBorder: 'focus:border-[#7A6035]',
-      fieldFocusRing: 'focus:ring-[#7A6035]/20',
+      sectionBg: 'bg-surface-muted',
+      sectionBorder: 'border-line-emphasis',
+      titleColor: 'text-warning-deep-text',
+      hintColor: 'text-warning-muted-text',
+      fieldBorder: 'border-warning-border',
+      fieldFocusBorder: 'focus:border-warning-border',
+      fieldFocusRing: 'focus:ring-warning-text/20',
     },
     {
       key: 'plan',
@@ -193,13 +193,13 @@ export default function SessionModal({
       hint: 'Metas para la próxima sesión, tareas entre sesiones y recomendaciones.',
       placeholder: 'Continuar con registro de pensamientos automáticos disfuncionales. Próxima sesión en 7 días...',
       letterBg: 'bg-[#5C554E]',
-      sectionBg: 'bg-[#F4F3F0]',
-      sectionBorder: 'border-[#D8D3CB]',
-      titleColor: 'text-[#2C2824]',
-      hintColor: 'text-[#8A8278]',
-      fieldBorder: 'border-[#DDD5C7]',
-      fieldFocusBorder: 'focus:border-[#5C554E]',
-      fieldFocusRing: 'focus:ring-[#5C554E]/20',
+      sectionBg: 'bg-surface-elevated',
+      sectionBorder: 'border-line-emphasis',
+      titleColor: 'text-ink',
+      hintColor: 'text-ink-ghost',
+      fieldBorder: 'border-line-strong',
+      fieldFocusBorder: 'focus:border-line-emphasis',
+      fieldFocusRing: 'focus:ring-ink-soft/20',
     },
   ];
 
@@ -216,29 +216,29 @@ export default function SessionModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="session-modal-title"
-        className="relative w-full max-w-3xl rounded-lg bg-[#FDFCFA] border border-[#E6E1D8] overflow-hidden my-8 z-10 flex flex-col max-h-[90vh] shadow-[0_4px_24px_-4px_rgba(44,40,36,0.14)]"
+        className="relative w-full max-w-3xl rounded-lg bg-surface border border-line overflow-hidden my-8 z-10 flex flex-col max-h-[90vh] shadow-[0_4px_24px_-4px_rgba(44,40,36,0.14)]"
         style={{ borderTop: '3px solid rgba(63,94,77,0.65)' }}
       >
         {/* Cabecera — ficha clínica */}
-        <div className="flex items-center justify-between border-b border-[#E6E1D8] px-5 py-4 bg-[#F7F4EE]">
+        <div className="flex items-center justify-between border-b border-line px-5 py-4 bg-surface-raised">
           <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#F2EEE6] border border-[#E6E1D8]">
-              <ClipboardList className="h-4.5 w-4.5 text-[#3F5E4D]" />
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-surface-muted border border-line">
+              <ClipboardList className="h-4.5 w-4.5 text-brand-text" />
             </div>
             <div>
-              <p className="font-mono text-[10px] tracking-[0.14em] uppercase text-[#A39B91]">
+              <p className="font-mono text-[10px] tracking-[0.14em] uppercase text-ink-faint">
                 Ficha SOAP
               </p>
               <h3
                 id="session-modal-title"
-                className="text-base font-semibold text-[#2C2824] leading-tight"
+                className="text-base font-semibold text-ink leading-tight"
                 style={{ fontFamily: 'Georgia, serif' }}
               >
                 {isEditing
                   ? `Editar Sesión Clínica #${sessionToEdit?.id}`
                   : 'Nueva Sesión Clínica'}
               </h3>
-              <p className="text-xs text-[#7A7269] mt-0.5">
+              <p className="text-xs text-ink-muted mt-0.5">
                 {isEditing
                   ? 'Modifica los campos clínicos estructurados o las notas complementarias'
                   : 'Documenta la evolución estructurada del paciente'}
@@ -249,7 +249,7 @@ export default function SessionModal({
             type="button"
             onClick={onClose}
             aria-label="Cerrar modal"
-            className="rounded-md p-2 text-[#A39B91] hover:bg-[#EDE9E0] hover:text-[#5C554E] active:bg-[#E6E1D8] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3F5E4D]/30"
+            className="rounded-md p-2 text-ink-faint hover:bg-surface-hover hover:text-ink-soft active:bg-surface-chip transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30"
           >
             <X className="h-5 w-5" />
           </button>
@@ -261,7 +261,7 @@ export default function SessionModal({
           {error && (
             <div
               role="alert"
-              className="flex items-center gap-2 rounded-lg bg-[#F9ECEA] border border-[#E7C8C3] p-3 text-xs text-[#8E3B33]"
+              className="flex items-center gap-2 rounded-lg bg-danger-tint border border-danger-border p-3 text-xs text-danger-text"
             >
               <AlertCircle className="h-4 w-4 flex-shrink-0" />
               <span>{error}</span>
@@ -273,11 +273,11 @@ export default function SessionModal({
             <div>
               <label
                 htmlFor="session-date"
-                className="flex items-center gap-1.5 text-[10px] font-semibold tracking-[0.14em] uppercase text-[#7A7269] mb-2"
+                className="flex items-center gap-1.5 text-[10px] font-semibold tracking-[0.14em] uppercase text-ink-muted mb-2"
               >
-                <Calendar className="h-3.5 w-3.5 text-[#A39B91]" />
+                <Calendar className="h-3.5 w-3.5 text-ink-faint" />
                 Fecha de la Consulta
-                <span className="text-[#8E3B33]">*</span>
+                <span aria-hidden="true" className="text-xs font-semibold leading-none text-danger-bright-text">*</span>
               </label>
               <input
                 id="session-date"
@@ -285,17 +285,17 @@ export default function SessionModal({
                 required
                 value={formData.session_date}
                 onChange={(e) => setFormData({ ...formData, session_date: e.target.value })}
-                className="w-full rounded-lg border border-[#DDD5C7] px-3 py-2.5 text-sm text-[#2C2824] bg-white hover:border-[#C9C0B1] focus:border-[#3F5E4D] focus:outline-none focus:ring-2 focus:ring-[#3F5E4D]/20 font-mono tabular-nums transition-colors"
+                className="w-full rounded-lg border border-line-strong px-3 py-2.5 text-sm text-ink bg-surface hover:border-line-emphasis focus:border-brand-border focus:outline-none focus:ring-2 focus:ring-brand-ring/20 font-mono tabular-nums transition-colors"
               />
             </div>
           </div>
 
           {/* Divisor con rótulo de sección */}
           <div className="flex items-center gap-3 pt-1">
-            <span className="font-mono text-[10px] tracking-[0.16em] uppercase text-[#8A8278]">
+            <span className="font-mono text-[10px] tracking-[0.16em] uppercase text-ink-ghost">
               Estructura SOAP
             </span>
-            <div className="flex-1 h-px bg-[#EDE9E0]" />
+            <div className="flex-1 h-px bg-surface-hover" />
           </div>
 
           {/* Cuadrantes SOAP */}
@@ -327,26 +327,26 @@ export default function SessionModal({
                   placeholder={f.placeholder}
                   value={formData[f.key]}
                   onChange={(e) => setFormData({ ...formData, [f.key]: e.target.value })}
-                  className={`w-full rounded-lg border ${f.fieldBorder} bg-white px-3 py-2 text-sm text-[#2C2824] placeholder-[#C9C2B8] ${f.fieldFocusBorder} focus:outline-none focus:ring-2 ${f.fieldFocusRing} resize-none transition-colors leading-relaxed`}
+                  className={`w-full rounded-lg border ${f.fieldBorder} bg-surface px-3 py-2 text-sm text-ink placeholder-ink-ghost ${f.fieldFocusBorder} focus:outline-none focus:ring-2 ${f.fieldFocusRing} resize-none transition-colors leading-relaxed`}
                 />
               </div>
             ))}
           </div>
 
           {/* Notas libres — nota al margen */}
-          <div className="rounded-lg border border-[#E6E1D8] bg-[#F7F4EE] p-4 space-y-2.5 border-l-2 border-l-[#C9C2B8]">
+          <div className="rounded-lg border border-line bg-surface-raised p-4 space-y-2.5 border-l-2 border-l-line-emphasis">
             <div className="flex items-start gap-2.5">
-              <div className="flex h-5 w-5 items-center justify-center rounded bg-[#DED7C9] flex-shrink-0 mt-0.5">
-                <FileText className="h-3 w-3 text-[#7A7269]" />
+              <div className="flex h-5 w-5 items-center justify-center rounded bg-surface-chip flex-shrink-0 mt-0.5">
+                <FileText className="h-3 w-3 text-ink-muted" />
               </div>
               <div>
                 <label
                   htmlFor="session-general-notes"
-                  className="text-xs font-semibold text-[#2C2824] block"
+                  className="text-xs font-semibold text-ink block"
                 >
                   Notas Libres y Anotaciones Adicionales
                 </label>
-                <span className="text-[11px] text-[#8A8278]">
+                <span className="text-[11px] text-ink-ghost">
                   Comentarios confidenciales del terapeuta, recordatorios o contexto logístico.
                 </span>
               </div>
@@ -357,28 +357,28 @@ export default function SessionModal({
               placeholder="Anotaciones complementarias o notas internas..."
               value={formData.general_notes}
               onChange={(e) => setFormData({ ...formData, general_notes: e.target.value })}
-              className="w-full rounded-lg border border-[#DDD5C7] bg-white px-3 py-2 text-sm text-[#2C2824] placeholder-[#C9C2B8] focus:border-[#3F5E4D] focus:outline-none focus:ring-2 focus:ring-[#3F5E4D]/20 resize-none transition-colors leading-relaxed"
+              className="w-full rounded-lg border border-line-strong bg-surface px-3 py-2 text-sm text-ink placeholder-ink-ghost focus:border-brand-border focus:outline-none focus:ring-2 focus:ring-brand-ring/20 resize-none transition-colors leading-relaxed"
             />
           </div>
 
           {/* Pie de acciones */}
-          <div className="flex items-center justify-between gap-3 pt-3 border-t border-[#EDE9E0]">
-            <p className="text-[10px] tracking-[0.1em] uppercase text-[#A39B91]">
-              Los campos con <span className="text-[#8E3B33]">*</span> son obligatorios
+          <div className="flex items-center justify-between gap-3 pt-3 border-t border-line-soft">
+            <p className="text-[10px] tracking-[0.1em] uppercase text-ink-faint">
+              Los campos con <span className="text-xs font-semibold leading-none text-danger-bright-text">*</span> son obligatorios
             </p>
             <div className="flex items-center gap-2.5">
               <button
                 type="button"
                 onClick={onClose}
                 disabled={loading}
-                className="rounded-lg border border-[#E6E1D8] px-4 py-2.5 text-xs font-semibold text-[#5C554E] hover:bg-[#F2EEE6] active:bg-[#E9E4D9] disabled:opacity-50 disabled:cursor-not-allowed transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3F5E4D]/30"
+                className="rounded-lg border border-line px-4 py-2.5 text-xs font-semibold text-ink-soft hover:bg-surface-muted active:bg-surface-muted disabled:opacity-50 disabled:cursor-not-allowed transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30"
               >
                 Cancelar
               </button>
               <button
                 type="submit"
                 disabled={loading}
-                className="flex items-center gap-2 rounded-lg bg-[#3F5E4D] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#35503F] active:bg-[#2E4739] disabled:bg-[#EDE9E0] disabled:text-[#A39B91] disabled:cursor-not-allowed transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3F5E4D]/40 focus-visible:ring-offset-2 focus-visible:ring-offset-[#FDFCFA]"
+                className="flex items-center gap-2 rounded-lg bg-[#3F5E4D] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#35503F] active:bg-[#2E4739] disabled:bg-surface-hover disabled:text-ink-faint disabled:cursor-not-allowed transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
               >
                 <Save className="h-4 w-4" />
                 <span>{loading ? 'Guardando...' : isEditing ? 'Actualizar Sesión' : 'Guardar Sesión'}</span>

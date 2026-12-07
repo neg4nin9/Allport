@@ -133,7 +133,7 @@ export default function CalendarView({
   }, [viewMode, weekDays, currentDate, appointmentsByDate]);
 
   return (
-    <div className="flex flex-col bg-[#FDFCFA] rounded-lg border border-[#E6E1D8] overflow-hidden">
+    <div className="flex flex-col bg-surface rounded-lg border border-line overflow-hidden">
       <CalendarHeader
         currentDate={currentDate}
         viewMode={viewMode}
@@ -155,9 +155,9 @@ export default function CalendarView({
 
       <div className="relative min-h-[550px] overflow-auto">
         {loading && (
-          <div className="absolute inset-0 bg-[#FDFCFA]/70 backdrop-blur-xs flex items-center justify-center z-20">
-            <div className="flex items-center gap-2 bg-[#FDFCFA] px-4 py-2 rounded-lg border border-[#E6E1D8] text-sm text-[#5C554E]">
-              <span className="h-4 w-4 border-2 border-[#3F5E4D] border-t-transparent rounded-full animate-spin" />
+          <div className="absolute inset-0 bg-surface/70 backdrop-blur-xs flex items-center justify-center z-20">
+            <div className="flex items-center gap-2 bg-surface px-4 py-2 rounded-lg border border-line text-sm text-ink-soft">
+              <span className="h-4 w-4 border-2 border-brand-border border-t-transparent rounded-full animate-spin" />
               <span>Cargando agenda...</span>
             </div>
           </div>

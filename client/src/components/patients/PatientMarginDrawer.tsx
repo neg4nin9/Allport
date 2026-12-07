@@ -3,7 +3,6 @@ import {
   X,
   StickyNote,
   Paperclip,
-  Maximize2,
 } from 'lucide-react';
 import type { PatientFile, QuickNote } from '../../types/patient';
 import QuickNotesManager from './QuickNotesManager';
@@ -24,7 +23,6 @@ interface PatientMarginDrawerProps {
   onFileUploaded: (file: PatientFile) => void;
   onFileDeleted: (fileId: number) => void;
   onNotify?: (message: string) => void;
-  onOpenFullTab?: (tab: 'archivos' | 'notas') => void;
 }
 
 export default function PatientMarginDrawer({
@@ -42,7 +40,6 @@ export default function PatientMarginDrawer({
   onFileUploaded,
   onFileDeleted,
   onNotify,
-  onOpenFullTab,
 }: PatientMarginDrawerProps) {
   const [activeSubTab, setActiveSubTab] = useState<'notas' | 'adjuntos'>('notas');
 
@@ -70,44 +67,31 @@ export default function PatientMarginDrawer({
 
       {/* Sliding Margin Drawer */}
       <div className="fixed inset-y-0 right-0 max-w-full flex pl-10">
-        <div className="w-screen max-w-md sm:max-w-lg bg-[#FDFCFA] flex flex-col border-l border-[#E6E1D8] animate-slideInRight">
+        <div className="w-screen max-w-md sm:max-w-lg bg-surface flex flex-col border-l border-line animate-slideInRight">
           {/* Header */}
-          <div className="p-4 sm:p-5 border-b border-[#EDE9E0] bg-[#F7F4EE]">
+          <div className="p-4 sm:p-5 border-b border-line-soft bg-surface-raised">
             <div className="flex items-center justify-between">
               <div className="min-w-0 pr-3">
                 <div className="flex items-center gap-2">
-                  <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#F2EEE6] border border-[#E6E1D8] text-[#3F5E4D]">
+                  <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-surface-muted border border-line text-brand-text">
                     <StickyNote className="h-3.5 w-3.5" />
                   </span>
-                  <h3 className="text-sm font-serif font-semibold text-[#2C2824] truncate">
+                  <h3 className="text-sm font-serif font-semibold text-ink truncate">
                     Panel al Margen
                   </h3>
                 </div>
                 {patientName && (
-                  <p className="text-xs text-[#7A7269] truncate mt-0.5">
-                    Expediente: <span className="font-medium text-[#2C2824]">{patientName}</span>
+                  <p className="text-xs text-ink-muted truncate mt-0.5">
+                    Expediente: <span className="font-medium text-ink">{patientName}</span>
                   </p>
                 )}
               </div>
 
               <div className="flex items-center gap-1.5">
-                {onOpenFullTab && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      onOpenFullTab(activeSubTab === 'notas' ? 'notas' : 'archivos');
-                      onClose();
-                    }}
-                    title="Abrir en pestaña completa"
-                    className="p-1.5 rounded-lg text-[#7A7269] hover:text-[#3F5E4D] hover:bg-[#EDE9E0] active:bg-[#E6E1D8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3F5E4D]/30 transition-colors"
-                  >
-                    <Maximize2 className="h-4 w-4" />
-                  </button>
-                )}
                 <button
                   type="button"
                   onClick={onClose}
-                  className="p-1.5 rounded-lg text-[#7A7269] hover:text-[#2C2824] hover:bg-[#EDE9E0] active:bg-[#E6E1D8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3F5E4D]/30 transition-colors"
+                  className="p-1.5 rounded-lg text-ink-muted hover:text-ink hover:bg-surface-hover active:bg-surface-chip focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30 transition-colors"
                   title="Cerrar panel (Esc)"
                 >
                   <X className="h-5 w-5" />
@@ -116,14 +100,14 @@ export default function PatientMarginDrawer({
             </div>
 
             {/* Sub-tabs inside Margin Drawer */}
-            <div className="mt-4 flex rounded-lg bg-[#F2EEE6] border border-[#E6E1D8] p-1">
+            <div className="mt-4 flex rounded-lg bg-surface-muted border border-line p-1">
               <button
                 type="button"
                 onClick={() => setActiveSubTab('notas')}
-                className={`flex-1 flex items-center justify-center gap-2 py-1.5 px-3 rounded-lg text-xs font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3F5E4D]/30 ${
+                className={`flex-1 flex items-center justify-center gap-2 py-1.5 px-3 rounded-lg text-xs font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30 ${
                   activeSubTab === 'notas'
-                    ? 'bg-[#FDFCFA] text-[#3F5E4D] border border-[#E6E1D8]'
-                    : 'text-[#7A7269] hover:text-[#2C2824] border border-transparent'
+                    ? 'bg-surface text-brand-text border border-line'
+                    : 'text-ink-muted hover:text-ink border border-transparent'
                 }`}
               >
                 <StickyNote className="h-3.5 w-3.5" />
@@ -131,8 +115,8 @@ export default function PatientMarginDrawer({
                 <span
                   className={`rounded px-1.5 py-0.2 text-[10px] font-mono tabular-nums font-bold ${
                     activeSubTab === 'notas'
-                      ? 'bg-[#EFF4F0] text-[#3F5E4D]'
-                      : 'bg-[#E6E1D8] text-[#5C554E]'
+                      ? 'bg-success-tint text-brand-text'
+                      : 'bg-surface-chip text-ink-soft'
                   }`}
                 >
                   {quickNotes.length}
@@ -142,10 +126,10 @@ export default function PatientMarginDrawer({
               <button
                 type="button"
                 onClick={() => setActiveSubTab('adjuntos')}
-                className={`flex-1 flex items-center justify-center gap-2 py-1.5 px-3 rounded-lg text-xs font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3F5E4D]/30 ${
+                className={`flex-1 flex items-center justify-center gap-2 py-1.5 px-3 rounded-lg text-xs font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30 ${
                   activeSubTab === 'adjuntos'
-                    ? 'bg-[#FDFCFA] text-[#3F5E4D] border border-[#E6E1D8]'
-                    : 'text-[#7A7269] hover:text-[#2C2824] border border-transparent'
+                    ? 'bg-surface text-brand-text border border-line'
+                    : 'text-ink-muted hover:text-ink border border-transparent'
                 }`}
               >
                 <Paperclip className="h-3.5 w-3.5" />
@@ -153,8 +137,8 @@ export default function PatientMarginDrawer({
                 <span
                   className={`rounded px-1.5 py-0.2 text-[10px] font-mono tabular-nums font-bold ${
                     activeSubTab === 'adjuntos'
-                      ? 'bg-[#EFF4F0] text-[#3F5E4D]'
-                      : 'bg-[#E6E1D8] text-[#5C554E]'
+                      ? 'bg-success-tint text-brand-text'
+                      : 'bg-surface-chip text-ink-soft'
                   }`}
                 >
                   {files.length}

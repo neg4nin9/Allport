@@ -6,15 +6,15 @@ import type { UserRole } from '../../types/auth';
 const ROLE_STYLES: Record<UserRole, { label: string; badge: string }> = {
   admin: {
     label: 'Administrador',
-    badge: 'border-[#C9D2E0] bg-[#E9EEF5] text-[#3D4C63]',
+    badge: 'border-info-border bg-info-tint text-info-text',
   },
   therapist: {
     label: 'Terapeuta',
-    badge: 'border-[#C9D9CB] bg-[#EFF4F0] text-[#3F5E4D]',
+    badge: 'border-success-border bg-success-tint text-brand-text',
   },
   assistant: {
     label: 'Asistente',
-    badge: 'border-[#E7D9B8] bg-[#F7EFDD] text-[#8A6A2A]',
+    badge: 'border-warning-border bg-warning-tint-strong text-warning-accent2-text',
   },
 };
 
@@ -49,19 +49,19 @@ export default function UserCard({ user, onEdit, onChangePassword, onDelete }: P
   const initials = getInitials(user.full_name);
 
   return (
-    <div className="group relative flex flex-col justify-between rounded-lg border border-[#E6E1D8] bg-[#FDFCFA] p-5 transition-colors hover:border-[#3F5E4D]/40 hover:bg-[#FCFAF6]">
+    <div className="group relative flex flex-col justify-between rounded-lg border border-line bg-surface p-5 transition-colors hover:border-brand-border/40 hover:bg-surface">
       <div>
         {/* Avatar & Name */}
         <div className="flex items-start justify-between gap-3">
           <div className="flex min-w-0 items-center gap-3">
-            <div className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-md border border-[#E6E1D8] bg-[#F2EEE6] text-sm font-semibold tracking-wide text-[#3F5E4D]">
+            <div className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-md border border-line bg-surface-muted text-sm font-semibold tracking-wide text-brand-text">
               {initials}
             </div>
             <div className="min-w-0">
-              <h3 className="line-clamp-1 text-base font-semibold text-[#2C2824]">
+              <h3 className="line-clamp-1 text-base font-semibold text-ink">
                 {user.full_name}
                 {isSelf && (
-                  <span className="ml-2 align-middle text-[11px] font-normal italic text-[#A39B91]">
+                  <span className="ml-2 align-middle text-[11px] font-normal italic text-ink-faint">
                     (tú)
                   </span>
                 )}
@@ -78,31 +78,31 @@ export default function UserCard({ user, onEdit, onChangePassword, onDelete }: P
         </div>
 
         {/* Contact & metadata */}
-        <div className="mt-4 space-y-1.5 border-t border-[#EDE9E0] pt-3 text-xs text-[#5C554E]">
+        <div className="mt-4 space-y-1.5 border-t border-line-soft pt-3 text-xs text-ink-soft">
           <div className="flex items-center gap-2">
-            <Mail className="h-3.5 w-3.5 flex-shrink-0 text-[#8A8278]" strokeWidth={1.75} />
+            <Mail className="h-3.5 w-3.5 flex-shrink-0 text-ink-ghost" strokeWidth={1.75} />
             <a
               href={`mailto:${user.email}`}
-              className="truncate transition-colors hover:text-[#2E4739] hover:underline hover:underline-offset-2 focus-visible:rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3F5E4D]/40"
+              className="truncate transition-colors hover:text-brand-deep-text hover:underline hover:underline-offset-2 focus-visible:rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40"
             >
               {user.email}
             </a>
           </div>
           <div className="flex items-center gap-2">
-            <CalendarDays className="h-3.5 w-3.5 flex-shrink-0 text-[#8A8278]" strokeWidth={1.75} />
-            <span className="font-mono text-[11px] tabular-nums text-[#8A8278]">
+            <CalendarDays className="h-3.5 w-3.5 flex-shrink-0 text-ink-ghost" strokeWidth={1.75} />
+            <span className="font-mono text-[11px] tabular-nums text-ink-ghost">
               Alta: {formatCreatedAt(user.created_at)}
             </span>
           </div>
           {user.role === 'assistant' && (
             <div className="flex items-center gap-2">
-              <UserRound className="h-3.5 w-3.5 flex-shrink-0 text-[#8A8278]" strokeWidth={1.75} />
-              <span className="truncate text-[11px] text-[#5C554E]">
+              <UserRound className="h-3.5 w-3.5 flex-shrink-0 text-ink-ghost" strokeWidth={1.75} />
+              <span className="truncate text-[11px] text-ink-soft">
                 Tutor:{' '}
                 {user.tutor_name ? (
                   user.tutor_name
                 ) : (
-                  <span className="italic text-[#A39B91]">Sin tutor asignado</span>
+                  <span className="italic text-ink-faint">Sin tutor asignado</span>
                 )}
               </span>
             </div>
@@ -111,11 +111,11 @@ export default function UserCard({ user, onEdit, onChangePassword, onDelete }: P
       </div>
 
       {/* Actions */}
-      <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-[#EDE9E0] pt-3">
+      <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-line-soft pt-3">
         <button
           type="button"
           onClick={() => onEdit(user)}
-          className="inline-flex items-center gap-1.5 rounded-md border border-[#E6E1D8] bg-[#FDFCFA] px-3 py-1.5 text-xs font-medium text-[#2E4739] transition-colors hover:border-[#3F5E4D]/40 hover:bg-[#EFF4F0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3F5E4D]/40 active:bg-[#F2EEE6]"
+          className="inline-flex items-center gap-1.5 rounded-md border border-line bg-surface px-3 py-1.5 text-xs font-medium text-brand-deep-text transition-colors hover:border-brand-border/40 hover:bg-success-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 active:bg-surface-muted"
         >
           <Edit2 className="h-3.5 w-3.5" strokeWidth={1.75} />
           Editar
@@ -127,7 +127,7 @@ export default function UserCard({ user, onEdit, onChangePassword, onDelete }: P
             onClick={() => onChangePassword(user)}
             title="Cambiar contraseña"
             aria-label={`Cambiar contraseña de ${user.full_name}`}
-            className="rounded-md p-1.5 text-[#8A8278] transition-colors hover:bg-[#F2EEE6] hover:text-[#2C2824] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3F5E4D]/40 active:bg-[#E6E1D8]"
+            className="rounded-md p-1.5 text-ink-ghost transition-colors hover:bg-surface-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 active:bg-surface-chip"
           >
             <KeyRound className="h-4 w-4" strokeWidth={1.75} />
           </button>
@@ -137,7 +137,7 @@ export default function UserCard({ user, onEdit, onChangePassword, onDelete }: P
             disabled={isSelf}
             title={isSelf ? 'No puedes eliminar tu propia cuenta' : 'Eliminar usuario'}
             aria-label={`Eliminar usuario ${user.full_name}`}
-            className="rounded-md p-1.5 text-[#8A8278] transition-colors hover:bg-[#F9ECEA] hover:text-[#8E3B33] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8E3B33]/40 active:bg-[#F4E1DE] disabled:cursor-not-allowed disabled:text-[#C9C2B8] disabled:hover:bg-transparent disabled:hover:text-[#C9C2B8]"
+            className="rounded-md p-1.5 text-ink-ghost transition-colors hover:bg-danger-tint hover:text-danger-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger-text/40 active:bg-danger-tint-strong disabled:cursor-not-allowed disabled:text-[#C9C2B8] disabled:hover:bg-transparent disabled:hover:text-[#C9C2B8]"
           >
             <Trash2 className="h-4 w-4" strokeWidth={1.75} />
           </button>

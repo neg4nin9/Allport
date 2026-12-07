@@ -11,18 +11,18 @@ interface DeleteFileModalProps {
 export default function DeleteFileModal({ file, isDeleting, onConfirm, onCancel }: DeleteFileModalProps) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#2C2824]/55 backdrop-blur-sm animate-fadeIn">
-      <div className="w-full max-w-md rounded-lg bg-[#FDFCFA] p-6 border border-[#DDD5C7] space-y-4">
+      <div className="w-full max-w-md rounded-lg bg-surface p-6 border border-line-strong space-y-4">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#F9ECEA] border border-[#E7C8C3] text-[#8E3B33]">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-danger-tint border border-danger-border text-danger-text">
             <Trash2 className="h-5 w-5" />
           </div>
           <div>
-            <h3 className="text-base font-serif font-semibold text-[#2C2824]">¿Eliminar archivo adjunto?</h3>
-            <p className="text-xs text-[#7A7269]">Esta acción eliminará el archivo del expediente del paciente.</p>
+            <h3 className="text-base font-serif font-semibold text-ink">¿Eliminar archivo adjunto?</h3>
+            <p className="text-xs text-ink-muted">Esta acción eliminará el archivo del expediente del paciente.</p>
           </div>
         </div>
 
-        <p className="text-xs font-mono text-[#2C2824] bg-[#F7F4EE] p-3 rounded-lg border border-[#E6E1D8] font-medium truncate">
+        <p className="text-xs font-mono text-ink bg-surface-raised p-3 rounded-lg border border-line font-medium truncate">
           {file.original_name}
         </p>
 
@@ -31,7 +31,7 @@ export default function DeleteFileModal({ file, isDeleting, onConfirm, onCancel 
             type="button"
             disabled={isDeleting}
             onClick={onCancel}
-            className="rounded-lg border border-[#DDD5C7] bg-[#FDFCFA] px-4 py-2 text-xs font-semibold text-[#5C554E] hover:bg-[#EDE9E0] hover:text-[#2C2824] disabled:opacity-50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3F5E4D]/30"
+            className="rounded-lg border border-line-strong bg-surface px-4 py-2 text-xs font-semibold text-ink-soft hover:bg-surface-hover hover:text-ink disabled:opacity-50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30"
           >
             Cancelar
           </button>
@@ -39,7 +39,7 @@ export default function DeleteFileModal({ file, isDeleting, onConfirm, onCancel 
             type="button"
             disabled={isDeleting}
             onClick={onConfirm}
-            className="inline-flex items-center gap-2 rounded-lg bg-[#8E3B33] px-4 py-2 text-xs font-semibold text-white hover:bg-[#7A312A] active:bg-[#692923] disabled:bg-[#EDE9E0] disabled:text-[#A39B91] disabled:cursor-not-allowed transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8E3B33]/30"
+            className="inline-flex items-center gap-2 rounded-lg bg-[#8E3B33] px-4 py-2 text-xs font-semibold text-white hover:bg-[#7A312A] active:bg-[#692923] disabled:bg-surface-hover disabled:text-ink-faint disabled:cursor-not-allowed transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger-text/30"
           >
             {isDeleting ? (
               <>

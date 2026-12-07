@@ -1,3 +1,182 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* --------------------------------------------------------------------------
+   Tokens de color Allport
+   --------------------------------------------------------------------------
+   Cada token se define como triplete RGB para que Tailwind pueda aplicar
+   modificadores de opacidad (p. ej. bg-surface/70). El tema claro replica
+   exactamente la paleta original; el tema oscuro redefine los mismos tokens
+   con contraste AA sobre superficies cálidas casi negras.
+   -------------------------------------------------------------------------- */
+:root {
+  /* Superficies */
+  --surface: 253 252 250;
+  --surface-raised: 247 244 238;
+  --surface-muted: 242 238 230;
+  --surface-sunken: 246 243 236;
+  --surface-hover: 237 233 224;
+  --surface-elevated: 244 243 240;
+  --surface-chip: 230 225 216;
+
+  /* Texto neutro */
+  --ink: 44 40 36;
+  --ink-soft: 92 85 78;
+  --ink-muted: 122 114 105;
+  --ink-faint: 163 155 145;
+  --ink-ghost: 138 130 120;
+  --ink-strong: 74 71 64;
+  --ink-subtle: 74 92 78;
+  --ink-brown: 107 99 87;
+
+  /* Líneas */
+  --line: 230 225 216;
+  --line-soft: 237 233 224;
+  --line-strong: 221 213 199;
+  --line-emphasis: 201 194 184;
+
+  /* Marca */
+  --brand-border: 63 94 77;
+  --brand-text: 63 94 77;
+  --brand-ring: 63 94 77;
+  --brand-deep-text: 46 71 57;
+  --brand-deeper-text: 47 82 59;
+  --brand-mid-text: 74 114 96;
+  --brand-soft-text: 127 168 142;
+  --brand-soft-text2: 168 201 180;
+
+  /* Éxito */
+  --success-tint: 239 244 240;
+  --success-tint-strong: 225 236 227;
+  --success-border: 201 217 203;
+  --success-text: 46 91 62;
+  --success-muted-text: 122 133 121;
+
+  /* Peligro */
+  --danger-tint: 249 236 234;
+  --danger-tint-strong: 244 225 222;
+  --danger-border: 231 200 195;
+  --danger-solid-border: 142 59 51;
+  --danger-text: 142 59 51;
+  --danger-bright-text: 180 35 24;
+  --danger-deep-text: 122 49 42;
+  --danger-muted-text: 169 105 95;
+
+  /* Advertencia */
+  --warning-tint: 251 247 238;
+  --warning-tint-strong: 237 231 210;
+  --warning-border: 232 217 180;
+  --warning-text: 122 96 53;
+  --warning-deep-text: 92 74 42;
+  --warning-accent-text: 138 90 25;
+  --warning-accent2-text: 138 106 42;
+  --warning-muted-text: 154 133 96;
+  --warning-muted2-text: 160 144 112;
+
+  /* Información */
+  --info-tint: 233 238 245;
+  --info-border: 207 217 226;
+  --info-text: 61 76 99;
+
+  color-scheme: light;
+}
+
+.dark {
+  /* Superficies: carbón cálido con un leve matiz verde para conservar la
+     identidad clínica sin forzar blanco puro (menos fatiga visual). */
+  --surface: 24 26 23;
+  --surface-raised: 30 33 29;
+  --surface-muted: 38 42 36;
+  --surface-sunken: 17 19 16;
+  --surface-hover: 45 50 43;
+  --surface-elevated: 34 37 31;
+  --surface-chip: 52 57 49;
+
+  /* Texto neutro: marfil cálido, nunca blanco puro */
+  --ink: 233 229 220;
+  --ink-soft: 197 192 181;
+  --ink-muted: 171 165 155;
+  --ink-faint: 143 137 126;
+  --ink-ghost: 148 142 131;
+  --ink-strong: 216 211 200;
+  --ink-subtle: 171 186 174;
+  --ink-brown: 183 177 164;
+
+  /* Líneas */
+  --line: 54 60 51;
+  --line-soft: 45 50 43;
+  --line-strong: 65 71 61;
+  --line-emphasis: 72 78 67;
+
+  /* Marca: verdes aclarados para conservar el acento sobre fondo oscuro */
+  --brand-border: 92 140 114;
+  --brand-text: 145 188 161;
+  --brand-ring: 128 186 155;
+  --brand-deep-text: 171 207 185;
+  --brand-deeper-text: 167 202 181;
+  --brand-mid-text: 144 193 165;
+  --brand-soft-text: 151 194 166;
+  --brand-soft-text2: 191 215 199;
+
+  /* Éxito */
+  --success-tint: 27 40 32;
+  --success-tint-strong: 34 51 41;
+  --success-border: 55 84 64;
+  --success-text: 162 212 180;
+  --success-muted-text: 171 186 171;
+
+  /* Peligro */
+  --danger-tint: 46 31 29;
+  --danger-tint-strong: 52 35 32;
+  --danger-border: 82 49 45;
+  --danger-solid-border: 141 77 68;
+  --danger-text: 232 168 159;
+  --danger-bright-text: 244 144 133;
+  --danger-deep-text: 221 151 142;
+  --danger-muted-text: 216 157 147;
+
+  /* Advertencia */
+  --warning-tint: 43 36 24;
+  --warning-tint-strong: 49 41 25;
+  --warning-border: 78 66 40;
+  --warning-text: 223 191 129;
+  --warning-deep-text: 224 198 157;
+  --warning-accent-text: 219 170 95;
+  --warning-accent2-text: 213 176 110;
+  --warning-muted-text: 201 184 144;
+  --warning-muted2-text: 203 186 148;
+
+  /* Información */
+  --info-tint: 27 35 47;
+  --info-border: 52 67 82;
+  --info-text: 172 192 213;
+
+  color-scheme: dark;
+}
+
+html,
+body {
+  background-color: rgb(var(--surface-sunken));
+  color: rgb(var(--ink));
+}
+
+body {
+  transition: background-color 180ms ease, color 180ms ease;
+}
+
+/* Renglones de papel del login: la tinta se adapta al tema activo */
+.paper-rules {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 31px,
+    rgb(var(--line-soft)) 31px,
+    rgb(var(--line-soft)) 32px
+  );
+}
+
+/* Scrollbars coherentes con el tema */
+* {
+  scrollbar-color: rgb(var(--line-emphasis)) transparent;
+}

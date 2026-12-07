@@ -52,13 +52,13 @@ export default function SessionTimeline({
         {[1, 2, 3].map((i) => (
           <div
             key={i}
-            className="flex gap-5 rounded-lg border border-[#E6E1D8] bg-[#FDFCFA] p-5 animate-pulse"
+            className="flex gap-5 rounded-lg border border-line bg-surface p-5 animate-pulse"
           >
-            <div className="h-9 w-9 rounded-lg bg-[#EDE9E0] flex-shrink-0" />
+            <div className="h-9 w-9 rounded-lg bg-surface-hover flex-shrink-0" />
             <div className="flex-1 space-y-2.5">
-              <div className="h-3 w-1/3 rounded bg-[#EDE9E0]" />
-              <div className="h-16 w-full rounded bg-[#F2EEE6]" />
-              <div className="h-3 w-1/4 rounded bg-[#EDE9E0]" />
+              <div className="h-3 w-1/3 rounded bg-surface-hover" />
+              <div className="h-16 w-full rounded bg-surface-muted" />
+              <div className="h-3 w-1/4 rounded bg-surface-hover" />
             </div>
           </div>
         ))}
@@ -69,21 +69,21 @@ export default function SessionTimeline({
   /* ── Estado vacío ── */
   if (sessions.length === 0) {
     return (
-      <div className="rounded-lg border border-dashed border-[#D5CEC2] bg-[#FDFCFA] p-12 text-center">
-        <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-lg bg-[#F2EEE6] border border-[#E6E1D8]">
-          <FileText className="h-6 w-6 text-[#A39B91]" />
+      <div className="rounded-lg border border-dashed border-line-emphasis bg-surface p-12 text-center">
+        <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-lg bg-surface-muted border border-line">
+          <FileText className="h-6 w-6 text-ink-faint" />
         </div>
-        <h4 className="text-sm font-semibold text-[#2C2824]">
+        <h4 className="text-sm font-semibold text-ink">
           Sin sesiones clínicas registradas
         </h4>
-        <p className="mt-1.5 text-xs text-[#7A7269] max-w-sm mx-auto leading-relaxed">
+        <p className="mt-1.5 text-xs text-ink-muted max-w-sm mx-auto leading-relaxed">
           Aún no se han documentado consultas o notas SOAP para este paciente. Agrega la primera
           sesión para iniciar la línea de tiempo clínica.
         </p>
         <button
           type="button"
           onClick={onNewSession}
-          className="mt-5 inline-flex items-center gap-1.5 rounded-lg bg-[#3F5E4D] px-4 py-2 text-xs font-semibold text-white hover:bg-[#35503F] active:bg-[#2E4739] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3F5E4D]/40 focus-visible:ring-offset-2 focus-visible:ring-offset-[#FDFCFA]"
+          className="mt-5 inline-flex items-center gap-1.5 rounded-lg bg-[#3F5E4D] px-4 py-2 text-xs font-semibold text-white hover:bg-[#35503F] active:bg-[#2E4739] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
         >
           <Plus className="h-4 w-4" />
           Registrar Primera Sesión
@@ -94,16 +94,16 @@ export default function SessionTimeline({
 
   /* ── Tokens SOAP por cuadrante ── */
   const soapMeta = {
-    S: { label: 'S', bg: 'bg-[#F2EEE6]', border: 'border-[#DED7C9]', text: 'text-[#5C554E]', accentBg: 'bg-[#EDE9E0]', accentText: 'text-[#5C554E]' },
-    O: { label: 'O', bg: 'bg-[#EFF4F0]', border: 'border-[#C9D9CB]', text: 'text-[#2E4739]', accentBg: 'bg-[#DCE9DE]', accentText: 'text-[#2E4739]' },
-    A: { label: 'A', bg: 'bg-[#F7F5EE]', border: 'border-[#E0D8C6]', text: 'text-[#5C4A2A]', accentBg: 'bg-[#EDE7D2]', accentText: 'text-[#5C4A2A]' },
-    P: { label: 'P', bg: 'bg-[#F4F3F0]', border: 'border-[#D8D3CB]', text: 'text-[#4A4740]', accentBg: 'bg-[#E6E3DC]', accentText: 'text-[#4A4740]' },
+    S: { label: 'S', bg: 'bg-surface-muted', border: 'border-line-emphasis', text: 'text-ink-soft', accentBg: 'bg-surface-hover', accentText: 'text-ink-soft' },
+    O: { label: 'O', bg: 'bg-success-tint', border: 'border-success-border', text: 'text-brand-deep-text', accentBg: 'bg-success-tint-strong', accentText: 'text-brand-deep-text' },
+    A: { label: 'A', bg: 'bg-surface-muted', border: 'border-line-emphasis', text: 'text-warning-deep-text', accentBg: 'bg-warning-tint-strong', accentText: 'text-warning-deep-text' },
+    P: { label: 'P', bg: 'bg-surface-elevated', border: 'border-line-emphasis', text: 'text-ink-strong', accentBg: 'bg-surface-chip', accentText: 'text-ink-strong' },
   };
 
   return (
     <div className="relative">
       {/* Línea vertical cronológica — margen de cuaderno */}
-      <div className="absolute left-[17px] sm:left-[19px] top-8 bottom-8 w-px bg-[#DED7C9] -z-0" />
+      <div className="absolute left-[17px] sm:left-[19px] top-8 bottom-8 w-px bg-surface-chip -z-0" />
 
       <div className="space-y-5 relative z-10">
         {sessions.map((session, index) => {
@@ -116,8 +116,8 @@ export default function SessionTimeline({
                 <div
                   className={`flex h-9 w-9 items-center justify-center rounded-lg border transition-all ${
                     index === 0
-                      ? 'bg-[#3F5E4D] border-[#3F5E4D] text-white'
-                      : 'bg-[#F2EEE6] border-[#DED7C9] text-[#8A8278] group-hover:border-[#3F5E4D]/50 group-hover:text-[#3F5E4D]'
+                      ? 'bg-[#3F5E4D] border-brand-border text-white'
+                      : 'bg-surface-muted border-line-emphasis text-ink-ghost group-hover:border-brand-border/50 group-hover:text-brand-text'
                   }`}
                 >
                   {/* Número secuencial como folio */}
@@ -131,21 +131,21 @@ export default function SessionTimeline({
               </div>
 
               {/* Tarjeta de sesión — hoja clínica */}
-              <div className="flex-1 rounded-lg border border-[#E6E1D8] bg-[#FDFCFA] overflow-hidden hover:border-[#D5CEC2] transition-colors">
+              <div className="flex-1 rounded-lg border border-line bg-surface overflow-hidden hover:border-line-emphasis transition-colors">
                 {/* Cabecera */}
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EDE9E0] px-4 sm:px-5 py-3 bg-[#F7F4EE]">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line-soft px-4 sm:px-5 py-3 bg-surface-raised">
                   <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
-                    <div className="flex items-center gap-1.5 text-sm font-semibold text-[#2C2824]" style={{ fontFamily: 'Georgia, serif' }}>
-                      <Calendar className="h-3.5 w-3.5 text-[#3F5E4D]" />
+                    <div className="flex items-center gap-1.5 text-sm font-semibold text-ink" style={{ fontFamily: 'Georgia, serif' }}>
+                      <Calendar className="h-3.5 w-3.5 text-brand-text" />
                       <span>Sesión del {session.session_date}</span>
                     </div>
                     {session.therapist_name && (
-                      <div className="flex items-center gap-1 text-xs text-[#7A7269]">
-                        <User className="h-3 w-3 text-[#A39B91]" />
+                      <div className="flex items-center gap-1 text-xs text-ink-muted">
+                        <User className="h-3 w-3 text-ink-faint" />
                         <span>{session.therapist_name}</span>
                       </div>
                     )}
-                    <div className="flex items-center gap-1 text-[11px] text-[#A39B91]">
+                    <div className="flex items-center gap-1 text-[11px] text-ink-faint">
                       <Clock className="h-3 w-3" />
                       <span className="font-mono tabular-nums">
                         {new Date(session.created_at).toLocaleDateString()}{' '}
@@ -163,7 +163,7 @@ export default function SessionTimeline({
                       type="button"
                       onClick={() => onEditSession(session)}
                       title="Editar Sesión"
-                      className="rounded-md p-1.5 text-[#A39B91] hover:bg-[#EDE9E0] hover:text-[#3F5E4D] active:bg-[#E6E1D8] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3F5E4D]/30"
+                      className="rounded-md p-1.5 text-ink-faint hover:bg-surface-hover hover:text-brand-text active:bg-surface-chip transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30"
                     >
                       <Edit2 className="h-4 w-4" />
                     </button>
@@ -171,7 +171,7 @@ export default function SessionTimeline({
                       type="button"
                       onClick={() => onDeleteSession(session)}
                       title="Eliminar Sesión"
-                      className="rounded-md p-1.5 text-[#A39B91] hover:bg-[#F9ECEA] hover:text-[#8E3B33] active:bg-[#F4DFDC] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8E3B33]/30"
+                      className="rounded-md p-1.5 text-ink-faint hover:bg-danger-tint hover:text-danger-text active:bg-danger-tint-strong transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger-text/30"
                     >
                       <Trash2 className="h-4 w-4" />
                     </button>
@@ -179,7 +179,7 @@ export default function SessionTimeline({
                       type="button"
                       onClick={() => toggleExpand(session.id)}
                       title={expanded ? 'Colapsar detalles' : 'Expandir detalles'}
-                      className="flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-semibold text-[#7A7269] hover:bg-[#EDE9E0] hover:text-[#2C2824] active:bg-[#E6E1D8] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3F5E4D]/30"
+                      className="flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-semibold text-ink-muted hover:bg-surface-hover hover:text-ink active:bg-surface-chip transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30"
                     >
                       {expanded ? (
                         <>
@@ -206,13 +206,13 @@ export default function SessionTimeline({
                           <span className={`flex h-5 w-5 items-center justify-center rounded bg-[#3F5E4D] text-white font-bold text-[10px] font-mono`}>
                             S
                           </span>
-                          <span className="text-[11px] font-semibold tracking-[0.08em] uppercase text-[#5C554E]">
+                          <span className="text-[11px] font-semibold tracking-[0.08em] uppercase text-ink-soft">
                             Subjetivo
                           </span>
                         </div>
-                        <p className="text-xs text-[#5C554E] leading-relaxed whitespace-pre-wrap">
+                        <p className="text-xs text-ink-soft leading-relaxed whitespace-pre-wrap">
                           {session.subjective || (
-                            <span className="italic text-[#A39B91]">Sin observaciones subjetivas</span>
+                            <span className="italic text-ink-faint">Sin observaciones subjetivas</span>
                           )}
                         </p>
                       </div>
@@ -223,13 +223,13 @@ export default function SessionTimeline({
                           <span className="flex h-5 w-5 items-center justify-center rounded bg-[#4A7260] text-white font-bold text-[10px] font-mono">
                             O
                           </span>
-                          <span className="text-[11px] font-semibold tracking-[0.08em] uppercase text-[#2E4739]">
+                          <span className="text-[11px] font-semibold tracking-[0.08em] uppercase text-brand-deep-text">
                             Objetivo
                           </span>
                         </div>
-                        <p className="text-xs text-[#2E4739] leading-relaxed whitespace-pre-wrap">
+                        <p className="text-xs text-brand-deep-text leading-relaxed whitespace-pre-wrap">
                           {session.objective || (
-                            <span className="italic text-[#7A9B8A]">Sin observaciones objetivas</span>
+                            <span className="italic text-brand-soft-text">Sin observaciones objetivas</span>
                           )}
                         </p>
                       </div>
@@ -240,13 +240,13 @@ export default function SessionTimeline({
                           <span className="flex h-5 w-5 items-center justify-center rounded bg-[#7A6035] text-white font-bold text-[10px] font-mono">
                             A
                           </span>
-                          <span className="text-[11px] font-semibold tracking-[0.08em] uppercase text-[#5C4A2A]">
+                          <span className="text-[11px] font-semibold tracking-[0.08em] uppercase text-warning-deep-text">
                             Evaluación
                           </span>
                         </div>
-                        <p className="text-xs text-[#5C4A2A] leading-relaxed whitespace-pre-wrap">
+                        <p className="text-xs text-warning-deep-text leading-relaxed whitespace-pre-wrap">
                           {session.assessment || (
-                            <span className="italic text-[#A09070]">Sin evaluación diagnóstica</span>
+                            <span className="italic text-warning-muted2-text">Sin evaluación diagnóstica</span>
                           )}
                         </p>
                       </div>
@@ -257,13 +257,13 @@ export default function SessionTimeline({
                           <span className="flex h-5 w-5 items-center justify-center rounded bg-[#5C554E] text-white font-bold text-[10px] font-mono">
                             P
                           </span>
-                          <span className="text-[11px] font-semibold tracking-[0.08em] uppercase text-[#4A4740]">
+                          <span className="text-[11px] font-semibold tracking-[0.08em] uppercase text-ink-strong">
                             Plan
                           </span>
                         </div>
-                        <p className="text-xs text-[#4A4740] leading-relaxed whitespace-pre-wrap">
+                        <p className="text-xs text-ink-strong leading-relaxed whitespace-pre-wrap">
                           {session.plan || (
-                            <span className="italic text-[#A39B91]">Sin plan de intervención</span>
+                            <span className="italic text-ink-faint">Sin plan de intervención</span>
                           )}
                         </p>
                       </div>
@@ -271,13 +271,13 @@ export default function SessionTimeline({
 
                     {/* Notas adicionales como nota al margen */}
                     {session.general_notes && (
-                      <div className="rounded-lg border border-[#E6E1D8] bg-[#F7F4EE] p-3.5 flex items-start gap-2.5 border-l-2 border-l-[#C9C2B8]">
-                        <FileText className="h-3.5 w-3.5 text-[#A39B91] flex-shrink-0 mt-0.5" />
+                      <div className="rounded-lg border border-line bg-surface-raised p-3.5 flex items-start gap-2.5 border-l-2 border-l-line-emphasis">
+                        <FileText className="h-3.5 w-3.5 text-ink-faint flex-shrink-0 mt-0.5" />
                         <div className="text-xs">
-                          <span className="font-semibold tracking-[0.08em] uppercase text-[9px] text-[#8A8278]">
+                          <span className="font-semibold tracking-[0.08em] uppercase text-[9px] text-ink-ghost">
                             Notas adicionales
                           </span>
-                          <p className="mt-1 text-[#5C554E] leading-relaxed whitespace-pre-wrap">
+                          <p className="mt-1 text-ink-soft leading-relaxed whitespace-pre-wrap">
                             {session.general_notes}
                           </p>
                         </div>
@@ -288,31 +288,31 @@ export default function SessionTimeline({
                   /* Resumen compacto colapsado — clic para expandir */
                   <div
                     onClick={() => toggleExpand(session.id)}
-                    className="px-4 sm:px-5 py-3 cursor-pointer hover:bg-[#FCFAF6] flex flex-wrap items-center gap-3 text-xs text-[#7A7269] transition-colors"
+                    className="px-4 sm:px-5 py-3 cursor-pointer hover:bg-surface flex flex-wrap items-center gap-3 text-xs text-ink-muted transition-colors"
                   >
-                    <div className="flex-1 min-w-[200px] truncate text-[#5C554E]">
-                      <span className="font-semibold text-[#2C2824]">Resumen: </span>
+                    <div className="flex-1 min-w-[200px] truncate text-ink-soft">
+                      <span className="font-semibold text-ink">Resumen: </span>
                       {session.assessment || session.subjective || session.general_notes || 'Detalles registrados'}
                     </div>
                     {/* Sellos SOAP presentes */}
                     <div className="flex items-center gap-1.5 text-[10px]">
                       {session.subjective && (
-                        <span className="rounded bg-[#EDE9E0] px-1.5 py-0.5 text-[#5C554E] font-mono font-bold tabular-nums">
+                        <span className="rounded bg-surface-hover px-1.5 py-0.5 text-ink-soft font-mono font-bold tabular-nums">
                           S
                         </span>
                       )}
                       {session.objective && (
-                        <span className="rounded bg-[#DCE9DE] px-1.5 py-0.5 text-[#2E4739] font-mono font-bold tabular-nums">
+                        <span className="rounded bg-success-tint-strong px-1.5 py-0.5 text-brand-deep-text font-mono font-bold tabular-nums">
                           O
                         </span>
                       )}
                       {session.assessment && (
-                        <span className="rounded bg-[#EDE7D2] px-1.5 py-0.5 text-[#5C4A2A] font-mono font-bold tabular-nums">
+                        <span className="rounded bg-warning-tint-strong px-1.5 py-0.5 text-warning-deep-text font-mono font-bold tabular-nums">
                           A
                         </span>
                       )}
                       {session.plan && (
-                        <span className="rounded bg-[#E6E3DC] px-1.5 py-0.5 text-[#4A4740] font-mono font-bold tabular-nums">
+                        <span className="rounded bg-surface-chip px-1.5 py-0.5 text-ink-strong font-mono font-bold tabular-nums">
                           P
                         </span>
                       )}

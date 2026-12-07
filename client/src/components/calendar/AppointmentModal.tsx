@@ -41,34 +41,34 @@ const CLINICAL_STATUS_STYLES: Record<
   { bg: string; border: string; text: string; dot: string }
 > = {
   pending: {
-    bg: 'bg-[#FBF7EE]',
-    border: 'border-[#E8D9B4]',
-    text: 'text-[#7A6035]',
+    bg: 'bg-warning-tint',
+    border: 'border-warning-border',
+    text: 'text-warning-text',
     dot: 'bg-[#C9A84C]',
   },
   confirmed: {
-    bg: 'bg-[#EFF4F0]',
-    border: 'border-[#C9D9CB]',
-    text: 'text-[#3F5E4D]',
+    bg: 'bg-success-tint',
+    border: 'border-success-border',
+    text: 'text-brand-text',
     dot: 'bg-[#3F5E4D]',
   },
   completed: {
-    bg: 'bg-[#F4F3F0]',
-    border: 'border-[#D8D3CB]',
-    text: 'text-[#5C554E]',
-    dot: 'bg-[#8A8278]',
+    bg: 'bg-surface-elevated',
+    border: 'border-line-emphasis',
+    text: 'text-ink-soft',
+    dot: 'bg-ink-ghost',
   },
   cancelled: {
-    bg: 'bg-[#F9ECEA]',
-    border: 'border-[#E7C8C3]',
-    text: 'text-[#8E3B33]',
+    bg: 'bg-danger-tint',
+    border: 'border-danger-border',
+    text: 'text-danger-text',
     dot: 'bg-[#8E3B33]',
   },
   no_show: {
-    bg: 'bg-[#F7F4EE]',
-    border: 'border-[#DED7C9]',
-    text: 'text-[#7A7269]',
-    dot: 'bg-[#C9C2B8]',
+    bg: 'bg-surface-raised',
+    border: 'border-line-emphasis',
+    text: 'text-ink-muted',
+    dot: 'bg-line-emphasis',
   },
 };
 
@@ -364,10 +364,10 @@ export default function AppointmentModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="appointment-modal-title"
-        className="relative w-full max-w-2xl rounded-lg bg-[#FDFCFA] border border-[#E6E1D8] border-t-2 border-t-[#3F5E4D] overflow-hidden flex flex-col max-h-[90vh] z-10"
+        className="relative w-full max-w-2xl rounded-lg bg-surface border border-line border-t-2 border-t-brand-border overflow-hidden flex flex-col max-h-[90vh] z-10"
       >
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-[#EDE9E0] px-6 py-4 bg-[#F7F4EE]">
+        <div className="flex items-center justify-between border-b border-line-soft px-6 py-4 bg-surface-raised">
           <div className="flex items-center gap-3">
             <div
               className="flex h-10 w-10 items-center justify-center rounded-lg text-white"
@@ -376,10 +376,10 @@ export default function AppointmentModal({
               <Calendar className="h-5 w-5" />
             </div>
             <div>
-              <h3 id="appointment-modal-title" className="font-serif text-lg font-semibold text-[#2C2824]">
+              <h3 id="appointment-modal-title" className="font-serif text-lg font-semibold text-ink">
                 {isEditing ? 'Modificar Cita' : 'Agendar Nueva Cita'}
               </h3>
-              <p className="text-xs text-[#7A7269]">
+              <p className="text-xs text-ink-muted">
                 {isEditing ? (
                   <>
                     <span className="font-mono tabular-nums">ID #{appointmentToEdit?.id}</span> — Actualiza los detalles de la sesión
@@ -394,7 +394,7 @@ export default function AppointmentModal({
             type="button"
             onClick={onClose}
             aria-label="Cerrar modal"
-            className="rounded-lg p-2 text-[#7A7269] hover:bg-[#EDE9E0] hover:text-[#2C2824] active:bg-[#E6E1D8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3F5E4D]/30 transition-colors"
+            className="rounded-lg p-2 text-ink-muted hover:bg-surface-hover hover:text-ink active:bg-surface-chip focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30 transition-colors"
           >
             <X className="h-5 w-5" />
           </button>
@@ -403,7 +403,7 @@ export default function AppointmentModal({
         {/* Content / Form */}
         <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-6 space-y-5">
           {error && (
-            <div role="alert" className="flex items-center gap-2 rounded-lg bg-[#F9ECEA] p-3 text-sm text-[#8E3B33] border border-[#E7C8C3]">
+            <div role="alert" className="flex items-center gap-2 rounded-lg bg-danger-tint p-3 text-sm text-danger-text border border-danger-border">
               <AlertCircle className="h-4 w-4 flex-shrink-0" />
               <span>{error}</span>
             </div>
@@ -411,18 +411,18 @@ export default function AppointmentModal({
 
           {/* Patient Selector */}
           <div>
-            <label className="flex items-center justify-between text-[10px] font-semibold uppercase tracking-[0.14em] text-[#7A7269] mb-1.5">
+            <label className="flex items-center justify-between text-[10px] font-semibold uppercase tracking-[0.14em] text-ink-muted mb-1.5">
               <span className="flex items-center gap-1.5">
-                <User className="h-3.5 w-3.5 text-[#3F5E4D]" />
-                Paciente <span className="text-[#8E3B33]">*</span>
+                <User className="h-3.5 w-3.5 text-brand-text" />
+                Paciente <span aria-hidden="true" className="text-xs font-semibold leading-none text-danger-bright-text">*</span>
               </span>
-              <span className="text-[11px] font-mono tabular-nums font-normal text-[#A39B91] lowercase">
+              <span className="text-[11px] font-mono tabular-nums font-normal text-ink-faint lowercase">
                 {patients.length} pacientes registrados
               </span>
             </label>
 
             {loadingPatients ? (
-              <div className="py-2 text-xs text-[#A39B91]">Cargando pacientes...</div>
+              <div className="py-2 text-xs text-ink-faint">Cargando pacientes...</div>
             ) : (
               <div className="space-y-2">
                 {patients.length > 8 && (
@@ -431,14 +431,14 @@ export default function AppointmentModal({
                     placeholder="Filtrar por nombre o teléfono..."
                     value={patientSearch}
                     onChange={(e) => setPatientSearch(e.target.value)}
-                    className="w-full rounded-lg border border-[#DDD5C7] bg-[#FDFCFA] px-3 py-1.5 text-xs text-[#2C2824] placeholder-[#A39B91] hover:border-[#C9C0B1] focus:border-[#3F5E4D] focus:outline-none focus:ring-2 focus:ring-[#3F5E4D]/20 transition-colors"
+                    className="w-full rounded-lg border border-line-strong bg-surface px-3 py-1.5 text-xs text-ink placeholder-ink-faint hover:border-line-emphasis focus:border-brand-border focus:outline-none focus:ring-2 focus:ring-brand-ring/20 transition-colors"
                   />
                 )}
                 <select
                   value={patientId}
                   onChange={(e) => setPatientId(Number(e.target.value) || '')}
                   required
-                  className="w-full rounded-lg border border-[#DDD5C7] bg-[#FDFCFA] px-3 py-2 text-sm text-[#2C2824] hover:border-[#C9C0B1] focus:border-[#3F5E4D] focus:outline-none focus:ring-2 focus:ring-[#3F5E4D]/20 transition-colors"
+                  className="w-full rounded-lg border border-line-strong bg-surface px-3 py-2 text-sm text-ink hover:border-line-emphasis focus:border-brand-border focus:outline-none focus:ring-2 focus:ring-brand-ring/20 transition-colors"
                 >
                   <option value="">-- Seleccionar Paciente --</option>
                   {filteredPatients.map((p) => (
@@ -453,9 +453,9 @@ export default function AppointmentModal({
 
           {/* Title & Suggestions */}
           <div>
-            <label className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#7A7269] mb-1.5">
-              <FileText className="h-3.5 w-3.5 text-[#3F5E4D]" />
-              Motivo o Título de la Cita <span className="text-[#8E3B33]">*</span>
+            <label className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-ink-muted mb-1.5">
+              <FileText className="h-3.5 w-3.5 text-brand-text" />
+              Motivo o Título de la Cita <span aria-hidden="true" className="text-xs font-semibold leading-none text-danger-bright-text">*</span>
             </label>
             <input
               type="text"
@@ -463,7 +463,7 @@ export default function AppointmentModal({
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="Ej. Sesión de Psicoterapia, Evaluación Inicial..."
-              className="w-full rounded-lg border border-[#DDD5C7] bg-[#FDFCFA] px-3 py-2 text-sm text-[#2C2824] placeholder-[#A39B91] hover:border-[#C9C0B1] focus:border-[#3F5E4D] focus:outline-none focus:ring-2 focus:ring-[#3F5E4D]/20 transition-colors"
+              className="w-full rounded-lg border border-line-strong bg-surface px-3 py-2 text-sm text-ink placeholder-ink-faint hover:border-line-emphasis focus:border-brand-border focus:outline-none focus:ring-2 focus:ring-brand-ring/20 transition-colors"
             />
             {/* Quick chips */}
             <div className="flex flex-wrap gap-1.5 mt-2">
@@ -472,10 +472,10 @@ export default function AppointmentModal({
                   type="button"
                   key={sug}
                   onClick={() => setTitle(sug)}
-                  className={`text-[11px] px-2.5 py-0.5 rounded border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3F5E4D]/30 ${
+                  className={`text-[11px] px-2.5 py-0.5 rounded border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30 ${
                     title === sug
-                      ? 'bg-[#EFF4F0] border-[#C9D9CB] text-[#3F5E4D] font-semibold'
-                      : 'bg-[#FDFCFA] border-[#E6E1D8] text-[#7A7269] hover:bg-[#F7F4EE] hover:border-[#D5CEC2] hover:text-[#2C2824]'
+                      ? 'bg-success-tint border-success-border text-brand-text font-semibold'
+                      : 'bg-surface border-line text-ink-muted hover:bg-surface-raised hover:border-line-emphasis hover:text-ink'
                   }`}
                 >
                   {sug}
@@ -485,32 +485,32 @@ export default function AppointmentModal({
           </div>
 
           {/* Date & Time Range */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 rounded-lg border border-[#E6E1D8] bg-[#F7F4EE] p-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 rounded-lg border border-line bg-surface-raised p-4">
             {/* Start */}
             <div className="space-y-2">
-              <div className="text-xs font-semibold text-[#2C2824] flex items-center gap-1.5">
-                <Clock className="h-3.5 w-3.5 text-[#3F5E4D]" />
+              <div className="text-xs font-semibold text-ink flex items-center gap-1.5">
+                <Clock className="h-3.5 w-3.5 text-brand-text" />
                 Inicio de la Cita
               </div>
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="block text-[11px] text-[#7A7269] mb-0.5">Fecha</label>
+                  <label className="block text-[11px] text-ink-muted mb-0.5">Fecha</label>
                   <input
                     type="date"
                     required
                     value={startDate}
                     onChange={(e) => handleStartDateChange(e.target.value)}
-                    className="w-full rounded-lg border border-[#DDD5C7] bg-[#FDFCFA] px-2.5 py-1.5 text-xs font-mono tabular-nums text-[#2C2824] hover:border-[#C9C0B1] focus:border-[#3F5E4D] focus:outline-none focus:ring-2 focus:ring-[#3F5E4D]/20 transition-colors"
+                    className="w-full rounded-lg border border-line-strong bg-surface px-2.5 py-1.5 text-xs font-mono tabular-nums text-ink hover:border-line-emphasis focus:border-brand-border focus:outline-none focus:ring-2 focus:ring-brand-ring/20 transition-colors"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] text-[#7A7269] mb-0.5">Hora</label>
+                  <label className="block text-[11px] text-ink-muted mb-0.5">Hora</label>
                   <input
                     type="time"
                     required
                     value={startTime}
                     onChange={(e) => handleStartTimeChange(e.target.value)}
-                    className="w-full rounded-lg border border-[#DDD5C7] bg-[#FDFCFA] px-2.5 py-1.5 text-xs font-mono tabular-nums text-[#2C2824] hover:border-[#C9C0B1] focus:border-[#3F5E4D] focus:outline-none focus:ring-2 focus:ring-[#3F5E4D]/20 transition-colors"
+                    className="w-full rounded-lg border border-line-strong bg-surface px-2.5 py-1.5 text-xs font-mono tabular-nums text-ink hover:border-line-emphasis focus:border-brand-border focus:outline-none focus:ring-2 focus:ring-brand-ring/20 transition-colors"
                   />
                 </div>
               </div>
@@ -518,29 +518,29 @@ export default function AppointmentModal({
 
             {/* End */}
             <div className="space-y-2">
-              <div className="text-xs font-semibold text-[#2C2824] flex items-center gap-1.5">
-                <Clock className="h-3.5 w-3.5 text-[#8A8278]" />
+              <div className="text-xs font-semibold text-ink flex items-center gap-1.5">
+                <Clock className="h-3.5 w-3.5 text-ink-ghost" />
                 Fin de la Cita
               </div>
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="block text-[11px] text-[#7A7269] mb-0.5">Fecha</label>
+                  <label className="block text-[11px] text-ink-muted mb-0.5">Fecha</label>
                   <input
                     type="date"
                     required
                     value={endDate}
                     onChange={(e) => setEndDate(e.target.value)}
-                    className="w-full rounded-lg border border-[#DDD5C7] bg-[#FDFCFA] px-2.5 py-1.5 text-xs font-mono tabular-nums text-[#2C2824] hover:border-[#C9C0B1] focus:border-[#3F5E4D] focus:outline-none focus:ring-2 focus:ring-[#3F5E4D]/20 transition-colors"
+                    className="w-full rounded-lg border border-line-strong bg-surface px-2.5 py-1.5 text-xs font-mono tabular-nums text-ink hover:border-line-emphasis focus:border-brand-border focus:outline-none focus:ring-2 focus:ring-brand-ring/20 transition-colors"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] text-[#7A7269] mb-0.5">Hora</label>
+                  <label className="block text-[11px] text-ink-muted mb-0.5">Hora</label>
                   <input
                     type="time"
                     required
                     value={endTime}
                     onChange={(e) => setEndTime(e.target.value)}
-                    className="w-full rounded-lg border border-[#DDD5C7] bg-[#FDFCFA] px-2.5 py-1.5 text-xs font-mono tabular-nums text-[#2C2824] hover:border-[#C9C0B1] focus:border-[#3F5E4D] focus:outline-none focus:ring-2 focus:ring-[#3F5E4D]/20 transition-colors"
+                    className="w-full rounded-lg border border-line-strong bg-surface px-2.5 py-1.5 text-xs font-mono tabular-nums text-ink hover:border-line-emphasis focus:border-brand-border focus:outline-none focus:ring-2 focus:ring-brand-ring/20 transition-colors"
                   />
                 </div>
               </div>
@@ -549,7 +549,7 @@ export default function AppointmentModal({
 
           {/* Status Selection with Color Badges */}
           <div>
-            <label className="block text-[10px] font-semibold uppercase tracking-[0.14em] text-[#7A7269] mb-2">
+            <label className="block text-[10px] font-semibold uppercase tracking-[0.14em] text-ink-muted mb-2">
               Estado de la Cita
             </label>
             <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
@@ -562,10 +562,10 @@ export default function AppointmentModal({
                     type="button"
                     key={st}
                     onClick={() => handleQuickStatusChange(st)}
-                    className={`flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-xs font-medium border transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3F5E4D]/30 ${
+                    className={`flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-xs font-medium border transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30 ${
                       isSelected
-                        ? `${clinical.bg} ${clinical.border} ${clinical.text} ring-2 ring-[#3F5E4D]/25 font-semibold`
-                        : 'bg-[#FDFCFA] border-[#E6E1D8] text-[#7A7269] hover:bg-[#F7F4EE] hover:border-[#D5CEC2] hover:text-[#2C2824]'
+                        ? `${clinical.bg} ${clinical.border} ${clinical.text} ring-2 ring-brand-ring/25 font-semibold`
+                        : 'bg-surface border-line text-ink-muted hover:bg-surface-raised hover:border-line-emphasis hover:text-ink'
                     }`}
                   >
                     <span className={`h-2 w-2 rounded-full ${clinical.dot}`} />
@@ -578,8 +578,8 @@ export default function AppointmentModal({
 
           {/* Custom Type Color Preset Palette */}
           <div>
-            <label className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#7A7269] mb-1.5">
-              <Palette className="h-3.5 w-3.5 text-[#3F5E4D]" />
+            <label className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-ink-muted mb-1.5">
+              <Palette className="h-3.5 w-3.5 text-brand-text" />
               Etiqueta de Color Personalizada
             </label>
             <div className="flex flex-wrap items-center gap-2">
@@ -588,7 +588,7 @@ export default function AppointmentModal({
                   type="button"
                   key={preset.hex}
                   onClick={() => setTypeColor(preset.hex)}
-                  className={`h-7 w-7 rounded-full transition-transform flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3F5E4D]/40 ${
+                  className={`h-7 w-7 rounded-full transition-transform flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 ${
                     typeColor.toLowerCase() === preset.hex.toLowerCase()
                       ? 'scale-110 ring-2 ring-[#2C2824]/25'
                       : 'hover:scale-105 opacity-85 hover:opacity-100'
@@ -597,26 +597,26 @@ export default function AppointmentModal({
                   title={preset.name}
                 >
                   {typeColor.toLowerCase() === preset.hex.toLowerCase() && (
-                    <span className="h-1.5 w-1.5 rounded-full bg-white" />
+                    <span className="h-1.5 w-1.5 rounded-full bg-surface" />
                   )}
                 </button>
               ))}
-              <div className="flex items-center gap-1.5 ml-2 border-l border-[#E6E1D8] pl-3">
+              <div className="flex items-center gap-1.5 ml-2 border-l border-line pl-3">
                 <input
                   type="color"
                   value={typeColor}
                   onChange={(e) => setTypeColor(e.target.value)}
-                  className="h-7 w-7 rounded border border-[#DDD5C7] cursor-pointer p-0 bg-transparent"
+                  className="h-7 w-7 rounded border border-line-strong cursor-pointer p-0 bg-transparent"
                   title="Elegir color personalizado"
                 />
-                <span className="text-[11px] text-[#7A7269] font-mono tabular-nums">{typeColor}</span>
+                <span className="text-[11px] text-ink-muted font-mono tabular-nums">{typeColor}</span>
               </div>
             </div>
           </div>
 
           {/* Notes */}
           <div>
-            <label className="block text-[10px] font-semibold uppercase tracking-[0.14em] text-[#7A7269] mb-1.5">
+            <label className="block text-[10px] font-semibold uppercase tracking-[0.14em] text-ink-muted mb-1.5">
               Notas u Observaciones (Opcional)
             </label>
             <textarea
@@ -624,18 +624,18 @@ export default function AppointmentModal({
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder="Notas clínicas previas, recordatorio para la sesión, modalidad (presencial / online)..."
-              className="w-full rounded-lg border border-[#DDD5C7] bg-[#FDFCFA] px-3 py-2 text-sm text-[#2C2824] placeholder-[#A39B91] leading-relaxed hover:border-[#C9C0B1] focus:border-[#3F5E4D] focus:outline-none focus:ring-2 focus:ring-[#3F5E4D]/20 resize-none transition-colors"
+              className="w-full rounded-lg border border-line-strong bg-surface px-3 py-2 text-sm text-ink placeholder-ink-faint leading-relaxed hover:border-line-emphasis focus:border-brand-border focus:outline-none focus:ring-2 focus:ring-brand-ring/20 resize-none transition-colors"
             />
           </div>
 
           {/* Delete Confirmation Alert if triggered */}
           {showDeleteConfirm && (
-            <div className="rounded-lg border border-[#E7C8C3] bg-[#F9ECEA] p-4">
+            <div className="rounded-lg border border-danger-border bg-danger-tint p-4">
               <div className="flex items-start gap-3">
-                <AlertTriangle className="h-5 w-5 text-[#8E3B33] flex-shrink-0 mt-0.5" />
+                <AlertTriangle className="h-5 w-5 text-danger-text flex-shrink-0 mt-0.5" />
                 <div className="flex-1">
-                  <h4 className="font-serif text-sm font-semibold text-[#8E3B33]">¿Eliminar esta cita?</h4>
-                  <p className="text-xs text-[#7A312A] mt-1">
+                  <h4 className="font-serif text-sm font-semibold text-danger-text">¿Eliminar esta cita?</h4>
+                  <p className="text-xs text-danger-deep-text mt-1">
                     Esta acción quitará la cita permanentemente de la agenda. No podrá recuperarse.
                   </p>
                   <div className="mt-3 flex items-center gap-2">
@@ -643,14 +643,14 @@ export default function AppointmentModal({
                       type="button"
                       disabled={deleting}
                       onClick={handleDelete}
-                      className="px-3 py-1.5 rounded-lg bg-[#8E3B33] text-white text-xs font-semibold hover:bg-[#7A312A] active:bg-[#692923] transition-colors disabled:bg-[#EDE9E0] disabled:text-[#A39B91] disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8E3B33]/30"
+                      className="px-3 py-1.5 rounded-lg bg-[#8E3B33] text-white text-xs font-semibold hover:bg-[#7A312A] active:bg-[#692923] transition-colors disabled:bg-surface-hover disabled:text-ink-faint disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger-text/30"
                     >
                       {deleting ? 'Eliminando...' : 'Sí, eliminar cita'}
                     </button>
                     <button
                       type="button"
                       onClick={() => setShowDeleteConfirm(false)}
-                      className="px-3 py-1.5 rounded-lg bg-[#FDFCFA] border border-[#E7C8C3] text-[#8E3B33] text-xs font-medium hover:bg-[#F4DFDC] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8E3B33]/30"
+                      className="px-3 py-1.5 rounded-lg bg-surface border border-danger-border text-danger-text text-xs font-medium hover:bg-danger-tint-strong transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger-text/30"
                     >
                       Cancelar
                     </button>
@@ -662,13 +662,13 @@ export default function AppointmentModal({
         </form>
 
         {/* Footer */}
-        <div className="flex items-center justify-between border-t border-[#EDE9E0] px-6 py-4 bg-[#F7F4EE]">
+        <div className="flex items-center justify-between border-t border-line-soft px-6 py-4 bg-surface-raised">
           <div>
             {isEditing && !showDeleteConfirm && (
               <button
                 type="button"
                 onClick={() => setShowDeleteConfirm(true)}
-                className="flex items-center gap-1.5 text-xs font-medium text-[#8E3B33] hover:bg-[#F9ECEA] active:bg-[#F4DFDC] px-2.5 py-1.5 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8E3B33]/30 transition-colors"
+                className="flex items-center gap-1.5 text-xs font-medium text-danger-text hover:bg-danger-tint active:bg-danger-tint-strong px-2.5 py-1.5 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger-text/30 transition-colors"
               >
                 <Trash2 className="h-4 w-4" />
                 <span>Eliminar cita</span>
@@ -681,7 +681,7 @@ export default function AppointmentModal({
               type="button"
               onClick={onClose}
               disabled={saving || deleting}
-              className="px-4 py-2 rounded-lg border border-[#DDD5C7] bg-[#FDFCFA] text-[#5C554E] text-sm font-medium hover:bg-[#EDE9E0] hover:text-[#2C2824] active:bg-[#E6E1D8] transition-colors disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3F5E4D]/30"
+              className="px-4 py-2 rounded-lg border border-line-strong bg-surface text-ink-soft text-sm font-medium hover:bg-surface-hover hover:text-ink active:bg-surface-chip transition-colors disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30"
             >
               Cerrar
             </button>
@@ -689,7 +689,7 @@ export default function AppointmentModal({
               type="button"
               onClick={handleSubmit}
               disabled={saving || deleting}
-              className="flex items-center gap-1.5 px-5 py-2 rounded-lg bg-[#3F5E4D] text-white text-sm font-medium hover:bg-[#35503F] active:bg-[#2E4739] transition-colors disabled:bg-[#EDE9E0] disabled:text-[#A39B91] disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3F5E4D]/40 focus-visible:ring-offset-2 focus-visible:ring-offset-[#F7F4EE]"
+              className="flex items-center gap-1.5 px-5 py-2 rounded-lg bg-[#3F5E4D] text-white text-sm font-medium hover:bg-[#35503F] active:bg-[#2E4739] transition-colors disabled:bg-surface-hover disabled:text-ink-faint disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 focus-visible:ring-offset-2 focus-visible:ring-offset-surface-raised"
             >
               {saving ? (
                 <>

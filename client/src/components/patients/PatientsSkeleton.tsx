@@ -8,19 +8,19 @@ export default function PatientsSkeleton() {
       {[1, 2, 3, 4, 5, 6].map((i) => (
         <div
           key={i}
-          className="animate-pulse space-y-4 rounded-lg border border-[#E6E1D8] bg-[#FDFCFA] p-5"
+          className="animate-pulse space-y-4 rounded-lg border border-line bg-surface p-5"
           aria-hidden="true"
         >
           <div className="flex items-center gap-3">
-            <div className="h-11 w-11 rounded-md bg-[#EDE9E0]" />
+            <div className="h-11 w-11 rounded-md bg-surface-hover" />
             <div className="flex-1 space-y-2">
-              <div className="h-4 w-3/4 rounded bg-[#EDE9E0]" />
-              <div className="h-3 w-1/2 rounded bg-[#F2EEE6]" />
+              <div className="h-4 w-3/4 rounded bg-surface-hover" />
+              <div className="h-3 w-1/2 rounded bg-surface-muted" />
             </div>
           </div>
-          <div className="space-y-2 border-t border-[#EDE9E0] pt-3">
-            <div className="h-3 w-full rounded bg-[#F2EEE6]" />
-            <div className="h-3 w-2/3 rounded bg-[#F2EEE6]" />
+          <div className="space-y-2 border-t border-line-soft pt-3">
+            <div className="h-3 w-full rounded bg-surface-muted" />
+            <div className="h-3 w-2/3 rounded bg-surface-muted" />
           </div>
         </div>
       ))}

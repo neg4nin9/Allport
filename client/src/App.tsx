@@ -9,6 +9,7 @@ import PatientDetailPage from './pages/patients/PatientDetailPage';
 import CalendarPage from './pages/calendar/CalendarPage';
 import UsersPage from './pages/users/UsersPage';
 import RemindersPage from './pages/reminders/RemindersPage';
+import SettingsPage from './pages/settings/SettingsPage';
 
 function App() {
   return (
@@ -26,8 +27,9 @@ function App() {
               <Route path="/calendario" element={<CalendarPage />} />
               <Route path="/recordatorios" element={<RemindersPage />} />
               <Route path="/equipo" element={<UsersPage />} />
-              <Route path="/sesiones" element={<div className="text-slate-500">Sesiones SOAP — Próximamente</div>} />
-              <Route path="/notas" element={<div className="text-slate-500">Notas Rápidas — Próximamente</div>} />
+              <Route path="/ajustes" element={<SettingsPage />} />
+              <Route path="/sesiones" element={<div className="text-ink-muted">Sesiones SOAP — Próximamente</div>} />
+              <Route path="/notas" element={<div className="text-ink-muted">Notas Rápidas — Próximamente</div>} />
             </Route>
           </Route>
 

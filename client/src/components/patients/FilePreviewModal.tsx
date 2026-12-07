@@ -132,16 +132,16 @@ export default function FilePreviewModal({
   };
 
   const getFileBadgeIcon = () => {
-    if (isPdf) return <FileType className="h-5 w-5 text-[#8E3B33]" />;
-    if (isImage) return <FileText className="h-5 w-5 text-[#3F5E4D]" />;
+    if (isPdf) return <FileType className="h-5 w-5 text-danger-text" />;
+    if (isImage) return <FileText className="h-5 w-5 text-brand-text" />;
     if (
       file.mime_type.includes('sheet') ||
       file.mime_type.includes('excel') ||
       file.mime_type.includes('csv')
     ) {
-      return <FileSpreadsheet className="h-5 w-5 text-[#4A7260]" />;
+      return <FileSpreadsheet className="h-5 w-5 text-brand-mid-text" />;
     }
-    return <File className="h-5 w-5 text-[#7A7269]" />;
+    return <File className="h-5 w-5 text-ink-muted" />;
   };
 
   return (
@@ -150,30 +150,30 @@ export default function FilePreviewModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="file-preview-title"
-        className="relative flex flex-col w-full max-w-5xl h-[88vh] bg-[#FDFCFA] rounded-lg overflow-hidden border border-[#DDD5C7]"
+        className="relative flex flex-col w-full max-w-5xl h-[88vh] bg-surface rounded-lg overflow-hidden border border-line-strong"
       >
         {/* Header */}
-        <div className="flex items-center justify-between px-5 py-3.5 border-b border-[#EDE9E0] bg-[#F7F4EE]">
+        <div className="flex md:flex-row flex-col items-center justify-between px-5 py-3.5 border-b border-line-soft bg-surface-raised">
           <div className="flex items-center gap-3 min-w-0 pr-4">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#F2EEE6] border border-[#E6E1D8]">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-surface-muted border border-line">
               {getFileBadgeIcon()}
             </div>
             <div className="min-w-0">
               <h3
                 id="file-preview-title"
-                className="text-sm font-serif font-semibold text-[#2C2824] truncate"
+                className="text-sm font-serif font-semibold text-ink truncate"
                 title={file.original_name}
               >
                 {file.original_name}
               </h3>
-              <p className="text-xs font-mono tabular-nums text-[#7A7269] flex items-center gap-2">
+              <p className="text-xs font-mono tabular-nums text-ink-muted flex items-center gap-2">
                 <span>{formatFileSize(file.size)}</span>
                 <span>•</span>
                 <span>Subido el {new Date(file.created_at).toLocaleDateString()}</span>
                 {file.mime_type && (
                   <>
                     <span>•</span>
-                    <span className="font-mono text-[11px] text-[#A39B91]">
+                    <span className="font-mono text-[11px] text-ink-faint">
                       {file.mime_type}
                     </span>
                   </>
@@ -183,20 +183,20 @@ export default function FilePreviewModal({
           </div>
 
           {/* Action Toolbar */}
-          <div className="flex items-center gap-1.5 shrink-0">
+          <div className="flex items-center gap-1.5 shrink-0 my-0 md:my-1.5">
             {isImage && (
-              <div className="flex items-center gap-1 bg-[#FDFCFA] border border-[#E6E1D8] rounded-lg p-1 mr-2">
+              <div className="flex items-center gap-1 bg-surface border border-line rounded-lg p-1 mr-2">
                 <button
                   type="button"
                   onClick={handleZoomOut}
                   disabled={zoom <= 0.5}
                   title="Alejar (-)"
                   aria-label="Alejar imagen"
-                  className="p-1 rounded text-[#5C554E] hover:bg-[#EDE9E0] hover:text-[#2C2824] disabled:opacity-40 disabled:cursor-not-allowed transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3F5E4D]/30"
+                  className="p-1 rounded text-ink-soft hover:bg-surface-hover hover:text-ink disabled:opacity-40 disabled:cursor-not-allowed transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30"
                 >
                   <ZoomOut className="h-4 w-4" />
                 </button>
-                <span className="text-xs font-mono tabular-nums font-medium text-[#5C554E] px-1.5">
+                <span className="text-xs font-mono tabular-nums font-medium text-ink-soft px-1.5">
                   {Math.round(zoom * 100)}%
                 </span>
                 <button
@@ -205,7 +205,7 @@ export default function FilePreviewModal({
                   disabled={zoom >= 3}
                   title="Acercar (+)"
                   aria-label="Acercar imagen"
-                  className="p-1 rounded text-[#5C554E] hover:bg-[#EDE9E0] hover:text-[#2C2824] disabled:opacity-40 disabled:cursor-not-allowed transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3F5E4D]/30"
+                  className="p-1 rounded text-ink-soft hover:bg-surface-hover hover:text-ink disabled:opacity-40 disabled:cursor-not-allowed transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30"
                 >
                   <ZoomIn className="h-4 w-4" />
                 </button>
@@ -214,7 +214,7 @@ export default function FilePreviewModal({
                   onClick={handleRotate}
                   title="Girar 90°"
                   aria-label="Girar imagen 90 grados"
-                  className="p-1 rounded text-[#5C554E] hover:bg-[#EDE9E0] hover:text-[#2C2824] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3F5E4D]/30"
+                  className="p-1 rounded text-ink-soft hover:bg-surface-hover hover:text-ink transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30"
                 >
                   <RotateCw className="h-4 w-4" />
                 </button>
@@ -223,7 +223,7 @@ export default function FilePreviewModal({
                   onClick={handleReset}
                   title="Restablecer vista"
                   aria-label="Restablecer vista de imagen"
-                  className="p-1 rounded text-[#5C554E] hover:bg-[#EDE9E0] hover:text-[#2C2824] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3F5E4D]/30"
+                  className="p-1 rounded text-ink-soft hover:bg-surface-hover hover:text-ink transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30"
                 >
                   <RefreshCw className="h-3.5 w-3.5" />
                 </button>
@@ -236,7 +236,7 @@ export default function FilePreviewModal({
                 target="_blank"
                 rel="noreferrer"
                 title="Abrir en pestaña nueva"
-                className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#DDD5C7] bg-[#FDFCFA] text-xs font-medium text-[#5C554E] hover:bg-[#EDE9E0] hover:text-[#2C2824] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3F5E4D]/30"
+                className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-line-strong bg-surface text-xs font-medium text-ink-soft hover:bg-surface-hover hover:text-ink transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30"
               >
                 <ExternalLink className="h-3.5 w-3.5" />
                 Pestaña
@@ -246,7 +246,7 @@ export default function FilePreviewModal({
             <button
               type="button"
               onClick={handleDownloadClick}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#3F5E4D] text-xs font-semibold text-white hover:bg-[#35503F] active:bg-[#2E4739] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3F5E4D]/30"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#3F5E4D] text-xs font-semibold text-white hover:bg-[#35503F] active:bg-[#2E4739] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30"
             >
               <Download className="h-3.5 w-3.5" />
               Descargar
@@ -255,7 +255,7 @@ export default function FilePreviewModal({
             <button
               type="button"
               onClick={onClose}
-              className="p-1.5 rounded-lg text-[#7A7269] hover:text-[#2C2824] hover:bg-[#EDE9E0] ml-1 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3F5E4D]/30"
+              className="p-1.5 rounded-lg text-ink-muted hover:text-ink hover:bg-surface-hover ml-1 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30"
               title="Cerrar (Esc)"
               aria-label="Cerrar vista previa"
             >
@@ -265,25 +265,25 @@ export default function FilePreviewModal({
         </div>
 
         {/* Content Viewer Body */}
-        <div className="flex-1 bg-[#F2EEE6] relative overflow-hidden flex items-center justify-center p-2 sm:p-4">
+        <div className="flex-1 bg-surface-muted relative overflow-hidden flex items-center justify-center p-2 sm:p-4">
           {loading && (
-            <div className="flex flex-col items-center gap-3 text-[#5C554E]">
-              <Loader2 className="h-8 w-8 animate-spin text-[#3F5E4D]" />
+            <div className="flex flex-col items-center gap-3 text-ink-soft">
+              <Loader2 className="h-8 w-8 animate-spin text-brand-text" />
               <p className="text-sm font-medium">Cargando vista previa del documento...</p>
             </div>
           )}
 
           {!loading && error && (
-            <div className="max-w-md p-6 bg-[#FDFCFA] rounded-lg border border-[#E7C8C3] text-center space-y-3">
-              <AlertCircle className="h-10 w-10 text-[#8E3B33] mx-auto" />
-              <h4 className="text-sm font-serif font-semibold text-[#2C2824]">
+            <div className="max-w-md p-6 bg-surface rounded-lg border border-danger-border text-center space-y-3">
+              <AlertCircle className="h-10 w-10 text-danger-text mx-auto" />
+              <h4 className="text-sm font-serif font-semibold text-ink">
                 Error al abrir la vista previa
               </h4>
-              <p className="text-xs text-[#7A7269]">{error}</p>
+              <p className="text-xs text-ink-muted">{error}</p>
               <button
                 type="button"
                 onClick={handleDownloadClick}
-                className="inline-flex items-center gap-2 px-4 py-2 bg-[#3F5E4D] text-xs font-semibold text-white rounded-lg hover:bg-[#35503F] active:bg-[#2E4739] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3F5E4D]/30"
+                className="inline-flex items-center gap-2 px-4 py-2 bg-[#3F5E4D] text-xs font-semibold text-white rounded-lg hover:bg-[#35503F] active:bg-[#2E4739] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30"
               >
                 <Download className="h-3.5 w-3.5" />
                 Descargar directamente
@@ -300,13 +300,13 @@ export default function FilePreviewModal({
                   transform: `scale(${zoom}) rotate(${rotation}deg)`,
                   transition: 'transform 0.15s ease-out',
                 }}
-                className="max-h-full max-w-full object-contain rounded border border-[#E6E1D8] select-none"
+                className="max-h-full max-w-full object-contain rounded border border-line select-none"
               />
             </div>
           )}
 
           {!loading && !error && blobUrl && isPdf && (
-            <div className="w-full h-full rounded-lg overflow-hidden bg-[#FDFCFA] border border-[#E6E1D8]">
+            <div className="w-full h-full rounded-lg overflow-hidden bg-surface border border-line">
               <object
                 data={`${blobUrl}#toolbar=1&navpanes=1`}
                 type="application/pdf"
@@ -318,7 +318,7 @@ export default function FilePreviewModal({
                   title={file.original_name}
                 >
                   <div className="p-8 text-center">
-                    <p className="text-sm text-[#5C554E] mb-3">
+                    <p className="text-sm text-ink-soft mb-3">
                       Tu navegador no puede incrustar este PDF directamente.
                     </p>
                     <button
@@ -335,21 +335,21 @@ export default function FilePreviewModal({
           )}
 
           {!loading && !error && isText && (
-            <div className="w-full h-full bg-[#FDFCFA] rounded-lg border border-[#E6E1D8] p-5 overflow-auto font-mono text-xs text-[#2C2824] leading-relaxed whitespace-pre-wrap">
+            <div className="w-full h-full bg-surface rounded-lg border border-line p-5 overflow-auto font-mono text-xs text-ink leading-relaxed whitespace-pre-wrap">
               {textContent}
             </div>
           )}
 
           {!loading && !error && blobUrl && !isImage && !isPdf && !isText && (
-            <div className="max-w-md p-8 bg-[#FDFCFA] rounded-lg border border-[#E6E1D8] text-center space-y-4">
-              <div className="flex h-14 w-14 mx-auto items-center justify-center rounded-lg bg-[#F2EEE6] border border-[#E6E1D8]">
+            <div className="max-w-md p-8 bg-surface rounded-lg border border-line text-center space-y-4">
+              <div className="flex h-14 w-14 mx-auto items-center justify-center rounded-lg bg-surface-muted border border-line">
                 {getFileBadgeIcon()}
               </div>
               <div>
-                <h4 className="text-base font-serif font-semibold text-[#2C2824] mb-1">
+                <h4 className="text-base font-serif font-semibold text-ink mb-1">
                   {file.original_name}
                 </h4>
-                <p className="text-xs text-[#7A7269] leading-relaxed">
+                <p className="text-xs text-ink-muted leading-relaxed">
                   Este formato de archivo ({file.mime_type || 'documento'}) no cuenta con
                   visor embebido interactivo en el navegador.
                 </p>
@@ -358,7 +358,7 @@ export default function FilePreviewModal({
                 <button
                   type="button"
                   onClick={handleDownloadClick}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#3F5E4D] text-xs font-semibold text-white rounded-lg hover:bg-[#35503F] active:bg-[#2E4739] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3F5E4D]/30"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#3F5E4D] text-xs font-semibold text-white rounded-lg hover:bg-[#35503F] active:bg-[#2E4739] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30"
                 >
                   <Download className="h-4 w-4" />
                   Descargar para ver en tu equipo

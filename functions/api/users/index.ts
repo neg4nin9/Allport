@@ -93,14 +93,30 @@ export const onRequestPost: PagesFunction<Env> = withApi<Env>(async (context) =>
 
   const passwordHash = await hashPassword(body.password);
 
-  try {
-    const result = await db.run(
-      `INSERT INTO users (email, password_hash, full_name, role, tutor_id)
-       VALUES (?, ?, ?, ?, ?)`,
-      [body.email, passwordHash, body.full_name, body.role, body.tutor_id ?? null],
-    );
+  // Aviso interno de bienvenida creado junto con la cuenta. `last_insert_rowid()`
+  // resuelve el destinatario dentro de la misma transacción atómica.
+  const welcomeTitle = '¡Bienvenido a Allport!';
+  const welcomeMessage =
+    'Tu cuenta está lista. Te recomendamos cambiar tu contraseña inicial desde ' +
+    'Ajustes → Seguridad (/ajustes) para proteger tu acceso.';
+  const welcomeAt = new Date().toISOString();
 
-    const id = Number(result.meta.last_row_id);
+  try {
+    const [insertResult] = await db.transaction([
+      {
+        sql: `INSERT INTO users (email, password_hash, full_name, role, tutor_id)
+              VALUES (?, ?, ?, ?, ?)`,
+        params: [body.email, passwordHash, body.full_name, body.role, body.tutor_id ?? null],
+      },
+      {
+        sql: `INSERT INTO notifications
+                (type, sender_id, recipient_id, title, message, remind_at, lead_days)
+              VALUES ('welcome', ?, last_insert_rowid(), ?, ?, ?, 0)`,
+        params: [actor.id, welcomeTitle, welcomeMessage, welcomeAt],
+      },
+    ]);
+
+    const id = Number(insertResult.meta.last_row_id);
     const createdUser = await findUserById(db, id);
     if (!createdUser) throw new Error('El usuario recién creado no se pudo leer.');
 

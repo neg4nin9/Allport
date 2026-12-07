@@ -34,7 +34,6 @@ const SECTIONS: { id: string; label: string; icon: LucideIcon }[] = [
 
 interface SettingsSectionProps {
   id: string;
-  index: string;
   title: string;
   description: string;
   icon: LucideIcon;
@@ -43,7 +42,6 @@ interface SettingsSectionProps {
 
 function SettingsSection({
   id,
-  index,
   title,
   description,
   icon: Icon,
@@ -257,7 +255,6 @@ export default function SettingsPage() {
           <div className="space-y-5">
             <SettingsSection
               id="cuenta"
-              index="01"
               title="Cuenta"
               description="Información del usuario con el que has iniciado sesión."
               icon={UserRound}
@@ -276,7 +273,6 @@ export default function SettingsPage() {
 
             <SettingsSection
               id="seguridad"
-              index="02"
               title="Seguridad"
               description="Gestiona la contraseña y la protección de tu cuenta."
               icon={ShieldCheck}
@@ -319,7 +315,6 @@ export default function SettingsPage() {
 
             <SettingsSection
               id="apariencia"
-              index="03"
               title="Apariencia"
               description="Personaliza el aspecto visual de la aplicación."
               icon={Palette}

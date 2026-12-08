@@ -2,10 +2,12 @@ import { withApi } from '../../lib/http';
 import { getDatabase } from '../../lib/db';
 import { badRequest, validationError, type ValidationIssue } from '../../lib/errors';
 import { requireAuth } from '../../lib/auth';
+import { buildPatientCreatedAuditStatement } from '../../lib/audit';
 import { findActiveTherapist } from '../../lib/users';
 import {
   clinicalScope,
   findPatientById,
+  isSessionOverdue,
   listPatients,
 } from '../../lib/patients';
 import {
@@ -14,6 +16,7 @@ import {
   integer,
   nullable,
   object,
+  oneOf,
   paginationFields,
   parseBody,
   parseQuery,
@@ -50,6 +53,7 @@ export const onRequestGet: PagesFunction<Env> = withApi<Env>(async (context) => 
   const query = parseQuery(context.request, object({
     search: search(),
     therapist_id: integer({ min: 1, coerce: true }).optional(),
+    status: oneOf(['active', 'archived', 'all'] as const).default('active'),
     ...paginationFields(200, 50),
   }));
 
@@ -63,11 +67,19 @@ export const onRequestGet: PagesFunction<Env> = withApi<Env>(async (context) => 
   const result = await listPatients(db, scope, {
     search: query.search,
     therapistId: query.therapist_id,
+    status: query.status,
     limit: query.limit,
     offset: query.offset,
   });
 
-  return context.paginated(result.data, result.total, query.limit, query.offset);
+  const data = await Promise.all(
+    result.data.map(async (p) => ({
+      ...p,
+      overdue_session: await isSessionOverdue(db, p.id, p.session_frequency_weeks),
+    })),
+  );
+
+  return context.paginated(data, result.total, query.limit, query.offset);
 });
 
 export const onRequestPost: PagesFunction<Env> = withApi<Env>(async (context) => {
@@ -118,25 +130,30 @@ export const onRequestPost: PagesFunction<Env> = withApi<Env>(async (context) =>
     therapistId = actor.tutor_id;
   }
 
-  const result = await db.run(
-    `INSERT INTO patients
-       (therapist_id, first_name, last_name, dob, phone, email,
-        emergency_contact_name, emergency_contact_phone, medical_history)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-    [
-      therapistId,
-      body.first_name,
-      body.last_name,
-      body.dob ?? null,
-      body.phone ?? null,
-      body.email ?? null,
-      body.emergency_contact_name ?? null,
-      body.emergency_contact_phone ?? null,
-      body.medical_history ?? null,
-    ],
-  );
+  const now = new Date().toISOString();
+  const results = await context.env.DB.batch([
+    context.env.DB
+      .prepare(
+        `INSERT INTO patients
+           (therapist_id, first_name, last_name, dob, phone, email,
+            emergency_contact_name, emergency_contact_phone, medical_history)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      )
+      .bind(
+        therapistId,
+        body.first_name,
+        body.last_name,
+        body.dob ?? null,
+        body.phone ?? null,
+        body.email ?? null,
+        body.emergency_contact_name ?? null,
+        body.emergency_contact_phone ?? null,
+        body.medical_history ?? null,
+      ),
+    buildPatientCreatedAuditStatement(context.env.DB, actor.id, now),
+  ]);
 
-  const id = Number(result.meta.last_row_id);
+  const id = Number(results[0]?.meta.last_row_id);
   const patient = await findPatientById(db, id);
   if (!patient) throw new Error('El paciente recién creado no se pudo leer.');
 

@@ -9,10 +9,16 @@ import {
 } from '../../lib/errors';
 import { requireAdmin, requireAuth } from '../../lib/auth';
 import {
+  buildPatientAuditStatements,
+  buildPatientDiffAuditEntries,
+} from '../../lib/audit';
+import {
   findPatientById,
+  isSessionOverdue,
   requirePatientAccess,
 } from '../../lib/patients';
 import {
+  boolean,
   dateOnly,
   email,
   idParam,
@@ -22,6 +28,7 @@ import {
   optional,
   parseBody,
   parseParams,
+  parseQuery,
   string,
 } from '../../lib/validation';
 
@@ -36,6 +43,7 @@ const updatePatientSchema = object({
   emergency_contact_name: nullable(optional(string({ trim: true, min: 1, max: 150 }))),
   emergency_contact_phone: nullable(optional(string({ trim: true, min: 1, max: 40 }))),
   medical_history: nullable(optional(string({ trim: true, min: 1, max: 10_000 }))),
+  session_frequency_weeks: nullable(optional(integer({ min: 1, max: 52 }))),
   // Se detecta para rechazarlo: el responsable solo cambia con /transfer.
   therapist_id: nullable(optional(integer({ min: 1 }))),
 });
@@ -50,7 +58,8 @@ export const onRequestGet: PagesFunction<Env> = withApi<Env>(async (context) => 
   const db = getDatabase(context.env);
 
   const patient = await requirePatientAccess(db, actor, id);
-  return context.ok(patient);
+  const overdue_session = await isSessionOverdue(db, id, patient.session_frequency_weeks);
+  return context.ok({ ...patient, overdue_session });
 });
 
 export const onRequestPut: PagesFunction<Env> = withApi<Env>(async (context) => {
@@ -74,32 +83,66 @@ export const onRequestPut: PagesFunction<Env> = withApi<Env>(async (context) => 
   }
   if (issues.length > 0) throw validationError(issues);
 
-  await db.run(
-    `UPDATE patients
-     SET first_name = ?, last_name = ?, dob = ?, phone = ?, email = ?,
-         emergency_contact_name = ?, emergency_contact_phone = ?, medical_history = ?
-     WHERE id = ?`,
-    [
-      body.first_name ?? existing.first_name,
-      body.last_name ?? existing.last_name,
-      body.dob === undefined ? existing.dob : body.dob,
-      body.phone === undefined ? existing.phone : body.phone,
-      body.email === undefined ? existing.email : body.email,
+  const nextValues = {
+    first_name: body.first_name ?? existing.first_name,
+    last_name: body.last_name ?? existing.last_name,
+    dob: body.dob === undefined ? existing.dob : body.dob,
+    phone: body.phone === undefined ? existing.phone : body.phone,
+    email: body.email === undefined ? existing.email : body.email,
+    emergency_contact_name:
       body.emergency_contact_name === undefined
         ? existing.emergency_contact_name
         : body.emergency_contact_name,
+    emergency_contact_phone:
       body.emergency_contact_phone === undefined
         ? existing.emergency_contact_phone
         : body.emergency_contact_phone,
+    medical_history:
       body.medical_history === undefined ? existing.medical_history : body.medical_history,
-      id,
-    ],
-  );
+    session_frequency_weeks:
+      body.session_frequency_weeks === undefined
+        ? existing.session_frequency_weeks
+        : body.session_frequency_weeks,
+  };
+
+  const now = new Date().toISOString();
+  const auditEntries = buildPatientDiffAuditEntries(existing, nextValues, actor.id, now);
+
+  await context.env.DB.batch([
+    context.env.DB
+      .prepare(
+        `UPDATE patients
+         SET first_name = ?, last_name = ?, dob = ?, phone = ?, email = ?,
+             emergency_contact_name = ?, emergency_contact_phone = ?, medical_history = ?,
+             session_frequency_weeks = ?
+         WHERE id = ?`,
+      )
+      .bind(
+        nextValues.first_name,
+        nextValues.last_name,
+        nextValues.dob,
+        nextValues.phone,
+        nextValues.email,
+        nextValues.emergency_contact_name,
+        nextValues.emergency_contact_phone,
+        nextValues.medical_history,
+        nextValues.session_frequency_weeks,
+        id,
+      ),
+    ...buildPatientAuditStatements(context.env.DB, auditEntries),
+  ]);
 
   const updated = await findPatientById(db, id);
   if (!updated) throw new Error('El paciente actualizado no se pudo leer.');
 
-  return context.ok(updated);
+  const overdue_session = await isSessionOverdue(db, id, updated.session_frequency_weeks);
+  return context.ok({ ...updated, overdue_session });
+});
+
+const deleteQuerySchema = object({
+  // La eliminación física solo se ejecuta desde la papelera con este paso
+  // explícito. Sin el parámetro, DELETE archiva.
+  permanent: boolean({ coerce: true }).default(false),
 });
 
 export const onRequestDelete: PagesFunction<Env> = withApi<Env>(async (context) => {
@@ -107,9 +150,49 @@ export const onRequestDelete: PagesFunction<Env> = withApi<Env>(async (context) 
   requireAdmin(actor);
 
   const { id } = parseParams(context.params, idSchema);
+  const query = parseQuery(context.request, deleteQuerySchema);
   const db = getDatabase(context.env);
   const patient = await findPatientById(db, id);
   if (!patient) throw notFound('El paciente solicitado no existe.');
+
+  if (!query.permanent) {
+    if (patient.status === 'archived') {
+      return context.ok({
+        message: 'El paciente ya está archivado.',
+        id,
+        patient,
+      });
+    }
+
+    const now = new Date().toISOString();
+    await context.env.DB.batch([
+      context.env.DB.prepare("UPDATE patients SET status = 'archived' WHERE id = ?").bind(id),
+      ...buildPatientAuditStatements(context.env.DB, [
+        {
+          patientId: id,
+          userId: actor.id,
+          action: 'archived',
+          field: 'status',
+          oldValue: 'active',
+          newValue: 'archived',
+          createdAt: now,
+        },
+      ]),
+    ]);
+    const archived = await findPatientById(db, id);
+    if (!archived) throw new Error('El paciente archivado no se pudo leer.');
+
+    return context.ok({
+      message: 'Paciente archivado correctamente',
+      id,
+      patient: archived,
+    });
+  }
+
+  // Eliminación física: solo desde la papelera.
+  if (patient.status !== 'archived') {
+    throw badRequest('Solo se pueden eliminar definitivamente pacientes archivados.');
+  }
 
   // Los binarios se eliminan antes de confirmar el borrado en D1 (contrato
   // 5.5 y 9.11). Si R2 falla, la fila D1 se conserva y se devuelve 503.
@@ -129,5 +212,5 @@ export const onRequestDelete: PagesFunction<Env> = withApi<Env>(async (context) 
 
   await db.run('DELETE FROM patients WHERE id = ?', [id]);
 
-  return context.deleted(id, 'Paciente eliminado correctamente');
+  return context.deleted(id, 'Paciente eliminado definitivamente');
 });

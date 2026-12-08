@@ -9,14 +9,18 @@ import {
 } from '../../lib/errors';
 import {
   USER_ROLES,
+  clearedSessionCookie,
   requireAdmin,
   requireAuth,
+  revokeUserSessions,
   toPublicUser,
 } from '../../lib/auth';
+import { verifyPassword } from '../../lib/password';
 import {
   emailInUse,
   findActiveTherapist,
   findUserById,
+  findUserWithAuthById,
   isEmailUniqueViolation,
 } from '../../lib/users';
 import {
@@ -31,6 +35,10 @@ import {
 } from '../../lib/validation';
 
 const idSchema = object({ id: idParam() });
+
+const deleteUserSchema = object({
+  current_password: string({ min: 1, max: 128 }).optional(),
+});
 
 const updateUserSchema = object({
   email: string({
@@ -124,23 +132,45 @@ export const onRequestPut: PagesFunction<Env> = withApi<Env>(async (context) => 
 
 export const onRequestDelete: PagesFunction<Env> = withApi<Env>(async (context) => {
   const actor = await requireAuth(context);
-  requireAdmin(actor);
-
   const { id } = parseParams(context.params, idSchema);
-  if (id === actor.id) {
-    throw badRequest('No puedes eliminar tu propia cuenta.');
-  }
+  const isSelf = id === actor.id;
+
+  // Un usuario puede eliminar su propia cuenta; el resto solo un admin.
+  if (!isSelf) requireAdmin(actor);
 
   const db = getDatabase(context.env);
-  const target = await findUserById(db, id);
+  const target = await findUserWithAuthById(db, id);
   if (!target) throw notFound('El usuario solicitado no existe.');
+
+  if (isSelf) {
+    const contentType = context.request.headers.get('Content-Type') ?? '';
+    const hasJsonBody = /^application\/json(?:\s*;|$)/i.test(contentType);
+    const currentPassword = hasJsonBody
+      ? (await parseBody(context.request, deleteUserSchema, { required: false })).current_password
+      : undefined;
+
+    if (!currentPassword) {
+      throw validationError([
+        { path: 'current_password', message: 'Debes indicar tu contraseña actual.' },
+      ]);
+    }
+    if (!(await verifyPassword(currentPassword, target.password_hash))) {
+      throw validationError([
+        { path: 'current_password', message: 'La contraseña actual no es correcta.' },
+      ]);
+    }
+  }
 
   if (target.role === 'admin') {
     const admins = await db.first<{ total: number }>(
       `SELECT COUNT(*) AS total FROM users WHERE role = 'admin' AND is_active = 1`,
     );
     if (Number(admins?.total ?? 0) <= 1) {
-      throw badRequest('No se puede eliminar al último administrador.');
+      throw conflict(
+        isSelf
+          ? 'No puedes eliminar tu cuenta porque eres el único administrador activo. Designa otro administrador antes de continuar.'
+          : 'No se puede eliminar al último administrador activo.',
+      );
     }
   }
 
@@ -149,10 +179,24 @@ export const onRequestDelete: PagesFunction<Env> = withApi<Env>(async (context) 
     [id],
   );
   if (Number(patients?.total ?? 0) > 0) {
-    throw conflict('El usuario es responsable de pacientes. Transfiérelos antes de eliminarlo.');
+    throw conflict(
+      isSelf
+        ? 'No puedes eliminar tu cuenta mientras seas responsable de pacientes. Transfiérelos antes de continuar.'
+        : 'El usuario es responsable de pacientes. Transfiérelos antes de eliminarlo.',
+    );
   }
 
+  // Invalida todas las sesiones activas antes de eliminar la cuenta; el
+  // borrado en cascada de `auth_sessions` lo garantiza igualmente.
+  await revokeUserSessions(db, id);
   await db.run('DELETE FROM users WHERE id = ?', [id]);
+
+  if (isSelf) {
+    return context.json(
+      { message: 'Tu cuenta se eliminó correctamente', id },
+      { headers: { 'Set-Cookie': clearedSessionCookie(context.env) } },
+    );
+  }
 
   return context.deleted(id, 'Usuario eliminado correctamente');
 });

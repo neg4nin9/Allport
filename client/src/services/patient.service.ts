@@ -14,12 +14,21 @@ import type {
   TransferPatientResult,
   SharePatientResult,
   RevokeShareResult,
+  ArchivePatientResult,
+  RestorePatientResult,
+  PatientAuditFilterAction,
+  PatientAuditResponse,
+  TherapeuticGoal,
+  TherapeuticGoalStatus,
+  CreateTherapeuticGoalInput,
+  UpdateTherapeuticGoalInput,
 } from '../types/patient';
 
 export const patientService = {
   async getAll(params?: PatientQueryParams): Promise<Patient[]> {
     const searchParams = new URLSearchParams();
     if (params?.search) searchParams.set('search', params.search);
+    if (params?.status) searchParams.set('status', params.status);
     if (params?.limit !== undefined) searchParams.set('limit', String(params.limit));
     if (params?.offset !== undefined) searchParams.set('offset', String(params.offset));
 
@@ -45,17 +54,32 @@ export const patientService = {
     return api.put<Patient>(`/patients/${id}`, data);
   },
 
-  async delete(id: number): Promise<{ message: string; id: number }> {
-    return api.delete<{ message: string; id: number }>(`/patients/${id}`);
+  /** Archiva el paciente; deja de aparecer en el listado principal. */
+  async archive(id: number): Promise<ArchivePatientResult> {
+    return api.delete<ArchivePatientResult>(`/patients/${id}`);
+  },
+
+  /** Elimina físicamente un paciente archivado (solo admin, desde la papelera). */
+  async purge(id: number): Promise<{ message: string; id: number }> {
+    return api.delete<{ message: string; id: number }>(`/patients/${id}?permanent=true`);
+  },
+
+  async restore(id: number): Promise<RestorePatientResult> {
+    return api.post<RestorePatientResult>(`/patients/${id}/restore`);
   },
 
   async getSharingInfo(id: number): Promise<PatientSharingInfo> {
     return api.get<PatientSharingInfo>(`/patients/${id}/sharing`);
   },
 
-  async transfer(id: number, therapistId: number): Promise<TransferPatientResult> {
+  async transfer(
+    id: number,
+    therapistId: number,
+    handoverNotes?: string,
+  ): Promise<TransferPatientResult> {
     return api.post<TransferPatientResult>(`/patients/${id}/transfer`, {
       therapist_id: therapistId,
+      handover_notes: handoverNotes?.trim() || undefined,
     });
   },
 
@@ -145,5 +169,66 @@ export const patientService = {
 
   async deleteQuickNote(noteId: number): Promise<{ message: string; id: number }> {
     return api.delete<{ message: string; id: number }>(`/quick-notes/${noteId}`);
+  },
+
+  async getAuditLog(
+    patientId: number,
+    params?: { page?: number; limit?: number; action?: PatientAuditFilterAction },
+  ): Promise<PatientAuditResponse> {
+    const searchParams = new URLSearchParams();
+    searchParams.set('page', String(params?.page ?? 1));
+    searchParams.set('limit', String(params?.limit ?? 20));
+    searchParams.set('action', params?.action ?? 'all');
+
+    return api.get<PatientAuditResponse>(
+      `/patients/${patientId}/audit?${searchParams.toString()}`,
+    );
+  },
+
+  async getGoals(
+    patientId: number,
+    status?: TherapeuticGoalStatus,
+  ): Promise<TherapeuticGoal[]> {
+    const query = status ? `?status=${encodeURIComponent(status)}` : '';
+    const res = await api.get<TherapeuticGoal[] | { data: TherapeuticGoal[] }>(
+      `/patients/${patientId}/goals${query}`,
+    );
+    if (Array.isArray(res)) return res;
+    if (res && typeof res === 'object' && 'data' in res && Array.isArray(res.data)) {
+      return res.data;
+    }
+    return [];
+  },
+
+  async createGoal(
+    patientId: number,
+    data: CreateTherapeuticGoalInput,
+  ): Promise<TherapeuticGoal> {
+    const res = await api.post<TherapeuticGoal | { goal: TherapeuticGoal }>(
+      `/patients/${patientId}/goals`,
+      data,
+    );
+    return res && typeof res === 'object' && 'goal' in res ? res.goal : res;
+  },
+
+  async updateGoal(
+    patientId: number,
+    goalId: number,
+    data: UpdateTherapeuticGoalInput,
+  ): Promise<TherapeuticGoal> {
+    const res = await api.put<TherapeuticGoal | { goal: TherapeuticGoal }>(
+      `/patients/${patientId}/goals/${goalId}`,
+      data,
+    );
+    return res && typeof res === 'object' && 'goal' in res ? res.goal : res;
+  },
+
+  async deleteGoal(
+    patientId: number,
+    goalId: number,
+  ): Promise<{ message: string; id: number }> {
+    return api.delete<{ message: string; id: number }>(
+      `/patients/${patientId}/goals/${goalId}`,
+    );
   },
 };

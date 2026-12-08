@@ -142,10 +142,12 @@ panel de Cloudflare o exportar a un destino externo como Logpush).
 | Logs operativos | 30 días | Rotación automática (Cloudflare Logpush) |
 | Backups D1/R2 | 30 días | Rotación automática |
 
-Una solicitud de supresión la ejecuta un `admin` eliminando el paciente
-(`DELETE /api/patients/:id`), que borra en cascada datos clínicos y archivos
-R2. Los backups pueden retener los datos hasta 30 días; esta ventana debe
-comunicarse al paciente.
+Una solicitud de supresión la ejecuta un `admin` en dos pasos: primero archiva
+el paciente (`DELETE /api/patients/:id`) para retirarlo del directorio y
+después lo elimina definitivamente desde la papelera
+(`DELETE /api/patients/:id?permanent=true`), que borra en cascada datos
+clínicos y archivos R2. Los backups pueden retener los datos hasta 30 días;
+esta ventana debe comunicarse al paciente.
 
 ---
 

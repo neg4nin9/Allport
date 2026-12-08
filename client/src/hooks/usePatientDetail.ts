@@ -10,7 +10,7 @@ import type {
 import type { SessionItem } from '../types/session';
 import type { Appointment } from '../types/appointment';
 
-export type TabType = 'expediente' | 'citas' | 'archivos' | 'notas';
+export type TabType = 'expediente' | 'citas' | 'archivos' | 'notas' | 'objetivos' | 'historial';
 
 export function usePatientDetail(patientId: number) {
   const [patient, setPatient] = useState<Patient | null>(null);

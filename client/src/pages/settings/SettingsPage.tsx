@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   type LucideIcon,
   Settings,
@@ -14,11 +15,16 @@ import {
   Monitor,
   Moon,
   Sun,
+  Trash2,
+  LayoutTemplate,
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useTheme, type ThemeMode } from '../../contexts/ThemeContext';
 import type { UserRole } from '../../types/auth';
 import ChangePasswordModal from '../../components/users/ChangePasswordModal';
+import DeleteAccountModal from '../../components/settings/DeleteAccountModal';
+import SessionTemplatesManager from '../../components/settings/SessionTemplatesManager';
+import { usePageMeta } from '../../hooks/usePageMeta';
 
 const ROLE_LABELS: Record<UserRole, string> = {
   admin: 'Administrador',
@@ -30,6 +36,8 @@ const SECTIONS: { id: string; label: string; icon: LucideIcon }[] = [
   { id: 'cuenta', label: 'Cuenta', icon: UserRound },
   { id: 'seguridad', label: 'Seguridad', icon: ShieldCheck },
   { id: 'apariencia', label: 'Apariencia', icon: Palette },
+  { id: 'plantillas', label: 'Plantillas SOAP', icon: LayoutTemplate },
+  { id: 'peligro', label: 'Zona de peligro', icon: Trash2 },
 ];
 
 interface SettingsSectionProps {
@@ -191,13 +199,29 @@ function ThemeSelector() {
 }
 
 export default function SettingsPage() {
-  const { user } = useAuth();
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+  usePageMeta(
+    'Ajustes',
+    'Configura tu cuenta y las preferencias de la aplicación Allport.'
+  );
   const [isPasswordModalOpen, setIsPasswordModalOpen] = useState(false);
   const [passwordSaved, setPasswordSaved] = useState(false);
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
 
   const openPasswordModal = () => {
     setPasswordSaved(false);
     setIsPasswordModalOpen(true);
+  };
+
+  const handleAccountDeleted = async () => {
+    setIsDeleteModalOpen(false);
+    try {
+      await logout();
+    } catch {
+      // La cuenta ya no existe: el estado local se limpia igualmente.
+    }
+    navigate('/login', { replace: true });
   };
 
   const memberSince = user?.created_at
@@ -321,18 +345,77 @@ export default function SettingsPage() {
             >
               <ThemeSelector />
             </SettingsSection>
+
+            <SettingsSection
+              id="plantillas"
+              title="Plantillas SOAP"
+              description="Crea y gestiona plantillas reutilizables para tus sesiones clínicas."
+              icon={LayoutTemplate}
+            >
+              <SessionTemplatesManager />
+            </SettingsSection>
+
+            <section
+              id="peligro"
+              aria-labelledby="peligro-title"
+              className="scroll-mt-24 rounded-lg border border-danger-border bg-surface"
+            >
+              <div className="flex items-start gap-3 border-b border-danger-border/60 px-5 py-4 sm:px-6">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-danger-border bg-danger-tint text-danger-text">
+                  <Trash2 className="h-4 w-4" strokeWidth={1.75} />
+                </div>
+                <div className="min-w-0">
+                  <h2
+                    id="peligro-title"
+                    className="mt-0.5 font-serif text-lg leading-snug tracking-tight text-ink"
+                  >
+                    Zona de peligro
+                  </h2>
+                  <p className="mt-1 text-[13px] leading-relaxed text-ink-muted">
+                    Acciones irreversibles sobre tu cuenta.
+                  </p>
+                </div>
+              </div>
+              <div className="flex flex-col gap-4 px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+                <div className="min-w-0">
+                  <p className="text-sm text-ink">Eliminar mi cuenta</p>
+                  <p className="mt-0.5 text-[13px] leading-relaxed text-ink-muted">
+                    Borra tu cuenta de forma permanente y cierra todas tus sesiones. Esta acción no
+                    se puede deshacer.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setIsDeleteModalOpen(true)}
+                  disabled={!user}
+                  className="inline-flex shrink-0 items-center justify-center gap-2 rounded-md border border-danger-border bg-surface px-4 py-2 text-sm font-medium text-danger-text transition-colors hover:bg-danger-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger-text/30 focus-visible:ring-offset-2 focus-visible:ring-offset-surface disabled:cursor-not-allowed disabled:border-line-soft disabled:text-ink-faint"
+                >
+                  <Trash2 className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                  Eliminar mi cuenta
+                </button>
+              </div>
+            </section>
           </div>
         </div>
       </div>
 
       {user && (
-        <ChangePasswordModal
-          isOpen={isPasswordModalOpen}
-          onClose={() => setIsPasswordModalOpen(false)}
-          userId={user.id}
-          userName={user.full_name}
-          onSuccess={() => setPasswordSaved(true)}
-        />
+        <>
+          <ChangePasswordModal
+            isOpen={isPasswordModalOpen}
+            onClose={() => setIsPasswordModalOpen(false)}
+            userId={user.id}
+            userName={user.full_name}
+            onSuccess={() => setPasswordSaved(true)}
+          />
+          <DeleteAccountModal
+            isOpen={isDeleteModalOpen}
+            onClose={() => setIsDeleteModalOpen(false)}
+            userId={user.id}
+            userEmail={user.email}
+            onDeleted={handleAccountDeleted}
+          />
+        </>
       )}
     </>
   );

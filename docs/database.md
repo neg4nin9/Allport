@@ -15,6 +15,7 @@ Las migraciones viven en `functions/db/migrations/` y se aplican en orden:
 | `0003_constraints_and_triggers.sql` | Reglas que no caben en un `CHECK`: tutor terapeuta, accesos compartidos válidos y `updated_at` automático |
 | `0004_auth_sessions.sql` | Sesiones de autenticación con hash del token, expiración y revocación |
 | `0005_file_cleanup_queue.sql` | Cola de objetos R2 huérfanos para reconciliación (Fase 9) |
+| `0006_patient_status.sql` | `patients.status` (`active`/`archived`) e índice para la papelera |
 
 Comandos:
 
@@ -43,7 +44,7 @@ producción se crean desde el producto.
 | `auth_sessions` | Sesiones de autenticación vigentes y revocadas | `user_id → users.id` |
 | `patients` | Paciente y terapeuta responsable | `therapist_id → users.id` |
 | `patient_shares` | Accesos compartidos vigentes | `patient_id → patients.id`, `therapist_id → users.id`, `granted_by → users.id` |
-| `patient_transfers` | Auditoría de compartir, revocar y transferir | `patient_id → patients.id`, actores → `users.id` |
+| `patient_transfers` | Auditoría de compartir, revocar y transferir; incluye `handover_notes` opcional en transferencias | `patient_id → patients.id`, actores → `users.id` |
 | `sessions` | Notas clínicas SOAP | `patient_id → patients.id`, `therapist_id → users.id` |
 | `appointments` | Citas y estados | `patient_id → patients.id`, `therapist_id → users.id` |
 | `quick_notes` | Notas rápidas por paciente | `patient_id → patients.id`, `created_by_id → users.id` |
@@ -70,6 +71,8 @@ Restricciones destacadas:
 - Los triggers exigen que el tutor y los destinatarios de un acceso compartido
   sean terapeutas activos.
 - El terapeuta responsable no puede tener un acceso compartido consigo mismo.
+- `patients.status` está limitado a `active` o `archived`; el borrado directo
+  se sustituye por el archivado y la purga explícita desde la papelera.
 - `appointments.status` está limitado a `pending`, `confirmed`, `completed`,
   `cancelled` y `no_show`.
 - `appointments.end_datetime` debe ser posterior a `start_datetime`.

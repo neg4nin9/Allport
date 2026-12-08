@@ -18,6 +18,8 @@ import type { Database } from './db';
 import type { AuthUser } from './auth';
 import { forbidden, notFound } from './errors';
 
+export type PatientStatus = 'active' | 'archived';
+
 export interface PatientRow {
   id: number;
   therapist_id: number;
@@ -29,6 +31,8 @@ export interface PatientRow {
   emergency_contact_name: string | null;
   emergency_contact_phone: string | null;
   medical_history: string | null;
+  status: PatientStatus;
+  session_frequency_weeks: number | null;
   created_at: string;
   updated_at: string;
 }
@@ -51,15 +55,36 @@ export interface PatientTransferRow {
   to_therapist_id: number | null;
   action: 'share' | 'revoke' | 'transfer';
   actor_id: number | null;
+  handover_notes: string | null;
   created_at: string;
 }
 
 export const PATIENT_SELECT = `
   SELECT p.id, p.therapist_id, p.first_name, p.last_name, p.dob, p.phone, p.email,
          p.emergency_contact_name, p.emergency_contact_phone, p.medical_history,
-         p.created_at, p.updated_at
+         p.status, p.session_frequency_weeks, p.created_at, p.updated_at
   FROM patients p
 `;
+
+/**
+ * Calcula si la última sesión del paciente supera el umbral de frecuencia.
+ * Devuelve `false` si no hay frecuencia configurada o no hay sesiones.
+ */
+export async function isSessionOverdue(
+  db: Database,
+  patientId: number,
+  frequencyWeeks: number | null,
+): Promise<boolean> {
+  if (!frequencyWeeks) return false;
+  const row = await db.first<{ session_date: string }>(
+    `SELECT session_date FROM sessions WHERE patient_id = ? ORDER BY session_date DESC LIMIT 1`,
+    [patientId],
+  );
+  if (!row) return false;
+  const lastSession = new Date(row.session_date);
+  const thresholdMs = frequencyWeeks * 7 * 24 * 60 * 60 * 1000;
+  return Date.now() - lastSession.getTime() > thresholdMs;
+}
 
 export type ClinicalScope =
   | { kind: 'admin' }
@@ -149,9 +174,12 @@ export async function requirePatientOwnerOrAdmin(
   return patient;
 }
 
+export type PatientStatusFilter = PatientStatus | 'all';
+
 export interface PatientFilters {
   search?: string;
   therapistId?: number;
+  status?: PatientStatusFilter;
   limit: number;
   offset: number;
 }
@@ -190,6 +218,11 @@ export async function listPatients(
   if (filters.therapistId !== undefined) {
     conditions.push('p.therapist_id = ?');
     params.push(filters.therapistId);
+  }
+
+  if (filters.status !== undefined && filters.status !== 'all') {
+    conditions.push('p.status = ?');
+    params.push(filters.status);
   }
 
   const where = `WHERE ${conditions.join(' AND ')}`;
@@ -277,18 +310,20 @@ export function auditStatement(input: {
   toTherapistId: number | null;
   action: 'share' | 'revoke' | 'transfer';
   actorId: number | null;
+  handoverNotes?: string | null;
   createdAt: string;
 }): { sql: string; params: Array<string | number | null> } {
   return {
     sql: `INSERT INTO patient_transfers
-            (patient_id, from_therapist_id, to_therapist_id, action, actor_id, created_at)
-          VALUES (?, ?, ?, ?, ?, ?)`,
+            (patient_id, from_therapist_id, to_therapist_id, action, actor_id, handover_notes, created_at)
+          VALUES (?, ?, ?, ?, ?, ?, ?)`,
     params: [
       input.patientId,
       input.fromTherapistId,
       input.toTherapistId,
       input.action,
       input.actorId,
+      input.handoverNotes ?? null,
       input.createdAt,
     ],
   };
@@ -299,7 +334,7 @@ export async function findTransferById(
   id: number,
 ): Promise<PatientTransferRow | null> {
   return db.first<PatientTransferRow>(
-    `SELECT id, patient_id, from_therapist_id, to_therapist_id, action, actor_id, created_at
+    `SELECT id, patient_id, from_therapist_id, to_therapist_id, action, actor_id, handover_notes, created_at
      FROM patient_transfers WHERE id = ?`,
     [id],
   );

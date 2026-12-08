@@ -19,6 +19,14 @@ export interface TodayAppointment {
   patient_id: number;
 }
 
+export interface TherapistWorkload {
+  therapist_id: number;
+  therapist_name: string;
+  active_patients: number;
+  sessions_this_month: number;
+  overdue_patients: number;
+}
+
 export const dashboardService = {
   async getStats(): Promise<DashboardStats> {
     return api.get<DashboardStats>('/dashboard/stats');
@@ -26,5 +34,9 @@ export const dashboardService = {
 
   async getTodayAppointments(): Promise<{ appointments: TodayAppointment[] }> {
     return api.get<{ appointments: TodayAppointment[] }>('/dashboard/today-appointments');
+  },
+
+  async getWorkload(): Promise<{ workload: TherapistWorkload[] }> {
+    return api.get<{ workload: TherapistWorkload[] }>('/dashboard/workload');
   },
 };

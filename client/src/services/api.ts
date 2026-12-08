@@ -107,8 +107,12 @@ export const api = {
       body: body instanceof FormData ? body : (body !== undefined ? JSON.stringify(body) : undefined),
     }),
 
-  delete: <T>(endpoint: string, options?: ApiOptions) =>
-    request<T>(endpoint, { ...options, method: 'DELETE' }),
+  delete: <T>(endpoint: string, body?: unknown, options?: ApiOptions) =>
+    request<T>(endpoint, {
+      ...options,
+      method: 'DELETE',
+      body: body instanceof FormData ? body : (body !== undefined ? JSON.stringify(body) : undefined),
+    }),
 };
 
 export interface Paginated<T> {

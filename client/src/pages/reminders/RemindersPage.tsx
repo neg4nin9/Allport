@@ -19,6 +19,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import { notificationService } from '../../services/notification.service';
 import { notifyRemindersChanged } from '../../hooks/useReminders';
 import ReminderModal from '../../components/reminders/ReminderModal';
+import { usePageMeta } from '../../hooks/usePageMeta';
 import type { Notification } from '../../types/notification';
 
 type ReminderTab = 'received' | 'sent';
@@ -138,6 +139,10 @@ function DeleteReminderDialog({
 
 export default function RemindersPage() {
   const { user } = useAuth();
+  usePageMeta(
+    'Notificaciones',
+    'Programa avisos para ti o para el equipo y consulta los que has enviado.'
+  );
 
   const [scope, setScope] = useState<ReminderTab>('received');
   const [items, setItems] = useState<Notification[]>([]);

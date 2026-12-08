@@ -114,6 +114,91 @@ export async function getDashboardStats(
   };
 }
 
+export interface TherapistWorkload {
+  therapist_id: number;
+  therapist_name: string;
+  active_patients: number;
+  sessions_this_month: number;
+  overdue_patients: number;
+}
+
+/**
+ * Carga de trabajo por terapeuta (Fase 9, solo admin).
+ * Devuelve pacientes activos, sesiones del mes en curso y pacientes con
+ * alerta de frecuencia para cada terapeuta activo.
+ */
+export async function getWorkloadStats(
+  db: Database,
+  timeZone: string,
+  now: Date = new Date(),
+): Promise<TherapistWorkload[]> {
+  const today = clinicToday(timeZone, now);
+  // Primer día del mes actual
+  const monthStart = today.slice(0, 8) + '01';
+  const monthStartIso = clinicDayStartIso(monthStart, timeZone);
+  // Primer día del mes siguiente
+  const [y, m] = monthStart.split('-').map(Number);
+  const nextMonthStart = m === 12
+    ? `${y + 1}-01-01`
+    : `${y}-${String(m + 1).padStart(2, '0')}-01`;
+  const monthEndIso = clinicDayStartIso(nextMonthStart, timeZone);
+
+  const therapists = await db.all<{ id: number; full_name: string }>(
+    `SELECT id, full_name FROM users WHERE role = 'therapist' AND is_active = 1 ORDER BY full_name ASC`,
+    [],
+  );
+
+  const results: TherapistWorkload[] = await Promise.all(
+    therapists.map(async (t) => {
+      const [activeRow, sessionsRow, overdueRows] = await Promise.all([
+        db.first<{ total: number }>(
+          `SELECT COUNT(*) AS total FROM patients WHERE therapist_id = ? AND status = 'active'`,
+          [t.id],
+        ),
+        db.first<{ total: number }>(
+          `SELECT COUNT(*) AS total
+           FROM sessions s
+           JOIN patients p ON p.id = s.patient_id
+           WHERE p.therapist_id = ?
+             AND s.session_date >= ?
+             AND s.session_date < ?`,
+          [t.id, monthStartIso, monthEndIso],
+        ),
+        db.all<{ id: number; session_frequency_weeks: number }>(
+          `SELECT id, session_frequency_weeks
+           FROM patients
+           WHERE therapist_id = ? AND status = 'active' AND session_frequency_weeks IS NOT NULL`,
+          [t.id],
+        ),
+      ]);
+
+      // Calcular pacientes con sesión vencida
+      let overdueCount = 0;
+      for (const p of overdueRows) {
+        const lastSession = await db.first<{ session_date: string }>(
+          `SELECT session_date FROM sessions WHERE patient_id = ? ORDER BY session_date DESC LIMIT 1`,
+          [p.id],
+        );
+        if (!lastSession) continue;
+        const thresholdMs = p.session_frequency_weeks * 7 * 24 * 60 * 60 * 1000;
+        if (Date.now() - new Date(lastSession.session_date).getTime() > thresholdMs) {
+          overdueCount++;
+        }
+      }
+
+      return {
+        therapist_id: t.id,
+        therapist_name: t.full_name,
+        active_patients: Number(activeRow?.total ?? 0),
+        sessions_this_month: Number(sessionsRow?.total ?? 0),
+        overdue_patients: overdueCount,
+      };
+    }),
+  );
+
+  return results;
+}
+
 /** Citas del día actual en la zona clínica, cualquier estado, en orden. */
 export async function listTodayAppointments(
   db: Database,

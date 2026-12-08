@@ -13,14 +13,17 @@ import {
   idParam,
   integer,
   object,
+  optional,
   parseBody,
   parseParams,
+  string,
 } from '../../../lib/validation';
 
 const idSchema = object({ id: idParam() });
 
 const transferSchema = object({
   therapist_id: integer({ min: 1 }),
+  handover_notes: optional(string({ max: 5000, trim: true, allowEmpty: true })),
 });
 
 export const onRequestPost: PagesFunction<Env> = withApi<Env>(async (context) => {
@@ -58,8 +61,21 @@ export const onRequestPost: PagesFunction<Env> = withApi<Env>(async (context) =>
       toTherapistId: body.therapist_id,
       action: 'transfer',
       actorId: actor.id,
+      handoverNotes: body.handover_notes,
       createdAt: now,
     }),
+    {
+      sql: `INSERT INTO patient_audit_log
+              (patient_id, user_id, action, field, old_value, new_value, created_at)
+            VALUES (?, ?, 'transfer', ?, NULL, ?, ?)`,
+      params: [
+        id,
+        actor.id,
+        body.handover_notes ? 'handover_notes' : null,
+        body.handover_notes ?? null,
+        now,
+      ],
+    },
   ]);
 
   const transferId = Number(results[2]?.meta.last_row_id);

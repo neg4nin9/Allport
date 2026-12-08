@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { AuthProvider } from './contexts/AuthContext';
 import ProtectedRoute from './components/ProtectedRoute';
 import AppLayout from './components/layout/AppLayout';
@@ -10,6 +10,11 @@ import CalendarPage from './pages/calendar/CalendarPage';
 import UsersPage from './pages/users/UsersPage';
 import RemindersPage from './pages/reminders/RemindersPage';
 import SettingsPage from './pages/settings/SettingsPage';
+import PrivacyPage from './pages/legal/PrivacyPage';
+import TermsPage from './pages/legal/TermsPage';
+import CookiesPage from './pages/legal/CookiesPage';
+import NotFoundPage from './pages/NotFoundPage';
+import CookieBanner from './components/CookieBanner';
 
 function App() {
   return (
@@ -17,6 +22,11 @@ function App() {
       <BrowserRouter>
         <Routes>
           <Route path="/login" element={<LoginPage />} />
+
+          {/* Rutas legales públicas (sin sesión) */}
+          <Route path="/privacidad" element={<PrivacyPage />} />
+          <Route path="/terminos" element={<TermsPage />} />
+          <Route path="/cookies" element={<CookiesPage />} />
 
           {/* Protected routes with layout shell */}
           <Route element={<ProtectedRoute />}>
@@ -33,8 +43,9 @@ function App() {
             </Route>
           </Route>
 
-          <Route path="*" element={<Navigate to="/dashboard" replace />} />
+          <Route path="*" element={<NotFoundPage />} />
         </Routes>
+        <CookieBanner />
       </BrowserRouter>
     </AuthProvider>
   );

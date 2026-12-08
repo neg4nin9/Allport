@@ -4,11 +4,14 @@ import type { Patient } from '../types/patient';
 
 export type SortBy = 'name_asc' | 'name_desc' | 'recent';
 export type FilterMode = 'all' | 'with_phone' | 'with_history';
+export type PatientView = 'active' | 'archived';
 
 export function usePatientsPage() {
   const [patients, setPatients] = useState<Patient[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+  const [viewMode, setViewMode] = useState<PatientView>('active');
 
   const [searchQuery, setSearchQuery] = useState('');
   const [sortBy, setSortBy] = useState<SortBy>('name_asc');
@@ -17,8 +20,13 @@ export function usePatientsPage() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [patientToEdit, setPatientToEdit] = useState<Patient | null>(null);
 
-  const [patientToDelete, setPatientToDelete] = useState<Patient | null>(null);
-  const [deleting, setDeleting] = useState(false);
+  const [patientToArchive, setPatientToArchive] = useState<Patient | null>(null);
+  const [archiving, setArchiving] = useState(false);
+
+  const [patientToPurge, setPatientToPurge] = useState<Patient | null>(null);
+  const [purging, setPurging] = useState(false);
+
+  const [restoringId, setRestoringId] = useState<number | null>(null);
 
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
@@ -26,7 +34,7 @@ export function usePatientsPage() {
     setLoading(true);
     setError(null);
     try {
-      const data = await patientService.getAll();
+      const data = await patientService.getAll({ status: viewMode });
       setPatients(data);
     } catch (err: any) {
       setError(err?.message || 'Error al cargar los pacientes.');
@@ -35,7 +43,7 @@ export function usePatientsPage() {
     }
   };
 
-  useEffect(() => { fetchPatients(); }, []);
+  useEffect(() => { fetchPatients(); }, [viewMode]);
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
@@ -55,18 +63,46 @@ export function usePatientsPage() {
     }
   };
 
-  const handleDelete = async () => {
-    if (!patientToDelete) return;
-    setDeleting(true);
+  const handleArchive = async () => {
+    if (!patientToArchive) return;
+    setArchiving(true);
     try {
-      await patientService.delete(patientToDelete.id);
-      setPatients((prev) => prev.filter((p) => p.id !== patientToDelete.id));
-      showToast('Paciente eliminado correctamente.');
-      setPatientToDelete(null);
+      await patientService.archive(patientToArchive.id);
+      setPatients((prev) => prev.filter((p) => p.id !== patientToArchive.id));
+      showToast(`Paciente ${patientToArchive.first_name} ${patientToArchive.last_name} archivado. Puedes restaurarlo desde la papelera.`);
+      setPatientToArchive(null);
     } catch (err: any) {
-      showToast(err?.message || 'No se pudo eliminar al paciente.');
+      showToast(err?.message || 'No se pudo archivar al paciente.');
     } finally {
-      setDeleting(false);
+      setArchiving(false);
+    }
+  };
+
+  const handleRestore = async (patient: Patient) => {
+    setRestoringId(patient.id);
+    try {
+      const { patient: restored } = await patientService.restore(patient.id);
+      setPatients((prev) => prev.filter((p) => p.id !== restored.id));
+      showToast(`Paciente ${restored.first_name} ${restored.last_name} restaurado con éxito.`);
+    } catch (err: any) {
+      showToast(err?.message || 'No se pudo restaurar al paciente.');
+    } finally {
+      setRestoringId(null);
+    }
+  };
+
+  const handlePurge = async () => {
+    if (!patientToPurge) return;
+    setPurging(true);
+    try {
+      await patientService.purge(patientToPurge.id);
+      setPatients((prev) => prev.filter((p) => p.id !== patientToPurge.id));
+      showToast('Paciente eliminado definitivamente.');
+      setPatientToPurge(null);
+    } catch (err: any) {
+      showToast(err?.message || 'No se pudo eliminar definitivamente al paciente.');
+    } finally {
+      setPurging(false);
     }
   };
 
@@ -80,8 +116,9 @@ export function usePatientsPage() {
           (p.phone && p.phone.toLowerCase().includes(query)) ||
           (p.email && p.email.toLowerCase().includes(query));
         if (!matchesSearch) return false;
-        if (filterMode === 'with_phone') return Boolean(p.phone);
-        if (filterMode === 'with_history') return Boolean(p.medical_history);
+        // Los filtros clínicos del directorio no se aplican a la papelera.
+        if (viewMode === 'active' && filterMode === 'with_phone') return Boolean(p.phone);
+        if (viewMode === 'active' && filterMode === 'with_history') return Boolean(p.medical_history);
         return true;
       })
       .sort((a, b) => {
@@ -90,7 +127,7 @@ export function usePatientsPage() {
         if (sortBy === 'recent') return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
         return 0;
       });
-  }, [patients, searchQuery, sortBy, filterMode]);
+  }, [patients, searchQuery, sortBy, filterMode, viewMode]);
 
   return {
     patients,
@@ -98,6 +135,8 @@ export function usePatientsPage() {
     loading,
     error,
     fetchPatients,
+    viewMode,
+    setViewMode,
     searchQuery,
     setSearchQuery,
     sortBy,
@@ -110,10 +149,16 @@ export function usePatientsPage() {
     handleOpenCreateModal,
     handleOpenEditModal,
     handlePatientSaved,
-    patientToDelete,
-    setPatientToDelete,
-    deleting,
-    handleDelete,
+    patientToArchive,
+    setPatientToArchive,
+    archiving,
+    handleArchive,
+    patientToPurge,
+    setPatientToPurge,
+    purging,
+    handlePurge,
+    restoringId,
+    handleRestore,
     toastMessage,
     setToastMessage,
   };

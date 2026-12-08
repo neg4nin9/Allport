@@ -10,9 +10,17 @@ import {
   Users,
 } from 'lucide-react';
 import { appointmentService } from '../../services/appointment.service';
+import { userService } from '../../services/user.service';
 import type { Appointment, AppointmentStatus } from '../../types/appointment';
 import { CalendarView, type CalendarViewMode } from '../../components/calendar';
 import AppointmentModal from '../../components/calendar/AppointmentModal';
+import { usePageMeta } from '../../hooks/usePageMeta';
+import { useAuth } from '../../contexts/AuthContext';
+
+const THERAPIST_COLORS = [
+  '#3B82F6', '#10B981', '#8B5CF6', '#F59E0B',
+  '#EC4899', '#06B6D4', '#6366F1', '#EF4444',
+];
 
 function pad2(n: number): string {
   return n < 10 ? `0${n}` : `${n}`;
@@ -23,7 +31,13 @@ function formatDateStr(d: Date): string {
 }
 
 export default function CalendarPage() {
+  const { user } = useAuth();
+  const isAdmin = user?.role === 'admin';
   const [searchParams] = useSearchParams();
+  usePageMeta(
+    'Calendario y agenda',
+    'Organiza consultas, visualiza estados clínicos por colores y administra horarios de terapia.'
+  );
   const [currentDate, setCurrentDate] = useState<Date>(() => {
     const d = searchParams.get('date');
     return d ? new Date(d + 'T12:00:00') : new Date();
@@ -36,6 +50,22 @@ export default function CalendarPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+
+  const [therapistFilter, setTherapistFilter] = useState<number | 'all'>('all');
+  const [therapists, setTherapists] = useState<Array<{ id: number; full_name: string }>>([]);
+
+  useEffect(() => {
+    if (!isAdmin) return;
+    userService.getAll()
+      .then((users) => setTherapists(users.filter((u) => u.role === 'therapist')))
+      .catch(() => {});
+  }, [isAdmin]);
+
+  const therapistColorMap = useMemo(() => {
+    const map: Record<number, string> = {};
+    therapists.forEach((t, i) => { map[t.id] = THERAPIST_COLORS[i % THERAPIST_COLORS.length]; });
+    return map;
+  }, [therapists]);
 
   // Modal State
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -99,6 +129,17 @@ export default function CalendarPage() {
       };
     }
   }, [currentDate, viewMode]);
+
+  const appointmentsForView = useMemo(() => {
+    let list = appointments;
+    if (isAdmin && Object.keys(therapistColorMap).length > 0) {
+      list = list.map((a) => ({ ...a, type_color: therapistColorMap[a.therapist_id] ?? a.type_color }));
+    }
+    if (isAdmin && therapistFilter !== 'all') {
+      list = list.filter((a) => a.therapist_id === therapistFilter);
+    }
+    return list;
+  }, [appointments, isAdmin, therapistColorMap, therapistFilter]);
 
   const loadAppointments = useCallback(async () => {
     setLoading(true);
@@ -202,6 +243,29 @@ export default function CalendarPage() {
         </div>
 
         <div className="flex items-center gap-2.5">
+          {isAdmin && therapists.length > 0 && (
+            <div className="flex items-center gap-2">
+              <label htmlFor="therapist-filter" className="text-sm text-ink-muted">Terapeuta:</label>
+              <select
+                id="therapist-filter"
+                value={therapistFilter === 'all' ? 'all' : String(therapistFilter)}
+                onChange={(e) => setTherapistFilter(e.target.value === 'all' ? 'all' : Number(e.target.value))}
+                className="rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-brand-ring/30"
+              >
+                <option value="all">Todos</option>
+                {therapists.map((t) => (
+                  <option key={t.id} value={t.id}>{t.full_name}</option>
+                ))}
+              </select>
+              {therapistFilter !== 'all' && (
+                <span
+                  className="inline-block h-3 w-3 rounded-full shrink-0"
+                  style={{ backgroundColor: therapistColorMap[therapistFilter as number] }}
+                />
+              )}
+            </div>
+          )}
+
           <button
             type="button"
             onClick={() => loadAppointments()}
@@ -275,7 +339,7 @@ export default function CalendarPage() {
 
       {/* Main Interactive Calendar View */}
       <CalendarView
-        appointments={appointments}
+        appointments={appointmentsForView}
         currentDate={currentDate}
         onDateChange={setCurrentDate}
         viewMode={viewMode}

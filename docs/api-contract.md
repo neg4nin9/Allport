@@ -1,16 +1,6 @@
 # Contrato de API — Allport
 
-- **Versión:** 1.0.0 (propuesta para revisión)
-- **Fecha:** 2026-12-03
-- **Ámbito:** Fase 0 del roadmap `cloudflare_backend_roadmap.txt`
-- **Estado:** Pendiente de aprobación formal del equipo. Ninguna fase de
-  implementación posterior debe comenzar hasta aprobar este documento.
-- **Backend objetivo:** Cloudflare Pages Functions bajo `/api`, D1 y R2 privado.
-
-Este documento define el comportamiento observable de la API: roles,
-permisos, entradas, salidas, errores, filtros, paginación, formatos de fecha,
-archivos, retención y ejemplos. Es la referencia normativa para implementar,
-probar y revisar las fases 1 a 14.
+Referencia normativa del comportamiento observable de la API: roles, permisos, entradas, salidas, errores, filtros, paginación, formatos de fecha, archivos y retención. Backend: Cloudflare Pages Functions bajo `/api`, D1 y R2 privado.
 
 ---
 
@@ -69,11 +59,6 @@ probar y revisar las fases 1 a 14.
   `204` para poder confirmar el recurso eliminado.
 - **Creaciones:** `201 Created` con el recurso creado.
 - **Actualizaciones:** `200 OK` con el recurso actualizado.
-
-> Nota de adaptación del cliente: los servicios del frontend que hoy esperan
-> un array directo (`appointments`, `files`, `quick-notes`) deberán leer
-> `response.data` al implementar la fase correspondiente. El contrato
-> prioriza consistencia sobre la forma actual del cliente.
 
 ### 1.4 Respuestas de error
 
@@ -150,7 +135,7 @@ Content-Security-Policy: default-src 'self'; ...
 Permissions-Policy: camera=(), microphone=(), geolocation=()
 ```
 
-Las descargas de archivos añaden las cabeceras del apartado 8.7.
+Las descargas de archivos añaden las cabeceras del apartado 9.6.
 
 ### 1.8 Sesión y cookies
 
@@ -370,14 +355,18 @@ Nunca incluye `password_hash` ni datos de sesión.
 
 ### 4.9 `DELETE /api/users/:id`
 
-- **Acceso:** `admin`.
-- **Reglas:** no se puede eliminar la propia cuenta; no se puede eliminar al
-  último `admin`; no se puede eliminar un usuario que sea responsable de
-  pacientes (primero debe transferirlos); si es tutor de asistentes, esos
-  asistentes quedan sin tutor (`tutor_id = NULL`).
-- **Respuesta 200:** `{ "message": "Usuario eliminado correctamente", "id": 12 }`.
-- **Errores:** `400` autoeliminación/último admin; `404`; `409` usuario con
-  pacientes.
+- **Acceso:** cualquier usuario autenticado puede eliminar su propia cuenta;
+  para eliminar la cuenta de otro usuario se requiere `admin`.
+- **Cuerpo (autoeliminación):** `{ "current_password": "..." }` (obligatorio).
+- **Reglas:** la autoeliminación exige confirmar la contraseña actual; al
+  eliminarse la propia cuenta se revocan todas las sesiones y se limpia la
+  cookie; no se puede eliminar al último `admin` activo; no se puede eliminar
+  un usuario que sea responsable de pacientes (primero debe transferirlos); si
+  es tutor de asistentes, esos asistentes quedan sin tutor (`tutor_id = NULL`).
+- **Respuesta 200:** `{ "message": "Usuario eliminado correctamente", "id": 12 }`
+  (o `"Tu cuenta se eliminó correctamente"` en la autoeliminación).
+- **Errores:** `400` contraseña actual ausente o incorrecta; `404`; `409` último
+  admin activo o usuario con pacientes.
 
 ---
 
@@ -411,6 +400,7 @@ Nunca incluye `password_hash` ni datos de sesión.
 |---|---|---|
 | `search` | string | Máx. 100; busca en nombre, apellido, email y teléfono |
 | `therapist_id` | integer | Solo `admin`; filtra por responsable |
+| `status` | string | `active` (def.), `archived` o `all` |
 | `limit` | integer | 1–200, def. 50 |
 | `offset` | integer | ≥0, def. 0 |
 
@@ -444,8 +434,7 @@ Nunca incluye `password_hash` ni datos de sesión.
 - **Asignación de responsable:** `admin` usa `therapist_id` o él mismo;
   `therapist` se asigna a sí mismo; `assistant` se asigna a su tutor.
 - **Respuesta 201:** `Patient`.
-- **Errores:** `400`; `403` asistente sin tutor; `409` email de paciente
-  duplicado solo si se define unicidad (no se exige en v1).
+- **Errores:** `400`; `403` asistente sin tutor.
 
 ### 5.4 `PUT /api/patients/:id`
 
@@ -458,12 +447,25 @@ Nunca incluye `password_hash` ni datos de sesión.
 ### 5.5 `DELETE /api/patients/:id`
 
 - **Acceso:** solo `admin`.
-- **Reglas:** borrado en cascada de sesiones, citas, notas rápidas, metadatos de
-  archivos, accesos compartidos y auditoría asociada. Los objetos R2 se
-  eliminan antes de confirmar; si R2 falla, la operación devuelve `503` y no se
-  borra la fila D1 (ver 8.8).
-- **Respuesta 200:** `{ "message": "Paciente eliminado correctamente", "id": 42 }`.
-- **Errores:** `400`; `403`; `404`.
+- **Reglas:** sin parámetros archiva el paciente (`status = 'archived'`), lo
+  oculta del listado principal y conserva todo su historial clínico. Con
+  `?permanent=true` elimina físicamente un paciente **ya archivado**: borra en
+  cascada sesiones, citas, notas rápidas, metadatos de archivos, accesos
+  compartidos y auditoría asociada. Los objetos R2 se eliminan antes de
+  confirmar; si R2 falla, la operación devuelve `503` y no se borra la fila D1
+  (ver 8.8).
+- **Respuesta 200 (archivar):**
+  `{ "message": "Paciente archivado correctamente", "id": 42, "patient": { ... } }`.
+- **Respuesta 200 (purga):**
+  `{ "message": "Paciente eliminado definitivamente", "id": 42 }`.
+- **Errores:** `400` (purga de un paciente no archivado); `403`; `404`.
+
+### 5.5.1 `POST /api/patients/:id/restore`
+
+- **Acceso:** `admin` o el terapeuta responsable del paciente archivado.
+- **Reglas:** devuelve el paciente a `status = 'active'`.
+- **Respuesta 200:** `{ "message": "Paciente restaurado correctamente", "patient": { ... } }`.
+- **Errores:** `400` si el paciente no está archivado; `403`; `404`.
 
 ### 5.6 `GET /api/patients/:id/sharing`
 
@@ -547,10 +549,11 @@ Nunca incluye `password_hash` ni datos de sesión.
 ### 5.9 `POST /api/patients/:id/transfer`
 
 - **Acceso:** responsable actual o `admin`.
-- **Cuerpo:** `{ "therapist_id": 9 }`.
+- **Cuerpo:** `{ "therapist_id": 9, "handover_notes": "Contexto opcional..." }`.
 - **Reglas:** destino `therapist` existente y distinto del responsable actual;
   actualiza `patients.therapist_id`, elimina un acceso compartido previo del
-  destino y registra auditoría `action: "transfer"`, todo en una transacción.
+  destino y registra las notas y auditoría `action: "transfer"`, todo en una
+  transacción. `handover_notes` es opcional y admite hasta 5000 caracteres.
 - **Respuesta 200:** `{ "message": "Paciente transferido correctamente", "patient": {...}, "transfer": {...} }`.
 - **Errores:** `400` destino inválido/ya es responsable; `403`; `404`; `409`
   conflicto transaccional.
@@ -713,25 +716,14 @@ Estados: `pending`, `confirmed`, `completed`, `cancelled`, `no_show`.
 - **Respuesta 201:** `Appointment`.
 - **Errores:** `400`; `403`; `404` paciente; `409` solapamiento.
 
-### 7.4 `PUT /api/appointments/:id`
+### 7.4 `PUT /api/appointments/:id` · `PATCH /api/appointments/:id`
 
-- **Acceso:** permiso sobre el paciente; solo `admin` puede reasignar
-  `therapist_id`.
-- **Cuerpo:** todos los campos de creación, opcionales, al menos uno. La
-  validación de rango, color y solapamiento se aplica con los valores
-  resultantes.
+- **Acceso:** permiso sobre el paciente; solo `admin` puede reasignar `therapist_id`.
+- **Cuerpo:** cualquier subconjunto de los campos de creación, al menos uno. `PATCH` acepta cambios parciales; `PUT` reemplaza todos los campos enviados. La validación de rango, color y solapamiento se aplica con los valores resultantes.
 - **Respuesta 200:** `Appointment`.
 - **Errores:** `400`; `403`; `404`; `409` solapamiento.
 
-### 7.5 `PATCH /api/appointments/:id`
-
-- **Acceso:** igual que `PUT`.
-- **Cuerpo:** actualización parcial de cualquier campo permitido; semántica
-  idéntica a `PUT` pero pensada para clientes que envían solo cambios.
-- **Respuesta 200:** `Appointment`.
-- **Errores:** igual que `PUT`.
-
-### 7.6 `PATCH /api/appointments/:id/status`
+### 7.5 `PATCH /api/appointments/:id/status`
 
 - **Acceso:** permiso sobre el paciente.
 - **Cuerpo:** `{ "status": "completed" }`.
@@ -748,13 +740,13 @@ Estados: `pending`, `confirmed`, `completed`, `cancelled`, `no_show`.
 - **Respuesta 200:** `Appointment`.
 - **Errores:** `400` estado/transición inválida; `403`; `404`.
 
-### 7.7 `DELETE /api/appointments/:id`
+### 7.6 `DELETE /api/appointments/:id`
 
 - **Acceso:** responsable de la cita, responsable del paciente o `admin`.
 - **Respuesta 200:** `{ "message": "Cita eliminada correctamente", "id": 200 }`.
 - **Errores:** `400`; `403`; `404`.
 
-### 7.8 `GET /api/patients/:patientId/appointments`
+### 7.7 `GET /api/patients/:patientId/appointments`
 
 - **Acceso:** permiso sobre el paciente.
 - **Query:** `status`, `startDate`, `endDate`, `limit` (1–200, def. 100),
@@ -809,32 +801,26 @@ Estados: `pending`, `confirmed`, `completed`, `cancelled`, `no_show`.
 - **Respuesta 201:** `QuickNote`.
 - **Errores:** `400`; `403`; `404`.
 
-### 8.4 `PUT /api/quick-notes/:id`
+### 8.4 `PUT /api/quick-notes/:id` · `PATCH /api/quick-notes/:id`
 
 - **Acceso:** permiso sobre el paciente.
 - **Cuerpo:** `content` y/o `category_tag`, al menos uno.
 - **Respuesta 200:** `QuickNote`.
 - **Errores:** `400`; `403`; `404`.
 
-### 8.5 `PATCH /api/quick-notes/:id`
-
-- **Acceso:** igual que `PUT`.
-- **Cuerpo:** actualización parcial idéntica a `PUT`.
-- **Respuesta 200:** `QuickNote`.
-
-### 8.6 `DELETE /api/quick-notes/:id`
+### 8.5 `DELETE /api/quick-notes/:id`
 
 - **Acceso:** permiso sobre el paciente.
 - **Respuesta 200:** `{ "message": "Nota rápida eliminada correctamente", "id": 300 }`.
 - **Errores:** `400`; `403`; `404`.
 
-### 8.7 `GET /api/patients/:patientId/quick-notes`
+### 8.6 `GET /api/patients/:patientId/quick-notes`
 
 - **Acceso:** permiso sobre el paciente.
 - **Query:** `category_tag`, `search`, `limit` (1–100, def. 50), `offset`.
 - **Respuesta 200:** envoltorio con `QuickNote[]`.
 
-### 8.8 `POST /api/patients/:patientId/quick-notes`
+### 8.7 `POST /api/patients/:patientId/quick-notes`
 
 - **Acceso:** permiso sobre el paciente.
 - **Cuerpo:** `content` (obligatorio) y `category_tag` (opcional). El
@@ -872,9 +858,7 @@ Estados: `pending`, `confirmed`, `completed`, `cancelled`, `no_show`.
   público.
 - **Metadatos D1:** `id`, `patient_id`, `object_key`, `original_name`,
   `mime_type`, `size`, `uploaded_by_id`, `created_at`.
-- Los metadatos públicos pueden exponer `filename` (clave R2) solo si el
-  contrato decide hacerlo; en v1 se devuelve `object_key` únicamente a
-  administradores y se omite para el resto.
+- `object_key` se devuelve únicamente a administradores y se omite para el resto.
 
 ### 9.2 Forma pública de archivo
 
@@ -968,8 +952,7 @@ Content-Security-Policy: sandbox
 4. En descargas, si D1 tiene metadatos pero R2 no tiene objeto: `404` con
    `request_id`; no se revela la clave.
 5. En borrado, eliminar primero R2 y después D1. Si R2 falla, no se borra D1.
-6. Un trabajo programado puede reconciliar objetos huérfanos y metadatos sin
-   objeto; su diseño se documenta en la fase 9.
+6. Un trabajo programado puede reconciliar objetos huérfanos y metadatos sin objeto.
 
 ---
 
@@ -1143,8 +1126,7 @@ Content-Security-Policy: sandbox
 | Cuerpo JSON | 1 MiB |
 | Archivo | 25 MiB |
 
-La solución de rate limiting debe ser distribuida y compatible con Pages
-(por ejemplo, Durable Objects o un servicio externo), decidida en fase 12.
+La implementación de rate limiting debe ser distribuida y compatible con Cloudflare Pages (por ejemplo, Durable Objects o un servicio externo).
 
 ### 12.2 CORS
 
@@ -1166,14 +1148,11 @@ La solución de rate limiting debe ser distribuida y compatible con Pages
 - Solo en configuración segura de Cloudflare por entorno.
 - El repositorio no contiene secretos ni valores por defecto utilizables en
   producción.
-- El primer administrador se crea con un procedimiento seguro fuera del
-  repositorio (fase 2).
+- El primer administrador se crea con `npm run db:create-admin`; no hay credenciales en el repositorio.
 
 ---
 
 ## 13. Política de retención y eliminación
-
-> Propuesta sujeta a revisión legal antes de producción.
 
 | Dato | Retención | Eliminación |
 |---|---|---|
@@ -1182,7 +1161,7 @@ La solución de rate limiting debe ser distribuida y compatible con Pages
 | Notificaciones y recordatorios | 1 año desde `remind_at` | Borrado automático |
 | Sesiones de autenticación | 24 h o hasta logout/revocación | Borrado |
 | Logs operativos | 30 días | Rotación automática |
-| Backups D1/R2 | 30 días | Rotación; restauración documentada en fase 12 |
+| Backups D1/R2 | 30 días | Rotación |
 
 - **Solicitud de supresión:** un `admin` puede eliminar un paciente; la
   operación borra datos clínicos, archivos R2 y accesos, conservando solo la
@@ -1242,36 +1221,4 @@ La solución de rate limiting debe ser distribuida y compatible con Pages
 }
 ```
 
----
 
-## 15. Trazabilidad con las fases del roadmap
-
-| Fase | Uso de este contrato |
-|---|---|
-| 2 | Tablas, claves e índices derivados de las formas públicas y de las reglas de borrado |
-| 3 | Envoltorios, validaciones, límites y códigos definidos en secciones 1 y 14 |
-| 4 | Sección 4 |
-| 5 | Sección 5 |
-| 6 | Sección 6 |
-| 7 | Sección 7 |
-| 8 | Sección 8 |
-| 9 | Sección 9 |
-| 10 | Sección 10 |
-| 11 | Sección 11 |
-| 12 | Sección 12 |
-| 13 | Cada endpoint y regla de autorización de este documento debe tener prueba |
-| 14 | Checklist de salida y configuración por entorno |
-
----
-
-## 16. Aprobación
-
-| Revisor | Área | Fecha | Resultado |
-|---|---|---|---|
-| — | Producto | — | Pendiente |
-| — | Clínica | — | Pendiente |
-| — | Seguridad/operaciones | — | Pendiente |
-
-**Criterio de cierre de Fase 0:** este documento aprobado por producto, clínica
-y seguridad; cualquier cambio posterior se registra como nueva versión del
-contrato y se refleja en pruebas.

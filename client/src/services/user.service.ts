@@ -4,6 +4,7 @@ import type {
   CreateUserPayload,
   UpdateUserPayload,
   ChangePasswordPayload,
+  DeleteAccountPayload,
 } from '../types/user';
 
 export const userService = {
@@ -34,5 +35,10 @@ export const userService = {
 
   async remove(id: number): Promise<void> {
     await api.delete<{ message: string; id: number }>(`/users/${id}`);
+  },
+
+  /** Elimina la propia cuenta confirmando con la contraseña actual. */
+  async removeSelf(id: number, payload: DeleteAccountPayload): Promise<void> {
+    await api.delete<{ message: string; id: number }>(`/users/${id}`, payload);
   },
 };

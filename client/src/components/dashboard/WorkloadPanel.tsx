@@ -1,0 +1,81 @@
+import { useEffect, useState } from 'react';
+import { Loader2, AlertCircle, Users, CalendarDays, AlertTriangle } from 'lucide-react';
+import { dashboardService, type TherapistWorkload } from '../../services/dashboard.service';
+
+export default function WorkloadPanel() {
+  const [workload, setWorkload] = useState<TherapistWorkload[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    let cancelled = false;
+    dashboardService.getWorkload()
+      .then(({ workload: data }) => { if (!cancelled) setWorkload(data); })
+      .catch((err) => { if (!cancelled) setError(err instanceof Error ? err.message : 'Error al cargar carga de trabajo'); })
+      .finally(() => { if (!cancelled) setLoading(false); });
+    return () => { cancelled = true; };
+  }, []);
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center py-8">
+        <Loader2 className="h-5 w-5 animate-spin text-brand-text" />
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="flex items-center gap-2 rounded-lg border border-danger-border bg-danger-tint p-4 text-sm text-danger-text">
+        <AlertCircle className="h-4 w-4 shrink-0" />
+        <span>{error}</span>
+      </div>
+    );
+  }
+
+  if (workload.length === 0) {
+    return (
+      <p className="py-6 text-center text-sm text-ink-ghost">No hay terapeutas activos.</p>
+    );
+  }
+
+  return (
+    <div className="overflow-x-auto">
+      <table className="w-full text-sm">
+        <thead>
+          <tr className="border-b border-line text-left text-xs font-semibold uppercase tracking-[0.12em] text-ink-muted">
+            <th className="pb-3 pr-4">Terapeuta</th>
+            <th className="pb-3 pr-4 text-right">
+              <span className="flex items-center justify-end gap-1"><Users className="h-3.5 w-3.5" />Pacientes</span>
+            </th>
+            <th className="pb-3 pr-4 text-right">
+              <span className="flex items-center justify-end gap-1"><CalendarDays className="h-3.5 w-3.5" />Sesiones mes</span>
+            </th>
+            <th className="pb-3 text-right">
+              <span className="flex items-center justify-end gap-1"><AlertTriangle className="h-3.5 w-3.5" />Con alerta</span>
+            </th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-line-soft">
+          {workload.map((row) => (
+            <tr key={row.therapist_id} className="hover:bg-surface-raised transition-colors">
+              <td className="py-3 pr-4 font-medium text-ink">{row.therapist_name}</td>
+              <td className="py-3 pr-4 text-right font-mono tabular-nums text-ink">{row.active_patients}</td>
+              <td className="py-3 pr-4 text-right font-mono tabular-nums text-ink">{row.sessions_this_month}</td>
+              <td className="py-3 text-right">
+                {row.overdue_patients > 0 ? (
+                  <span className="inline-flex items-center gap-1 rounded-md border border-warning-border bg-warning-tint px-2 py-0.5 text-xs font-medium text-warning-text">
+                    <AlertTriangle className="h-3 w-3" />
+                    {row.overdue_patients}
+                  </span>
+                ) : (
+                  <span className="font-mono tabular-nums text-ink-ghost">0</span>
+                )}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}

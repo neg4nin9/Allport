@@ -14,6 +14,7 @@ Documento de la Fase 5. El contrato HTTP normativo sigue siendo
 | `functions/api/patients/[id]/share.ts` | `POST /api/patients/:id/share`. |
 | `functions/api/patients/[id]/share/[therapistId].ts` | `DELETE /api/patients/:id/share/:therapistId`. |
 | `functions/api/patients/[id]/transfer.ts` | `POST /api/patients/:id/transfer`. |
+| `functions/api/patients/[id]/restore.ts` | `POST /api/patients/:id/restore`. |
 
 ## 2. Alcance clínico
 
@@ -44,16 +45,27 @@ de comprobar la existencia.
 - **Edición:** cualquier rol con acceso; no permite cambiar `therapist_id` (se
   usa la transferencia). Los campos opcionales se pueden limpiar enviando
   `null`.
-- **Eliminación:** solo `admin`. Los objetos R2 del paciente se eliminan antes
-  de borrar la fila D1; si R2 falla se devuelve `503` y no se borra D1. La
-  cascada de D1 elimina sesiones, citas, notas, metadatos, accesos y auditoría.
+- **Archivado:** solo `admin`. `DELETE /api/patients/:id` cambia
+  `status` a `archived` y conserva el expediente completo. El listado por
+  defecto filtra `status = active`; `?status=archived|all` permite consultar la
+  papelera respetando el alcance clínico.
+- **Restauración:** `admin` con cualquier paciente archivado; el terapeuta
+  responsable solo con los suyos. Vuelve a `status = active`.
+- **Eliminación física:** solo `admin`, únicamente desde la papelera con
+  `?permanent=true`. Los objetos R2 se eliminan antes de borrar la fila D1; si
+  R2 falla se devuelve `503` y no se borra D1. La cascada de D1 elimina
+  sesiones, citas, notas, metadatos, accesos y auditoría.
 - **Compartir/revocar/transferir:** solo el responsable actual o un `admin`.
   Un terapeuta con acceso compartido puede ver el paciente, pero no gestionar
   sus accesos.
 - **Auditoría:** compartir, revocar y transferir escriben en
-  `patient_transfers` dentro de la misma transacción que el cambio.
+  `patient_transfers` dentro de la misma transacción que el cambio. Las
+  transferencias también crean una entrada `transfer` en
+  `patient_audit_log`; si se incluyen, las notas de traspaso quedan en
+  `handover_notes` y como valor nuevo del campo `handover_notes`.
 - **Transferencia:** actualiza `patients.therapist_id`, elimina un acceso
-  compartido previo del destino y registra `action: "transfer"`.
+  compartido previo del destino y registra `action: "transfer"` con el texto
+  opcional `handover_notes`.
 - **Destinos:** deben ser terapeutas activos; un asistente no puede ser
   responsable ni receptor de un acceso compartido.
 - **Datos sensibles:** las respuestas usan la forma pública de paciente y nunca

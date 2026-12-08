@@ -12,6 +12,7 @@ import { useUsers } from '../../hooks/useUsers';
 import UserModal from '../../components/users/UserModal';
 import UserCard from '../../components/users/UserCard';
 import ChangePasswordModal from '../../components/users/ChangePasswordModal';
+import { usePageMeta } from '../../hooks/usePageMeta';
 import type { User } from '../../types/user';
 
 function UsersSkeleton() {
@@ -112,6 +113,11 @@ function DeleteUserDialog({
 export default function UsersPage() {
   const { user: currentUser } = useAuth();
   const isAdmin = currentUser?.role === 'admin';
+
+  usePageMeta(
+    'Equipo',
+    'Administra las cuentas de administradores, terapeutas y asistentes de la clínica.'
+  );
 
   const { users, isLoading, error, fetchUsers, deleteUser } = useUsers();
 

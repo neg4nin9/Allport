@@ -3,23 +3,32 @@ import { Link } from 'react-router-dom';
 import { useParams } from 'react-router-dom';
 import {
   ArrowLeft, Phone, Mail, Calendar, HeartPulse, FileText,
-  StickyNote, AlertCircle, Edit2, X, Plus, Users,
+  StickyNote, AlertCircle, Edit2, X, Plus, Users, Archive, ArchiveRestore, AlertTriangle, Download,
 } from 'lucide-react';
 import { usePatientDetail } from '../../hooks/usePatientDetail';
+import { patientService } from '../../services/patient.service';
+import { exportService } from '../../services/exportService';
+import DeleteConfirmDialog from '../../components/patients/DeleteConfirmDialog';
 import { useAuth } from '../../contexts/AuthContext';
 import {
   PatientModal, QuickNotesManager, AttachmentsManager,
   PatientMarginDrawer, AppointmentsTab, DeleteSessionDialog, TabNav,
-  PatientSharingModal,
+  PatientSharingModal, PatientAuditLog, GoalsSection,
 } from '../../components/patients';
 import { SessionModal, SessionTimeline } from '../../components/sessions';
 import { AppointmentModal } from '../../components/calendar';
+import { usePageMeta } from '../../hooks/usePageMeta';
 
 export default function PatientDetailPage() {
   const { id } = useParams<{ id: string }>();
   const patientId = Number(id);
   const { user } = useAuth();
   const [isSharingModalOpen, setIsSharingModalOpen] = useState(false);
+  const [isArchiveDialogOpen, setIsArchiveDialogOpen] = useState(false);
+  const [archiving, setArchiving] = useState(false);
+  const [restoring, setRestoring] = useState(false);
+  const [exporting, setExporting] = useState(false);
+  const [goalsCount, setGoalsCount] = useState(0);
 
   const {
     patient, setPatient, loadingPatient, patientError,
@@ -39,6 +48,11 @@ export default function PatientDetailPage() {
     isEditModalOpen, setIsEditModalOpen,
     toastMessage, setToastMessage, showToast,
   } = usePatientDetail(patientId);
+
+  usePageMeta(
+    patient ? `Paciente: ${patient.first_name} ${patient.last_name}` : 'Expediente de paciente',
+    'Expediente clínico con sesiones SOAP, citas, notas y archivos del paciente.'
+  );
 
   if (loadingPatient) {
     return (
@@ -89,6 +103,53 @@ export default function PatientDetailPage() {
     user?.role === 'admin' ||
     (user?.role === 'therapist' && patient.therapist_id === user.id);
 
+  const canViewAudit = Boolean(
+    user && (user.role === 'admin' || user.id === patient.therapist_id),
+  );
+
+  const isArchived = patient.status === 'archived';
+  const canArchive = user?.role === 'admin' && !isArchived;
+  const canRestore = isArchived && canManageSharing;
+
+  const handleArchive = async () => {
+    setArchiving(true);
+    try {
+      const result = await patientService.archive(patient.id);
+      setPatient(result.patient);
+      setIsArchiveDialogOpen(false);
+      showToast('Paciente archivado. Puedes restaurarlo desde la papelera.');
+    } catch (err: any) {
+      showToast(err?.message || 'No se pudo archivar al paciente.');
+    } finally {
+      setArchiving(false);
+    }
+  };
+
+  const handleRestore = async () => {
+    setRestoring(true);
+    try {
+      const result = await patientService.restore(patient.id);
+      setPatient(result.patient);
+      showToast('Paciente restaurado con éxito.');
+    } catch (err: any) {
+      showToast(err?.message || 'No se pudo restaurar al paciente.');
+    } finally {
+      setRestoring(false);
+    }
+  };
+
+  const handleExport = async () => {
+    setExporting(true);
+    try {
+      await exportService.downloadPatientPdf(patient.id);
+      showToast('Expediente exportado correctamente.');
+    } catch (err: any) {
+      showToast(err?.message || 'No se pudo exportar el expediente.');
+    } finally {
+      setExporting(false);
+    }
+  };
+
   return (
     <div className="space-y-6">
       {/* Toast */}
@@ -137,6 +198,21 @@ export default function PatientDetailPage() {
                   Expediente
                   <span className="tabular-nums text-ink-soft">#{patient.id}</span>
                 </span>
+                {isArchived && (
+                  <span className="inline-flex items-center gap-1 rounded border border-warning-border bg-warning-tint px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.14em] text-warning-text">
+                    <Archive className="h-2.5 w-2.5" strokeWidth={2} />
+                    Archivado
+                  </span>
+                )}
+                {!isArchived && patient.overdue_session && (
+                  <span
+                    title="La última sesión supera la frecuencia configurada"
+                    className="inline-flex items-center gap-1 rounded border border-danger-border bg-danger-tint px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.14em] text-danger-text"
+                  >
+                    <AlertTriangle className="h-2.5 w-2.5" strokeWidth={2} />
+                    Seguimiento pendiente
+                  </span>
+                )}
               </div>
               <div className="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-ink-muted">
                 {age !== null ? (
@@ -210,6 +286,22 @@ export default function PatientDetailPage() {
                 <span>Compartir / Transferir</span>
               </button>
             )}
+            {canManageSharing && (
+              <button
+                type="button"
+                onClick={handleExport}
+                disabled={exporting}
+                className="inline-flex items-center gap-2 rounded-md border border-line bg-surface px-3.5 py-2 text-sm font-medium text-ink-soft transition-colors hover:border-brand-border/40 hover:bg-success-tint hover:text-brand-deep-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 active:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-50"
+                title="Exportar el expediente clínico a PDF"
+              >
+                {exporting ? (
+                  <div className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
+                ) : (
+                  <Download className="h-4 w-4 text-ink-ghost" strokeWidth={1.75} />
+                )}
+                <span>{exporting ? 'Exportando...' : 'Exportar expediente'}</span>
+              </button>
+            )}
             <button
               type="button"
               onClick={() => setIsMarginDrawerOpen(true)}
@@ -232,6 +324,32 @@ export default function PatientDetailPage() {
               <Edit2 className="h-4 w-4" strokeWidth={1.75} />
               Editar Paciente
             </button>
+            {canRestore && (
+              <button
+                type="button"
+                onClick={handleRestore}
+                disabled={restoring}
+                className="inline-flex items-center gap-2 rounded-md border border-brand-border bg-surface px-3.5 py-2 text-sm font-medium text-brand-deep-text transition-colors hover:bg-success-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 active:bg-success-tint-strong disabled:opacity-50"
+              >
+                {restoring ? (
+                  <div className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
+                ) : (
+                  <ArchiveRestore className="h-4 w-4" strokeWidth={1.75} />
+                )}
+                Restaurar
+              </button>
+            )}
+            {canArchive && (
+              <button
+                type="button"
+                onClick={() => setIsArchiveDialogOpen(true)}
+                className="inline-flex items-center gap-2 rounded-md border border-line bg-surface px-3.5 py-2 text-sm font-medium text-ink-soft transition-colors hover:border-danger-border hover:bg-danger-tint hover:text-danger-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger-text/40 active:bg-danger-tint-strong"
+                title="Mover el expediente a la papelera"
+              >
+                <Archive className="h-4 w-4" strokeWidth={1.75} />
+                Archivar
+              </button>
+            )}
           </div>
         </div>
 
@@ -254,7 +372,8 @@ export default function PatientDetailPage() {
       <TabNav
         activeTab={activeTab}
         onTabChange={setActiveTab}
-        counts={{ sessions: sessions.length, appointments: appointments.length, files: files.length, notes: quickNotes.length }}
+        counts={{ sessions: sessions.length, appointments: appointments.length, files: files.length, notes: quickNotes.length, goals: goalsCount }}
+        showHistory={canViewAudit}
       />
 
       {/* Tab Panels */}
@@ -327,6 +446,18 @@ export default function PatientDetailPage() {
             />
           </div>
         )}
+
+        {activeTab === 'objetivos' && (
+          <GoalsSection
+            patientId={patientId}
+            onNotify={showToast}
+            onCountChange={setGoalsCount}
+          />
+        )}
+
+        {activeTab === 'historial' && canViewAudit && (
+          <PatientAuditLog patientId={patientId} />
+        )}
       </div>
 
       {/* Modals & Drawers */}
@@ -386,6 +517,16 @@ export default function PatientDetailPage() {
           deleting={deletingSession}
           onConfirm={handleDeleteSession}
           onCancel={() => setSessionToDelete(null)}
+        />
+      )}
+
+      {isArchiveDialogOpen && (
+        <DeleteConfirmDialog
+          patient={patient}
+          mode="archive"
+          deleting={archiving}
+          onConfirm={handleArchive}
+          onCancel={() => setIsArchiveDialogOpen(false)}
         />
       )}
     </div>

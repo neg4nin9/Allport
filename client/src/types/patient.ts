@@ -1,3 +1,5 @@
+export type PatientStatus = 'active' | 'archived';
+
 export interface Patient {
   id: number;
   therapist_id?: number | null;
@@ -9,6 +11,9 @@ export interface Patient {
   emergency_contact_name: string | null;
   emergency_contact_phone: string | null;
   medical_history: string | null;
+  status: PatientStatus;
+  session_frequency_weeks: number | null;
+  overdue_session?: boolean;
   created_at: string;
   updated_at: string;
 }
@@ -33,12 +38,25 @@ export interface UpdatePatientInput {
   emergency_contact_name?: string | null;
   emergency_contact_phone?: string | null;
   medical_history?: string | null;
+  session_frequency_weeks?: number | null;
 }
 
 export interface PatientQueryParams {
   search?: string;
+  status?: PatientStatus | 'all';
   limit?: number;
   offset?: number;
+}
+
+export interface ArchivePatientResult {
+  message: string;
+  id: number;
+  patient: Patient;
+}
+
+export interface RestorePatientResult {
+  message: string;
+  patient: Patient;
 }
 
 export interface SharingTherapistOption {
@@ -73,6 +91,7 @@ export interface TransferPatientResult {
     to_therapist_id: number;
     action: 'transfer' | 'share';
     actor_id: number | null;
+    handover_notes: string | null;
     created_at: string;
   };
 }
@@ -152,4 +171,55 @@ export interface CreateQuickNoteInput {
 export interface UpdateQuickNoteInput {
   content?: string;
   category_tag?: string | null;
+}
+
+export type PatientAuditAction = 'created' | 'updated' | 'archived' | 'restored' | 'transfer';
+export type PatientAuditFilterAction = 'all' | PatientAuditAction;
+
+export interface PatientAuditEntry {
+  id: number;
+  patient_id: number;
+  user_id: number | null;
+  user_name: string | null;
+  user_email: string | null;
+  action: PatientAuditAction | string;
+  field: string | null;
+  old_value: string | null;
+  new_value: string | null;
+  created_at: string;
+}
+
+export interface PatientAuditResponse {
+  data: PatientAuditEntry[];
+  total: number;
+  limit: number;
+  offset: number;
+}
+
+export type TherapeuticGoalStatus = 'pending' | 'in_progress' | 'achieved';
+
+export interface TherapeuticGoal {
+  id: number;
+  patient_id: number;
+  created_by_id?: number | null;
+  title: string;
+  description: string | null;
+  status: TherapeuticGoalStatus;
+  target_date: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface CreateTherapeuticGoalInput {
+  title: string;
+  description?: string | null;
+  status?: TherapeuticGoalStatus;
+  target_date?: string | null;
+}
+
+export interface UpdateTherapeuticGoalInput {
+  title?: string;
+  description?: string | null;
+  status?: TherapeuticGoalStatus;
+  target_date?: string | null;
 }

@@ -15,13 +15,14 @@
  */
 
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, rmSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { projectRoot, applyMigrations, queryD1 } from './lib/wrangler.mjs';
 
 const wranglerCli = resolve(projectRoot, 'node_modules', 'wrangler', 'bin', 'wrangler.js');
 const seedScript = resolve(projectRoot, 'scripts', 'seed-dev.mjs');
 const clientDist = resolve(projectRoot, 'client', 'dist');
+const migrationsDirectory = resolve(projectRoot, 'functions', 'db', 'migrations');
 
 const argv = process.argv.slice(2);
 const keepState = argv.includes('--keep-state');
@@ -77,6 +78,20 @@ function assertIncludes(haystack, needle, message) {
 function assertNotIncludes(haystack, needle, message) {
   if (String(haystack).includes(needle)) {
     throw new Error(`${message}: no debería incluir ${JSON.stringify(needle)}`);
+  }
+}
+
+function assertRecentMigrationTables(context) {
+  const tables = queryD1({
+    database,
+    local: true,
+    persistTo,
+    sql: `SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' AND name <> 'd1_migrations';`,
+  });
+  const tableNames = new Set(tables.map(({ name }) => name));
+
+  for (const table of ['patient_audit_log', 'therapeutic_goals', 'session_templates']) {
+    assert(tableNames.has(table), `${context}: existe la tabla ${table}`);
   }
 }
 
@@ -203,17 +218,11 @@ function prepareLocalState() {
   rmSync(persistTo, { recursive: true, force: true });
   mkdirSync(persistTo, { recursive: true });
 
-  // Aplicación limpia desde cero: las cinco migraciones y las comprobaciones
+  // Aplicación limpia desde cero: todas las migraciones y las comprobaciones
   // de integridad se ejecutan sobre una base vacía.
   applyMigrations({ database, local: true, persistTo });
 
-  const schema = queryD1({
-    database,
-    local: true,
-    persistTo,
-    sql: `SELECT COUNT(*) AS total FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' AND name <> 'd1_migrations';`,
-  });
-  assertEqual(Number(schema[0]?.total), 11, 'migraciones: 11 tablas de aplicación');
+  assertRecentMigrationTables('migraciones');
 
   const migrations = queryD1({
     database,
@@ -221,7 +230,13 @@ function prepareLocalState() {
     persistTo,
     sql: 'SELECT COUNT(*) AS total FROM d1_migrations;',
   });
-  assertEqual(Number(migrations[0]?.total), 5, 'migraciones: 0001–0005 aplicadas');
+  const migrationFiles = readdirSync(migrationsDirectory)
+    .filter((file) => /^\d{4}_.+\.sql$/.test(file));
+  assertEqual(
+    Number(migrations[0]?.total),
+    migrationFiles.length,
+    `migraciones: ${migrationFiles.length} archivos aplicados`,
+  );
 
   const foreignKeys = queryD1({
     database,
@@ -899,22 +914,43 @@ async function runSuite() {
     expectError(missing, 404, 'editar paciente inexistente', 'Not Found');
   });
 
-  await test('DELETE /api/patients/:id: solo admin y borrado válido', async () => {
+  await test('DELETE /api/patients/:id: archivado, restauración y purga', async () => {
     const temp = await api('POST', '/api/patients', {
       as: 'admin',
       body: { first_name: 'Borrar', last_name: 'Pronto', therapist_id: 2 },
     });
-    expectStatus(temp, 201, 'crear paciente para borrar');
+    expectStatus(temp, 201, 'crear paciente para archivar');
+    assertEqual(temp.json.status, 'active', 'paciente nuevo: status activo');
 
     const asTherapist = await api('DELETE', `/api/patients/${temp.json.id}`, { as: 'laura' });
-    expectError(asTherapist, 403, 'borrar paciente como terapeuta', 'Forbidden');
+    expectError(asTherapist, 403, 'archivar paciente como terapeuta', 'Forbidden');
 
     const asAdmin = await api('DELETE', `/api/patients/${temp.json.id}`, { as: 'admin' });
-    expectStatus(asAdmin, 200, 'borrar paciente como admin');
-    assertEqual(asAdmin.json.id, temp.json.id, 'borrar paciente: id');
+    expectStatus(asAdmin, 200, 'archivar paciente como admin');
+    assertEqual(asAdmin.json.patient.status, 'archived', 'archivar paciente: status');
 
-    const again = await api('DELETE', `/api/patients/${temp.json.id}`, { as: 'admin' });
-    expectError(again, 404, 'borrar paciente dos veces', 'Not Found');
+    const active = await api('GET', '/api/patients?search=Borrar', { as: 'admin' });
+    expectStatus(active, 200, 'listado activo tras archivar');
+    assertEqual(active.json.total, 0, 'archivar oculta del listado principal');
+
+    const archived = await api('GET', '/api/patients?status=archived&search=Borrar', { as: 'admin' });
+    expectStatus(archived, 200, 'listado archivados');
+    assertEqual(archived.json.total, 1, 'archivar mueve a la papelera');
+    assertEqual(archived.json.data[0].status, 'archived', 'listado archivados: status');
+
+    const wrongOwner = await api('POST', `/api/patients/${temp.json.id}/restore`, { as: 'carlos' });
+    expectError(wrongOwner, 403, 'restaurar como terapeuta ajeno', 'Forbidden');
+
+    const restored = await api('POST', `/api/patients/${temp.json.id}/restore`, { as: 'laura' });
+    expectStatus(restored, 200, 'restaurar como terapeuta responsable');
+    assertEqual(restored.json.patient.status, 'active', 'restaurar paciente: status');
+
+    await api('DELETE', `/api/patients/${temp.json.id}`, { as: 'admin' });
+    const purged = await api('DELETE', `/api/patients/${temp.json.id}?permanent=true`, { as: 'admin' });
+    expectStatus(purged, 200, 'eliminar definitivamente desde la papelera');
+
+    const again = await api('GET', `/api/patients/${temp.json.id}`, { as: 'admin' });
+    expectError(again, 404, 'paciente purgado ya no existe', 'Not Found');
   });
 
   startSection('3. Accesos compartidos, revocación y auditoría');
@@ -2348,7 +2384,8 @@ async function runSuite() {
 
   // Limpieza de recursos creados por la suite.
   if (lifecycle.patientId) {
-    const removed = await api('DELETE', `/api/patients/${lifecycle.patientId}`, { as: 'admin' });
+    await api('DELETE', `/api/patients/${lifecycle.patientId}`, { as: 'admin' });
+    const removed = await api('DELETE', `/api/patients/${lifecycle.patientId}?permanent=true`, { as: 'admin' });
     if (removed.status !== 200) {
       state.results.push({
         section: 'Limpieza',
@@ -2360,7 +2397,8 @@ async function runSuite() {
     }
   }
   for (const patientId of extraPatientIds) {
-    const removed = await api('DELETE', `/api/patients/${patientId}`, { as: 'admin' });
+    await api('DELETE', `/api/patients/${patientId}`, { as: 'admin' });
+    const removed = await api('DELETE', `/api/patients/${patientId}?permanent=true`, { as: 'admin' });
     if (removed.status !== 200) {
       state.results.push({
         section: 'Limpieza',
@@ -2402,13 +2440,7 @@ function verifyDatabaseAfterSuite() {
   };
 
   test('integridad referencial y esquema después de la suite', async () => {
-    const schema = queryD1({
-      database,
-      local: true,
-      persistTo,
-      sql: `SELECT COUNT(*) AS total FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' AND name <> 'd1_migrations';`,
-    });
-    assertEqual(Number(schema[0]?.total), 11, 'D1 final: 11 tablas de aplicación');
+    assertRecentMigrationTables('D1 final');
     const foreignKeys = queryD1({
       database,
       local: true,

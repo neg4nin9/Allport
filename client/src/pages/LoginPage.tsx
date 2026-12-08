@@ -1,10 +1,15 @@
 import { useState, type FormEvent } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
+import { usePageMeta } from '../hooks/usePageMeta';
 import { Mail, Lock, Eye, EyeOff, Loader2, AlertCircle } from 'lucide-react';
 
 export default function LoginPage() {
   const { login } = useAuth();
+  usePageMeta(
+    'Iniciar sesión',
+    'Accede a Allport, la plataforma de gestión clínica para profesionales de la salud mental.'
+  );
   const navigate = useNavigate();
   const location = useLocation();
 

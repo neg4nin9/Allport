@@ -6,4 +6,5 @@ export { sessionService } from './session.service';
 export { appointmentService } from './appointment.service';
 export { userService } from './user.service';
 export { notificationService } from './notification.service';
+export { searchService } from './search.service';
 

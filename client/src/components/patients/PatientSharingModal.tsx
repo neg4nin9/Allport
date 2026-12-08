@@ -42,6 +42,7 @@ export default function PatientSharingModal({
 
   const [shareTherapistId, setShareTherapistId] = useState('');
   const [transferTherapistId, setTransferTherapistId] = useState('');
+  const [handoverNotes, setHandoverNotes] = useState('');
   const [confirmingTransfer, setConfirmingTransfer] = useState(false);
   const [pendingRevokeId, setPendingRevokeId] = useState<number | null>(null);
   const [busy, setBusy] = useState<BusyAction>(null);
@@ -67,6 +68,7 @@ export default function PatientSharingModal({
     setActionError(null);
     setShareTherapistId('');
     setTransferTherapistId('');
+    setHandoverNotes('');
     setConfirmingTransfer(false);
     setPendingRevokeId(null);
     setActiveTab('share');
@@ -136,10 +138,11 @@ export default function PatientSharingModal({
     setBusy('transfer');
     setActionError(null);
     try {
-      const result = await patientService.transfer(patient.id, therapistId);
+      const result = await patientService.transfer(patient.id, therapistId, handoverNotes);
       onPatientUpdated(result.patient);
       onNotify(result.message || 'Paciente transferido correctamente.');
       setTransferTherapistId('');
+      setHandoverNotes('');
       setConfirmingTransfer(false);
       await loadSharingInfo();
     } catch (err) {
@@ -483,6 +486,23 @@ export default function PatientSharingModal({
                     </option>
                   ))}
                 </select>
+
+                <label htmlFor="handover-notes" className={`${labelClass} mt-3`}>
+                  Notas de traspaso <span className="normal-case tracking-normal">(opcional)</span>
+                </label>
+                <textarea
+                  id="handover-notes"
+                  value={handoverNotes}
+                  onChange={(e) => {
+                    setHandoverNotes(e.target.value);
+                    setActionError(null);
+                  }}
+                  disabled={busy !== null}
+                  rows={4}
+                  maxLength={5000}
+                  placeholder="Contexto clínico, pendientes o indicaciones relevantes..."
+                  className={`${fieldClass} resize-y`}
+                />
 
                 {confirmingTransfer ? (
                   <div className="mt-3 rounded-md border border-danger-solid-border/30 bg-surface px-3.5 py-3">

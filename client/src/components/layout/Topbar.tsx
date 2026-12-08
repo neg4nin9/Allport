@@ -7,6 +7,7 @@ import {
   LogOut,
   Menu,
   User as UserIcon,
+  Search,
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { REMINDER_WINDOW_OPTIONS, useReminders } from '../../hooks/useReminders';
@@ -14,6 +15,7 @@ import type { Notification } from '../../types/notification';
 
 interface TopbarProps {
   onOpenMobileMenu?: () => void;
+  onOpenGlobalSearch?: () => void;
 }
 
 function formatReminderDate(value: string): string {
@@ -32,7 +34,7 @@ function formatReminderDate(value: string): string {
   })}`;
 }
 
-export default function Topbar({ onOpenMobileMenu }: TopbarProps) {
+export default function Topbar({ onOpenMobileMenu, onOpenGlobalSearch }: TopbarProps) {
   const { user, logout } = useAuth();
   const {
     reminders,
@@ -135,6 +137,19 @@ export default function Topbar({ onOpenMobileMenu }: TopbarProps) {
 
       {/* User info & logout */}
       <div className="flex shrink-0 items-center gap-3 sm:gap-4">
+        <button
+          type="button"
+          onClick={onOpenGlobalSearch}
+          aria-label="Abrir búsqueda global"
+          title="Buscar (Ctrl/Cmd + K)"
+          className="inline-flex h-9 items-center gap-2 rounded-md border border-line bg-surface px-2.5 text-ink-muted transition-colors hover:border-line-emphasis hover:bg-surface-raised hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40"
+        >
+          <Search className="h-4 w-4" strokeWidth={1.75} />
+          <span className="hidden text-xs lg:inline">Buscar</span>
+          <kbd className="hidden rounded border border-line-soft bg-surface-muted px-1.5 py-0.5 font-mono text-[10px] text-ink-faint lg:inline">
+            {typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘K' : 'Ctrl K'}
+          </kbd>
+        </button>
         {/* Notifications */}
         <div className="relative" ref={popoverRef}>
           <button

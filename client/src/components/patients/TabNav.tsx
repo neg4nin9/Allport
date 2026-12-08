@@ -1,4 +1,4 @@
-import { FileText, CalendarDays, Paperclip, StickyNote } from 'lucide-react';
+import { FileText, CalendarDays, Paperclip, StickyNote, Target, History } from 'lucide-react';
 import type { TabType } from '../../hooks/usePatientDetail';
 
 interface Tab {
@@ -11,15 +11,20 @@ interface Tab {
 interface TabNavProps {
   activeTab: TabType;
   onTabChange: (tab: TabType) => void;
-  counts: { sessions: number; appointments: number; files: number; notes: number };
+  counts: { sessions: number; appointments: number; files: number; notes: number; goals?: number };
+  showHistory?: boolean;
 }
 
-export function TabNav({ activeTab, onTabChange, counts }: TabNavProps) {
+export function TabNav({ activeTab, onTabChange, counts, showHistory = false }: TabNavProps) {
   const tabs: Tab[] = [
     { id: 'expediente', label: 'Expediente (SOAP)', icon: <FileText className="h-4 w-4" strokeWidth={1.75} />, count: counts.sessions },
     { id: 'citas',      label: 'Citas',              icon: <CalendarDays className="h-4 w-4" strokeWidth={1.75} />, count: counts.appointments },
     { id: 'archivos',   label: 'Archivos y Documentos', icon: <Paperclip className="h-4 w-4" strokeWidth={1.75} />, count: counts.files },
     { id: 'notas',      label: 'Notas Rápidas',      icon: <StickyNote className="h-4 w-4" strokeWidth={1.75} />, count: counts.notes },
+    { id: 'objetivos',  label: 'Objetivos',          icon: <Target className="h-4 w-4" strokeWidth={1.75} />, count: counts.goals ?? 0 },
+    ...(showHistory
+      ? [{ id: 'historial' as const, label: 'Historial', icon: <History className="h-4 w-4" strokeWidth={1.75} />, count: 0 }]
+      : []),
   ];
 
   return (

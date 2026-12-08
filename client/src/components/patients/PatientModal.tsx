@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { X, User, Phone, Mail, Calendar, AlertCircle, FileText, HeartPulse } from 'lucide-react';
+import { X, User, Phone, Mail, Calendar, AlertCircle, FileText, HeartPulse, Clock } from 'lucide-react';
 import { patientService } from '../../services/patient.service';
 import type { Patient, CreatePatientInput, UpdatePatientInput } from '../../types/patient';
 
@@ -27,6 +27,7 @@ export default function PatientModal({
     emergency_contact_name: '',
     emergency_contact_phone: '',
     medical_history: '',
+    session_frequency_weeks: '',
   });
 
   const [loading, setLoading] = useState(false);
@@ -43,6 +44,9 @@ export default function PatientModal({
         emergency_contact_name: patientToEdit.emergency_contact_name || '',
         emergency_contact_phone: patientToEdit.emergency_contact_phone || '',
         medical_history: patientToEdit.medical_history || '',
+        session_frequency_weeks: patientToEdit.session_frequency_weeks != null
+          ? String(patientToEdit.session_frequency_weeks)
+          : '',
       });
     } else {
       setFormData({
@@ -54,6 +58,7 @@ export default function PatientModal({
         emergency_contact_name: '',
         emergency_contact_phone: '',
         medical_history: '',
+        session_frequency_weeks: '',
       });
     }
     setError(null);
@@ -115,6 +120,9 @@ export default function PatientModal({
         emergency_contact_name: formData.emergency_contact_name.trim() || null,
         emergency_contact_phone: formData.emergency_contact_phone.trim() || null,
         medical_history: formData.medical_history.trim() || null,
+        session_frequency_weeks: formData.session_frequency_weeks
+          ? Number(formData.session_frequency_weeks)
+          : null,
       };
 
       let savedPatient: Patient;
@@ -387,6 +395,43 @@ export default function PatientModal({
                 onChange={handleChange}
                 className={`${fieldClass} resize-none px-3.5 leading-relaxed`}
               />
+            </section>
+
+            {/* 05 · Frecuencia de sesiones */}
+            <section>
+              <div className={sectionRule}>
+                <span className="font-mono text-[10px] tabular-nums tracking-[0.16em] text-[#C9C2B8]">
+                  05
+                </span>
+                <span aria-hidden="true" className="h-1 w-1 rounded-full bg-[#3F5E4D]/60" />
+                <label
+                  htmlFor="patient-session-frequency"
+                  className={`${sectionLabel} flex cursor-pointer items-center gap-1.5`}
+                >
+                  <Clock className="h-3.5 w-3.5 text-brand-text" strokeWidth={1.75} />
+                  Frecuencia de Sesiones
+                </label>
+              </div>
+              <div className="flex items-center gap-3">
+                <div className="group relative w-40">
+                  <Clock className={iconClass} strokeWidth={1.75} />
+                  <input
+                    id="patient-session-frequency"
+                    type="number"
+                    name="session_frequency_weeks"
+                    min={1}
+                    max={52}
+                    placeholder="—"
+                    value={formData.session_frequency_weeks}
+                    onChange={handleChange}
+                    className={`${fieldClass} pl-10 pr-3.5 tabular-nums`}
+                  />
+                </div>
+                <span className="text-sm text-ink-muted">semanas entre sesiones</span>
+              </div>
+              <p className="mt-1.5 text-[11px] text-ink-faint">
+                Si la última sesión supera este umbral, el paciente mostrará una alerta de seguimiento.
+              </p>
             </section>
           </div>
 

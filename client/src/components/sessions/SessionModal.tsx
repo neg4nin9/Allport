@@ -6,9 +6,12 @@ import {
   AlertCircle,
   FileText,
   ClipboardList,
+  LayoutTemplate,
 } from 'lucide-react';
 import { sessionService } from '../../services/session.service';
+import { sessionTemplateService } from '../../services/session-template.service';
 import type { SessionItem, CreateSessionData, UpdateSessionData } from '../../types/session';
+import type { SessionTemplate } from '../../types/session-template';
 
 interface SessionModalProps {
   isOpen: boolean;
@@ -38,6 +41,8 @@ export default function SessionModal({
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [templates, setTemplates] = useState<SessionTemplate[]>([]);
+  const [selectedTemplateId, setSelectedTemplateId] = useState<string>('');
 
   useEffect(() => {
     if (sessionToEdit) {
@@ -60,7 +65,29 @@ export default function SessionModal({
       });
     }
     setError(null);
+    setSelectedTemplateId('');
   }, [sessionToEdit, isOpen]);
+
+  useEffect(() => {
+    if (isOpen && !sessionToEdit) {
+      sessionTemplateService.getAll().then(setTemplates).catch(() => setTemplates([]));
+    }
+  }, [isOpen, sessionToEdit]);
+
+  function applyTemplate(id: string) {
+    setSelectedTemplateId(id);
+    if (!id) return;
+    const tpl = templates.find((t) => String(t.id) === id);
+    if (!tpl) return;
+    setFormData((prev) => ({
+      ...prev,
+      subjective: tpl.subjective ?? '',
+      objective: tpl.objective ?? '',
+      assessment: tpl.assessment ?? '',
+      plan: tpl.plan ?? '',
+      general_notes: tpl.notes ?? '',
+    }));
+  }
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -265,6 +292,27 @@ export default function SessionModal({
             >
               <AlertCircle className="h-4 w-4 flex-shrink-0" />
               <span>{error}</span>
+            </div>
+          )}
+
+          {/* Selector de plantilla — solo en creación */}
+          {!isEditing && templates.length > 0 && (
+            <div className="flex items-center gap-2">
+              <LayoutTemplate className="h-4 w-4 text-ink-faint flex-shrink-0" />
+              <label htmlFor="template-select" className="text-xs text-ink-muted whitespace-nowrap">
+                Cargar plantilla
+              </label>
+              <select
+                id="template-select"
+                value={selectedTemplateId}
+                onChange={(e) => applyTemplate(e.target.value)}
+                className="flex-1 rounded-lg border border-line-strong bg-surface px-3 py-2 text-sm text-ink focus:border-brand-border focus:outline-none focus:ring-2 focus:ring-brand-ring/20 transition-colors"
+              >
+                <option value="">— Seleccionar plantilla —</option>
+                {templates.map((t) => (
+                  <option key={t.id} value={String(t.id)}>{t.name}</option>
+                ))}
+              </select>
             </div>
           )}
 

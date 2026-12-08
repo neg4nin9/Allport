@@ -16,6 +16,8 @@ import {
 } from '../services/dashboard.service';
 import ReminderModal from '../components/reminders/ReminderModal';
 import { notifyRemindersChanged } from '../hooks/useReminders';
+import { usePageMeta } from '../hooks/usePageMeta';
+import WorkloadPanel from '../components/dashboard/WorkloadPanel';
 
 /* ------------------------------------------------------------------ */
 /*  Quick Link Card                                                    */
@@ -115,6 +117,10 @@ function StatusBadge({ status }: { status: string }) {
 export default function DashboardPage() {
   const { user } = useAuth();
   const navigate = useNavigate();
+  usePageMeta(
+    'Dashboard',
+    'Resumen de la actividad clínica del día, citas próximas y accesos rápidos de Allport.'
+  );
   const [todayAppts, setTodayAppts] = useState<TodayAppointment[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -284,6 +290,17 @@ export default function DashboardPage() {
           </div>
         </div>
       </div>
+
+      {user?.role === 'admin' && (
+        <div className="rounded-lg border border-line bg-surface">
+          <div className="border-b border-line px-6 py-4">
+            <h2 className="text-base font-semibold tracking-tight text-ink">Carga de trabajo del equipo</h2>
+          </div>
+          <div className="px-6 py-4">
+            <WorkloadPanel />
+          </div>
+        </div>
+      )}
 
       <ReminderModal
         isOpen={isReminderModalOpen}

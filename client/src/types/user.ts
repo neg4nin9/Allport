@@ -25,3 +25,7 @@ export interface ChangePasswordPayload {
   new_password: string;
   confirm_password: string;
 }
+
+export interface DeleteAccountPayload {
+  current_password: string;
+}

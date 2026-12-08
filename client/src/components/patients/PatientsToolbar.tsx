@@ -10,6 +10,8 @@ interface Props {
   setFilterMode: (v: FilterMode) => void;
   totalCount: number;
   filteredCount: number;
+  /** En la papelera no aplican los filtros clínicos del directorio. */
+  archived?: boolean;
 }
 
 const filterPills: { value: FilterMode; label: (n: number) => string }[] = [
@@ -21,6 +23,7 @@ const filterPills: { value: FilterMode; label: (n: number) => string }[] = [
 export default function PatientsToolbar({
   searchQuery, setSearchQuery, sortBy, setSortBy,
   filterMode, setFilterMode, totalCount, filteredCount,
+  archived = false,
 }: Props) {
   return (
     <div className="space-y-3 rounded-lg border border-line bg-surface p-4">
@@ -51,6 +54,7 @@ export default function PatientsToolbar({
         </div>
 
         {/* Filter tabs */}
+        {!archived && (
         <div className="flex w-full flex-wrap items-center gap-1 md:w-auto">
           {filterPills.map(({ value, label }) => (
             <button
@@ -68,6 +72,7 @@ export default function PatientsToolbar({
             </button>
           ))}
         </div>
+        )}
 
         {/* Sort */}
         <div className="relative w-full md:w-52">
@@ -98,7 +103,8 @@ export default function PatientsToolbar({
           Mostrando{' '}
           <strong className="font-semibold tabular-nums text-ink">{filteredCount}</strong>
           {' '}de{' '}
-          <span className="tabular-nums">{totalCount}</span> pacientes
+          <span className="tabular-nums">{totalCount}</span>
+          {' '}{archived ? 'pacientes archivados' : 'pacientes'}
         </span>
         {searchQuery && (
           <span className="italic text-ink-ghost">Filtro activo para &quot;{searchQuery}&quot;</span>

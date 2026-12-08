@@ -142,8 +142,8 @@ export default function Topbar({ onOpenMobileMenu }: TopbarProps) {
             onClick={handleToggle}
             aria-label={
               unreadCount > 0
-                ? `Recordatorios: ${unreadCount} sin leer`
-                : 'Recordatorios'
+                ? `Notificaciones: ${unreadCount} sin leer`
+                : 'Notificaciones'
             }
             aria-haspopup="dialog"
             aria-expanded={isOpen}
@@ -164,7 +164,7 @@ export default function Topbar({ onOpenMobileMenu }: TopbarProps) {
           {isOpen && (
             <div
               role="dialog"
-              aria-label="Recordatorios"
+              aria-label="Notificaciones"
               className="absolute right-0 top-full z-30 mt-2 w-[calc(100vw-2rem)] max-w-sm overflow-hidden rounded-lg border border-line border-t-2 border-t-brand-border bg-surface shadow-xl"
             >
               <div className="flex items-center justify-between gap-3 border-b border-line-soft bg-surface-raised px-4 py-3">
@@ -173,7 +173,7 @@ export default function Topbar({ onOpenMobileMenu }: TopbarProps) {
                     Agenda clínica
                   </p>
                   <h2 className="mt-0.5 font-serif text-[15px] leading-tight text-ink">
-                    Recordatorios
+                    Notificaciones
                   </h2>
                 </div>
                 <span className="shrink-0 font-mono text-[11px] tabular-nums text-ink-muted">
@@ -188,7 +188,7 @@ export default function Topbar({ onOpenMobileMenu }: TopbarProps) {
                 <div
                   className="flex flex-wrap gap-1.5"
                   role="group"
-                  aria-label="Días de antelación de los recordatorios"
+                  aria-label="Días de antelación de las notificaciones"
                 >
                   {REMINDER_WINDOW_OPTIONS.map((option) => {
                     const isActive = option === daysAhead;
@@ -213,7 +213,7 @@ export default function Topbar({ onOpenMobileMenu }: TopbarProps) {
 
               <div className="max-h-80 overflow-y-auto">
                 {isLoading ? (
-                  <div role="status" aria-label="Cargando recordatorios" className="space-y-3 px-4 py-4">
+                  <div role="status" aria-label="Cargando notificaciones" className="space-y-3 px-4 py-4">
                     {[0, 1, 2].map((row) => (
                       <div key={row} className="space-y-1.5">
                         <div className="h-3 w-3/4 animate-pulse rounded bg-surface-hover" />
@@ -237,10 +237,10 @@ export default function Topbar({ onOpenMobileMenu }: TopbarProps) {
                 ) : reminders.length === 0 ? (
                   <div className="px-4 py-6 text-center">
                     <p className="text-[12px] font-medium text-ink-soft">
-                      Sin recordatorios en esta ventana
+                      Sin notificaciones en esta ventana
                     </p>
                     <p className="mt-1 text-[11px] leading-relaxed text-ink-ghost">
-                      No hay recordatorios pendientes para los próximos {daysAhead}{' '}
+                      No hay notificaciones pendientes para los próximos {daysAhead}{' '}
                       {daysAhead === 1 ? 'día' : 'días'}.
                     </p>
                   </div>
@@ -312,7 +312,7 @@ export default function Topbar({ onOpenMobileMenu }: TopbarProps) {
                 onClick={() => setIsOpen(false)}
                 className="flex items-center justify-between border-t border-line-soft bg-surface-raised px-4 py-3 text-[12px] font-medium text-brand-text transition-colors hover:bg-success-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-ring/30"
               >
-                Administrar recordatorios
+                Administrar notificaciones
                 <ChevronRight className="h-4 w-4" strokeWidth={1.75} />
               </Link>
             </div>

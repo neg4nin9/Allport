@@ -22,7 +22,7 @@ const navItems: NavItem[] = [
   { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { to: '/pacientes', label: 'Pacientes', icon: Users },
   { to: '/calendario', label: 'Calendario', icon: CalendarDays },
-  { to: '/recordatorios', label: 'Recordatorios', icon: BellRing },
+  { to: '/recordatorios', label: 'Notificaciones', icon: BellRing },
   { to: '/equipo', label: 'Equipo', icon: UsersRound, adminOnly: true },
 ];
 

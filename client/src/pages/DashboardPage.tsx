@@ -276,7 +276,7 @@ export default function DashboardPage() {
               icon={CalendarPlus}
             />
             <QuickAction
-              label="Nuevo Recordatorio"
+              label="Nueva Notificación"
               description="Aviso para ti o para el equipo"
               icon={BellPlus}
               onClick={() => setIsReminderModalOpen(true)}

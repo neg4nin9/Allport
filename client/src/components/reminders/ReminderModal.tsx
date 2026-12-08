@@ -165,23 +165,23 @@ export default function ReminderModal({
 
     const recipientId = Number(formData.recipient_id);
     if (!Number.isSafeInteger(recipientId) || recipientId <= 0) {
-      setError('Selecciona el destinatario del recordatorio.');
+      setError('Selecciona el destinatario de la notificación.');
       return;
     }
 
     if (!formData.title.trim()) {
-      setError('El título del recordatorio es obligatorio.');
+      setError('El título de la notificación es obligatorio.');
       return;
     }
 
     if (!formData.remind_at) {
-      setError('La fecha y hora del recordatorio son obligatorias.');
+      setError('La fecha y hora de la notificación son obligatorias.');
       return;
     }
 
     const remindDate = new Date(formData.remind_at);
     if (Number.isNaN(remindDate.getTime())) {
-      setError('La fecha y hora del recordatorio no son válidas.');
+      setError('La fecha y hora de la notificación no son válidas.');
       return;
     }
 
@@ -215,12 +215,12 @@ export default function ReminderModal({
       notifyRemindersChanged();
       onSaved?.(
         isEditing
-          ? 'Recordatorio actualizado correctamente.'
-          : 'Recordatorio creado correctamente.',
+          ? 'Notificación actualizada correctamente.'
+          : 'Notificación creada correctamente.',
       );
       onClose();
     } catch (err) {
-      setError(readableError(err, 'No se pudo guardar el recordatorio. Intenta de nuevo.'));
+      setError(readableError(err, 'No se pudo guardar la notificación. Intenta de nuevo.'));
     } finally {
       setSaving(false);
     }
@@ -270,11 +270,11 @@ export default function ReminderModal({
                 id="reminder-modal-title"
                 className="mt-1 font-serif text-xl leading-snug tracking-tight text-ink"
               >
-                {isEditing ? 'Editar Recordatorio' : 'Nuevo Recordatorio'}
+                {isEditing ? 'Editar Notificación' : 'Nueva Notificación'}
               </h3>
               <p className="mt-1 text-[13px] leading-relaxed text-ink-muted">
                 {isEditing
-                  ? 'Actualiza el contenido y la fecha del recordatorio'
+                  ? 'Actualiza el contenido y la fecha de la notificación'
                   : 'Programa un aviso para ti o para otro miembro del equipo'}
               </p>
             </div>
@@ -313,7 +313,7 @@ export default function ReminderModal({
                 <h4 className={sectionLabel}>Destinatario</h4>
               </div>
               <label htmlFor="reminder-recipient" className={labelClass}>
-                ¿Para quién es el recordatorio?{' '}
+                ¿Para quién es la notificación?{' '}
                 <span aria-hidden="true" className="text-xs font-semibold leading-none text-danger-bright-text">*</span>
               </label>
               <div className="group relative">
@@ -347,14 +347,14 @@ export default function ReminderModal({
               </div>
               {isEditing ? (
                 <p className="mt-1.5 text-[11px] leading-relaxed text-ink-faint">
-                  El destinatario no puede modificarse una vez creado el recordatorio.
+                  El destinatario no puede modificarse una vez creada la notificación.
                 </p>
               ) : (
                 selectedRecipient &&
                 user &&
                 selectedRecipient.id === user.id && (
                   <p className="mt-1.5 text-[11px] leading-relaxed text-ink-faint">
-                    Es un recordatorio personal; aparecerá en tu bandeja de recibidos.
+                    Es una notificación personal; aparecerá en tu bandeja de recibidos.
                   </p>
                 )
               )}
@@ -400,7 +400,7 @@ export default function ReminderModal({
                       name="message"
                       rows={3}
                       maxLength={2000}
-                      placeholder="Detalle o indicaciones para el recordatorio…"
+                      placeholder="Detalle o indicaciones para la notificación…"
                       value={formData.message}
                       onChange={handleChange}
                       className={`${fieldClass} resize-none pl-10 pr-3.5`}
@@ -468,7 +468,7 @@ export default function ReminderModal({
                 </div>
               </div>
               <p className="mt-2 text-[11px] leading-relaxed text-ink-faint">
-                El recordatorio aparecerá en la campana de notificaciones dentro de la ventana de
+                La notificación aparecerá en la campana de notificaciones dentro de la ventana de
                 antelación configurada.
               </p>
             </section>
@@ -496,7 +496,7 @@ export default function ReminderModal({
                 {saving && (
                   <div className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-[#FDFCFA]/70 border-t-transparent" />
                 )}
-                {isEditing ? 'Guardar Cambios' : 'Crear Recordatorio'}
+                {isEditing ? 'Guardar Cambios' : 'Crear Notificación'}
               </button>
             </div>
           </div>

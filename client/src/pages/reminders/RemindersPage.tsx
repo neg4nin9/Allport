@@ -45,7 +45,7 @@ function formatReminderDateTime(value: string): string {
 
 function RemindersSkeleton() {
   return (
-    <div className="space-y-3" role="status" aria-label="Cargando recordatorios">
+    <div className="space-y-3" role="status" aria-label="Cargando notificaciones">
       {[0, 1, 2, 3].map((row) => (
         <div
           key={row}
@@ -89,7 +89,7 @@ function DeleteReminderDialog({
             <AlertTriangle className="h-5 w-5" strokeWidth={1.75} />
           </div>
           <h3 className="font-serif text-base font-semibold text-ink">
-            ¿Eliminar recordatorio?
+            ¿Eliminar notificación?
           </h3>
         </div>
         <p className="text-sm leading-relaxed text-ink-soft">
@@ -128,7 +128,7 @@ function DeleteReminderDialog({
             {deleting && (
               <div className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
             )}
-            Sí, eliminar recordatorio
+            Sí, eliminar notificación
           </button>
         </div>
       </div>
@@ -165,7 +165,7 @@ export default function RemindersPage() {
       });
       setItems(data);
     } catch (err) {
-      setError(readableError(err, 'No se pudieron cargar los recordatorios.'));
+      setError(readableError(err, 'No se pudieron cargar las notificaciones.'));
     } finally {
       setIsLoading(false);
     }
@@ -218,10 +218,10 @@ export default function RemindersPage() {
     try {
       const updated = await notificationService.markAsRead(reminder.id);
       setItems((prev) => prev.map((item) => (item.id === updated.id ? updated : item)));
-      setToastMessage('Recordatorio marcado como leído.');
+      setToastMessage('Notificación marcada como leída.');
       notifyRemindersChanged();
     } catch (err) {
-      setToastMessage(readableError(err, 'No se pudo marcar el recordatorio como leído.'));
+      setToastMessage(readableError(err, 'No se pudo marcar la notificación como leída.'));
     } finally {
       setMarkingId(null);
     }
@@ -235,10 +235,10 @@ export default function RemindersPage() {
       await notificationService.remove(reminderToDelete.id);
       setItems((prev) => prev.filter((item) => item.id !== reminderToDelete.id));
       setReminderToDelete(null);
-      setToastMessage('Recordatorio eliminado correctamente.');
+      setToastMessage('Notificación eliminada correctamente.');
       notifyRemindersChanged();
     } catch (err) {
-      setDeleteError(readableError(err, 'No se pudo eliminar el recordatorio.'));
+      setDeleteError(readableError(err, 'No se pudo eliminar la notificación.'));
     } finally {
       setDeleting(false);
     }
@@ -277,7 +277,7 @@ export default function RemindersPage() {
         <div>
           <h1 className="flex items-center gap-2.5 text-2xl font-semibold tracking-tight text-ink">
             <BellRing className="h-6 w-6 text-brand-text" strokeWidth={1.75} />
-            Recordatorios
+            Notificaciones
           </h1>
           <p className="mt-1 text-sm text-ink-muted">
             Programa avisos para ti o para el equipo y consulta los que has enviado.
@@ -289,12 +289,12 @@ export default function RemindersPage() {
           className="inline-flex items-center justify-center gap-2 rounded-md border border-brand-border bg-[#3F5E4D] px-4 py-2.5 text-sm font-medium text-[#FDFCFA] transition-colors hover:bg-[#35503F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 focus-visible:ring-offset-2 focus-visible:ring-offset-surface active:bg-[#2E4739]"
         >
           <BellPlus className="h-4 w-4" strokeWidth={1.75} />
-          Nuevo recordatorio
+          Nueva notificación
         </button>
       </div>
 
       {/* Tabs */}
-      <div className="flex flex-wrap items-center gap-2" role="tablist" aria-label="Bandejas de recordatorios">
+      <div className="flex flex-wrap items-center gap-2" role="tablist" aria-label="Bandejas de notificaciones">
         <button
           type="button"
           role="tab"
@@ -337,7 +337,7 @@ export default function RemindersPage() {
       ) : error ? (
         <div className="rounded-lg border border-danger-border bg-surface p-8 text-center">
           <AlertCircle className="mx-auto mb-2 h-8 w-8 text-danger-text" strokeWidth={1.75} />
-          <h3 className="text-base font-semibold text-ink">Error al cargar recordatorios</h3>
+          <h3 className="text-base font-semibold text-ink">Error al cargar notificaciones</h3>
           <p className="mt-1 text-sm text-danger-text">{error}</p>
           <button
             type="button"
@@ -358,13 +358,13 @@ export default function RemindersPage() {
           </div>
           <h3 className="text-base font-semibold text-ink">
             {scope === 'received'
-              ? 'No tienes recordatorios recibidos'
-              : 'Aún no has enviado recordatorios'}
+              ? 'No tienes notificaciones recibidas'
+              : 'Aún no has enviado notificaciones'}
           </h3>
           <p className="mx-auto mt-1 max-w-sm text-sm text-ink-muted">
             {scope === 'received'
               ? 'Cuando alguien del equipo programe un aviso para ti, aparecerá aquí y en la campana.'
-              : 'Crea un recordatorio para ti o para un compañero del equipo clínico.'}
+              : 'Crea una notificación para ti o para un compañero del equipo clínico.'}
           </p>
           <button
             type="button"
@@ -372,7 +372,7 @@ export default function RemindersPage() {
             className="mt-4 inline-flex items-center gap-2 rounded-md border border-brand-border bg-[#3F5E4D] px-4 py-2 text-sm font-medium text-[#FDFCFA] transition-colors hover:bg-[#35503F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 focus-visible:ring-offset-2 focus-visible:ring-offset-surface active:bg-[#2E4739]"
           >
             <BellPlus className="h-4 w-4" strokeWidth={1.75} />
-            Crear recordatorio
+            Crear notificación
           </button>
         </div>
       ) : (

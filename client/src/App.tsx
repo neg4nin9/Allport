@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './contexts/AuthContext';
 import ProtectedRoute from './components/ProtectedRoute';
 import AppLayout from './components/layout/AppLayout';
@@ -21,6 +21,9 @@ function App() {
     <AuthProvider>
       <BrowserRouter>
         <Routes>
+          {/* La raíz redirige al dashboard; sin sesión, ProtectedRoute manda a /login */}
+          <Route path="/" element={<Navigate to="/dashboard" replace />} />
+
           <Route path="/login" element={<LoginPage />} />
 
           {/* Rutas legales públicas (sin sesión) */}

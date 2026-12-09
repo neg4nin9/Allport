@@ -33,7 +33,7 @@ export default function PatientsPage() {
       : 'Directorio de pacientes con expedientes clínicos, datos de contacto y evolución.'
   );
 
-  const canRestore = (patient: Patient) =>
+  const canManagePatient = (patient: Patient) =>
     isAdmin || (user?.role === 'therapist' && patient.therapist_id === user.id);
 
   return (
@@ -197,7 +197,7 @@ export default function PatientsPage() {
                 key={patient.id}
                 patient={patient}
                 variant="archived"
-                onRestore={canRestore(patient) ? handleRestore : undefined}
+                onRestore={canManagePatient(patient) ? handleRestore : undefined}
                 onPurge={isAdmin ? setPatientToPurge : undefined}
                 restoring={restoringId === patient.id}
               />
@@ -206,7 +206,7 @@ export default function PatientsPage() {
                 key={patient.id}
                 patient={patient}
                 onEdit={handleOpenEditModal}
-                onArchive={isAdmin ? setPatientToArchive : undefined}
+                onArchive={canManagePatient(patient) ? setPatientToArchive : undefined}
               />
             )
           ))}

@@ -45,7 +45,8 @@ de comprobar la existencia.
 - **Edición:** cualquier rol con acceso; no permite cambiar `therapist_id` (se
   usa la transferencia). Los campos opcionales se pueden limpiar enviando
   `null`.
-- **Archivado:** solo `admin`. `DELETE /api/patients/:id` cambia
+- **Archivado:** `admin` puede archivar cualquier paciente; el terapeuta
+  responsable solo puede archivar los suyos. `DELETE /api/patients/:id` cambia
   `status` a `archived` y conserva el expediente completo. El listado por
   defecto filtra `status = active`; `?status=archived|all` permite consultar la
   papelera respetando el alcance clínico.

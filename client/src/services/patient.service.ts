@@ -178,7 +178,11 @@ export const patientService = {
     const searchParams = new URLSearchParams();
     searchParams.set('page', String(params?.page ?? 1));
     searchParams.set('limit', String(params?.limit ?? 20));
-    searchParams.set('action', params?.action ?? 'all');
+    // `all` significa "sin filtro": el backend rechaza ese valor y basta con
+    // omitir el parámetro para listar todas las acciones.
+    if (params?.action && params.action !== 'all') {
+      searchParams.set('action', params.action);
+    }
 
     return api.get<PatientAuditResponse>(
       `/patients/${patientId}/audit?${searchParams.toString()}`,

@@ -2,6 +2,31 @@ import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { api } from './api';
 
+const APPOINTMENT_STATUS_LABELS: Record<string, string> = {
+  pending: 'Pendiente',
+  confirmed: 'Confirmada',
+  completed: 'Completada',
+  cancelled: 'Cancelada',
+  no_show: 'No asistió',
+};
+
+const GOAL_STATUS_LABELS: Record<string, string> = {
+  pending: 'Pendiente',
+  in_progress: 'En progreso',
+  achieved: 'Conseguido',
+};
+
+function toSpanishStatus(
+  status: unknown,
+  labels: Record<string, string>,
+): string {
+  if (typeof status !== 'string' || status.trim() === '') return '-';
+  const key = status.trim().toLowerCase();
+  if (labels[key]) return labels[key];
+  const readable = key.replace(/[_-]+/g, ' ');
+  return readable.charAt(0).toUpperCase() + readable.slice(1);
+}
+
 export interface PatientExport {
   patient: {
     id: number;
@@ -56,7 +81,7 @@ export const exportService = {
       ['Responsable', data.responsible?.full_name || '-'],
       ['Contacto de emergencia', data.patient.emergency_contact_name || '-'],
       ['Telefono de emergencia', data.patient.emergency_contact_phone || '-'],
-      ['Estado', data.patient.status === 'archived' ? 'Archivado' : 'Activo'],
+      ['Estado', toSpanishStatus(data.patient.status, { active: 'Activo', archived: 'Archivado' })],
       ['Frecuencia de sesiones', data.patient.session_frequency_weeks
         ? `${data.patient.session_frequency_weeks} semanas`
         : '-'],
@@ -89,7 +114,7 @@ export const exportService = {
       body: data.appointments.map((appointment) => [
         String(appointment.start_datetime || '-'),
         String(appointment.title || '-'),
-        String(appointment.status || '-'),
+        toSpanishStatus(appointment.status, APPOINTMENT_STATUS_LABELS),
         String(appointment.notes || '-'),
       ]),
       styles: { fontSize: 8, overflow: 'linebreak' },
@@ -112,7 +137,7 @@ export const exportService = {
       body: data.goals.map((goal) => [
         String(goal.title || '-'),
         String(goal.description || '-'),
-        String(goal.status || '-'),
+        toSpanishStatus(goal.status, GOAL_STATUS_LABELS),
         String(goal.target_date || '-'),
       ]),
       styles: { fontSize: 8, overflow: 'linebreak' },
@@ -137,6 +162,12 @@ export const exportService = {
       .replace(/[^a-zA-Z0-9]+/g, '-')
       .replace(/^-|-$/g, '')
       .toLowerCase();
-    doc.save(`expediente-${safeName || patientId}.pdf`);
+    const issuedAt = new Date();
+    const emissionDate = [
+      issuedAt.getFullYear(),
+      String(issuedAt.getMonth() + 1).padStart(2, '0'),
+      String(issuedAt.getDate()).padStart(2, '0'),
+    ].join('-');
+    doc.save(`expediente-${safeName || patientId}-${emissionDate}.pdf`);
   },
 };

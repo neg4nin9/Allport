@@ -15,6 +15,7 @@ import {
 import {
   findPatientById,
   isSessionOverdue,
+  requirePatientOwnerOrAdmin,
   requirePatientAccess,
 } from '../../lib/patients';
 import {
@@ -147,12 +148,14 @@ const deleteQuerySchema = object({
 
 export const onRequestDelete: PagesFunction<Env> = withApi<Env>(async (context) => {
   const actor = await requireAuth(context);
-  requireAdmin(actor);
-
   const { id } = parseParams(context.params, idSchema);
   const query = parseQuery(context.request, deleteQuerySchema);
   const db = getDatabase(context.env);
-  const patient = await findPatientById(db, id);
+
+  if (query.permanent) requireAdmin(actor);
+  const patient = query.permanent
+    ? await findPatientById(db, id)
+    : await requirePatientOwnerOrAdmin(db, actor, id);
   if (!patient) throw notFound('El paciente solicitado no existe.');
 
   if (!query.permanent) {

@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { useParams } from 'react-router-dom';
 import {
   ArrowLeft, Phone, Mail, Calendar, HeartPulse, FileText,
-  StickyNote, AlertCircle, Edit2, X, Plus, Users, Archive, ArchiveRestore, AlertTriangle, Download,
+  AlertCircle, Edit2, X, Plus, Users, Archive, ArchiveRestore, AlertTriangle, Download,
 } from 'lucide-react';
 import { usePatientDetail } from '../../hooks/usePatientDetail';
 import { patientService } from '../../services/patient.service';
@@ -108,7 +108,7 @@ export default function PatientDetailPage() {
   );
 
   const isArchived = patient.status === 'archived';
-  const canArchive = user?.role === 'admin' && !isArchived;
+  const canArchive = canManageSharing && !isArchived;
   const canRestore = isArchived && canManageSharing;
 
   const handleArchive = async () => {
@@ -302,20 +302,6 @@ export default function PatientDetailPage() {
                 <span>{exporting ? 'Exportando...' : 'Exportar expediente'}</span>
               </button>
             )}
-            <button
-              type="button"
-              onClick={() => setIsMarginDrawerOpen(true)}
-              className="inline-flex items-center gap-2 rounded-md border border-line bg-surface px-3.5 py-2 text-sm font-medium text-ink-soft transition-colors hover:border-brand-border/40 hover:bg-surface-raised hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 active:bg-surface-muted"
-              title="Abrir bloc de notas y adjuntos al margen"
-            >
-              <StickyNote className="h-4 w-4 text-ink-ghost" strokeWidth={1.75} />
-              <span>Notas al Margen</span>
-              {(quickNotes.length > 0 || files.length > 0) && (
-                <span className="rounded border border-line bg-surface-muted px-1.5 py-0.5 font-mono text-[10px] font-medium tabular-nums text-ink-soft">
-                  {quickNotes.length + files.length}
-                </span>
-              )}
-            </button>
             <button
               type="button"
               onClick={() => setIsEditModalOpen(true)}

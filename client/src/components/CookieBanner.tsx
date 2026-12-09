@@ -16,6 +16,16 @@ function readConsent(): string | null {
   }
 }
 
+/** Guarda la preferencia y notifica a los componentes suscritos. */
+export function setCookiesConsent(value: 'accepted' | 'rejected') {
+  try {
+    localStorage.setItem(COOKIES_CONSENT_KEY, value);
+  } catch {
+    // localStorage no disponible: la preferencia no se persistirá.
+  }
+  window.dispatchEvent(new Event(COOKIES_CONSENT_EVENT));
+}
+
 /** Borra la preferencia guardada y vuelve a mostrar el banner. */
 export function resetCookiesConsent() {
   try {
@@ -42,12 +52,7 @@ export default function CookieBanner() {
   }, []);
 
   function choose(value: 'accepted' | 'rejected') {
-    try {
-      localStorage.setItem(COOKIES_CONSENT_KEY, value);
-    } catch {
-      // Si no se puede persistir, al menos ocultamos el banner en esta sesión.
-    }
-    setVisible(false);
+    setCookiesConsent(value);
   }
 
   if (!visible) return null;

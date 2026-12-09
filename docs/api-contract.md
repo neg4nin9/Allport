@@ -198,7 +198,9 @@ Las descargas de archivos añaden las cabeceras del apartado 9.6.
 | Ver pacientes | Todos | Propios + compartidos | Pacientes del tutor + compartidos con el tutor | 403 |
 | Crear paciente | Sí, puede asignar `therapist_id` | Sí, se asigna a sí mismo | Sí, se asigna al tutor | 403 |
 | Editar paciente | Sí | Con acceso | Con acceso | 403 |
-| Eliminar paciente | Sí | No (403) | No (403) | 403 |
+| Archivar paciente | Sí | Solo si es responsable actual | No | 403 |
+| Restaurar paciente | Sí | Solo si es responsable actual | No | 403 |
+| Eliminar definitivamente | Sí | No (403) | No (403) | 403 |
 | Ver/crear sesiones | Sí | Con acceso | Con acceso | 403 |
 | Editar/eliminar sesión | Sí | Autor, responsable o admin | Autor, responsable o admin | 403 |
 | Ver/crear citas | Sí | Con acceso | Con acceso | 403 |
@@ -446,7 +448,8 @@ Nunca incluye `password_hash` ni datos de sesión.
 
 ### 5.5 `DELETE /api/patients/:id`
 
-- **Acceso:** solo `admin`.
+- **Acceso:** `admin` o el terapeuta responsable para archivar; solo `admin`
+  para eliminar definitivamente.
 - **Reglas:** sin parámetros archiva el paciente (`status = 'archived'`), lo
   oculta del listado principal y conserva todo su historial clínico. Con
   `?permanent=true` elimina físicamente un paciente **ya archivado**: borra en

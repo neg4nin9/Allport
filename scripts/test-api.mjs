@@ -922,12 +922,18 @@ async function runSuite() {
     expectStatus(temp, 201, 'crear paciente para archivar');
     assertEqual(temp.json.status, 'active', 'paciente nuevo: status activo');
 
-    const asTherapist = await api('DELETE', `/api/patients/${temp.json.id}`, { as: 'laura' });
-    expectError(asTherapist, 403, 'archivar paciente como terapeuta', 'Forbidden');
+    const shared = await api('POST', `/api/patients/${temp.json.id}/share`, {
+      as: 'laura',
+      body: { therapist_id: 3 },
+    });
+    expectStatus(shared, 201, 'compartir paciente para probar archivo');
 
-    const asAdmin = await api('DELETE', `/api/patients/${temp.json.id}`, { as: 'admin' });
-    expectStatus(asAdmin, 200, 'archivar paciente como admin');
-    assertEqual(asAdmin.json.patient.status, 'archived', 'archivar paciente: status');
+    const sharedTherapist = await api('DELETE', `/api/patients/${temp.json.id}`, { as: 'carlos' });
+    expectError(sharedTherapist, 403, 'archivar paciente con acceso compartido', 'Forbidden');
+
+    const asTherapist = await api('DELETE', `/api/patients/${temp.json.id}`, { as: 'laura' });
+    expectStatus(asTherapist, 200, 'archivar paciente como terapeuta responsable');
+    assertEqual(asTherapist.json.patient.status, 'archived', 'archivar paciente: status');
 
     const active = await api('GET', '/api/patients?search=Borrar', { as: 'admin' });
     expectStatus(active, 200, 'listado activo tras archivar');
@@ -945,7 +951,9 @@ async function runSuite() {
     expectStatus(restored, 200, 'restaurar como terapeuta responsable');
     assertEqual(restored.json.patient.status, 'active', 'restaurar paciente: status');
 
-    await api('DELETE', `/api/patients/${temp.json.id}`, { as: 'admin' });
+    const asAdmin = await api('DELETE', `/api/patients/${temp.json.id}`, { as: 'admin' });
+    expectStatus(asAdmin, 200, 'archivar paciente como admin');
+
     const purged = await api('DELETE', `/api/patients/${temp.json.id}?permanent=true`, { as: 'admin' });
     expectStatus(purged, 200, 'eliminar definitivamente desde la papelera');
 

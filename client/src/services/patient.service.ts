@@ -1,4 +1,4 @@
-import { api } from './api';
+import { api, ApiError } from './api';
 import type {
   Patient,
   CreatePatientInput,
@@ -117,10 +117,61 @@ export const patientService = {
     );
   },
 
-  async uploadFile(patientId: number, file: File): Promise<PatientFile> {
+  async uploadFile(
+    patientId: number,
+    file: File,
+    onProgress?: (progress: number) => void,
+  ): Promise<PatientFile> {
     const formData = new FormData();
     formData.append('file', file);
-    return api.post<PatientFile>(`/patients/${patientId}/files`, formData);
+
+    return new Promise((resolve, reject) => {
+      const request = new XMLHttpRequest();
+      request.open('POST', `/api/patients/${patientId}/files`);
+      request.withCredentials = true;
+      request.upload.addEventListener('progress', (event) => {
+        if (event.lengthComputable && onProgress) {
+          onProgress(Math.round((event.loaded / event.total) * 100));
+        }
+      });
+      request.addEventListener('load', () => {
+        let response: unknown = null;
+        try {
+          response = JSON.parse(request.responseText);
+        } catch {
+          response = null;
+        }
+
+        if (request.status < 200 || request.status >= 300) {
+          const body =
+            response && typeof response === 'object'
+              ? (response as { message?: string; details?: unknown; request_id?: string })
+              : null;
+          reject(
+            new ApiError(
+              request.status,
+              body?.message || `HTTP ${request.status}`,
+              body?.details,
+              body?.request_id,
+            ),
+          );
+          return;
+        }
+
+        if (!response || typeof response !== 'object') {
+          reject(new ApiError(request.status, 'El servidor devolvió una respuesta inválida al subir el archivo.'));
+          return;
+        }
+        resolve(response as PatientFile);
+      });
+      request.addEventListener('error', () => {
+        reject(new ApiError(0, 'No se pudo completar la subida. Comprueba tu conexión e inténtalo de nuevo.'));
+      });
+      request.addEventListener('abort', () => {
+        reject(new ApiError(0, 'La subida se interrumpió antes de completarse.'));
+      });
+      request.send(formData);
+    });
   },
 
   async getFileBlob(fileId: number): Promise<Blob> {

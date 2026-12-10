@@ -359,6 +359,9 @@ export default function CalendarPage() {
         appointmentToEdit={selectedAppointment}
         initialDate={initialSlotDate}
         initialTime={initialSlotTime}
+        existingAppointments={appointments}
+        currentUserRole={user?.role}
+        currentUserId={user?.id}
       />
     </div>
   );

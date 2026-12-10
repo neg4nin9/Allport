@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { QuickNote } from '../../types/patient';
 import { patientService } from '../../services/patient.service';
+import { normalizeTagName } from './tagUtils';
 
 interface UseQuickNotesOptions {
   patientId: number;
@@ -8,6 +9,7 @@ interface UseQuickNotesOptions {
   onNoteUpdated?: (note: QuickNote) => void;
   onNoteDeleted?: (noteId: number) => void;
   onNotify?: (message: string) => void;
+  knownTagNames?: string[];
 }
 
 export function useQuickNotes({
@@ -16,6 +18,7 @@ export function useQuickNotes({
   onNoteUpdated,
   onNoteDeleted,
   onNotify,
+  knownTagNames = [],
 }: UseQuickNotesOptions) {
   // Composer
   const [content, setContent] = useState('');
@@ -38,8 +41,8 @@ export function useQuickNotes({
   const [copiedId, setCopiedId] = useState<number | null>(null);
 
   const handleConfirmCustomTag = () => {
-    const trimmed = customTagInput.trim();
-    if (trimmed) setSelectedTag(trimmed);
+    const normalized = normalizeTagName(customTagInput, knownTagNames);
+    if (normalized) setSelectedTag(normalized);
     setCustomTagInput('');
     setIsAddingCustomTag(false);
   };
@@ -48,9 +51,10 @@ export function useQuickNotes({
     if (e) e.preventDefault();
     if (!content.trim() || isCreating) return;
 
-    const finalTag = isAddingCustomTag && customTagInput.trim()
-      ? customTagInput.trim()
-      : selectedTag;
+    const finalTag = normalizeTagName(
+      isAddingCustomTag && customTagInput.trim() ? customTagInput : selectedTag,
+      knownTagNames,
+    ) || 'General';
 
     setIsCreating(true);
     try {
@@ -90,7 +94,7 @@ export function useQuickNotes({
     try {
       const updated = await patientService.updateQuickNote(noteId, {
         content: editContent.trim(),
-        category_tag: editTag.trim(),
+        category_tag: normalizeTagName(editTag, knownTagNames) || 'General',
       });
       onNoteUpdated?.(updated);
       onNotify?.('Nota actualizada.');

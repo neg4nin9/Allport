@@ -45,6 +45,7 @@ export default function GoalModal({
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<{ title?: string; target_date?: string }>({});
 
   useEffect(() => {
     if (goalToEdit) {
@@ -63,6 +64,7 @@ export default function GoalModal({
       });
     }
     setError(null);
+    setFieldErrors({});
   }, [goalToEdit, isOpen]);
 
   useEffect(() => {
@@ -88,15 +90,26 @@ export default function GoalModal({
   ) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
+    setFieldErrors((prev) => ({ ...prev, [name]: undefined }));
+    setError(null);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+    setFieldErrors({});
 
     if (!formData.title.trim()) {
-      setError('El título del objetivo es obligatorio.');
+      setFieldErrors({ title: 'Describe el resultado que quieres alcanzar.' });
       return;
+    }
+
+    if (formData.target_date) {
+      const targetDate = new Date(`${formData.target_date}T00:00:00`);
+      if (Number.isNaN(targetDate.getTime())) {
+        setFieldErrors({ target_date: 'Introduce una fecha objetivo válida.' });
+        return;
+      }
     }
 
     setLoading(true);
@@ -217,12 +230,22 @@ export default function GoalModal({
                   name="title"
                   required
                   maxLength={200}
-                  placeholder="Ej. Reducir episodios de ansiedad anticipatoria"
+                  placeholder="Ej. Dormir al menos 7 horas en 5 noches por semana"
                   value={formData.title}
                   onChange={handleChange}
-                  className={`${fieldClass} pl-10 pr-3.5`}
+                  aria-invalid={Boolean(fieldErrors.title)}
+                  aria-describedby={fieldErrors.title ? 'goal-title-error' : 'goal-title-help'}
+                  className={`${fieldClass} pl-10 pr-3.5 ${fieldErrors.title ? 'border-danger-border focus:border-danger-text focus:ring-danger-text/20' : ''}`}
                 />
               </div>
+              <p id="goal-title-help" className="mt-1.5 text-[11px] leading-relaxed text-ink-faint">
+                Describe un resultado observable, no una instrucción clínica larga.
+              </p>
+              {fieldErrors.title && (
+                <p id="goal-title-error" role="alert" className="mt-1.5 text-[11px] font-medium text-danger-text">
+                  {fieldErrors.title}
+                </p>
+              )}
             </div>
 
             <div>
@@ -237,11 +260,15 @@ export default function GoalModal({
                 id="goal-description"
                 name="description"
                 rows={3}
-                placeholder="Indicadores medibles, estrategias de intervención o acuerdos terapéuticos..."
+                placeholder="Indica cómo se medirá el avance o qué acuerdo permite alcanzarlo..."
                 value={formData.description}
                 onChange={handleChange}
                 className={`${fieldClass} resize-none px-3.5 leading-relaxed`}
+                aria-describedby="goal-description-help"
               />
+              <p id="goal-description-help" className="mt-1.5 text-[11px] leading-relaxed text-ink-faint">
+                Opcional. Incluye criterios medibles o condiciones de cumplimiento.
+              </p>
             </div>
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -279,9 +306,30 @@ export default function GoalModal({
                     name="target_date"
                     value={formData.target_date}
                     onChange={handleChange}
-                    className={`${fieldClass} pl-10 pr-3.5`}
+                    aria-invalid={Boolean(fieldErrors.target_date)}
+                    aria-describedby={fieldErrors.target_date ? 'goal-target-date-error' : 'goal-target-date-help'}
+                    className={`${fieldClass} pl-10 pr-3.5 ${fieldErrors.target_date ? 'border-danger-border focus:border-danger-text focus:ring-danger-text/20' : ''}`}
                   />
                 </div>
+                <p id="goal-target-date-help" className="mt-1.5 text-[11px] leading-relaxed text-ink-faint">
+                  Opcional. Déjala vacía si aún no existe una fecha de cumplimiento.
+                </p>
+                {fieldErrors.target_date && (
+                  <p id="goal-target-date-error" role="alert" className="mt-1.5 text-[11px] font-medium text-danger-text">
+                    {fieldErrors.target_date}
+                  </p>
+                )}
+                {formData.target_date && formData.status !== 'achieved' && (
+                  <p className="mt-1.5 text-[11px] leading-relaxed text-ink-faint">
+                    {(() => {
+                      const today = new Date();
+                      const todayIso = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+                      return formData.target_date < todayIso
+                        ? 'Esta fecha ya venció. El objetivo seguirá marcado como vencido hasta conseguirse.'
+                        : 'Cuando llegue esta fecha, el objetivo vencido se distinguirá del conseguido.';
+                    })()}
+                  </p>
+                )}
               </div>
             </div>
           </div>

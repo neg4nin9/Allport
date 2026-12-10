@@ -47,7 +47,7 @@ export function NoteComposer({
           Nueva anotación rápida
         </label>
         <span className="text-[11px] text-ink-faint hidden sm:inline">
-          Presiona <kbd className="px-1 py-0.5 rounded bg-surface-hover font-mono text-[10px] text-ink-soft">Ctrl+Enter</kbd> para guardar
+          También puedes usar <kbd className="px-1 py-0.5 rounded bg-surface-hover font-mono text-[10px] text-ink-soft">Ctrl+Enter</kbd>
         </span>
       </div>
 
@@ -101,6 +101,8 @@ export function NoteComposer({
               <input
                 type="text"
                 placeholder="Nombre etiqueta..."
+                aria-label="Nombre de etiqueta personalizada"
+                aria-describedby="custom-tag-preview"
                 value={customTagInput}
                 onChange={(e) => setCustomTagInput(e.target.value)}
                 onKeyDown={handleCustomTagKeyDown}

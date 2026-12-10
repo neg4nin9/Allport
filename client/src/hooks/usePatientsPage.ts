@@ -6,16 +6,75 @@ export type SortBy = 'name_asc' | 'name_desc' | 'recent';
 export type FilterMode = 'all' | 'with_phone' | 'with_history';
 export type PatientView = 'active' | 'archived';
 
+const FILTERS_STORAGE_KEY = 'allport.patients.filters';
+
+interface StoredFilters {
+  viewMode: PatientView;
+  searchQuery: string;
+  sortBy: SortBy;
+  filterMode: FilterMode;
+}
+
+const DEFAULT_FILTERS: StoredFilters = {
+  viewMode: 'active',
+  searchQuery: '',
+  sortBy: 'name_asc',
+  filterMode: 'all',
+};
+
+/** Recupera búsqueda y filtros al volver desde el detalle de un paciente. */
+function readStoredFilters(): StoredFilters {
+  if (typeof window === 'undefined') return DEFAULT_FILTERS;
+  try {
+    const raw = window.sessionStorage.getItem(FILTERS_STORAGE_KEY);
+    if (!raw) return DEFAULT_FILTERS;
+    const parsed = JSON.parse(raw) as Partial<StoredFilters>;
+    return {
+      viewMode: parsed.viewMode === 'archived' ? 'archived' : 'active',
+      searchQuery: typeof parsed.searchQuery === 'string' ? parsed.searchQuery : '',
+      sortBy:
+        parsed.sortBy === 'name_desc' || parsed.sortBy === 'recent'
+          ? parsed.sortBy
+          : 'name_asc',
+      filterMode:
+        parsed.filterMode === 'with_phone' || parsed.filterMode === 'with_history'
+          ? parsed.filterMode
+          : 'all',
+    };
+  } catch {
+    return DEFAULT_FILTERS;
+  }
+}
+
 export function usePatientsPage() {
+  const [storedFilters] = useState<StoredFilters>(readStoredFilters);
+
   const [patients, setPatients] = useState<Patient[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const [viewMode, setViewMode] = useState<PatientView>('active');
+  const [viewMode, setViewMode] = useState<PatientView>(storedFilters.viewMode);
 
-  const [searchQuery, setSearchQuery] = useState('');
-  const [sortBy, setSortBy] = useState<SortBy>('name_asc');
-  const [filterMode, setFilterMode] = useState<FilterMode>('all');
+  const [searchQuery, setSearchQuery] = useState(storedFilters.searchQuery);
+  const [sortBy, setSortBy] = useState<SortBy>(storedFilters.sortBy);
+  const [filterMode, setFilterMode] = useState<FilterMode>(storedFilters.filterMode);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    try {
+      window.sessionStorage.setItem(
+        FILTERS_STORAGE_KEY,
+        JSON.stringify({ viewMode, searchQuery, sortBy, filterMode }),
+      );
+    } catch {
+      // Si el almacenamiento no está disponible, se mantiene solo en memoria.
+    }
+  }, [viewMode, searchQuery, sortBy, filterMode]);
+
+  const clearFilters = () => {
+    setSearchQuery('');
+    setFilterMode('all');
+  };
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [patientToEdit, setPatientToEdit] = useState<Patient | null>(null);
@@ -97,7 +156,7 @@ export function usePatientsPage() {
     try {
       await patientService.purge(patientToPurge.id);
       setPatients((prev) => prev.filter((p) => p.id !== patientToPurge.id));
-      showToast('Paciente eliminado definitivamente.');
+      showToast(`Expediente de ${patientToPurge.first_name} ${patientToPurge.last_name} eliminado definitivamente.`);
       setPatientToPurge(null);
     } catch (err: any) {
       showToast(err?.message || 'No se pudo eliminar definitivamente al paciente.');
@@ -143,6 +202,7 @@ export function usePatientsPage() {
     setSortBy,
     filterMode,
     setFilterMode,
+    clearFilters,
     isModalOpen,
     setIsModalOpen,
     patientToEdit,

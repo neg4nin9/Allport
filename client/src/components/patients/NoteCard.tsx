@@ -46,6 +46,7 @@ export function NoteCard({
         </div>
 
         <textarea
+          aria-label="Contenido de la nota"
           rows={compact ? 2 : 3}
           value={editContent}
           onChange={(e) => setEditContent(e.target.value)}

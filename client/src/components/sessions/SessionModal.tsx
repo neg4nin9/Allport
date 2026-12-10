@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   X,
   Calendar,
@@ -43,29 +43,35 @@ export default function SessionModal({
   const [error, setError] = useState<string | null>(null);
   const [templates, setTemplates] = useState<SessionTemplate[]>([]);
   const [selectedTemplateId, setSelectedTemplateId] = useState<string>('');
+  const [pendingTemplateId, setPendingTemplateId] = useState<string>('');
+  const [savedNotice, setSavedNotice] = useState<string | null>(null);
+  const [baseline, setBaseline] = useState(formData);
+  const titleRef = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
-    if (sessionToEdit) {
-      setFormData({
+    if (!isOpen) return;
+    const nextForm = sessionToEdit ? {
         session_date: sessionToEdit.session_date || new Date().toISOString().split('T')[0],
         subjective: sessionToEdit.subjective || '',
         objective: sessionToEdit.objective || '',
         assessment: sessionToEdit.assessment || '',
         plan: sessionToEdit.plan || '',
         general_notes: sessionToEdit.general_notes || '',
-      });
-    } else {
-      setFormData({
+      } : {
         session_date: new Date().toISOString().split('T')[0],
         subjective: '',
         objective: '',
         assessment: '',
         plan: '',
         general_notes: '',
-      });
-    }
+      };
+    setFormData(nextForm);
+    setBaseline(nextForm);
     setError(null);
+    setSavedNotice(null);
     setSelectedTemplateId('');
+    setPendingTemplateId('');
+    window.requestAnimationFrame(() => titleRef.current?.focus());
   }, [sessionToEdit, isOpen]);
 
   useEffect(() => {
@@ -74,9 +80,9 @@ export default function SessionModal({
     }
   }, [isOpen, sessionToEdit]);
 
-  function applyTemplate(id: string) {
+  function loadTemplate(id: string) {
     setSelectedTemplateId(id);
-    if (!id) return;
+    setPendingTemplateId('');
     const tpl = templates.find((t) => String(t.id) === id);
     if (!tpl) return;
     setFormData((prev) => ({
@@ -87,12 +93,42 @@ export default function SessionModal({
       plan: tpl.plan ?? '',
       general_notes: tpl.notes ?? '',
     }));
+    setSavedNotice(`Plantilla "${tpl.name}" cargada.`);
+  }
+
+  function applyTemplate(id: string) {
+    setSelectedTemplateId(id);
+    setPendingTemplateId('');
+    if (!id) return;
+    const hasWrittenContent = Boolean(
+      formData.subjective || formData.objective || formData.assessment ||
+      formData.plan || formData.general_notes
+    );
+    if (hasWrittenContent) {
+      setPendingTemplateId(id);
+      return;
+    }
+    loadTemplate(id);
+  }
+
+  function cancelTemplate() {
+    setPendingTemplateId('');
+    setSelectedTemplateId('');
+  }
+
+  function requestClose() {
+    if (loading) return;
+    const isDirty = JSON.stringify(formData) !== JSON.stringify(baseline);
+    if (isDirty && !window.confirm('Tienes cambios sin guardar. ¿Cerrar de todas formas?')) {
+      return;
+    }
+    onClose();
   }
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        onClose();
+        requestClose();
       }
     };
 
@@ -103,7 +139,7 @@ export default function SessionModal({
     return () => {
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [isOpen, onClose]);
+  }, [isOpen, onClose, loading, formData, baseline]);
 
   if (!isOpen) return null;
 
@@ -137,7 +173,8 @@ export default function SessionModal({
         const created = await sessionService.create(createPayload);
         onSaved(created);
       }
-      onClose();
+      setBaseline(formData);
+      setSavedNotice(isEditing ? 'Sesión clínica actualizada.' : 'Sesión clínica guardada.');
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : 'Error al guardar la sesión clínica';
       setError(message);
@@ -235,7 +272,7 @@ export default function SessionModal({
       {/* Backdrop — tinta espresso translúcida */}
       <div
         className="fixed inset-0 bg-[#2C2824]/40 backdrop-blur-[2px] transition-opacity"
-        onClick={onClose}
+        onClick={requestClose}
       />
 
       {/* Hoja clínica SOAP */}
@@ -258,6 +295,8 @@ export default function SessionModal({
               </p>
               <h3
                 id="session-modal-title"
+                ref={titleRef}
+                tabIndex={-1}
                 className="text-base font-semibold text-ink leading-tight"
                 style={{ fontFamily: 'Georgia, serif' }}
               >
@@ -274,7 +313,7 @@ export default function SessionModal({
           </div>
           <button
             type="button"
-            onClick={onClose}
+            onClick={requestClose}
             aria-label="Cerrar modal"
             className="rounded-md p-2 text-ink-faint hover:bg-surface-hover hover:text-ink-soft active:bg-surface-chip transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30"
           >
@@ -295,24 +334,60 @@ export default function SessionModal({
             </div>
           )}
 
+          {savedNotice && (
+            <div
+              role="status"
+              aria-live="polite"
+              className="rounded-lg border border-success-border bg-success-tint px-3 py-2.5 text-xs text-success-text"
+            >
+              {savedNotice}
+            </div>
+          )}
+
           {/* Selector de plantilla — solo en creación */}
           {!isEditing && templates.length > 0 && (
-            <div className="flex items-center gap-2">
-              <LayoutTemplate className="h-4 w-4 text-ink-faint flex-shrink-0" />
-              <label htmlFor="template-select" className="text-xs text-ink-muted whitespace-nowrap">
-                Cargar plantilla
-              </label>
-              <select
-                id="template-select"
-                value={selectedTemplateId}
-                onChange={(e) => applyTemplate(e.target.value)}
-                className="flex-1 rounded-lg border border-line-strong bg-surface px-3 py-2 text-sm text-ink focus:border-brand-border focus:outline-none focus:ring-2 focus:ring-brand-ring/20 transition-colors"
-              >
-                <option value="">— Seleccionar plantilla —</option>
-                {templates.map((t) => (
-                  <option key={t.id} value={String(t.id)}>{t.name}</option>
-                ))}
-              </select>
+            <div className="space-y-2">
+              <div className="flex items-center gap-2">
+                <LayoutTemplate className="h-4 w-4 text-ink-faint flex-shrink-0" />
+                <label htmlFor="template-select" className="text-xs text-ink-muted whitespace-nowrap">
+                  Cargar plantilla
+                </label>
+                <select
+                  id="template-select"
+                  value={selectedTemplateId}
+                  onChange={(e) => applyTemplate(e.target.value)}
+                  className="flex-1 rounded-lg border border-line-strong bg-surface px-3 py-2 text-sm text-ink focus:border-brand-border focus:outline-none focus:ring-2 focus:ring-brand-ring/20 transition-colors"
+                >
+                  <option value="">— Seleccionar plantilla —</option>
+                  {templates.map((t) => (
+                    <option key={t.id} value={String(t.id)}>{t.name}</option>
+                  ))}
+                </select>
+              </div>
+              {pendingTemplateId && (
+                <div className="rounded-lg border border-warning-border bg-warning-tint p-3">
+                  <p className="text-xs leading-relaxed text-warning-deep-text">
+                    Cargar esta plantilla reemplazará el texto SOAP y las notas libres escritos.
+                    No se puede deshacer.
+                  </p>
+                  <div className="mt-2 flex gap-2">
+                    <button
+                      type="button"
+                      onClick={() => loadTemplate(pendingTemplateId)}
+                      className="rounded-md border border-warning-border bg-surface px-3 py-1.5 text-xs font-semibold text-warning-deep-text"
+                    >
+                      Reemplazar contenido
+                    </button>
+                    <button
+                      type="button"
+                      onClick={cancelTemplate}
+                      className="rounded-md border border-line-strong bg-surface px-3 py-1.5 text-xs font-semibold text-ink-soft"
+                    >
+                      Conservar texto
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
           )}
 
@@ -417,7 +492,7 @@ export default function SessionModal({
             <div className="flex items-center gap-2.5">
               <button
                 type="button"
-                onClick={onClose}
+                onClick={requestClose}
                 disabled={loading}
                 className="rounded-lg border border-line px-4 py-2.5 text-xs font-semibold text-ink-soft hover:bg-surface-muted active:bg-surface-muted disabled:opacity-50 disabled:cursor-not-allowed transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30"
               >

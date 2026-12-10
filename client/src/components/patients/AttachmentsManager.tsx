@@ -23,6 +23,36 @@ import DeleteFileModal from './DeleteFileModal';
 import { useFileFilters, type SortOption } from './useFileFilters';
 import { formatFileSize } from './tagUtils';
 
+const MAX_FILE_BYTES = 25 * 1024 * 1024;
+const ALLOWED_FILE_TYPES: Record<string, string[]> = {
+  'application/pdf': ['pdf'],
+  'image/jpeg': ['jpg', 'jpeg'],
+  'image/png': ['png'],
+  'image/webp': ['webp'],
+  'application/msword': ['doc'],
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document': ['docx'],
+  'text/plain': ['txt'],
+};
+
+interface UploadItem {
+  id: string;
+  file: File;
+  status: 'waiting' | 'uploading' | 'completed' | 'error';
+  progress: number;
+  error?: string;
+}
+
+function validateUpload(file: File): string | null {
+  if (file.size <= 0) return 'El archivo está vacío.';
+  if (file.size > MAX_FILE_BYTES) return 'Supera el límite de 25 MiB.';
+
+  const extension = file.name.split('.').pop()?.toLowerCase() ?? '';
+  if (!ALLOWED_FILE_TYPES[file.type]?.includes(extension)) {
+    return 'Formato no permitido. Usa PDF, JPG, PNG, WEBP, DOC, DOCX o TXT.';
+  }
+  return null;
+}
+
 interface AttachmentsManagerProps {
   patientId: number;
   files: PatientFile[];
@@ -43,12 +73,17 @@ export default function AttachmentsManager({
   onNotify,
 }: AttachmentsManagerProps) {
   const { searchTerm, setSearchTerm, categoryFilter, setCategoryFilter, sortBy, setSortBy, filteredFiles, imageCount, pdfCount, docCount } = useFileFilters(files);
+  const hasActiveFilters = Boolean(searchTerm.trim()) || categoryFilter !== 'all';
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
 
   // Drag & drop state
   const [isDragging, setIsDragging] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
-  const [uploadError, setUploadError] = useState<string | null>(null);
+  const [uploadItems, setUploadItems] = useState<UploadItem[]>([]);
+  const uploadInProgressRef = useRef(false);
+  const completedUploadCount = uploadItems.filter((item) => item.status === 'completed').length;
+  const pendingUploadCount = uploadItems.filter((item) => item.status === 'waiting' || item.status === 'uploading').length;
+  const uploadErrorCount = uploadItems.filter((item) => item.status === 'error').length;
 
   // Modals state
   const [previewFile, setPreviewFile] = useState<PatientFile | null>(null);
@@ -58,40 +93,83 @@ export default function AttachmentsManager({
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   // File upload processor
-  const processUpload = async (fileList: FileList | File[]) => {
+  const processUpload = (fileList: FileList | File[]) => {
     if (!fileList || fileList.length === 0) return;
-    setUploadError(null);
+    const items = Array.from(fileList).map((file, index) => {
+      const error = validateUpload(file);
+      return {
+        id: `${crypto.randomUUID()}-${index}`,
+        file,
+        status: error ? 'error' as const : 'waiting' as const,
+        progress: 0,
+        error: error ?? undefined,
+      };
+    });
+    setUploadItems((current) => [...current, ...items]);
+    if (fileInputRef.current) fileInputRef.current.value = '';
+  };
+
+  const uploadPendingFiles = async () => {
+    if (uploadInProgressRef.current) return;
+    const validItems = uploadItems.filter((item) => item.status === 'waiting');
+    let uploadedCount = 0;
+    if (validItems.length === 0) return;
+
+    uploadInProgressRef.current = true;
     setIsUploading(true);
 
     try {
-      for (let i = 0; i < fileList.length; i++) {
-        const file = fileList[i];
-        // 25 MB limit
-        if (file.size > 25 * 1024 * 1024) {
-          throw new Error(`El archivo "${file.name}" supera el límite de 25 MB.`);
+      for (const item of validItems) {
+        setUploadItems((current) =>
+          current.map((upload) =>
+            upload.id === item.id ? { ...upload, status: 'uploading' } : upload,
+          ),
+        );
+        let uploaded: PatientFile;
+        try {
+          uploaded = await patientService.uploadFile(
+            patientId,
+            item.file,
+            (progress) => {
+              setUploadItems((current) =>
+                current.map((upload) =>
+                  upload.id === item.id ? { ...upload, progress } : upload,
+                ),
+              );
+            },
+          );
+        } catch (caught) {
+          const message =
+            caught instanceof Error ? caught.message : 'No se pudo subir este archivo.';
+          setUploadItems((current) =>
+            current.map((upload) =>
+              upload.id === item.id ? { ...upload, status: 'error', error: message } : upload,
+            ),
+          );
+          onNotify?.(`${item.file.name}: ${message}`);
+          continue;
         }
-        const uploaded = await patientService.uploadFile(patientId, file);
-        if (onFileUploaded) {
-          onFileUploaded(uploaded);
-        }
+        uploadedCount += 1;
+        setUploadItems((current) =>
+          current.map((upload) =>
+            upload.id === item.id
+              ? { ...upload, status: 'completed', progress: 100 }
+              : upload,
+          ),
+        );
+        onFileUploaded?.(uploaded);
       }
-      if (onNotify) {
-        onNotify(
-          fileList.length > 1
-            ? `${fileList.length} archivos subidos con éxito.`
-            : 'Archivo subido con éxito.',
+
+      if (uploadedCount > 0) {
+        onNotify?.(
+          uploadedCount === 1
+            ? 'Archivo subido con éxito.'
+            : `${uploadedCount} archivos subidos con éxito.`,
         );
       }
-    } catch (err: any) {
-      console.error('Error al subir archivo:', err);
-      const msg = err?.message || 'Error al subir el archivo.';
-      setUploadError(msg);
-      if (onNotify) onNotify(msg);
     } finally {
+      uploadInProgressRef.current = false;
       setIsUploading(false);
-      if (fileInputRef.current) {
-        fileInputRef.current.value = '';
-      }
     }
   };
 
@@ -114,13 +192,13 @@ export default function AttachmentsManager({
     setIsDragging(false);
 
     if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
-      await processUpload(e.dataTransfer.files);
+      processUpload(e.dataTransfer.files);
     }
   };
 
   const handleNativeFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files.length > 0) {
-      await processUpload(e.target.files);
+      processUpload(e.target.files);
     }
   };
 
@@ -185,6 +263,7 @@ export default function AttachmentsManager({
         ref={fileInputRef}
         type="file"
         multiple
+        accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx,.txt"
         onChange={handleNativeFileChange}
         className="hidden"
         disabled={isUploading}
@@ -196,6 +275,15 @@ export default function AttachmentsManager({
         onDragLeave={handleDragLeave}
         onDrop={handleDrop}
         onClick={() => !isUploading && fileInputRef.current?.click()}
+        onKeyDown={(event) => {
+          if (!isUploading && (event.key === 'Enter' || event.key === ' ')) {
+            event.preventDefault();
+            fileInputRef.current?.click();
+          }
+        }}
+        role="button"
+        tabIndex={isUploading ? -1 : 0}
+        aria-label="Seleccionar uno o varios archivos para subir"
         className={`relative flex flex-col items-center justify-center cursor-pointer rounded-lg border-2 border-dashed transition-colors select-none ${
           compact ? 'p-4' : 'p-6 sm:p-8'
         } ${
@@ -246,24 +334,89 @@ export default function AttachmentsManager({
                 <span className="font-semibold text-brand-text underline decoration-[#C9D9CB] underline-offset-2">
                   explora en tu equipo
                 </span>{' '}
-                (PDF, imágenes, Word, Excel, hasta 25 MB)
+                (PDF, JPG, PNG, WEBP, DOC, DOCX o TXT; máximo 25 MiB por archivo; selección múltiple)
               </>
             )}
           </p>
         </div>
       </div>
 
-      {uploadError && (
-        <div className="flex items-center gap-2 p-3 rounded-lg bg-danger-tint border border-danger-border text-danger-text text-xs">
-          <AlertTriangle className="h-4 w-4 shrink-0 text-danger-text" />
-          <span className="flex-1">{uploadError}</span>
-          <button
-            type="button"
-            onClick={() => setUploadError(null)}
-            className="text-danger-text hover:text-ink font-bold px-1 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger-text/30"
-          >
-            ×
-          </button>
+      {uploadItems.length > 0 && (
+        <div className="space-y-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h4 className="text-xs font-semibold text-ink">Archivos seleccionados</h4>
+            <span className="text-[11px] text-ink-muted" aria-live="polite">
+              {completedUploadCount} completados · {pendingUploadCount} pendientes · {uploadErrorCount} con error
+            </span>
+            {!isUploading && pendingUploadCount === 0 && (
+              <button
+                type="button"
+                onClick={() => setUploadItems([])}
+                className="rounded px-2 py-1 text-[11px] font-medium text-ink-muted hover:bg-surface-raised hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30"
+              >
+                Limpiar lista
+              </button>
+            )}
+          </div>
+          {pendingUploadCount > 0 && (
+            <button
+              type="button"
+              onClick={uploadPendingFiles}
+              disabled={isUploading}
+              className="rounded-md bg-[#3F5E4D] px-3 py-2 text-xs font-semibold text-white hover:bg-[#35503F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30 disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {isUploading
+                ? 'Subiendo archivos válidos…'
+                : `Subir archivos válidos (${uploadItems.filter((item) => item.status === 'waiting').length})`}
+            </button>
+          )}
+          <ul className="space-y-2">
+            {uploadItems.map((item) => (
+              <li key={item.id} className="rounded-lg border border-line bg-surface p-3">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-xs font-medium text-ink" title={item.file.name}>
+                      {item.file.name}
+                    </p>
+                    <p className="mt-0.5 text-[11px] text-ink-muted" role="status" aria-live="polite">
+                      {formatFileSize(item.file.size)} · {
+                        item.status === 'waiting' ? 'En espera' :
+                        item.status === 'uploading' ? 'Subiendo' :
+                        item.status === 'completed' ? 'Completado' : 'Error'
+                      }
+                    </p>
+                    {item.error && (
+                      <p className="mt-1 text-[11px] text-danger-text">{item.error}</p>
+                    )}
+                  </div>
+                  {item.status === 'uploading' && (
+                    <Loader2 className="h-4 w-4 shrink-0 animate-spin text-brand-text" aria-hidden="true" />
+                  )}
+                  {item.status === 'error' && (
+                    <AlertTriangle className="h-4 w-4 shrink-0 text-danger-text" aria-hidden="true" />
+                  )}
+                </div>
+                {item.status === 'uploading' && (
+                  <div
+                    className="mt-2 h-1.5 overflow-hidden rounded-full bg-surface-hover"
+                    role="progressbar"
+                    aria-label={`Subida de ${item.file.name}`}
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    aria-valuenow={item.progress}
+                  >
+                    <div
+                      className="h-full bg-brand-text transition-[width]"
+                      style={{ width: `${item.progress}%` }}
+                    />
+                  </div>
+                )}
+              </li>
+            ))}
+          </ul>
+          <p className="text-[11px] text-ink-muted">
+            El servidor no permite cancelar una subida una vez iniciada.
+          </p>
         </div>
       )}
 
@@ -273,6 +426,7 @@ export default function AttachmentsManager({
         <div className="relative flex-1 max-w-sm">
           <Search className="absolute left-3 top-2.5 h-4 w-4 text-ink-faint" />
           <input
+            aria-label="Buscar archivos por nombre o tipo"
             type="text"
             placeholder="Buscar por nombre o tipo..."
             value={searchTerm}
@@ -281,10 +435,33 @@ export default function AttachmentsManager({
           />
           {searchTerm && (
             <button
+              type="button"
               onClick={() => setSearchTerm('')}
+              aria-label="Limpiar búsqueda de archivos"
               className="absolute right-2.5 top-2 text-ink-faint hover:text-ink text-xs rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30"
             >
               ×
+            </button>
+          )}
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-ink-muted" aria-live="polite">
+          <span>
+            {filteredFiles.length} de {files.length} archivos
+            {searchTerm.trim() && ` · búsqueda: "${searchTerm.trim()}"`}
+            {categoryFilter !== 'all' && ' · categoría filtrada'}
+            {!hasActiveFilters && ' · sin búsqueda ni filtros'}
+          </span>
+          {hasActiveFilters && (
+            <button
+              type="button"
+              onClick={() => {
+                setSearchTerm('');
+                setCategoryFilter('all');
+              }}
+              className="rounded-md border border-line bg-surface px-2.5 py-1.5 font-medium text-ink-soft hover:bg-surface-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30"
+            >
+              Limpiar búsqueda y filtros
             </button>
           )}
         </div>

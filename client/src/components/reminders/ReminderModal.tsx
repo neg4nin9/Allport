@@ -81,6 +81,12 @@ export default function ReminderModal({
   const [formData, setFormData] = useState(EMPTY_FORM);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<{
+    recipient_id?: string;
+    title?: string;
+    remind_at?: string;
+    lead_days?: string;
+  }>({});
 
   // Load the team directory used by the recipient selector.
   useEffect(() => {
@@ -129,6 +135,7 @@ export default function ReminderModal({
     }
 
     setError(null);
+    setFieldErrors({});
   }, [isOpen, reminderToEdit, defaultRecipientId, user?.id]);
 
   useEffect(() => {
@@ -156,38 +163,45 @@ export default function ReminderModal({
   ) => {
     const { name, value } = event.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
+    setFieldErrors((prev) => ({ ...prev, [name]: undefined }));
     setError(null);
   };
 
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
     setError(null);
+    setFieldErrors({});
 
     const recipientId = Number(formData.recipient_id);
     if (!Number.isSafeInteger(recipientId) || recipientId <= 0) {
-      setError('Selecciona el destinatario de la notificación.');
+      setFieldErrors({ recipient_id: 'Selecciona el destinatario de la notificación.' });
       return;
     }
 
     if (!formData.title.trim()) {
-      setError('El título de la notificación es obligatorio.');
+      setFieldErrors({ title: 'Escribe un título breve que indique qué debe revisarse.' });
       return;
     }
 
     if (!formData.remind_at) {
-      setError('La fecha y hora de la notificación son obligatorias.');
+      setFieldErrors({ remind_at: 'Selecciona la fecha y hora en que debe aparecer.' });
       return;
     }
 
     const remindDate = new Date(formData.remind_at);
     if (Number.isNaN(remindDate.getTime())) {
-      setError('La fecha y hora de la notificación no son válidas.');
+      setFieldErrors({ remind_at: 'Introduce una fecha y hora válidas.' });
+      return;
+    }
+
+    if (!isEditing && remindDate.getTime() <= Date.now()) {
+      setFieldErrors({ remind_at: 'La notificación debe programarse después de este momento.' });
       return;
     }
 
     const leadDays = Number.parseInt(formData.lead_days, 10);
     if (!Number.isFinite(leadDays) || leadDays < 0) {
-      setError('Los días de antelación no son válidos.');
+      setFieldErrors({ lead_days: 'Selecciona cuántos días antes debe aparecer.' });
       return;
     }
 
@@ -325,6 +339,8 @@ export default function ReminderModal({
                   value={formData.recipient_id}
                   onChange={handleChange}
                   disabled={isEditing || recipientsLoading}
+                  aria-invalid={Boolean(fieldErrors.recipient_id)}
+                  aria-describedby={fieldErrors.recipient_id ? 'reminder-recipient-error' : undefined}
                   className={`${fieldClass} cursor-pointer appearance-none pl-10 pr-9`}
                 >
                   <option value="">
@@ -358,6 +374,11 @@ export default function ReminderModal({
                   </p>
                 )
               )}
+              {fieldErrors.recipient_id && (
+                <p id="reminder-recipient-error" role="alert" className="mt-1.5 text-[11px] font-medium text-danger-text">
+                  {fieldErrors.recipient_id}
+                </p>
+              )}
             </section>
 
             {/* 02 · Contenido */}
@@ -382,12 +403,22 @@ export default function ReminderModal({
                       name="title"
                       required
                       maxLength={200}
-                      placeholder="Ej. Revisar expediente de Ana García"
+                      placeholder="Ej. Revisar informe de seguimiento"
                       value={formData.title}
                       onChange={handleChange}
+                      aria-invalid={Boolean(fieldErrors.title)}
+                      aria-describedby={fieldErrors.title ? 'reminder-title-error' : 'reminder-title-help'}
                       className={`${fieldClass} pl-10 pr-3.5`}
                     />
                   </div>
+                  <p id="reminder-title-help" className="mt-1.5 text-[11px] leading-relaxed text-ink-faint">
+                    Usa una acción breve, como “Revisar”, “Confirmar” o “Actualizar”.
+                  </p>
+                  {fieldErrors.title && (
+                    <p id="reminder-title-error" role="alert" className="mt-1.5 text-[11px] font-medium text-danger-text">
+                      {fieldErrors.title}
+                    </p>
+                  )}
                 </div>
                 <div>
                   <label htmlFor="reminder-message" className={labelClass}>
@@ -433,9 +464,19 @@ export default function ReminderModal({
                       required
                       value={formData.remind_at}
                       onChange={handleChange}
+                      aria-invalid={Boolean(fieldErrors.remind_at)}
+                      aria-describedby={fieldErrors.remind_at ? 'reminder-remind-at-error' : 'reminder-remind-at-help'}
                       className={`${fieldClass} pl-10 pr-3.5`}
                     />
                   </div>
+                  {fieldErrors.remind_at && (
+                    <p id="reminder-remind-at-error" role="alert" className="mt-1.5 text-[11px] font-medium text-danger-text">
+                      {fieldErrors.remind_at}
+                    </p>
+                  )}
+                  <p id="reminder-remind-at-help" className="mt-1.5 text-[11px] leading-relaxed text-ink-faint">
+                    Debe ser posterior al momento actual.
+                  </p>
                 </div>
                 <div>
                   <label htmlFor="reminder-lead-days" className={labelClass}>
@@ -448,6 +489,8 @@ export default function ReminderModal({
                       name="lead_days"
                       value={formData.lead_days}
                       onChange={handleChange}
+                      aria-invalid={Boolean(fieldErrors.lead_days)}
+                      aria-describedby={fieldErrors.lead_days ? 'reminder-lead-days-error' : 'reminder-lead-days-help'}
                       className={`${fieldClass} cursor-pointer appearance-none pl-10 pr-9`}
                     >
                       {LEAD_DAY_OPTIONS.map((option) => (
@@ -467,7 +510,12 @@ export default function ReminderModal({
                   </div>
                 </div>
               </div>
-              <p className="mt-2 text-[11px] leading-relaxed text-ink-faint">
+              {fieldErrors.lead_days && (
+                <p id="reminder-lead-days-error" role="alert" className="mt-1.5 text-[11px] font-medium text-danger-text">
+                  {fieldErrors.lead_days}
+                </p>
+              )}
+              <p id="reminder-lead-days-help" className="mt-2 text-[11px] leading-relaxed text-ink-faint">
                 La notificación aparecerá en la campana de notificaciones dentro de la ventana de
                 antelación configurada.
               </p>

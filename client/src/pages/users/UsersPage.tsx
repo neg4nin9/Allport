@@ -9,11 +9,19 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useUsers } from '../../hooks/useUsers';
+import { useModalFocus } from '../../hooks/useModalFocus';
 import UserModal from '../../components/users/UserModal';
 import UserCard from '../../components/users/UserCard';
 import ChangePasswordModal from '../../components/users/ChangePasswordModal';
 import { usePageMeta } from '../../hooks/usePageMeta';
 import type { User } from '../../types/user';
+import type { UserRole } from '../../types/auth';
+
+const ROLE_LABELS: Record<UserRole, string> = {
+  admin: 'Administrador',
+  therapist: 'Terapeuta',
+  assistant: 'Asistente',
+};
 
 function UsersSkeleton() {
   return (
@@ -60,32 +68,62 @@ function DeleteUserDialog({
   onConfirm,
   onCancel,
 }: DeleteUserDialogProps) {
+  const dialogRef = useModalFocus<HTMLDivElement>(
+    true,
+    () => {
+      if (!deleting) onCancel();
+    },
+    'delete-user-cancel',
+  );
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#2C2824]/55 p-4 backdrop-blur-sm">
-      <div className="w-full max-w-md rounded-lg border border-line-strong border-t-2 border-t-danger-solid-border bg-surface p-6">
+      <div
+        ref={dialogRef}
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby="delete-user-title"
+        aria-describedby="delete-user-description"
+        tabIndex={-1}
+        className="w-full max-w-md rounded-lg border border-line-strong border-t-2 border-t-danger-solid-border bg-surface p-6 focus:outline-none"
+      >
         <div className="mb-3 flex items-center gap-3">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-danger-border bg-danger-tint text-danger-text">
-            <AlertTriangle className="h-5 w-5" />
+            <AlertTriangle className="h-5 w-5" aria-hidden="true" />
           </div>
-          <h3 className="font-serif text-base font-semibold text-ink">
-            ¿Eliminar usuario?
+          <h3
+            id="delete-user-title"
+            className="font-serif text-base font-semibold text-ink"
+          >
+            ¿Eliminar la cuenta de {user.full_name}?
           </h3>
         </div>
-        <p className="text-sm leading-relaxed text-ink-soft">
-          Estás a punto de eliminar la cuenta de{' '}
-          <strong className="font-semibold text-ink">{user.full_name}</strong>. Esta
-          acción no se puede deshacer y el usuario perderá acceso al sistema.
-        </p>
+        <div
+          id="delete-user-description"
+          className="space-y-2 text-sm leading-relaxed text-ink-soft"
+        >
+          <p>
+            Se eliminará la cuenta{' '}
+            <strong className="font-semibold text-ink">{user.email}</strong> con rol{' '}
+            {ROLE_LABELS[user.role]}. Esta acción no se puede deshacer y el usuario
+            perderá el acceso al sistema de inmediato.
+          </p>
+          <p>
+            Si es responsable de pacientes, primero transfiérelos a otro terapeuta;
+            de lo contrario no se podrá eliminar.
+          </p>
+        </div>
         {error && (
           <div
             role="alert"
-            className="mt-4 rounded-md border border-danger-border bg-danger-tint px-3 py-2 text-xs text-danger-text"
+            className="mt-4 rounded-md border border-danger-border bg-danger-tint px-3 py-2 text-xs leading-relaxed text-danger-text"
           >
             {error}
           </div>
         )}
         <div className="mt-6 flex items-center justify-end gap-3">
           <button
+            id="delete-user-cancel"
             type="button"
             onClick={onCancel}
             disabled={deleting}
@@ -100,9 +138,12 @@ function DeleteUserDialog({
             className="flex items-center gap-2 rounded-lg bg-[#8E3B33] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#7A312A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger-text/30 active:bg-[#692923] disabled:cursor-not-allowed disabled:bg-surface-hover disabled:text-ink-faint"
           >
             {deleting && (
-              <div className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
+              <div
+                aria-hidden="true"
+                className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent"
+              />
             )}
-            Sí, eliminar usuario
+            {deleting ? 'Eliminando…' : 'Eliminar cuenta'}
           </button>
         </div>
       </div>
@@ -119,7 +160,8 @@ export default function UsersPage() {
     'Administra las cuentas de administradores, terapeutas y asistentes de la clínica.'
   );
 
-  const { users, isLoading, error, fetchUsers, deleteUser } = useUsers();
+  const { users, isLoading, error, fetchUsers, deleteUser, applySavedUser } =
+    useUsers();
 
   const [isUserModalOpen, setIsUserModalOpen] = useState(false);
   const [userToEdit, setUserToEdit] = useState<User | null>(null);
@@ -144,10 +186,18 @@ export default function UsersPage() {
     setIsUserModalOpen(true);
   };
 
-  const handleUserSaved = () => {
+  const handleUserSaved = (savedUser: User) => {
+    const wasEditing = Boolean(userToEdit);
+
+    // Actualiza solo la tarjeta afectada para conservar el desplazamiento y
+    // cualquier estado del listado en lugar de recargarlo por completo.
+    applySavedUser(savedUser);
     setUserToEdit(null);
-    setToastMessage('Usuario guardado correctamente.');
-    fetchUsers();
+    setToastMessage(
+      wasEditing
+        ? `Se guardaron los cambios de ${savedUser.full_name}.`
+        : `Se creó la cuenta de ${savedUser.full_name}. Comparte la contraseña inicial por un canal privado.`,
+    );
   };
 
   const handleOpenChangePassword = (user: User) => {
@@ -164,14 +214,20 @@ export default function UsersPage() {
 
   const handleConfirmDelete = async () => {
     if (!userToDelete) return;
+    const target = userToDelete;
     setDeleting(true);
     setDeleteError(null);
     try {
-      await deleteUser(userToDelete.id);
+      await deleteUser(target.id);
       setUserToDelete(null);
-      setToastMessage('Usuario eliminado correctamente.');
+      setToastMessage(
+        `Se eliminó la cuenta de ${target.full_name}. Ya no podrá acceder al sistema.`,
+      );
     } catch (err: any) {
-      setDeleteError(err?.message || 'Error al eliminar el usuario. Intenta de nuevo.');
+      setDeleteError(
+        err?.message ||
+          `No se pudo eliminar la cuenta de ${target.full_name}. Inténtalo de nuevo.`,
+      );
     } finally {
       setDeleting(false);
     }

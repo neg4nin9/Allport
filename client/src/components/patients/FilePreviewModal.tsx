@@ -183,7 +183,7 @@ export default function FilePreviewModal({
           </div>
 
           {/* Action Toolbar */}
-          <div className="flex items-center gap-1.5 shrink-0 my-0 md:my-1.5">
+          <div className="flex flex-wrap items-center justify-center gap-1.5 shrink-0 my-0 md:my-1.5">
             {isImage && (
               <div className="flex items-center gap-1 bg-surface border border-line rounded-lg p-1 mr-2">
                 <button
@@ -213,11 +213,18 @@ export default function FilePreviewModal({
                   type="button"
                   onClick={handleRotate}
                   title="Girar 90°"
-                  aria-label="Girar imagen 90 grados"
+                  aria-label={`Girar imagen 90 grados; posición actual ${rotation} grados`}
                   className="p-1 rounded text-ink-soft hover:bg-surface-hover hover:text-ink transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30"
                 >
                   <RotateCw className="h-4 w-4" />
                 </button>
+                <span
+                  className="min-w-10 px-1 text-center text-[11px] font-mono tabular-nums text-ink-muted"
+                  aria-live="polite"
+                  aria-label={`Giro ${rotation} grados`}
+                >
+                  {rotation}°
+                </span>
                 <button
                   type="button"
                   onClick={handleReset}

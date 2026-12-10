@@ -11,14 +11,23 @@ interface DeleteModalProps {
 export function DeleteModal({ note, isDeleting, onConfirm, onCancel }: DeleteModalProps) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#2C2824]/55 backdrop-blur-sm animate-fadeIn">
-      <div className="w-full max-w-md rounded-lg bg-surface p-6 border border-line-strong border-t-2 border-t-danger-solid-border space-y-4">
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="delete-note-title"
+        className="w-full max-w-md rounded-lg bg-surface p-6 border border-line-strong border-t-2 border-t-danger-solid-border space-y-4"
+      >
         <div className="flex items-center gap-3">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-danger-tint border border-danger-border text-danger-text">
             <Trash2 className="h-5 w-5" />
           </div>
           <div>
-            <h3 className="text-base font-serif font-semibold text-ink">¿Eliminar nota rápida?</h3>
-            <p className="text-xs text-ink-muted">Esta anotación será eliminada definitivamente.</p>
+            <h3 id="delete-note-title" className="text-base font-serif font-semibold text-ink">
+              ¿Eliminar esta nota rápida?
+            </h3>
+            <p className="text-xs text-ink-muted">
+              La nota se eliminará permanentemente y no se podrá restaurar.
+            </p>
           </div>
         </div>
 

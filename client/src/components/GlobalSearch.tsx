@@ -22,6 +22,8 @@ export default function GlobalSearch({ open, onClose }: GlobalSearchProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<GlobalSearchResults>(EMPTY_RESULTS);
+  const [resultsQuery, setResultsQuery] = useState('');
+  const [isDebouncing, setIsDebouncing] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
 
@@ -29,6 +31,9 @@ export default function GlobalSearch({ open, onClose }: GlobalSearchProps) {
     if (!open) return;
     setQuery('');
     setResults(EMPTY_RESULTS);
+    setResultsQuery('');
+    setIsDebouncing(false);
+    setIsLoading(false);
     setError('');
     window.setTimeout(() => inputRef.current?.focus(), 0);
   }, [open]);
@@ -48,18 +53,26 @@ export default function GlobalSearch({ open, onClose }: GlobalSearchProps) {
     const trimmed = query.trim();
     if (!trimmed) {
       setResults(EMPTY_RESULTS);
+      setResultsQuery('');
+      setIsDebouncing(false);
       setIsLoading(false);
       setError('');
       return;
     }
 
     let cancelled = false;
-    setIsLoading(true);
+    setIsDebouncing(true);
+    setIsLoading(false);
     setError('');
     const timeout = window.setTimeout(async () => {
+      setIsDebouncing(false);
+      setIsLoading(true);
       try {
         const next = await searchService.search(trimmed);
-        if (!cancelled) setResults(next);
+        if (!cancelled) {
+          setResults(next);
+          setResultsQuery(trimmed);
+        }
       } catch (caught) {
         if (!cancelled) {
           setError(caught instanceof Error ? caught.message : 'No se pudo realizar la búsqueda.');
@@ -81,6 +94,10 @@ export default function GlobalSearch({ open, onClose }: GlobalSearchProps) {
     results.patients.length > 0 ||
     results.sessions.length > 0 ||
     results.quick_notes.length > 0;
+  const resultCount =
+    results.patients.length + results.sessions.length + results.quick_notes.length;
+  const showingPreviousResults =
+    (isDebouncing || isLoading) && resultsQuery !== query.trim() && hasResults;
 
   const goTo = (path: string) => {
     onClose();
@@ -108,6 +125,16 @@ export default function GlobalSearch({ open, onClose }: GlobalSearchProps) {
             className="min-w-0 flex-1 bg-transparent text-[15px] text-ink outline-none placeholder:text-ink-ghost"
             aria-label="Término de búsqueda"
           />
+          {query && (
+            <button
+              type="button"
+              onClick={() => setQuery('')}
+              className="rounded-md p-1.5 text-ink-muted hover:bg-surface-raised hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40"
+              aria-label="Limpiar búsqueda"
+            >
+              <X className="h-4 w-4" strokeWidth={1.75} />
+            </button>
+          )}
           <button
             type="button"
             onClick={onClose}
@@ -119,26 +146,51 @@ export default function GlobalSearch({ open, onClose }: GlobalSearchProps) {
         </div>
 
         <div className="max-h-[55vh] overflow-y-auto p-2">
-          {isLoading ? (
-            <p className="px-3 py-8 text-center text-sm text-ink-muted">Buscando...</p>
-          ) : error ? (
+          {query.trim() && (
+            <div className="border-b border-line-soft px-3 py-2 text-xs text-ink-muted">
+              {isDebouncing ? (
+                <p role="status" aria-live="polite">
+                  {showingPreviousResults
+                    ? `Escribiendo «${query.trim()}»; se muestran los resultados de «${resultsQuery}» mientras tanto.`
+                    : 'Escribiendo…'}
+                </p>
+              ) : isLoading ? (
+                <p role="status" aria-live="polite">
+                  {showingPreviousResults
+                    ? `Cargando resultados de «${query.trim()}»; se muestran los de «${resultsQuery}» mientras tanto.`
+                    : 'Buscando…'}
+                </p>
+              ) : resultsQuery === query.trim() ? (
+                <p role="status" aria-live="polite">
+                  {resultCount} {resultCount === 1 ? 'resultado' : 'resultados'}
+                  {resultCount > 0 && ` para «${query.trim()}»`}
+                </p>
+              ) : null}
+            </div>
+          )}
+          {error && (
             <p role="alert" className="mx-2 my-3 rounded-md border border-danger-border bg-danger-tint px-3 py-2 text-sm text-danger-text">
-              {error}
+              {error} Puedes intentarlo de nuevo cambiando la búsqueda.
             </p>
-          ) : !query.trim() ? (
+          )}
+          {!query.trim() ? (
             <p className="px-3 py-8 text-center text-sm text-ink-muted">
               Escribe para buscar en pacientes, sesiones y notas rápidas.
             </p>
           ) : !hasResults ? (
-            <p className="px-3 py-8 text-center text-sm text-ink-muted">
-              No se encontraron resultados.
+            <p className="px-3 py-8 text-center text-sm text-ink-muted" role="status">
+              {isLoading
+                ? 'Buscando pacientes, sesiones y notas…'
+                : error
+                  ? 'No pudimos mostrar resultados en este momento.'
+                  : 'No se encontraron coincidencias.'}
             </p>
           ) : (
             <div className="space-y-3 py-1">
               {results.patients.length > 0 && (
                 <section>
                   <h3 className="px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-ink-faint">
-                    Pacientes
+                    Pacientes ({results.patients.length})
                   </h3>
                   {results.patients.map((patient) => (
                     <button
@@ -164,7 +216,7 @@ export default function GlobalSearch({ open, onClose }: GlobalSearchProps) {
               {results.sessions.length > 0 && (
                 <section>
                   <h3 className="px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-ink-faint">
-                    Sesiones
+                    Sesiones ({results.sessions.length})
                   </h3>
                   {results.sessions.map((session) => (
                     <button
@@ -190,7 +242,7 @@ export default function GlobalSearch({ open, onClose }: GlobalSearchProps) {
               {results.quick_notes.length > 0 && (
                 <section>
                   <h3 className="px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-ink-faint">
-                    Notas rápidas
+                    Notas rápidas ({results.quick_notes.length})
                   </h3>
                   {results.quick_notes.map((note) => (
                     <button

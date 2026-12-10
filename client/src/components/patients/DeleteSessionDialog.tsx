@@ -10,12 +10,19 @@ interface DeleteSessionDialogProps {
 export function DeleteSessionDialog({ session, deleting, onConfirm, onCancel }: DeleteSessionDialogProps) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#2C2824]/55 backdrop-blur-sm">
-      <div className="w-full max-w-md rounded-lg bg-surface p-6 border border-line-strong border-t-2 border-t-danger-solid-border">
-        <h3 className="text-base font-serif font-semibold text-ink mb-2">¿Eliminar sesión clínica?</h3>
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="delete-session-title"
+        className="w-full max-w-md rounded-lg bg-surface p-6 border border-line-strong border-t-2 border-t-danger-solid-border"
+      >
+        <h3 id="delete-session-title" className="text-base font-serif font-semibold text-ink mb-2">
+          ¿Eliminar la sesión del {new Date(`${session.session_date}T12:00:00`).toLocaleDateString('es-MX')}?
+        </h3>
         <p className="text-sm text-ink-soft leading-relaxed">
           ¿Seguro que deseas eliminar la sesión del{' '}
           <strong className="font-mono tabular-nums font-semibold text-ink">{session.session_date}</strong>{' '}
-          <span className="font-mono tabular-nums text-ink-muted">(ID #{session.id})</span>? Esta acción no se puede deshacer.
+          <span className="font-mono tabular-nums text-ink-muted">(ID #{session.id})</span>? La sesión se eliminará permanentemente y no se podrá restaurar.
         </p>
         <div className="mt-6 flex items-center justify-end gap-3">
           <button

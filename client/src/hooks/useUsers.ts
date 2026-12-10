@@ -53,6 +53,20 @@ export function useUsers() {
     setUsers((prev) => prev.filter((u) => u.id !== id));
   }, []);
 
+  /**
+   * Refleja en la lista un usuario ya guardado por el modal, sin volver a
+   * consultar el listado. Evita el parpadeo del esqueleto y conserva la
+   * posición de desplazamiento y cualquier filtro activo.
+   */
+  const applySavedUser = useCallback((saved: User): void => {
+    setUsers((prev) => {
+      const exists = prev.some((u) => u.id === saved.id);
+      return exists
+        ? prev.map((u) => (u.id === saved.id ? saved : u))
+        : [saved, ...prev];
+    });
+  }, []);
+
   return {
     users,
     isLoading,
@@ -61,5 +75,6 @@ export function useUsers() {
     createUser,
     updateUser,
     deleteUser,
+    applySavedUser,
   };
 }

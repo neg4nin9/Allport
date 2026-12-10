@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight, Search } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Search, X } from 'lucide-react';
 import type { CalendarViewMode } from './CalendarView';
 
 interface CalendarHeaderProps {
@@ -7,6 +7,7 @@ interface CalendarHeaderProps {
   headerTitle: string;
   searchQuery: string;
   onSearchChange: (q: string) => void;
+  onClearSearch?: () => void;
   onPrev: () => void;
   onNext: () => void;
   onToday: () => void;
@@ -19,6 +20,7 @@ export default function CalendarHeader({
   headerTitle,
   searchQuery,
   onSearchChange,
+  onClearSearch,
   onPrev,
   onNext,
   onToday,
@@ -60,15 +62,28 @@ export default function CalendarHeader({
       </div>
 
       <div className="flex flex-wrap items-center gap-2 lg:gap-3">
-        <div className="relative">
-          <Search className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-ink-faint pointer-events-none" />
-          <input
-            type="text"
-            placeholder="Buscar cita o paciente..."
-            value={searchQuery}
-            onChange={(e) => onSearchChange(e.target.value)}
-            className="w-44 sm:w-56 pl-8 pr-3 py-1.5 rounded-lg border border-line-strong bg-surface text-xs text-ink placeholder-ink-faint hover:border-line-emphasis focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30 focus:border-brand-border transition-colors"
-          />
+        <div className="flex items-center gap-2">
+          <div className="relative">
+            <Search className="pointer-events-none absolute left-2.5 top-2.5 h-3.5 w-3.5 text-ink-faint" />
+            <input
+              type="text"
+              aria-label="Buscar cita o paciente"
+              placeholder="Buscar cita o paciente..."
+              value={searchQuery}
+              onChange={(e) => onSearchChange(e.target.value)}
+              className="w-44 rounded-lg border border-line-strong bg-surface py-1.5 pl-8 pr-8 text-xs text-ink placeholder-ink-faint transition-colors hover:border-line-emphasis focus:border-brand-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30 sm:w-56"
+            />
+            {searchQuery && onClearSearch && (
+              <button
+                type="button"
+                onClick={onClearSearch}
+                aria-label="Limpiar búsqueda"
+                className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded p-1 text-ink-faint transition-colors hover:bg-surface-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            )}
+          </div>
         </div>
 
         <div className="flex items-center gap-0.5 rounded-lg border border-line-strong bg-surface-muted p-0.5">

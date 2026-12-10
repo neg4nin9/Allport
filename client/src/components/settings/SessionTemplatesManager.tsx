@@ -45,27 +45,9 @@ function TemplateModal({ template, onClose, onSaved }: TemplateModalProps) {
   );
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const initialForm = template
-    ? {
-        name: template.name,
-        subjective: template.subjective ?? '',
-        objective: template.objective ?? '',
-        assessment: template.assessment ?? '',
-        plan: template.plan ?? '',
-        notes: template.notes ?? '',
-      }
-    : EMPTY_FORM;
-  const [baseline] = useState<TemplateFormData>(initialForm);
-
-  const requestClose = () => {
-    if (loading) return;
-    const isDirty = JSON.stringify(form) !== JSON.stringify(baseline);
-    if (isDirty && !window.confirm('Tienes cambios sin guardar. ¿Cerrar de todas formas?')) return;
-    onClose();
-  };
 
   useEffect(() => {
-    const handler = (e: KeyboardEvent) => { if (e.key === 'Escape') requestClose(); };
+    const handler = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
     window.addEventListener('keydown', handler);
     return () => window.removeEventListener('keydown', handler);
   }, [onClose]);
@@ -75,14 +57,8 @@ function TemplateModal({ template, onClose, onSaved }: TemplateModalProps) {
     setLoading(true);
     setError(null);
     try {
-      const normalizedName = form.name.trim().replace(/\s+/g, ' ');
-      if (!normalizedName) {
-        setError('Escribe un nombre para identificar la plantilla.');
-        setLoading(false);
-        return;
-      }
       const payload: CreateSessionTemplateData = {
-        name: normalizedName,
+        name: form.name.trim(),
         subjective: form.subjective.trim() || null,
         objective: form.objective.trim() || null,
         assessment: form.assessment.trim() || null,
@@ -95,28 +71,23 @@ function TemplateModal({ template, onClose, onSaved }: TemplateModalProps) {
       onSaved(saved);
       onClose();
     } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : '';
-      if (/duplic|already exists|unique/i.test(message)) {
-        setError(`Ya existe una plantilla llamada "${form.name.trim()}". Elige otro nombre.`);
-      } else {
-        setError(message || 'No se pudo guardar la plantilla. Revisa los datos y vuelve a intentarlo.');
-      }
+      setError(err instanceof Error ? err.message : 'Error al guardar la plantilla');
     } finally {
       setLoading(false);
     }
   };
 
   const fields: Array<{ key: keyof Omit<TemplateFormData, 'name'>; label: string; placeholder: string }> = [
-    { key: 'subjective', label: 'Subjetivo — relato del paciente', placeholder: 'Relato del paciente...' },
-    { key: 'objective', label: 'Objetivo — observaciones clínicas', placeholder: 'Observaciones clínicas...' },
-    { key: 'assessment', label: 'Evaluación — análisis clínico', placeholder: 'Hipótesis diagnóstica...' },
-    { key: 'plan', label: 'Plan — intervención', placeholder: 'Plan de intervención...' },
+    { key: 'subjective', label: 'Subjetivo (S)', placeholder: 'Relato del paciente...' },
+    { key: 'objective', label: 'Objetivo (O)', placeholder: 'Observaciones clínicas...' },
+    { key: 'assessment', label: 'Evaluación (A)', placeholder: 'Hipótesis diagnóstica...' },
+    { key: 'plan', label: 'Plan (P)', placeholder: 'Plan de intervención...' },
     { key: 'notes', label: 'Notas libres', placeholder: 'Anotaciones adicionales...' },
   ];
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto">
-      <div className="fixed inset-0 bg-[#2C2824]/40 backdrop-blur-[2px]" onClick={requestClose} />
+      <div className="fixed inset-0 bg-[#2C2824]/40 backdrop-blur-[2px]" onClick={onClose} />
       <div
         role="dialog"
         aria-modal="true"
@@ -135,7 +106,7 @@ function TemplateModal({ template, onClose, onSaved }: TemplateModalProps) {
           </div>
           <button
             type="button"
-            onClick={requestClose}
+            onClick={onClose}
             aria-label="Cerrar"
             className="rounded-md p-2 text-ink-faint hover:bg-surface-hover hover:text-ink-soft transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30"
           >
@@ -187,7 +158,7 @@ function TemplateModal({ template, onClose, onSaved }: TemplateModalProps) {
           <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-line-soft">
             <button
               type="button"
-              onClick={requestClose}
+              onClick={onClose}
               disabled={loading}
               className="rounded-lg border border-line px-4 py-2.5 text-xs font-semibold text-ink-soft hover:bg-surface-muted disabled:opacity-50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30"
             >
@@ -239,9 +210,7 @@ export default function SessionTemplatesManager() {
     });
   };
 
-  const handleDelete = async (template: SessionTemplate) => {
-    if (!window.confirm(`¿Eliminar la plantilla "${template.name}"? Esta acción no se puede deshacer.`)) return;
-    const id = template.id;
+  const handleDelete = async (id: number) => {
     setDeletingId(id);
     try {
       await sessionTemplateService.delete(id);
@@ -305,7 +274,7 @@ export default function SessionTemplatesManager() {
                 </button>
                 <button
                   type="button"
-                  onClick={() => handleDelete(t)}
+                  onClick={() => handleDelete(t.id)}
                   disabled={deletingId === t.id}
                   aria-label={`Eliminar plantilla ${t.name}`}
                   className="rounded-md p-1.5 text-ink-faint hover:bg-danger-tint hover:text-danger-text disabled:opacity-50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger-text/30"

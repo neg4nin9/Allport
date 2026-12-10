@@ -74,18 +74,6 @@ export const PRESET_NOTE_TAGS: TagColorConfig[] = [
   },
 ];
 
-export function normalizeTagName(value: string, knownTags: string[] = []): string {
-  const normalized = value.trim().replace(/\s+/g, ' ');
-  if (!normalized) return '';
-
-  const key = normalized.toLocaleLowerCase();
-  const preset = PRESET_NOTE_TAGS.find((tag) => tag.name.toLocaleLowerCase() === key);
-  if (preset) return preset.name;
-
-  const known = knownTags.find((tag) => tag.trim().replace(/\s+/g, ' ').toLocaleLowerCase() === key);
-  return known ? known.trim().replace(/\s+/g, ' ') : normalized;
-}
-
 const FALLBACK_PALETTES = [
   { bg: 'bg-cyan-50 dark:bg-[#172A27]', text: 'text-cyan-700 dark:text-[#9FD3C6]', border: 'border-cyan-200 dark:border-[#2C4A44]', dot: 'bg-cyan-500' },
   { bg: 'bg-fuchsia-50 dark:bg-[#251E30]', text: 'text-fuchsia-700 dark:text-[#C9B4E8]', border: 'border-fuchsia-200 dark:border-[#43345A]', dot: 'bg-fuchsia-500' },

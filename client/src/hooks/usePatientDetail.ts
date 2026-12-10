@@ -181,7 +181,7 @@ export function usePatientDetail(patientId: number) {
     try {
       await sessionService.delete(sessionToDelete.id);
       setSessions((prev) => prev.filter((s) => s.id !== sessionToDelete.id));
-      showToast(`Sesión clínica del ${sessionToDelete.session_date} eliminada permanentemente.`);
+      showToast('Sesión clínica eliminada.');
       setSessionToDelete(null);
     } catch (err: any) {
       showToast(err?.message || 'Error al eliminar la sesión clínica.');

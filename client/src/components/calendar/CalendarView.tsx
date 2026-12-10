@@ -47,15 +47,13 @@ export default function CalendarView({
     return appointments.filter((appt) => {
       if (selectedStatusFilter !== 'all' && appt.status !== selectedStatusFilter) return false;
       if (searchQuery.trim()) {
-        const term = searchQuery.trim().toLowerCase();
+        const term = searchQuery.toLowerCase();
         const name = `${appt.patient_first_name || ''} ${appt.patient_last_name || ''}`.toLowerCase();
         return (appt.title || '').toLowerCase().includes(term) || name.includes(term);
       }
       return true;
     });
   }, [appointments, selectedStatusFilter, searchQuery]);
-
-  const hasActiveFilters = Boolean(searchQuery.trim()) || selectedStatusFilter !== 'all';
 
   const appointmentsByDate = useMemo(() => {
     const map: Record<string, Appointment[]> = {};
@@ -142,7 +140,6 @@ export default function CalendarView({
         headerTitle={headerTitle}
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
-        onClearSearch={() => setSearchQuery('')}
         onPrev={handlePrev}
         onNext={handleNext}
         onToday={() => onDateChange(new Date())}
@@ -155,35 +152,6 @@ export default function CalendarView({
         selectedStatusFilter={selectedStatusFilter}
         onFilterChange={setSelectedStatusFilter}
       />
-
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-2 text-xs text-ink-muted lg:px-6" aria-live="polite">
-        <div>
-          <span>
-            Mostrando <strong className="font-semibold tabular-nums text-ink">{filteredAppointments.length}</strong>
-            {' '}de <span className="tabular-nums">{appointments.length}</span> citas
-            {!hasActiveFilters && <span className="ml-2">Sin búsqueda ni filtros.</span>}
-          </span>
-          {filteredAppointments.length === 0 && (
-            <span className="ml-2">
-              {appointments.length === 0 && !hasActiveFilters
-                ? 'No hay citas en este periodo.'
-                : 'No hay citas que coincidan con la búsqueda y los filtros.'}
-            </span>
-          )}
-        </div>
-        {hasActiveFilters && (
-          <button
-            type="button"
-            onClick={() => {
-              setSearchQuery('');
-              setSelectedStatusFilter('all');
-            }}
-            className="rounded-md border border-line bg-surface px-2.5 py-1.5 font-medium text-ink-soft hover:bg-surface-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30"
-          >
-            Limpiar búsqueda y filtros
-          </button>
-        )}
-      </div>
 
       <div className="relative min-h-[550px] overflow-auto">
         {loading && (

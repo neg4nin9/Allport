@@ -15,7 +15,6 @@ export default function PatientsPage() {
     patients, filteredPatients, loading, error, fetchPatients,
     viewMode, setViewMode,
     searchQuery, setSearchQuery, sortBy, setSortBy, filterMode, setFilterMode,
-    clearFilters,
     isModalOpen, setIsModalOpen, patientToEdit, handleOpenCreateModal,
     handleOpenEditModal, handlePatientSaved,
     patientToArchive, setPatientToArchive, archiving, handleArchive,
@@ -36,9 +35,6 @@ export default function PatientsPage() {
 
   const canManagePatient = (patient: Patient) =>
     isAdmin || (user?.role === 'therapist' && patient.therapist_id === user.id);
-
-  const hasActiveFilters = Boolean(searchQuery.trim()) || (!isArchivedView && filterMode !== 'all');
-  const noResultsFromSearch = filteredPatients.length === 0 && hasActiveFilters;
 
   return (
     <div className="space-y-6">
@@ -161,29 +157,26 @@ export default function PatientsPage() {
             )}
           </div>
           <h3 className="text-base font-semibold text-ink">
-            {noResultsFromSearch
-              ? 'No hay pacientes que coincidan'
+            {searchQuery
+              ? 'No se encontraron coincidencias'
               : isArchivedView
                 ? 'La papelera está vacía'
                 : 'Aún no hay pacientes registrados'}
           </h3>
           <p className="mx-auto mt-1 max-w-sm text-sm text-ink-muted">
-            {noResultsFromSearch
-              ? searchQuery.trim()
-                ? `Ningún expediente coincide con "${searchQuery.trim()}". Revisa la ortografía o limpia la búsqueda y los filtros.`
-                : 'Ningún paciente cumple los filtros seleccionados. Prueba con otro filtro o límpialos para ver el directorio completo.'
+            {searchQuery
+              ? `No se encontró ningún expediente con el término "${searchQuery}". Revisa la ortografía o limpia el filtro.`
               : isArchivedView
                 ? 'Los pacientes que archives aparecerán aquí y podrás restaurarlos cuando lo necesites.'
                 : 'Empieza agregando tu primer paciente para llevar registro de sesiones, notas y citas.'}
           </p>
-          {noResultsFromSearch ? (
+          {searchQuery ? (
             <button
               type="button"
-              onClick={clearFilters}
+              onClick={() => setSearchQuery('')}
               className="mt-4 inline-flex items-center gap-2 rounded-md border border-line bg-surface px-4 py-2 text-sm font-medium text-ink-soft transition-colors hover:border-brand-border/40 hover:bg-surface-raised hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 active:bg-surface-muted"
             >
-              <X className="h-4 w-4" strokeWidth={1.75} />
-              Limpiar búsqueda y filtros
+              Limpiar búsqueda
             </button>
           ) : !isArchivedView && (
             <button

@@ -6,17 +6,10 @@ interface ApiOptions extends RequestInit {
   retryDelayMs?: number;
 }
 
-export interface ApiErrorDetail {
-  path?: string;
-  message?: string;
-}
-
 class ApiError extends Error {
   constructor(
     public status: number,
     message: string,
-    public details?: unknown,
-    public requestId?: string,
   ) {
     super(message);
     this.name = 'ApiError';
@@ -64,16 +57,8 @@ async function request<T>(endpoint: string, options: ApiOptions = {}): Promise<T
           continue;
         }
 
-        const errorBody =
-          (await response.json().catch(() => null)) as
-            | { message?: string; details?: unknown; request_id?: string }
-            | null;
-        throw new ApiError(
-          response.status,
-          errorBody?.message || `HTTP ${response.status}`,
-          errorBody?.details,
-          errorBody?.request_id,
-        );
+        const errorBody = await response.json().catch(() => ({ message: 'Request failed' }));
+        throw new ApiError(response.status, errorBody.message || `HTTP ${response.status}`);
       }
 
       return response.json();

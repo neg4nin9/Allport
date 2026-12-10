@@ -25,16 +25,7 @@ export default function QuickNotesManager({
   const [searchTerm, setSearchTerm] = useState('');
   const [tagFilter, setTagFilter] = useState('all');
 
-  const qn = useQuickNotes({
-    patientId,
-    onNoteCreated,
-    onNoteUpdated,
-    onNoteDeleted,
-    onNotify,
-    knownTagNames: notes
-      .map((note) => note.category_tag)
-      .filter((tag): tag is string => Boolean(tag?.trim())),
-  });
+  const qn = useQuickNotes({ patientId, onNoteCreated, onNoteUpdated, onNoteDeleted, onNotify });
 
   const availableTags = useMemo(() => {
     const set = new Set<string>();

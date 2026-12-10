@@ -29,7 +29,6 @@ export default function PatientDetailPage() {
   const [restoring, setRestoring] = useState(false);
   const [exporting, setExporting] = useState(false);
   const [goalsCount, setGoalsCount] = useState(0);
-  const [auditReloadKey, setAuditReloadKey] = useState(0);
 
   const {
     patient, setPatient, loadingPatient, patientError,
@@ -443,7 +442,7 @@ export default function PatientDetailPage() {
         )}
 
         {activeTab === 'historial' && canViewAudit && (
-          <PatientAuditLog patientId={patientId} reloadKey={auditReloadKey} />
+          <PatientAuditLog patientId={patientId} />
         )}
       </div>
 
@@ -481,7 +480,6 @@ export default function PatientDetailPage() {
         patient={patient}
         onPatientUpdated={(updated) => setPatient(updated)}
         onNotify={showToast}
-        onAccessChanged={() => setAuditReloadKey((key) => key + 1)}
       />
 
       <SessionModal
@@ -497,9 +495,6 @@ export default function PatientDetailPage() {
         onClose={() => setIsAppointmentModalOpen(false)}
         initialPatientId={patientId}
         onSaved={handleAppointmentSaved}
-        existingAppointments={appointments}
-        currentUserRole={user?.role}
-        currentUserId={user?.id}
       />
 
       {sessionToDelete && (

@@ -5,7 +5,6 @@ import {
 } from 'lucide-react';
 import { patientService } from '../../services/patient.service';
 import type { Patient, PatientSharingInfo } from '../../types/patient';
-import { useModalFocus } from '../../hooks/useModalFocus';
 
 interface Props {
   isOpen: boolean;
@@ -13,7 +12,6 @@ interface Props {
   patient: Patient;
   onPatientUpdated: (patient: Patient) => void;
   onNotify: (message: string) => void;
-  onAccessChanged?: () => void;
 }
 
 type BusyAction = 'share' | 'transfer' | 'revoke' | null;
@@ -36,7 +34,6 @@ export default function PatientSharingModal({
   patient,
   onPatientUpdated,
   onNotify,
-  onAccessChanged,
 }: Props) {
   const [info, setInfo] = useState<PatientSharingInfo | null>(null);
   const [loadingInfo, setLoadingInfo] = useState(false);
@@ -78,19 +75,14 @@ export default function PatientSharingModal({
     loadSharingInfo();
   }, [isOpen, loadSharingInfo]);
 
-  const requestClose = () => {
-    if (busy) return;
-    const hasPendingChanges = Boolean(
-      shareTherapistId || transferTherapistId || handoverNotes ||
-      confirmingTransfer || pendingRevokeId
-    );
-    if (hasPendingChanges && !window.confirm('Hay una selección o confirmación pendiente. ¿Cerrar de todas formas?')) {
-      return;
-    }
-    onClose();
-  };
-
-  const dialogRef = useModalFocus<HTMLDivElement>(isOpen, requestClose);
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !busy) onClose();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, busy, onClose]);
 
   if (!isOpen) return null;
 
@@ -100,9 +92,6 @@ export default function PatientSharingModal({
 
   const availableForShare = (info?.therapists ?? []).filter(
     (t) => !shares.some((s) => s.therapist_id === t.id) && t.id !== currentTherapistId
-  );
-  const availableForTransfer = (info?.therapists ?? []).filter(
-    (t) => t.id !== currentTherapistId
   );
 
   const handleShare = async () => {
@@ -117,12 +106,7 @@ export default function PatientSharingModal({
       const result = await patientService.share(patient.id, therapistId);
       onNotify(result.message || 'Paciente compartido correctamente.');
       setShareTherapistId('');
-      setInfo((current) =>
-        current
-          ? { ...current, shares: [...current.shares.filter((share) => share.therapist_id !== therapistId), result.share] }
-          : current
-      );
-      onAccessChanged?.();
+      await loadSharingInfo();
     } catch (err) {
       setActionError(readableError(err, 'No se pudo compartir el paciente.'));
     } finally {
@@ -137,12 +121,7 @@ export default function PatientSharingModal({
       const result = await patientService.revokeShare(patient.id, therapistId);
       onNotify(result.message || 'Acceso compartido revocado correctamente.');
       setPendingRevokeId(null);
-      setInfo((current) =>
-        current
-          ? { ...current, shares: current.shares.filter((share) => share.therapist_id !== therapistId) }
-          : current
-      );
-      onAccessChanged?.();
+      await loadSharingInfo();
     } catch (err) {
       setActionError(readableError(err, 'No se pudo revocar el acceso compartido.'));
     } finally {
@@ -166,7 +145,6 @@ export default function PatientSharingModal({
       setHandoverNotes('');
       setConfirmingTransfer(false);
       await loadSharingInfo();
-      onAccessChanged?.();
     } catch (err) {
       setActionError(readableError(err, 'No se pudo transferir el paciente.'));
     } finally {
@@ -185,10 +163,9 @@ export default function PatientSharingModal({
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#2C2824]/40 p-4 backdrop-blur-[2px]"
-      onClick={requestClose}
+      onClick={() => { if (!busy) onClose(); }}
     >
       <div
-        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="patient-sharing-title"
@@ -223,7 +200,7 @@ export default function PatientSharingModal({
           </div>
           <button
             type="button"
-            onClick={requestClose}
+            onClick={onClose}
             disabled={Boolean(busy)}
             aria-label="Cerrar modal"
             className="rounded-md p-1.5 text-ink-ghost transition-colors hover:bg-surface-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 active:bg-surface-chip disabled:cursor-not-allowed disabled:opacity-50"
@@ -355,7 +332,6 @@ export default function PatientSharingModal({
                     onChange={(e) => { setShareTherapistId(e.target.value); setActionError(null); }}
                     disabled={busy !== null || availableForShare.length === 0}
                     className={fieldClass}
-                    aria-describedby="share-availability"
                   >
                     <option value="">Seleccionar terapeuta…</option>
                     {availableForShare.map((t) => (
@@ -368,7 +344,6 @@ export default function PatientSharingModal({
                     type="button"
                     onClick={handleShare}
                     disabled={busy !== null || !shareTherapistId}
-                    aria-describedby={!shareTherapistId ? 'share-availability' : undefined}
                     className="inline-flex flex-shrink-0 items-center justify-center gap-2 rounded-md border border-brand-border bg-[#3F5E4D] px-4 py-2.5 text-sm font-medium text-[#FDFCFA] transition-colors hover:bg-[#35503F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 focus-visible:ring-offset-2 focus-visible:ring-offset-surface active:bg-[#2E4739] disabled:cursor-not-allowed disabled:border-line-emphasis disabled:bg-surface-chip disabled:text-ink-ghost"
                   >
                     {busy === 'share' ? (
@@ -380,13 +355,8 @@ export default function PatientSharingModal({
                   </button>
                 </div>
                 {availableForShare.length === 0 && (
-                  <p id="share-availability" className="mt-2 text-xs text-ink-ghost">
+                  <p className="mt-2 text-xs italic text-ink-ghost">
                     No hay otros terapeutas disponibles para compartir este expediente.
-                  </p>
-                )}
-                {availableForShare.length > 0 && !shareTherapistId && (
-                  <p id="share-availability" className="mt-2 text-xs text-ink-ghost">
-                    Selecciona un terapeuta para habilitar la opción de compartir.
                   </p>
                 )}
               </section>
@@ -433,12 +403,7 @@ export default function PatientSharingModal({
                         </div>
 
                         {pendingRevokeId === share.id ? (
-                          <div className="flex max-w-[260px] flex-shrink-0 flex-col items-end gap-1.5">
-                            <p className="text-right text-xs leading-snug text-ink-muted">
-                              Revocar el acceso de {therapistLabel(share.therapist_name, share.therapist_id)}.
-                              Este terapeuta dejará de ver este expediente.
-                            </p>
-                            <div className="flex items-center gap-1.5">
+                          <div className="flex flex-shrink-0 items-center gap-1.5">
                             <button
                               type="button"
                               onClick={() => handleRevoke(share.therapist_id)}
@@ -460,7 +425,6 @@ export default function PatientSharingModal({
                             >
                               Cancelar
                             </button>
-                            </div>
                           </div>
                         ) : (
                           <button
@@ -497,8 +461,7 @@ export default function PatientSharingModal({
                   <AlertCircle className="mt-0.5 h-3.5 w-3.5 flex-shrink-0" strokeWidth={1.75} />
                   <span>
                     La titularidad pasará al terapeuta seleccionado y quedará registrada en la
-                    auditoría. El responsable anterior dejará de ser titular y puede perder el acceso,
-                    salvo que siga incluido en los accesos compartidos.
+                    auditoría del expediente.
                   </span>
                 </div>
 
@@ -513,27 +476,16 @@ export default function PatientSharingModal({
                     setConfirmingTransfer(false);
                     setActionError(null);
                   }}
-                  disabled={busy !== null || availableForTransfer.length === 0}
+                  disabled={busy !== null || (info?.therapists.length ?? 0) === 0}
                   className={fieldClass}
-                  aria-describedby="transfer-availability"
                 >
                   <option value="">Seleccionar terapeuta…</option>
-                  {availableForTransfer.map((t) => (
+                  {(info?.therapists ?? []).map((t) => (
                     <option key={t.id} value={t.id}>
                       {t.full_name}
                     </option>
                   ))}
                 </select>
-                {availableForTransfer.length === 0 && (
-                  <p id="transfer-availability" className="mt-2 text-xs text-ink-ghost">
-                    No hay otro terapeuta activo disponible para recibir la titularidad.
-                  </p>
-                )}
-                {availableForTransfer.length > 0 && !transferTherapistId && (
-                  <p id="transfer-availability" className="mt-2 text-xs text-ink-ghost">
-                    Selecciona un terapeuta para habilitar la transferencia.
-                  </p>
-                )}
 
                 <label htmlFor="handover-notes" className={`${labelClass} mt-3`}>
                   Notas de traspaso <span className="normal-case tracking-normal">(opcional)</span>
@@ -555,13 +507,8 @@ export default function PatientSharingModal({
                 {confirmingTransfer ? (
                   <div className="mt-3 rounded-md border border-danger-solid-border/30 bg-surface px-3.5 py-3">
                     <p className="text-[13px] leading-snug text-ink-soft">
-                      ¿Confirmar la transferencia a{" "}
-                      {therapistLabel(
-                        availableForTransfer.find((t) => String(t.id) === transferTherapistId)?.full_name ?? null,
-                        Number(transferTherapistId) || null,
-                      )}
-                      ? {therapistLabel(currentTherapistName, currentTherapistId)} dejará de ser titular
-                      y puede perder el acceso al expediente.
+                      ¿Confirmas la transferencia de este expediente? El acceso compartido redundante
+                      será retirado automáticamente.
                     </p>
                     <div className="mt-2.5 flex flex-wrap items-center gap-2">
                       <button
@@ -616,7 +563,7 @@ export default function PatientSharingModal({
         <div className="flex shrink-0 items-center justify-end gap-2 border-t border-line-soft bg-surface-raised px-6 py-4">
           <button
             type="button"
-            onClick={requestClose}
+            onClick={onClose}
             disabled={Boolean(busy)}
             className="rounded-md border border-line-strong bg-surface px-4 py-2 text-sm font-medium text-ink-soft transition-colors hover:border-line-emphasis hover:bg-surface-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 active:bg-surface-chip disabled:cursor-not-allowed disabled:opacity-50"
           >

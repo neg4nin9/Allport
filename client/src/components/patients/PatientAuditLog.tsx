@@ -136,10 +136,9 @@ function ValueCell({ value, tone }: { value: string | null; tone: 'old' | 'new' 
 
 interface PatientAuditLogProps {
   patientId: number;
-  reloadKey?: number;
 }
 
-export function PatientAuditLog({ patientId, reloadKey = 0 }: PatientAuditLogProps) {
+export function PatientAuditLog({ patientId }: PatientAuditLogProps) {
   const [entries, setEntries] = useState<PatientAuditEntry[]>([]);
   const [total, setTotal] = useState(0);
   const [offset, setOffset] = useState(0);
@@ -206,7 +205,7 @@ export function PatientAuditLog({ patientId, reloadKey = 0 }: PatientAuditLogPro
     return () => {
       cancelled = true;
     };
-  }, [patientId, page, actionFilter, reloadTick, reloadKey]);
+  }, [patientId, page, actionFilter, reloadTick]);
 
   const totalPages = Math.max(1, Math.ceil(total / PAGE_LIMIT));
   const rangeStart = total === 0 ? 0 : offset + 1;

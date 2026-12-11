@@ -10,13 +10,13 @@ interface CalendarFiltersProps {
 
 const CLINICAL_STATUS_STYLES: Record<
   AppointmentStatus,
-  { bg: string; border: string; text: string; dot: string }
+  { bg: string; border: string; text: string; accent: string }
 > = {
-  pending:   { bg: 'bg-warning-tint', border: 'border-warning-border', text: 'text-warning-text', dot: 'bg-[#7A6035]' },
-  confirmed: { bg: 'bg-success-tint', border: 'border-success-border', text: 'text-brand-text', dot: 'bg-[#3F5E4D]' },
-  completed: { bg: 'bg-surface-elevated', border: 'border-line-emphasis', text: 'text-ink-soft', dot: 'bg-[#5C554E]' },
-  cancelled: { bg: 'bg-danger-tint', border: 'border-danger-border', text: 'text-danger-text', dot: 'bg-[#8E3B33]' },
-  no_show:   { bg: 'bg-surface-raised', border: 'border-line-emphasis', text: 'text-ink-muted', dot: 'bg-[#7A7269]' },
+  pending:   { bg: 'bg-warning-tint', border: 'border-warning-border', text: 'text-warning-text', accent: 'border-l-[#7A6035]' },
+  confirmed: { bg: 'bg-success-tint', border: 'border-success-border', text: 'text-brand-text', accent: 'border-l-[#3F5E4D]' },
+  completed: { bg: 'bg-surface-elevated', border: 'border-line-emphasis', text: 'text-ink-soft', accent: 'border-l-[#5C554E]' },
+  cancelled: { bg: 'bg-danger-tint', border: 'border-danger-border', text: 'text-danger-text', accent: 'border-l-[#8E3B33]' },
+  no_show:   { bg: 'bg-surface-raised', border: 'border-line-emphasis', text: 'text-ink-muted', accent: 'border-l-[#7A7269]' },
 };
 
 export default function CalendarFilters({
@@ -51,13 +51,12 @@ export default function CalendarFilters({
             type="button"
             key={st}
             onClick={() => onFilterChange(isSelected ? 'all' : st)}
-            className={`flex items-center gap-1.5 px-2.5 py-1 rounded text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30 border ${
+            className={`flex items-center gap-1.5 px-2.5 py-1 rounded text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30 border border-l-[3px] ${style.accent} ${
               isSelected
                 ? `${style.bg} ${style.text} ${style.border} ring-1 ring-offset-1`
                 : `bg-surface ${style.border} ${style.text} opacity-70 hover:opacity-100`
             }`}
           >
-            <span className={`h-2 w-2 rounded-full shrink-0 ${style.dot}`} />
             <span>
               {conf.label} <span className="font-mono tabular-nums">({count})</span>
             </span>

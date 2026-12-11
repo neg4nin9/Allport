@@ -1,7 +1,6 @@
 # Operación — Allport
 
-Guía de retención, backups, restauración, secretos, logs y seguridad
-transversal. Corresponde a la Fase 12 del roadmap.
+Guía operativa de seguridad y procedimientos. Las recomendaciones que no estén implementadas se identifican como tales.
 
 ---
 
@@ -38,7 +37,7 @@ de entorno en Cloudflare) con la lista de orígenes permitidos separados por
 coma:
 
 ```
-CORS_ORIGINS=https://app.allport.mx,https://staging.allport.mx
+CORS_ORIGINS=https://app.example.com,https://staging.example.com
 ```
 
 Reglas:
@@ -73,8 +72,7 @@ distribuido en producción:
    endpoint interno de conteo.
 2. Llamarlo desde Pages Functions vía `fetch` interno antes de procesar la
    petición.
-3. Alternativamente, usar **Cloudflare Rate Limiting** a nivel de WAF (plan
-   Pro o superior), que opera antes de que llegue al Worker.
+3. También puede evaluarse un límite en el perímetro de Cloudflare; confirmar disponibilidad y plan vigente antes de adoptarlo.
 
 ---
 
@@ -123,45 +121,37 @@ Los errores 500 inesperados registran adicionalmente `error_label`. En
 producción no se incluye mensaje ni traza en el log (solo en Cloudflare
 Workers Logs internos).
 
-Los logs se emiten con `console.log` / `console.error` y son capturados por
-Cloudflare Workers Logs. Retención recomendada: 30 días (configurar en el
-panel de Cloudflare o exportar a un destino externo como Logpush).
+Los logs se emiten con `console.log` / `console.error` y Cloudflare Workers Logs los captura. El código no configura su retención; 30 días es una recomendación que debe confirmarse en la cuenta.
 
 ---
 
 ## 6. Retención de datos
 
-> Propuesta sujeta a revisión legal antes de producción.
+> Propuesta sujeta a revisión legal y configuración operativa; estos plazos no se aplican automáticamente por el código actual.
 
 | Dato | Retención | Acción al vencer |
 |---|---|---|
 | Pacientes y datos clínicos | 5 años desde última actividad | Anonimización o borrado definitivo con auditoría |
 | Auditoría (`patient_transfers`) | 5 años | Borrado definitivo |
-| Notificaciones | 1 año desde `remind_at` | Borrado automático (tarea programada) |
+| Notificaciones | 1 año desde `remind_at` | Propuesta; no se identificó tarea automática |
 | Sesiones de autenticación | 24 h o hasta logout | Borrado automático (limpieza oportunista en login) |
-| Logs operativos | 30 días | Rotación automática (Cloudflare Logpush) |
-| Backups D1/R2 | 30 días | Rotación automática |
+| Logs operativos | 30 días | Propuesta; confirmar retención del proveedor o destino configurado |
+| Backups D1/R2 | 30 días | Objetivo recomendado; verificar configuración y cobertura de cada servicio |
 
-Una solicitud de supresión la ejecuta un `admin` en dos pasos: primero archiva
-el paciente (`DELETE /api/patients/:id`) para retirarlo del directorio y
-después lo elimina definitivamente desde la papelera
-(`DELETE /api/patients/:id?permanent=true`), que borra en cascada datos
-clínicos y archivos R2. Los backups pueden retener los datos hasta 30 días;
-esta ventana debe comunicarse al paciente.
+Un `admin` puede archivar al paciente (`DELETE /api/patients/:id`) y luego eliminarlo definitivamente (`DELETE /api/patients/:id?permanent=true`). La retención de datos en copias de seguridad depende de la configuración efectiva; confirma el plazo antes de comunicarlo.
 
 ---
 
 ## 7. Backups de D1
 
-Cloudflare D1 realiza backups automáticos gestionados por la plataforma. Para
-backups manuales o exportaciones:
+La disponibilidad y retención de copias automáticas dependen del servicio y plan configurados; confírmalas en la cuenta de Cloudflare. Para exportaciones manuales:
 
 ```bash
 # Exportar la base de datos local a un archivo SQL
 wrangler d1 export allport-db --local --output=backup_$(date +%Y%m%d).sql
 
 # Exportar staging
-wrangler d1 export allport-db-staging --env staging --output=backup_staging_$(date +%Y%m%d).sql
+wrangler d1 export allport-db-staging --env preview --output=backup_staging_$(date +%Y%m%d).sql
 
 # Exportar producción
 wrangler d1 export allport-db-production --env production --output=backup_prod_$(date +%Y%m%d).sql
@@ -177,19 +167,19 @@ en un destino seguro con acceso restringido. No se guardan en el repositorio.
 wrangler d1 execute allport-db --local --file=backup_20260101.sql
 
 # Restaurar en staging (requiere credenciales Cloudflare)
-wrangler d1 execute allport-db-staging --env staging --file=backup_20260101.sql
+wrangler d1 execute allport-db-staging --env preview --file=backup_20260101.sql
 ```
 
 Antes de restaurar en producción:
-1. Verificar integridad del backup con `PRAGMA integrity_check;`.
-2. Aplicar en staging y ejecutar `npm run db:verify:local` adaptado al entorno.
+1. Validar el archivo SQL con una herramienta compatible con SQLite. `PRAGMA integrity_check` no se puede ejecutar mediante `wrangler d1 execute`.
+2. Restaurar primero en staging y comprobar claves foráneas con `npm run db:verify:local -- --remote --env preview`.
 3. Documentar la ventana de mantenimiento y notificar al equipo.
 
 ---
 
 ## 8. Backups de R2
 
-R2 no tiene snapshots automáticos nativos. Estrategia recomendada:
+R2 no tiene snapshots automáticos nativos. No hay una rutina de backup R2 en el repositorio; la siguiente es una estrategia recomendada, que requiere implementación y verificación:
 
 1. **Replicación entre buckets:** usar un Worker programado (Cron Trigger) que
    copie objetos nuevos o modificados a un bucket de backup en otra región o
@@ -204,7 +194,7 @@ privado, sin dominio público y con acceso restringido por IAM.
 
 ---
 
-## 9. Restauración de R2
+## 9. Restauración de R2 (procedimiento manual; validar antes de usar)
 
 Si un objeto se elimina accidentalmente:
 

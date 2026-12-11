@@ -57,7 +57,7 @@ export const APPOINTMENT_STATUS_CONFIG: Record<
     bgClass: string;
     textClass: string;
     borderClass: string;
-    dotClass: string;
+    accentClass: string;
     hexColor: string;
   }
 > = {
@@ -66,7 +66,7 @@ export const APPOINTMENT_STATUS_CONFIG: Record<
     bgClass: 'bg-emerald-50 dark:bg-[#1B2A21] text-emerald-700 dark:text-[#A6D8BC]',
     textClass: 'text-emerald-700 dark:text-[#A6D8BC]',
     borderClass: 'border-emerald-200 dark:border-[#2F5040]',
-    dotClass: 'bg-emerald-500',
+    accentClass: 'border-l-emerald-500',
     hexColor: '#10B981',
   },
   pending: {
@@ -74,7 +74,7 @@ export const APPOINTMENT_STATUS_CONFIG: Record<
     bgClass: 'bg-amber-50 dark:bg-[#2B2417] text-amber-700 dark:text-[#E5C489]',
     textClass: 'text-amber-700 dark:text-[#E5C489]',
     borderClass: 'border-amber-200 dark:border-[#4C3F25]',
-    dotClass: 'bg-amber-500',
+    accentClass: 'border-l-amber-500',
     hexColor: '#F59E0B',
   },
   completed: {
@@ -82,7 +82,7 @@ export const APPOINTMENT_STATUS_CONFIG: Record<
     bgClass: 'bg-blue-50 dark:bg-[#1B2432] text-blue-700 dark:text-[#A9C6E4]',
     textClass: 'text-blue-700 dark:text-[#A9C6E4]',
     borderClass: 'border-blue-200 dark:border-[#2E4055]',
-    dotClass: 'bg-blue-500',
+    accentClass: 'border-l-blue-500',
     hexColor: '#3B82F6',
   },
   cancelled: {
@@ -90,7 +90,7 @@ export const APPOINTMENT_STATUS_CONFIG: Record<
     bgClass: 'bg-rose-50 dark:bg-[#2E1F1D] text-rose-700 dark:text-[#E8A8A0]',
     textClass: 'text-rose-700 dark:text-[#E8A8A0]',
     borderClass: 'border-rose-200 dark:border-[#523130]',
-    dotClass: 'bg-rose-500',
+    accentClass: 'border-l-rose-500',
     hexColor: '#EF4444',
   },
   no_show: {
@@ -98,7 +98,7 @@ export const APPOINTMENT_STATUS_CONFIG: Record<
     bgClass: 'bg-slate-100 dark:bg-[#24272A] text-slate-700 dark:text-[#C3C8CD]',
     textClass: 'text-slate-700 dark:text-[#C3C8CD]',
     borderClass: 'border-slate-300 dark:border-[#3B4045]',
-    dotClass: 'bg-slate-500',
+    accentClass: 'border-l-slate-500',
     hexColor: '#6B7280',
   },
 };

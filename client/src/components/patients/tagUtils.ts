@@ -3,7 +3,7 @@ export interface TagColorConfig {
   bg: string;
   text: string;
   border: string;
-  dot: string;
+  accent: string;
   badge: string;
 }
 
@@ -13,7 +13,7 @@ export const PRESET_NOTE_TAGS: TagColorConfig[] = [
     bg: 'bg-surface-sunken',
     text: 'text-slate-700 dark:text-[#C3C8CD]',
     border: 'border-slate-200 dark:border-[#3B4045]',
-    dot: 'bg-slate-400',
+    accent: 'border-l-slate-400',
     badge: 'bg-surface-sunken text-slate-700 dark:text-[#C3C8CD] border-slate-200 dark:border-[#3B4045]',
   },
   {
@@ -21,7 +21,7 @@ export const PRESET_NOTE_TAGS: TagColorConfig[] = [
     bg: 'bg-blue-50 dark:bg-[#1B2432]',
     text: 'text-blue-700 dark:text-[#A9C6E4]',
     border: 'border-blue-200 dark:border-[#2E4055]',
-    dot: 'bg-blue-500',
+    accent: 'border-l-blue-500',
     badge: 'bg-blue-50 dark:bg-[#1B2432] text-blue-700 dark:text-[#A9C6E4] border-blue-200 dark:border-[#2E4055]',
   },
   {
@@ -29,7 +29,7 @@ export const PRESET_NOTE_TAGS: TagColorConfig[] = [
     bg: 'bg-rose-50 dark:bg-[#2E1F1D]',
     text: 'text-rose-700 dark:text-[#E8A8A0]',
     border: 'border-rose-200 dark:border-[#523130]',
-    dot: 'bg-rose-500',
+    accent: 'border-l-rose-500',
     badge: 'bg-rose-50 dark:bg-[#2E1F1D] text-rose-700 dark:text-[#E8A8A0] border-rose-200 dark:border-[#523130]',
   },
   {
@@ -37,7 +37,7 @@ export const PRESET_NOTE_TAGS: TagColorConfig[] = [
     bg: 'bg-amber-50 dark:bg-[#2B2417]',
     text: 'text-amber-700 dark:text-[#E5C489]',
     border: 'border-amber-200 dark:border-[#4C3F25]',
-    dot: 'bg-amber-500',
+    accent: 'border-l-amber-500',
     badge: 'bg-amber-50 dark:bg-[#2B2417] text-amber-700 dark:text-[#E5C489] border-amber-200 dark:border-[#4C3F25]',
   },
   {
@@ -45,7 +45,7 @@ export const PRESET_NOTE_TAGS: TagColorConfig[] = [
     bg: 'bg-purple-50 dark:bg-[#251E30]',
     text: 'text-purple-700 dark:text-[#C9B4E8]',
     border: 'border-purple-200 dark:border-[#43345A]',
-    dot: 'bg-purple-500',
+    accent: 'border-l-purple-500',
     badge: 'bg-purple-50 dark:bg-[#251E30] text-purple-700 dark:text-[#C9B4E8] border-purple-200 dark:border-[#43345A]',
   },
   {
@@ -53,7 +53,7 @@ export const PRESET_NOTE_TAGS: TagColorConfig[] = [
     bg: 'bg-emerald-50 dark:bg-[#1B2A21]',
     text: 'text-emerald-700 dark:text-[#A6D8BC]',
     border: 'border-emerald-200 dark:border-[#2F5040]',
-    dot: 'bg-emerald-500',
+    accent: 'border-l-emerald-500',
     badge: 'bg-emerald-50 dark:bg-[#1B2A21] text-emerald-700 dark:text-[#A6D8BC] border-emerald-200 dark:border-[#2F5040]',
   },
   {
@@ -61,7 +61,7 @@ export const PRESET_NOTE_TAGS: TagColorConfig[] = [
     bg: 'bg-teal-50 dark:bg-[#172A27]',
     text: 'text-teal-700 dark:text-[#9FD3C6]',
     border: 'border-teal-200 dark:border-[#2C4A44]',
-    dot: 'bg-teal-500',
+    accent: 'border-l-teal-500',
     badge: 'bg-teal-50 dark:bg-[#172A27] text-teal-700 dark:text-[#9FD3C6] border-teal-200 dark:border-[#2C4A44]',
   },
   {
@@ -69,17 +69,17 @@ export const PRESET_NOTE_TAGS: TagColorConfig[] = [
     bg: 'bg-indigo-50 dark:bg-[#1D2133]',
     text: 'text-indigo-700 dark:text-[#B3BAE8]',
     border: 'border-indigo-200 dark:border-[#343A5C]',
-    dot: 'bg-indigo-500',
+    accent: 'border-l-indigo-500',
     badge: 'bg-indigo-50 dark:bg-[#1D2133] text-indigo-700 dark:text-[#B3BAE8] border-indigo-200 dark:border-[#343A5C]',
   },
 ];
 
 const FALLBACK_PALETTES = [
-  { bg: 'bg-cyan-50 dark:bg-[#172A27]', text: 'text-cyan-700 dark:text-[#9FD3C6]', border: 'border-cyan-200 dark:border-[#2C4A44]', dot: 'bg-cyan-500' },
-  { bg: 'bg-fuchsia-50 dark:bg-[#251E30]', text: 'text-fuchsia-700 dark:text-[#C9B4E8]', border: 'border-fuchsia-200 dark:border-[#43345A]', dot: 'bg-fuchsia-500' },
-  { bg: 'bg-lime-50 dark:bg-[#242B18]', text: 'text-lime-700 dark:text-[#C6DA92]', border: 'border-lime-200 dark:border-[#414E2B]', dot: 'bg-lime-500' },
-  { bg: 'bg-sky-50 dark:bg-[#1B2432]', text: 'text-sky-700 dark:text-[#A9C6E4]', border: 'border-sky-200 dark:border-[#2E4055]', dot: 'bg-sky-500' },
-  { bg: 'bg-orange-50 dark:bg-[#2C2217]', text: 'text-orange-700 dark:text-[#E8B291]', border: 'border-orange-200 dark:border-[#55392B]', dot: 'bg-orange-500' },
+  { bg: 'bg-cyan-50 dark:bg-[#172A27]', text: 'text-cyan-700 dark:text-[#9FD3C6]', border: 'border-cyan-200 dark:border-[#2C4A44]', accent: 'border-l-cyan-500' },
+  { bg: 'bg-fuchsia-50 dark:bg-[#251E30]', text: 'text-fuchsia-700 dark:text-[#C9B4E8]', border: 'border-fuchsia-200 dark:border-[#43345A]', accent: 'border-l-fuchsia-500' },
+  { bg: 'bg-lime-50 dark:bg-[#242B18]', text: 'text-lime-700 dark:text-[#C6DA92]', border: 'border-lime-200 dark:border-[#414E2B]', accent: 'border-l-lime-500' },
+  { bg: 'bg-sky-50 dark:bg-[#1B2432]', text: 'text-sky-700 dark:text-[#A9C6E4]', border: 'border-sky-200 dark:border-[#2E4055]', accent: 'border-l-sky-500' },
+  { bg: 'bg-orange-50 dark:bg-[#2C2217]', text: 'text-orange-700 dark:text-[#E8B291]', border: 'border-orange-200 dark:border-[#55392B]', accent: 'border-l-orange-500' },
 ];
 
 export function getTagConfig(tagName?: string | null): TagColorConfig {
@@ -109,7 +109,7 @@ export function getTagConfig(tagName?: string | null): TagColorConfig {
     bg: p.bg,
     text: p.text,
     border: p.border,
-    dot: p.dot,
+    accent: p.accent,
     badge: `${p.bg} ${p.text} ${p.border}`,
   };
 }

@@ -28,32 +28,32 @@ const ACTION_FILTERS: { value: PatientAuditFilterAction; label: string }[] = [
 
 const ACTION_BADGE_MAP: Record<
   PatientAuditAction,
-  { label: string; classes: string; dot: string }
+  { label: string; classes: string; accent: string }
 > = {
   created: {
     label: 'Creado',
     classes: 'border-success-border bg-success-tint text-brand-deep-text',
-    dot: 'bg-emerald-500',
+    accent: 'border-l-emerald-500',
   },
   updated: {
     label: 'Actualizado',
     classes: 'border-indigo-300 bg-indigo-50 text-indigo-800 dark:border-[#343A5C] dark:bg-[#1D2133] dark:text-[#B3BAE8]',
-    dot: 'bg-indigo-500',
+    accent: 'border-l-indigo-500',
   },
   archived: {
     label: 'Archivado',
     classes: 'border-warning-border bg-warning-tint text-warning-text',
-    dot: 'bg-amber-500',
+    accent: 'border-l-amber-500',
   },
   restored: {
     label: 'Restaurado',
     classes: 'border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-[#2F5040] dark:bg-[#1B2A21] dark:text-[#A6D8BC]',
-    dot: 'bg-emerald-500',
+    accent: 'border-l-emerald-500',
   },
   transfer: {
     label: 'Transferido',
     classes: 'border-sky-300 bg-sky-50 text-sky-800 dark:border-[#30445C] dark:bg-[#1B2633] dark:text-[#AAC7E4]',
-    dot: 'bg-sky-500',
+    accent: 'border-l-sky-500',
   },
 };
 
@@ -83,9 +83,8 @@ function ActionBadge({ action }: { action: string }) {
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded border px-2 py-0.5 text-[11px] font-semibold tracking-[0.03em] ${badge.classes}`}
+      className={`inline-flex items-center gap-1.5 rounded border border-l-[3px] px-2 py-0.5 text-[11px] font-semibold tracking-[0.03em] ${badge.accent} ${badge.classes}`}
     >
-      <span className={`h-1.5 w-1.5 flex-shrink-0 rounded-full ${badge.dot}`} aria-hidden="true" />
       {badge.label}
     </span>
   );
@@ -218,15 +217,9 @@ export function PatientAuditLog({ patientId }: PatientAuditLogProps) {
       {/* Cabecera */}
       <div className="flex flex-col gap-4 border-b border-line-soft pb-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="mb-0.5 font-mono text-[10px] uppercase tracking-[0.16em] text-ink-faint">
-            Auditoría del expediente
-          </p>
           <h3 className="text-base font-semibold leading-snug text-ink">
             Historial de Cambios
           </h3>
-          <p className="mt-1 text-xs leading-relaxed text-ink-muted">
-            Registro cronológico de creación, modificaciones de datos, archivado, restauración y transferencias del paciente.
-          </p>
         </div>
 
         {/* Filtros por acción */}

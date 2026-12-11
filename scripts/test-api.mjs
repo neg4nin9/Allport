@@ -2090,8 +2090,6 @@ async function runSuite() {
     expectList(unread, 1, 'notificaciones no leídas');
     const type = await api('GET', '/api/notifications?type=note&scope=all', { as: 'laura' });
     expectList(type, 2, 'notificaciones por tipo');
-    const days = await api('GET', '/api/notifications?daysAhead=30&scope=all', { as: 'laura' });
-    expectPaginatedShape(days, 'notificaciones daysAhead');
 
     const invalidScope = await api('GET', '/api/notifications?scope=inbox', { as: 'laura' });
     expectError(invalidScope, 400, 'notificaciones scope inválido', 'Bad Request');
@@ -2128,7 +2126,6 @@ async function runSuite() {
         title: 'Aviso Fase 13',
         message: '',
         remind_at: isoDaysFromNow(1),
-        lead_days: 2,
       },
     });
     expectStatus(created, 201, 'crear notificación');
@@ -2160,12 +2157,6 @@ async function runSuite() {
       body: { recipient_id: 3, title: 'Fecha', remind_at: 'no-es-fecha' },
     });
     expectError(invalidDate, 400, 'notificación fecha inválida', 'Bad Request');
-
-    const invalidLead = await api('POST', '/api/notifications', {
-      as: 'laura',
-      body: { recipient_id: 3, title: 'Lead', remind_at: isoDaysFromNow(1), lead_days: 366 },
-    });
-    expectError(invalidLead, 400, 'notificación lead_days inválido', 'Bad Request');
   });
 
   await test('PUT/PATCH /api/notifications/:id: emisor, destinatario y campos reservados', async () => {

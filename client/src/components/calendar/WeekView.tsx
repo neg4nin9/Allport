@@ -5,13 +5,13 @@ import { pad2, formatTime } from './calendarUtils';
 
 const CLINICAL_STATUS_STYLES: Record<
   AppointmentStatus,
-  { bg: string; border: string; text: string; dot: string }
+  { bg: string; border: string; text: string }
 > = {
-  pending: { bg: 'bg-warning-tint', border: 'border-warning-border', text: 'text-warning-text', dot: 'bg-[#7A6035]' },
-  confirmed: { bg: 'bg-success-tint', border: 'border-success-border', text: 'text-brand-text', dot: 'bg-[#3F5E4D]' },
-  completed: { bg: 'bg-surface-elevated', border: 'border-line-emphasis', text: 'text-ink-soft', dot: 'bg-[#5C554E]' },
-  cancelled: { bg: 'bg-danger-tint', border: 'border-danger-border', text: 'text-danger-text', dot: 'bg-[#8E3B33]' },
-  no_show: { bg: 'bg-surface-raised', border: 'border-line-emphasis', text: 'text-ink-muted', dot: 'bg-[#7A7269]' },
+  pending: { bg: 'bg-warning-tint', border: 'border-warning-border', text: 'text-warning-text' },
+  confirmed: { bg: 'bg-success-tint', border: 'border-success-border', text: 'text-brand-text' },
+  completed: { bg: 'bg-surface-elevated', border: 'border-line-emphasis', text: 'text-ink-soft' },
+  cancelled: { bg: 'bg-danger-tint', border: 'border-danger-border', text: 'text-danger-text' },
+  no_show: { bg: 'bg-surface-raised', border: 'border-line-emphasis', text: 'text-ink-muted' },
 };
 
 interface WeekDay {
@@ -91,7 +91,6 @@ export default function WeekView({
                       >
                         <div className={`flex items-center justify-between text-[10px] font-mono tabular-nums font-semibold ${statusStyle.text}`}>
                           <span>{formatTime(appt.start_datetime)} - {formatTime(appt.end_datetime)}</span>
-                          <span className={`h-1.5 w-1.5 rounded-full shrink-0 ${statusStyle.dot}`} />
                         </div>
                         <p className="font-semibold text-ink truncate mt-0.5">
                           {appt.patient_first_name} {appt.patient_last_name}

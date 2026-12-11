@@ -14,7 +14,6 @@ function buildQuery(filters?: NotificationFilters): string {
 
   if (filters.type) params.set('type', filters.type);
   if (filters.scope) params.set('scope', filters.scope);
-  if (filters.daysAhead !== undefined) params.set('daysAhead', String(filters.daysAhead));
   if (filters.unreadOnly !== undefined) params.set('unreadOnly', String(filters.unreadOnly));
   if (filters.limit !== undefined) params.set('limit', String(filters.limit));
   if (filters.offset !== undefined) params.set('offset', String(filters.offset));

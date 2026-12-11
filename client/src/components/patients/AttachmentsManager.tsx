@@ -239,7 +239,7 @@ export default function AttachmentsManager({
             }`}
           >
             {isUploading ? (
-              'Guardando en el expediente clínico...'
+              'Guardando en el expediente...'
             ) : (
               <>
                 o{' '}

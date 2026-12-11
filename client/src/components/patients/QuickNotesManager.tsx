@@ -105,13 +105,12 @@ export default function QuickNotesManager({
                 key={tagName}
                 type="button"
                 onClick={() => setTagFilter(tagName)}
-                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-[11px] font-medium border transition-colors shrink-0 focus-visible:ring-2 focus-visible:ring-brand-ring/30 focus-visible:outline-none ${
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-[11px] font-medium border border-l-[3px] ${tagCfg.accent} transition-colors shrink-0 focus-visible:ring-2 focus-visible:ring-brand-ring/30 focus-visible:outline-none ${
                   isSelected
                     ? `${tagCfg.bg} ${tagCfg.text} ${tagCfg.border} ring-2 ring-brand-ring/30 font-semibold`
                     : 'bg-surface border-line text-ink-muted hover:bg-surface-raised hover:border-line-emphasis'
                 }`}
               >
-                <span className={`h-1.5 w-1.5 rounded-full ${tagCfg.dot}`} />
                 {tagName} ({count})
               </button>
             );

@@ -158,7 +158,6 @@ export default function PatientDetailPage() {
           role="status"
           className="fixed bottom-6 right-6 z-50 flex items-center gap-3 rounded-lg border border-brand-border/30 bg-[#2C2824] px-4 py-3 text-[#F7F4EE] shadow-lg"
         >
-          <div className="h-1.5 w-1.5 rounded-full bg-[#8FB59C]" />
           <span className="text-sm">{toastMessage}</span>
           <button
             type="button"
@@ -402,7 +401,6 @@ export default function PatientDetailPage() {
           <div className="space-y-5">
             <div>
               <h3 className="text-base font-semibold text-ink">Documentos y Archivos Clínicos</h3>
-              <p className="text-xs text-ink-muted">Estudios, consentimientos informados, valoraciones y documentos clínicos del paciente.</p>
             </div>
             <AttachmentsManager
               patientId={patientId}
@@ -419,7 +417,6 @@ export default function PatientDetailPage() {
           <div className="space-y-5">
             <div>
               <h3 className="text-base font-semibold text-ink">Bloc de Notas Rápidas y Anotaciones</h3>
-              <p className="text-xs text-ink-muted">Recordatorios breves, acuerdos, etiquetas de colores y apuntes clínicos al margen.</p>
             </div>
             <QuickNotesManager
               patientId={patientId}

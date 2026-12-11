@@ -38,37 +38,37 @@ interface AppointmentModalProps {
 
 const CLINICAL_STATUS_STYLES: Record<
   AppointmentStatus,
-  { bg: string; border: string; text: string; dot: string }
+  { bg: string; border: string; text: string; accent: string }
 > = {
   pending: {
     bg: 'bg-warning-tint',
     border: 'border-warning-border',
     text: 'text-warning-text',
-    dot: 'bg-[#C9A84C]',
+    accent: 'border-l-[#C9A84C]',
   },
   confirmed: {
     bg: 'bg-success-tint',
     border: 'border-success-border',
     text: 'text-brand-text',
-    dot: 'bg-[#3F5E4D]',
+    accent: 'border-l-[#3F5E4D]',
   },
   completed: {
     bg: 'bg-surface-elevated',
     border: 'border-line-emphasis',
     text: 'text-ink-soft',
-    dot: 'bg-ink-ghost',
+    accent: 'border-l-ink-ghost',
   },
   cancelled: {
     bg: 'bg-danger-tint',
     border: 'border-danger-border',
     text: 'text-danger-text',
-    dot: 'bg-[#8E3B33]',
+    accent: 'border-l-[#8E3B33]',
   },
   no_show: {
     bg: 'bg-surface-raised',
     border: 'border-line-emphasis',
     text: 'text-ink-muted',
-    dot: 'bg-line-emphasis',
+    accent: 'border-l-line-emphasis',
   },
 };
 
@@ -562,13 +562,12 @@ export default function AppointmentModal({
                     type="button"
                     key={st}
                     onClick={() => handleQuickStatusChange(st)}
-                    className={`flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-xs font-medium border transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30 ${
+                    className={`flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-xs font-medium border border-l-[3px] ${clinical.accent} transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30 ${
                       isSelected
                         ? `${clinical.bg} ${clinical.border} ${clinical.text} ring-2 ring-brand-ring/25 font-semibold`
                         : 'bg-surface border-line text-ink-muted hover:bg-surface-raised hover:border-line-emphasis hover:text-ink'
                     }`}
                   >
-                    <span className={`h-2 w-2 rounded-full ${clinical.dot}`} />
                     <span>{conf.label}</span>
                   </button>
                 );

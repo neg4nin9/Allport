@@ -21,7 +21,6 @@ export interface Notification {
   title: string;
   message: string | null;
   remind_at: string;
-  lead_days: number;
   is_read: number;
   read_at: string | null;
   created_at: string;
@@ -35,21 +34,18 @@ export interface CreateNotificationPayload {
   title: string;
   message?: string | null;
   remind_at: string;
-  lead_days?: number;
 }
 
 export interface UpdateNotificationPayload {
   title?: string;
   message?: string | null;
   remind_at?: string;
-  lead_days?: number;
   is_read?: boolean;
 }
 
 export interface NotificationFilters {
   type?: string;
   scope?: NotificationScope;
-  daysAhead?: number;
   unreadOnly?: boolean;
   limit?: number;
   offset?: number;

@@ -1,5 +1,3 @@
-import { jsPDF } from 'jspdf';
-import autoTable from 'jspdf-autotable';
 import { api } from './api';
 
 const APPOINTMENT_STATUS_LABELS: Record<string, string> = {
@@ -60,6 +58,10 @@ export const exportService = {
 
   async downloadPatientPdf(patientId: number): Promise<void> {
     const data = await this.getPatientExport(patientId);
+    const [{ jsPDF }, { default: autoTable }] = await Promise.all([
+      import('jspdf'),
+      import('jspdf-autotable'),
+    ]);
     const patientName = `${data.patient.first_name} ${data.patient.last_name}`;
     const doc = new jsPDF();
 

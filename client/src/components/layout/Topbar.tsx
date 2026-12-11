@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Bell,
@@ -10,7 +10,12 @@ import {
   Search,
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
-import { REMINDER_WINDOW_OPTIONS, useReminders } from '../../hooks/useReminders';
+import { useReminders } from '../../hooks/useReminders';
+import {
+  formatReminderDistance,
+  groupReminders,
+  isReminderUpcoming,
+} from '../../utils/reminders';
 import type { Notification } from '../../types/notification';
 
 interface TopbarProps {
@@ -38,9 +43,6 @@ export default function Topbar({ onOpenMobileMenu, onOpenGlobalSearch }: TopbarP
   const { user, logout } = useAuth();
   const {
     reminders,
-    unreadCount,
-    daysAhead,
-    setDaysAhead,
     isLoading,
     error,
     fetchReminders,
@@ -49,7 +51,28 @@ export default function Topbar({ onOpenMobileMenu, onOpenGlobalSearch }: TopbarP
 
   const [isOpen, setIsOpen] = useState(false);
   const [markingId, setMarkingId] = useState<number | null>(null);
+  const [now, setNow] = useState(() => new Date());
   const popoverRef = useRef<HTMLDivElement | null>(null);
+
+  const pendingReminders = useMemo(
+    () => reminders.filter((reminder) => isReminderUpcoming(reminder.remind_at, now)),
+    [reminders, now],
+  );
+  const pendingUnreadCount = useMemo(
+    () => pendingReminders.filter((reminder) => reminder.is_read === 0).length,
+    [pendingReminders],
+  );
+  const reminderGroups = useMemo(
+    () => groupReminders(pendingReminders, now),
+    [pendingReminders, now],
+  );
+
+  // Mantiene actualizadas las etiquetas "En 2 días" / "Hace 3 h" sin recargar.
+  useEffect(() => {
+    if (pendingReminders.length === 0) return;
+    const interval = window.setInterval(() => setNow(new Date()), 60_000);
+    return () => window.clearInterval(interval);
+  }, [pendingReminders.length]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -156,8 +179,8 @@ export default function Topbar({ onOpenMobileMenu, onOpenGlobalSearch }: TopbarP
             type="button"
             onClick={handleToggle}
             aria-label={
-              unreadCount > 0
-                ? `Notificaciones: ${unreadCount} sin leer`
+              pendingUnreadCount > 0
+                ? `Notificaciones: ${pendingUnreadCount} sin leer`
                 : 'Notificaciones'
             }
             aria-haspopup="dialog"
@@ -168,10 +191,13 @@ export default function Topbar({ onOpenMobileMenu, onOpenGlobalSearch }: TopbarP
                 : 'border-line bg-surface text-ink-muted hover:border-line-emphasis hover:bg-surface-raised hover:text-ink'
             }`}
           >
-            <Bell className="h-4 w-4" strokeWidth={1.75} />
-            {unreadCount > 0 && (
+            <Bell
+              className={`h-4 w-4 ${pendingUnreadCount > 0 ? 'bell-ring' : ''}`}
+              strokeWidth={1.75}
+            />
+            {pendingUnreadCount > 0 && (
               <span className="absolute -right-1.5 -top-1.5 inline-flex min-w-[18px] items-center justify-center rounded-full border border-[#FDFCFA] bg-[#3F5E4D] px-1 py-0.5 font-mono text-[10px] font-semibold leading-none tabular-nums text-white">
-                {unreadCount > 99 ? '99+' : unreadCount}
+                {pendingUnreadCount > 99 ? '99+' : pendingUnreadCount}
               </span>
             )}
           </button>
@@ -184,46 +210,13 @@ export default function Topbar({ onOpenMobileMenu, onOpenGlobalSearch }: TopbarP
             >
               <div className="flex items-center justify-between gap-3 border-b border-line-soft bg-surface-raised px-4 py-3">
                 <div>
-                  <p className="text-[10px] font-medium uppercase tracking-[0.18em] text-ink-faint">
-                    Agenda clínica
-                  </p>
                   <h2 className="mt-0.5 font-serif text-[15px] leading-tight text-ink">
                     Notificaciones
                   </h2>
                 </div>
                 <span className="shrink-0 font-mono text-[11px] tabular-nums text-ink-muted">
-                  {unreadCount} sin leer
+                  {pendingUnreadCount} sin leer
                 </span>
-              </div>
-
-              <div className="border-b border-line-soft px-4 py-3">
-                <p className="mb-2 text-[10px] font-medium uppercase tracking-[0.16em] text-ink-ghost">
-                  Mostrar desde (días antes)
-                </p>
-                <div
-                  className="flex flex-wrap gap-1.5"
-                  role="group"
-                  aria-label="Días de antelación de las notificaciones"
-                >
-                  {REMINDER_WINDOW_OPTIONS.map((option) => {
-                    const isActive = option === daysAhead;
-                    return (
-                      <button
-                        key={option}
-                        type="button"
-                        onClick={() => setDaysAhead(option)}
-                        aria-pressed={isActive}
-                        className={`rounded-md border px-2.5 py-1 font-mono text-[11px] tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30 ${
-                          isActive
-                            ? 'border-brand-border bg-[#3F5E4D] font-semibold text-white'
-                            : 'border-line bg-surface text-ink-soft hover:border-line-emphasis hover:bg-surface-raised'
-                        }`}
-                      >
-                        {option} {option === 1 ? 'día' : 'días'}
-                      </button>
-                    );
-                  })}
-                </div>
               </div>
 
               <div className="max-h-80 overflow-y-auto">
@@ -249,76 +242,94 @@ export default function Topbar({ onOpenMobileMenu, onOpenGlobalSearch }: TopbarP
                       Reintentar
                     </button>
                   </div>
-                ) : reminders.length === 0 ? (
+                ) : pendingReminders.length === 0 ? (
                   <div className="px-4 py-6 text-center">
                     <p className="text-[12px] font-medium text-ink-soft">
-                      Sin notificaciones en esta ventana
+                      Sin notificaciones pendientes
                     </p>
                     <p className="mt-1 text-[11px] leading-relaxed text-ink-ghost">
-                      No hay notificaciones pendientes para los próximos {daysAhead}{' '}
-                      {daysAhead === 1 ? 'día' : 'días'}.
+                      Aquí aparecerán los avisos que el equipo programe para ti.
                     </p>
                   </div>
                 ) : (
-                  <ul className="divide-y divide-line-soft">
-                    {reminders.map((reminder) => {
-                      const isUnread = reminder.is_read === 0;
-                      return (
-                        <li
-                          key={reminder.id}
-                          className={`flex gap-3 px-4 py-3 ${
-                            isUnread ? 'bg-surface' : 'bg-surface-sunken'
-                          }`}
+                  <div>
+                    {reminderGroups.map((group) => (
+                      <section
+                        key={group.key}
+                        aria-labelledby={`reminder-group-${group.key}`}
+                      >
+                        <h3
+                          id={`reminder-group-${group.key}`}
+                          className="sticky top-0 z-10 flex items-center justify-between gap-2 border-b border-line-soft bg-surface-raised px-4 py-1.5 text-[10px] font-medium uppercase tracking-[0.16em] text-ink-ghost"
                         >
-                          <span
-                            className={`mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full ${
-                              isUnread ? 'bg-[#3F5E4D]' : 'bg-line-emphasis'
-                            }`}
-                            aria-hidden="true"
-                          />
-                          <div className="min-w-0 flex-1">
-                            <div className="flex items-baseline justify-between gap-2">
-                              <p
-                                className={`truncate text-[13px] leading-snug ${
-                                  isUnread
-                                    ? 'font-semibold text-ink'
-                                    : 'font-medium text-ink-soft'
+                          <span>{group.label}</span>
+                          <span className="font-mono tabular-nums text-ink-faint">
+                            {group.reminders.length}
+                          </span>
+                        </h3>
+                        <ul className="divide-y divide-line-soft">
+                          {group.reminders.map((reminder) => {
+                            const isUnread = reminder.is_read === 0;
+                            return (
+                              <li
+                                key={reminder.id}
+                                className={`flex gap-3 px-4 py-3 ${
+                                  isUnread ? 'bg-surface' : 'bg-surface-sunken'
                                 }`}
                               >
-                                {reminder.title}
-                              </p>
-                              <time
-                                dateTime={reminder.remind_at}
-                                className="shrink-0 font-mono text-[10px] tabular-nums text-ink-ghost"
-                              >
-                                {formatReminderDate(reminder.remind_at)}
-                              </time>
-                            </div>
-                            {reminder.message && (
-                              <p className="mt-0.5 line-clamp-2 text-[11.5px] leading-relaxed text-ink-muted">
-                                {reminder.message}
-                              </p>
-                            )}
-                            <p className="mt-1 text-[10px] font-medium uppercase tracking-[0.08em] text-ink-faint">
-                              De {reminder.sender_name}
-                            </p>
-                          </div>
-                          {isUnread && (
-                            <button
-                              type="button"
-                              onClick={() => handleMarkAsRead(reminder)}
-                              disabled={markingId !== null}
-                              title="Marcar como leído"
-                              aria-label={`Marcar «${reminder.title}» como leído`}
-                              className="mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-success-border bg-success-tint text-brand-text transition-colors hover:border-brand-border hover:bg-[#3F5E4D] hover:text-white disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30"
-                            >
-                              <Check className="h-3.5 w-3.5" strokeWidth={2} />
-                            </button>
-                          )}
-                        </li>
-                      );
-                    })}
-                  </ul>
+                                <span
+                                  className={`mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full ${
+                                    isUnread ? 'bg-[#3F5E4D]' : 'bg-line-emphasis'
+                                  }`}
+                                  aria-hidden="true"
+                                />
+                                <div className="min-w-0 flex-1">
+                                  <div className="flex items-baseline justify-between gap-2">
+                                    <p
+                                      className={`truncate text-[13px] leading-snug ${
+                                        isUnread
+                                          ? 'font-semibold text-ink'
+                                          : 'font-medium text-ink-soft'
+                                      }`}
+                                    >
+                                      {reminder.title}
+                                    </p>
+                                    <time
+                                      dateTime={reminder.remind_at}
+                                      title={formatReminderDate(reminder.remind_at)}
+                                      className="shrink-0 font-mono text-[10px] tabular-nums text-ink-ghost"
+                                    >
+                                      {formatReminderDistance(reminder.remind_at, now)}
+                                    </time>
+                                  </div>
+                                  {reminder.message && (
+                                    <p className="mt-0.5 line-clamp-2 text-[11.5px] leading-relaxed text-ink-muted">
+                                      {reminder.message}
+                                    </p>
+                                  )}
+                                  <p className="mt-1 text-[10px] font-medium uppercase tracking-[0.08em] text-ink-faint">
+                                    De {reminder.sender_name}
+                                  </p>
+                                </div>
+                                {isUnread && (
+                                  <button
+                                    type="button"
+                                    onClick={() => handleMarkAsRead(reminder)}
+                                    disabled={markingId !== null}
+                                    title="Marcar como leído"
+                                    aria-label={`Marcar «${reminder.title}» como leído`}
+                                    className="mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-success-border bg-success-tint text-brand-text transition-colors hover:border-brand-border hover:bg-[#3F5E4D] hover:text-white disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30"
+                                  >
+                                    <Check className="h-3.5 w-3.5" strokeWidth={2} />
+                                  </button>
+                                )}
+                              </li>
+                            );
+                          })}
+                        </ul>
+                      </section>
+                    ))}
+                  </div>
                 )}
               </div>
 

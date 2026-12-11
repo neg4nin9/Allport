@@ -233,9 +233,6 @@ export default function CalendarPage() {
             <h1 className="font-serif text-2xl font-semibold tracking-tight text-ink">
               Calendario y Agenda
             </h1>
-            <span className="rounded border border-success-border bg-success-tint px-2.5 py-0.5 text-[10px] uppercase tracking-[0.14em] font-semibold text-brand-text">
-              En Vivo
-            </span>
           </div>
           <p className="mt-1 text-sm text-ink-muted">
             Organiza consultas, visualiza estados clínicos por colores y administra horarios de terapia.

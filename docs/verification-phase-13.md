@@ -151,9 +151,9 @@ correctas**.
 | Endpoint | Verificación |
 | --- | --- |
 | `GET /api/notifications/recipients` | Cualquier autenticado, orden por rol, solo campos públicos, sin sesión `401`. |
-| `GET /api/notifications` | Bandejas `received/sent/all` por rol, `unreadOnly`, tipo, `daysAhead`, `scope` inválido, límite inválido, sin sesión. |
+| `GET /api/notifications` | Bandejas `received/sent/all` por rol, `unreadOnly`, tipo, `scope` inválido, límite inválido, sin sesión. |
 | `GET /api/notifications/:id` | Emisor, destinatario, tercero `404`, admin no participante `404`, inexistente, id inválido. |
-| `POST /api/notifications` | Emisor autenticado (incluido asistente sin tutor), mensaje vacío normalizado a `null`, destinatario inválido, campos obligatorios, fecha inválida, `lead_days` inválido. |
+| `POST /api/notifications` | Emisor autenticado (incluido asistente sin tutor), mensaje vacío normalizado a `null`, destinatario inválido, campos obligatorios, fecha inválida. |
 | `PUT/PATCH /api/notifications/:id` | Emisor edita contenido, destinatario marca leída por PUT, emisor no marca leída `403`, cuerpo vacío, tercero `404`. |
 | `PATCH /api/notifications/:id/read` | Destinatario, idempotencia, emisor `403`, tercero `404`. |
 | `DELETE /api/notifications/:id` | Emisor y destinatario, tercero `404`, inexistente. |

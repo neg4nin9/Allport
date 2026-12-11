@@ -1,6 +1,6 @@
 # Contrato de API — Allport
 
-Referencia normativa del comportamiento observable de la API: roles, permisos, entradas, salidas, errores, filtros, paginación, formatos de fecha, archivos y retención. Backend: Cloudflare Pages Functions bajo `/api`, D1 y R2 privado.
+Referencia del comportamiento implementado de la API. Las políticas operativas que no están aplicadas por el código se identifican como pendientes o por confirmar. Backend: Cloudflare Pages Functions, D1 y R2 privado.
 
 ---
 
@@ -218,8 +218,8 @@ Las descargas de archivos añaden las cabeceras del apartado 9.6.
 ```json
 {
   "id": 7,
-  "email": "laura@allport.mx",
-  "full_name": "Laura Méndez",
+  "email": "usuario@example.com",
+  "full_name": "Nombre de ejemplo",
   "role": "therapist",
   "tutor_id": null,
   "tutor_name": null,
@@ -272,8 +272,8 @@ Nunca incluye `password_hash` ni datos de sesión.
   "message": "Sesión iniciada correctamente",
   "user": {
     "id": 7,
-    "email": "laura@allport.mx",
-    "full_name": "Laura Méndez",
+    "email": "usuario@example.com",
+    "full_name": "Nombre de ejemplo",
     "role": "therapist",
     "tutor_id": null,
     "tutor_name": null,
@@ -380,14 +380,14 @@ Nunca incluye `password_hash` ni datos de sesión.
 {
   "id": 42,
   "therapist_id": 7,
-  "first_name": "Ana",
-  "last_name": "Ruiz",
+  "first_name": "Nombre de ejemplo",
+  "last_name": "Apellido de ejemplo",
   "dob": "1990-05-14",
-  "phone": "+52 55 1234 5678",
-  "email": "ana@example.com",
-  "emergency_contact_name": "Luis Ruiz",
-  "emergency_contact_phone": "+52 55 8765 4321",
-  "medical_history": "Sin antecedentes relevantes.",
+  "phone": "+0000000000",
+  "email": "paciente@example.com",
+  "emergency_contact_name": "Contacto de ejemplo",
+  "emergency_contact_phone": "+0000000000",
+  "medical_history": null,
   "created_at": "2026-12-01T18:00:00.000Z",
   "updated_at": "2026-12-03T09:00:00.000Z"
 }
@@ -480,13 +480,13 @@ Nunca incluye `password_hash` ni datos de sesión.
 {
   "patient_id": 42,
   "therapist_id": 7,
-  "therapist_name": "Laura Méndez",
+  "therapist_name": "Terapeuta de ejemplo",
   "shares": [
     {
       "id": 11,
       "patient_id": 42,
       "therapist_id": 8,
-      "therapist_name": "Carlos Vega",
+      "therapist_name": "Terapeuta de ejemplo",
       "granted_by": 7,
       "created_at": "2026-12-02T16:20:00.000Z"
     }
@@ -516,7 +516,7 @@ Nunca incluye `password_hash` ni datos de sesión.
     "id": 11,
     "patient_id": 42,
     "therapist_id": 8,
-    "therapist_name": "Carlos Vega",
+    "therapist_name": "Terapeuta de ejemplo",
     "granted_by": 7,
     "created_at": "2026-12-02T16:20:00.000Z"
   },
@@ -581,7 +581,7 @@ Nunca incluye `password_hash` ni datos de sesión.
   "created_at": "2026-12-03T16:10:00.000Z",
   "patient_first_name": "Ana",
   "patient_last_name": "Ruiz",
-  "therapist_name": "Laura Méndez"
+  "therapist_name": "Terapeuta de ejemplo"
 }
 ```
 
@@ -663,9 +663,9 @@ Nunca incluye `password_hash` ni datos de sesión.
   "created_at": "2026-12-03T10:00:00.000Z",
   "patient_first_name": "Ana",
   "patient_last_name": "Ruiz",
-  "patient_phone": "+52 55 1234 5678",
-  "patient_email": "ana@example.com",
-  "therapist_name": "Laura Méndez"
+  "patient_phone": "+0000000000",
+  "patient_email": "paciente@example.com",
+  "therapist_name": "Terapeuta de ejemplo"
 }
 ```
 
@@ -972,12 +972,11 @@ Content-Security-Policy: sandbox
   "title": "Revisar expediente",
   "message": "Antes de la sesión de las 16:00.",
   "remind_at": "2026-12-04T14:00:00.000Z",
-  "lead_days": 1,
   "is_read": 0,
   "read_at": null,
   "created_at": "2026-12-03T11:00:00.000Z",
-  "sender_name": "Laura Méndez",
-  "recipient_name": "Carlos Vega"
+  "sender_name": "Usuario emisor",
+  "recipient_name": "Usuario destinatario"
 }
 ```
 
@@ -990,7 +989,6 @@ Content-Security-Policy: sandbox
 |---|---|---|
 | `type` | string | 1–50; filtro exacto |
 | `scope` | enum | `received` (def. para bandeja), `sent`, `all` |
-| `daysAhead` | integer | 1–3650; ventana desde el inicio de hoy (zona clínica) hasta N días |
 | `unreadOnly` | boolean | `true/false/1/0` |
 | `limit` | integer | 1–200, def. 100 |
 | `offset` | integer | ≥0, def. 0 |
@@ -1025,7 +1023,6 @@ Content-Security-Policy: sandbox
 | `title` | string | Sí | 1–200 |
 | `message` | string/null | No | Máx. 2 000 |
 | `remind_at` | string | Sí | ISO 8601 válido; se normaliza a UTC |
-| `lead_days` | integer | No | 0–365; def. 3 |
 
 - El emisor es siempre el usuario autenticado; no se puede suplantar.
 - **Respuesta 201:** `Notification`.
@@ -1035,7 +1032,7 @@ Content-Security-Policy: sandbox
 
 - **Acceso:** participante.
 - **Reglas:**
-  - El **emisor** puede editar `title`, `message`, `remind_at`, `lead_days`.
+  - El **emisor** puede editar `title`, `message`, `remind_at`.
   - El **destinatario** solo puede cambiar `is_read` (equivale a marcar leído);
     si intenta editar contenido: `403`.
   - Campos de contenido enviados por el destinatario se rechazan, no se
@@ -1103,7 +1100,7 @@ Content-Security-Policy: sandbox
       "end_datetime": "2026-12-04T17:00:00.000Z",
       "status": "confirmed",
       "type_color": "#3B82F6",
-      "patient_name": "Ana Ruiz",
+      "patient_name": "Paciente de ejemplo",
       "patient_id": 42
     }
   ]
@@ -1116,20 +1113,20 @@ Content-Security-Policy: sandbox
 
 ---
 
-## 12. Seguridad transversal, límites y operación
+## 12. Seguridad transversal y límites
 
 ### 12.1 Límites de petición
 
-| Ámbito | Límite propuesto |
+| Ámbito | Implementación actual |
 |---|---|
-| Login | 5 intentos fallidos / 15 min por IP+email; luego `429` |
+| Login | 5 intentos fallidos / 15 min por IP+email; `429` |
 | API general por sesión | 300 peticiones / minuto |
 | Subidas | 20 archivos / hora por usuario |
-| Búsquedas | 60 / minuto por usuario |
+| Búsquedas | Sin limitador específico identificado |
 | Cuerpo JSON | 1 MiB |
 | Archivo | 25 MiB |
 
-La implementación de rate limiting debe ser distribuida y compatible con Cloudflare Pages (por ejemplo, Durable Objects o un servicio externo).
+El limitador actual vive en memoria por instancia; con varias instancias los contadores no se comparten. Los límites de login, API y subidas son protección básica, no cuotas globales. No se identificó límite específico para búsquedas.
 
 ### 12.2 CORS
 
@@ -1138,7 +1135,7 @@ La implementación de rate limiting debe ser distribuida y compatible con Cloudf
 - Si se separan, se configura una allowlist por entorno, sin comodines, con
   `credentials: true`, métodos y cabeceras explícitos.
 
-### 12.3 Logs
+### 12.3 Logs (política documentada; configuración por confirmar)
 
 - Se registra: `request_id`, método, ruta (sin query clínica), estado, duración,
   ID de usuario, rol e identificador de error.
@@ -1146,7 +1143,7 @@ La implementación de rate limiting debe ser distribuida y compatible con Cloudf
   pacientes ni claves R2 completas.
 - Los errores 500 guardan traza solo en logs internos, nunca en la respuesta.
 
-### 12.4 Secretos
+### 12.4 Secretos (política documentada; verificar configuración por entorno)
 
 - Solo en configuración segura de Cloudflare por entorno.
 - El repositorio no contiene secretos ni valores por defecto utilizables en
@@ -1155,16 +1152,16 @@ La implementación de rate limiting debe ser distribuida y compatible con Cloudf
 
 ---
 
-## 13. Política de retención y eliminación
+## 13. Retención y eliminación: política por confirmar
 
-| Dato | Retención | Eliminación |
+| Dato | Retención indicada | Estado |
 |---|---|---|
-| Pacientes y datos clínicos (sesiones, citas, notas, archivos) | 5 años desde la última actividad clínica | Anonimización o borrado definitivo tras el plazo, con auditoría |
-| Metadatos de auditoría (`patient_transfers`) | 5 años | Borrado definitivo tras el plazo |
-| Notificaciones y recordatorios | 1 año desde `remind_at` | Borrado automático |
-| Sesiones de autenticación | 24 h o hasta logout/revocación | Borrado |
-| Logs operativos | 30 días | Rotación automática |
-| Backups D1/R2 | 30 días | Rotación |
+| Datos clínicos | 5 años desde la última actividad | Política documentada; no se verificó una tarea automática que la aplique |
+| Auditoría | 5 años | Política documentada; aplicación automática por confirmar |
+| Notificaciones | 1 año desde `remind_at` | Política documentada; aplicación automática por confirmar |
+| Sesiones | 24 h o hasta logout/revocación | La expiración y revocación se describen en autenticación |
+| Logs operativos | 30 días | Retención por confirmar en la configuración del proveedor |
+| Backups | 30 días | Retención por confirmar en la configuración del proveedor |
 
 - **Solicitud de supresión:** un `admin` puede eliminar un paciente; la
   operación borra datos clínicos, archivos R2 y accesos, conservando solo la
@@ -1177,7 +1174,7 @@ La implementación de rate limiting debe ser distribuida y compatible con Cloudf
 
 ---
 
-## 14. Ejemplos de errores
+## 14. Ejemplos genéricos de errores
 
 ### 401
 

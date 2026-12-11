@@ -9,12 +9,6 @@ import {
   listNotifications,
 } from '../../lib/notifications';
 import {
-  addDaysToDateOnly,
-  clinicDayStartIso,
-  clinicTimeZone,
-  clinicToday,
-} from '../../lib/time';
-import {
   boolean,
   integer,
   isoDateTime,
@@ -33,7 +27,6 @@ const NOTIFICATION_SCOPES = ['received', 'sent', 'all'] as const;
 const listQuerySchema = object({
   type: optional(string({ trim: true, min: 1, max: 50 })),
   scope: oneOf(NOTIFICATION_SCOPES).default('received'),
-  daysAhead: optional(integer({ min: 1, max: 3_650, coerce: true })),
   unreadOnly: optional(boolean({ coerce: true })),
   ...paginationFields(200, 100),
 });
@@ -44,28 +37,16 @@ const createNotificationSchema = object({
   title: string({ trim: true, min: 1, max: 200 }),
   message: nullable(optional(string({ trim: true, allowEmpty: true, max: 2_000 }))),
   remind_at: isoDateTime(),
-  lead_days: integer({ min: 0, max: 365 }).default(3),
 });
 
 export const onRequestGet: PagesFunction<Env> = withApi<Env>(async (context) => {
   const actor = await requireAuth(context);
   const query = parseQuery(context.request, listQuerySchema);
 
-  let remindFrom: string | undefined;
-  let remindBefore: string | undefined;
-  if (query.daysAhead !== undefined) {
-    const timeZone = clinicTimeZone(context.env);
-    const today = clinicToday(timeZone);
-    remindFrom = clinicDayStartIso(today, timeZone);
-    remindBefore = clinicDayStartIso(addDaysToDateOnly(today, query.daysAhead), timeZone);
-  }
-
   const db = getDatabase(context.env);
   const result = await listNotifications(db, actor.id, {
     type: query.type,
     scope: query.scope,
-    remindFrom,
-    remindBefore,
     unreadOnly: query.unreadOnly,
     limit: query.limit,
     offset: query.offset,
@@ -91,8 +72,8 @@ export const onRequestPost: PagesFunction<Env> = withApi<Env>(async (context) =>
 
   const result = await db.run(
     `INSERT INTO notifications
-       (type, sender_id, recipient_id, title, message, remind_at, lead_days)
-     VALUES (?, ?, ?, ?, ?, ?, ?)`,
+       (type, sender_id, recipient_id, title, message, remind_at)
+     VALUES (?, ?, ?, ?, ?, ?)`,
     [
       body.type,
       actor.id,
@@ -100,7 +81,6 @@ export const onRequestPost: PagesFunction<Env> = withApi<Env>(async (context) =>
       body.title,
       message,
       body.remind_at,
-      body.lead_days,
     ],
   );
 

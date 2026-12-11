@@ -8,7 +8,6 @@ import {
   AlignLeft,
   Users,
   UserRound,
-  Clock,
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { notificationService } from '../../services/notification.service';
@@ -23,8 +22,6 @@ interface ReminderModalProps {
   defaultRecipientId?: number | null;
 }
 
-const LEAD_DAY_OPTIONS = [0, 1, 3, 7, 14] as const;
-
 const ROLE_LABELS: Record<string, string> = {
   admin: 'Administrador',
   therapist: 'Terapeuta',
@@ -36,7 +33,6 @@ const EMPTY_FORM = {
   title: '',
   message: '',
   remind_at: '',
-  lead_days: '3',
 };
 
 function pad(value: number): string {
@@ -117,7 +113,6 @@ export default function ReminderModal({
         title: reminderToEdit.title,
         message: reminderToEdit.message ?? '',
         remind_at: toDateTimeLocal(reminderToEdit.remind_at),
-        lead_days: String(reminderToEdit.lead_days ?? 3),
       });
     } else {
       const fallbackRecipient = defaultRecipientId ?? user?.id ?? null;
@@ -185,12 +180,6 @@ export default function ReminderModal({
       return;
     }
 
-    const leadDays = Number.parseInt(formData.lead_days, 10);
-    if (!Number.isFinite(leadDays) || leadDays < 0) {
-      setError('Los días de antelación no son válidos.');
-      return;
-    }
-
     setSaving(true);
 
     try {
@@ -199,7 +188,6 @@ export default function ReminderModal({
           title: formData.title.trim(),
           message: formData.message.trim() || null,
           remind_at: remindDate.toISOString(),
-          lead_days: leadDays,
         });
       } else {
         await notificationService.create({
@@ -208,7 +196,6 @@ export default function ReminderModal({
           title: formData.title.trim(),
           message: formData.message.trim() || null,
           remind_at: remindDate.toISOString(),
-          lead_days: leadDays,
         });
       }
 
@@ -419,57 +406,26 @@ export default function ReminderModal({
                 <span aria-hidden="true" className="h-1 w-1 rounded-full bg-[#3F5E4D]/60" />
                 <h4 className={sectionLabel}>Programación</h4>
               </div>
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div>
-                  <label htmlFor="reminder-remind-at" className={labelClass}>
-                    Fecha y hora <span aria-hidden="true" className="text-xs font-semibold leading-none text-danger-bright-text">*</span>
-                  </label>
-                  <div className="group relative">
-                    <CalendarClock className={iconClass} strokeWidth={1.75} />
-                    <input
-                      id="reminder-remind-at"
-                      type="datetime-local"
-                      name="remind_at"
-                      required
-                      value={formData.remind_at}
-                      onChange={handleChange}
-                      className={`${fieldClass} pl-10 pr-3.5`}
-                    />
-                  </div>
-                </div>
-                <div>
-                  <label htmlFor="reminder-lead-days" className={labelClass}>
-                    Días de antelación
-                  </label>
-                  <div className="group relative">
-                    <Clock className={iconClass} strokeWidth={1.75} />
-                    <select
-                      id="reminder-lead-days"
-                      name="lead_days"
-                      value={formData.lead_days}
-                      onChange={handleChange}
-                      className={`${fieldClass} cursor-pointer appearance-none pl-10 pr-9`}
-                    >
-                      {LEAD_DAY_OPTIONS.map((option) => (
-                        <option key={option} value={String(option)}>
-                          {option === 0
-                            ? 'El mismo día'
-                            : `${option} ${option === 1 ? 'día' : 'días'} antes`}
-                        </option>
-                      ))}
-                    </select>
-                    <span
-                      aria-hidden="true"
-                      className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-ink-faint"
-                    >
-                      ▾
-                    </span>
-                  </div>
+              <div>
+                <label htmlFor="reminder-remind-at" className={labelClass}>
+                  Fecha y hora <span aria-hidden="true" className="text-xs font-semibold leading-none text-danger-bright-text">*</span>
+                </label>
+                <div className="group relative">
+                  <CalendarClock className={iconClass} strokeWidth={1.75} />
+                  <input
+                    id="reminder-remind-at"
+                    type="datetime-local"
+                    name="remind_at"
+                    required
+                    value={formData.remind_at}
+                    onChange={handleChange}
+                    className={`${fieldClass} pl-10 pr-3.5`}
+                  />
                 </div>
               </div>
               <p className="mt-2 text-[11px] leading-relaxed text-ink-faint">
-                La notificación aparecerá en la campana de notificaciones dentro de la ventana de
-                antelación configurada.
+                La campana mostrará cuánto falta para esta fecha y agrupará el aviso
+                según su cercanía.
               </p>
             </section>
           </div>

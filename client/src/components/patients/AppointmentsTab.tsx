@@ -4,20 +4,19 @@ import type { PatientAppointment, AppointmentStatus } from '../../types/patient'
 
 const STATUS_CONFIG: Record<
   AppointmentStatus,
-  { label: string; bg: string; border: string; text: string; dot: string }
+  { label: string; bg: string; border: string; text: string; accent: string }
 > = {
-  pending:   { label: 'Pendiente',  bg: 'bg-amber-50 dark:bg-[#2B2417]',   border: 'border-amber-300 dark:border-[#4C3F25]',   text: 'text-amber-800 dark:text-[#E5C489]',   dot: 'bg-amber-500' },
-  confirmed: { label: 'Confirmada', bg: 'bg-emerald-50 dark:bg-[#1B2A21]',  border: 'border-emerald-300 dark:border-[#2F5040]', text: 'text-emerald-800 dark:text-[#A6D8BC]', dot: 'bg-emerald-500' },
-  completed: { label: 'Completada', bg: 'bg-indigo-50 dark:bg-[#1D2133]',   border: 'border-indigo-300 dark:border-[#343A5C]',  text: 'text-indigo-800 dark:text-[#B3BAE8]',  dot: 'bg-indigo-500' },
-  cancelled: { label: 'Cancelada',  bg: 'bg-rose-50 dark:bg-[#2E1F1D]',     border: 'border-rose-300 dark:border-[#523130]',    text: 'text-rose-800 dark:text-[#E8A8A0]',    dot: 'bg-rose-500' },
-  no_show:   { label: 'No Asistió', bg: 'bg-purple-50 dark:bg-[#251E30]',   border: 'border-purple-300 dark:border-[#43345A]',  text: 'text-purple-800 dark:text-[#C9B4E8]',  dot: 'bg-purple-500' },
+  pending:   { label: 'Pendiente',  bg: 'bg-amber-50 dark:bg-[#2B2417]',   border: 'border-amber-300 dark:border-[#4C3F25]',   text: 'text-amber-800 dark:text-[#E5C489]',   accent: 'border-l-amber-500' },
+  confirmed: { label: 'Confirmada', bg: 'bg-emerald-50 dark:bg-[#1B2A21]',  border: 'border-emerald-300 dark:border-[#2F5040]', text: 'text-emerald-800 dark:text-[#A6D8BC]', accent: 'border-l-emerald-500' },
+  completed: { label: 'Completada', bg: 'bg-indigo-50 dark:bg-[#1D2133]',   border: 'border-indigo-300 dark:border-[#343A5C]',  text: 'text-indigo-800 dark:text-[#B3BAE8]',  accent: 'border-l-indigo-500' },
+  cancelled: { label: 'Cancelada',  bg: 'bg-rose-50 dark:bg-[#2E1F1D]',     border: 'border-rose-300 dark:border-[#523130]',    text: 'text-rose-800 dark:text-[#E8A8A0]',    accent: 'border-l-rose-500' },
+  no_show:   { label: 'No Asistió', bg: 'bg-purple-50 dark:bg-[#251E30]',   border: 'border-purple-300 dark:border-[#43345A]',  text: 'text-purple-800 dark:text-[#C9B4E8]',  accent: 'border-l-purple-500' },
 };
 
 function StatusBadge({ status }: { status: AppointmentStatus }) {
   const c = STATUS_CONFIG[status] ?? STATUS_CONFIG.completed;
   return (
-    <span className={`inline-flex items-center gap-1.5 rounded border px-2 py-0.5 text-[11px] font-semibold tracking-[0.04em] ${c.bg} ${c.border} ${c.text}`}>
-      <span className={`h-1.5 w-1.5 rounded-full flex-shrink-0 ${c.dot}`} aria-hidden="true" />
+    <span className={`inline-flex items-center gap-1.5 rounded border border-l-[3px] px-2 py-0.5 text-[11px] font-semibold tracking-[0.04em] ${c.accent} ${c.bg} ${c.border} ${c.text}`}>
       {c.label}
     </span>
   );
@@ -96,15 +95,9 @@ export function AppointmentsTab({ appointments, loading, onNewAppointment }: App
       {/* Cabecera */}
       <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 pb-4 border-b border-line-soft">
         <div>
-          <p className="text-[10px] font-mono uppercase tracking-[0.16em] text-ink-faint mb-0.5">
-            Agenda del paciente
-          </p>
           <h3 className="text-base font-semibold text-ink leading-snug">
             Historial y Citas Programadas
           </h3>
-          <p className="mt-1 text-xs text-ink-muted leading-relaxed">
-            Listado de citas anteriores y próximas agendadas con este paciente.
-          </p>
         </div>
         <button
           type="button"

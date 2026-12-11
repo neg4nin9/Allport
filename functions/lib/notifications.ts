@@ -5,8 +5,7 @@
  * (`docs/api-contract.md`, secciones 2.3 y 10):
  *
  *   - solo las filas donde el usuario es emisor o destinatario son visibles;
- *   - el listado se filtra en SQL por participante, tipo, bandeja, no leídos y
- *     ventana de fechas;
+ *   - el listado se filtra en SQL por participante, tipo, bandeja y no leídos;
  *   - la forma pública incluye los nombres de emisor y destinatario pero
  *     ningún otro dato interno.
  *
@@ -28,7 +27,6 @@ export interface NotificationRow {
   title: string;
   message: string | null;
   remind_at: string;
-  lead_days: number;
   is_read: number;
   read_at: string | null;
   created_at: string;
@@ -44,7 +42,7 @@ export interface NotificationRecipientRow {
 
 export const NOTIFICATION_SELECT = `
   SELECT n.id, n.type, n.sender_id, n.recipient_id, n.title, n.message,
-         n.remind_at, n.lead_days, n.is_read, n.read_at, n.created_at,
+         n.remind_at, n.is_read, n.read_at, n.created_at,
          s.full_name AS sender_name,
          r.full_name AS recipient_name
   FROM notifications n
@@ -57,10 +55,6 @@ export type NotificationScope = 'received' | 'sent' | 'all';
 export interface NotificationFilters {
   type?: string;
   scope: NotificationScope;
-  /** Extremo inferior de la ventana sobre `remind_at` (instante UTC). */
-  remindFrom?: string;
-  /** Extremo superior exclusivo de la ventana sobre `remind_at`. */
-  remindBefore?: string;
   unreadOnly?: boolean;
   limit: number;
   offset: number;
@@ -107,14 +101,6 @@ export async function listNotifications(
   }
   if (filters.unreadOnly) {
     conditions.push('n.is_read = 0');
-  }
-  if (filters.remindFrom !== undefined) {
-    conditions.push('n.remind_at >= ?');
-    params.push(filters.remindFrom);
-  }
-  if (filters.remindBefore !== undefined) {
-    conditions.push('n.remind_at < ?');
-    params.push(filters.remindBefore);
   }
 
   const where = `WHERE ${conditions.join(' AND ')}`;

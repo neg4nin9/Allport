@@ -2,9 +2,6 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { notificationService } from '../services/notification.service';
 import type { Notification } from '../types/notification';
 
-export const REMINDER_DAYS_STORAGE_KEY = 'allport.reminders.daysAhead';
-export const REMINDER_WINDOW_OPTIONS = [1, 3, 7, 14] as const;
-export const DEFAULT_REMINDER_WINDOW = 3;
 export const REMINDERS_CHANGED_EVENT = 'allport:reminders-changed';
 
 /**
@@ -19,27 +16,13 @@ export function notifyRemindersChanged(): void {
   }
 }
 
-function readStoredWindow(): number {
-  try {
-    const raw = window.localStorage.getItem(REMINDER_DAYS_STORAGE_KEY);
-    if (!raw) return DEFAULT_REMINDER_WINDOW;
-    const parsed = Number.parseInt(raw, 10);
-    return (REMINDER_WINDOW_OPTIONS as readonly number[]).includes(parsed)
-      ? parsed
-      : DEFAULT_REMINDER_WINDOW;
-  } catch {
-    return DEFAULT_REMINDER_WINDOW;
-  }
-}
-
 /**
  * Reactive state for the incoming reminders shown in the Topbar popover.
- * Loads `received` reminders inside the persisted `daysAhead` window and
- * keeps the local list in sync after read/unread mutations.
+ * Loads every `received` reminder and keeps the local list in sync after
+ * read/unread mutations. La cercanía a la fecha se calcula al presentar.
  */
 export function useReminders() {
   const [reminders, setReminders] = useState<Notification[]>([]);
-  const [daysAhead, setDaysAheadState] = useState<number>(() => readStoredWindow());
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -50,7 +33,6 @@ export function useReminders() {
       const data = await notificationService.getAll({
         type: 'reminder',
         scope: 'received',
-        daysAhead,
         limit: 50,
       });
       setReminders(data);
@@ -63,7 +45,7 @@ export function useReminders() {
     } finally {
       setIsLoading(false);
     }
-  }, [daysAhead]);
+  }, []);
 
   useEffect(() => {
     fetchReminders();
@@ -78,18 +60,6 @@ export function useReminders() {
       window.removeEventListener(REMINDERS_CHANGED_EVENT, handleChanged);
     };
   }, [fetchReminders]);
-
-  const setDaysAhead = useCallback((days: number) => {
-    const next = (REMINDER_WINDOW_OPTIONS as readonly number[]).includes(days)
-      ? days
-      : DEFAULT_REMINDER_WINDOW;
-    try {
-      window.localStorage.setItem(REMINDER_DAYS_STORAGE_KEY, String(next));
-    } catch {
-      // Storage unavailable (private mode) – keep the in-memory value.
-    }
-    setDaysAheadState(next);
-  }, []);
 
   const markAsRead = useCallback(async (id: number): Promise<Notification | null> => {
     const updated = await notificationService.markAsRead(id);
@@ -106,8 +76,6 @@ export function useReminders() {
     reminders,
     notifications: reminders,
     unreadCount,
-    daysAhead,
-    setDaysAhead,
     isLoading,
     error,
     fetchReminders,

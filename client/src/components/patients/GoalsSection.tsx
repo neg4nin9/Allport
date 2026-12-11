@@ -29,7 +29,7 @@ const STATUS_CONFIG: Record<
   {
     label: string;
     badgeClasses: string;
-    dotClasses: string;
+    accentClasses: string;
     icon: React.ReactNode;
   }
 > = {
@@ -37,21 +37,21 @@ const STATUS_CONFIG: Record<
     label: 'Pendiente',
     badgeClasses:
       'border-amber-300 bg-amber-50 text-amber-800 dark:border-[#4C3F25] dark:bg-[#2B2417] dark:text-[#E5C489]',
-    dotClasses: 'bg-amber-500',
+    accentClasses: 'border-l-amber-500',
     icon: <Clock className="h-3 w-3" strokeWidth={2} />,
   },
   in_progress: {
     label: 'En progreso',
     badgeClasses:
       'border-indigo-300 bg-indigo-50 text-indigo-800 dark:border-[#343A5C] dark:bg-[#1D2133] dark:text-[#B3BAE8]',
-    dotClasses: 'bg-indigo-500',
+    accentClasses: 'border-l-indigo-500',
     icon: <TrendingUp className="h-3 w-3" strokeWidth={2} />,
   },
   achieved: {
     label: 'Conseguido',
     badgeClasses:
       'border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-[#2F5040] dark:bg-[#1B2A21] dark:text-[#A6D8BC]',
-    dotClasses: 'bg-emerald-500',
+    accentClasses: 'border-l-emerald-500',
     icon: <CheckCircle2 className="h-3 w-3" strokeWidth={2} />,
   },
 };
@@ -199,15 +199,9 @@ export default function GoalsSection({
       {/* Cabecera */}
       <div className="flex flex-col gap-4 border-b border-line-soft pb-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <p className="mb-0.5 font-mono text-[10px] uppercase tracking-[0.16em] text-ink-faint">
-            Plan de intervención
-          </p>
           <h3 className="text-base font-semibold leading-snug text-ink">
             Objetivos Terapéuticos
           </h3>
-          <p className="mt-1 text-xs leading-relaxed text-ink-muted">
-            Metas clínicas acordadas con el paciente, estado de avance y fechas objetivo.
-          </p>
         </div>
         <button
           type="button"
@@ -354,12 +348,8 @@ export default function GoalsSection({
                   <div className="min-w-0 flex-1 space-y-2">
                     <div className="flex flex-wrap items-center gap-2">
                       <span
-                        className={`inline-flex items-center gap-1.5 rounded border px-2 py-0.5 text-[11px] font-semibold tracking-[0.03em] ${cfg.badgeClasses}`}
+                        className={`inline-flex items-center gap-1.5 rounded border border-l-[3px] px-2 py-0.5 text-[11px] font-semibold tracking-[0.03em] ${cfg.accentClasses} ${cfg.badgeClasses}`}
                       >
-                        <span
-                          className={`h-1.5 w-1.5 flex-shrink-0 rounded-full ${cfg.dotClasses}`}
-                          aria-hidden="true"
-                        />
                         {cfg.label}
                       </span>
 

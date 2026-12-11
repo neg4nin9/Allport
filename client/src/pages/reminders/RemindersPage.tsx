@@ -18,6 +18,7 @@ import {
 import { useAuth } from '../../contexts/AuthContext';
 import { notificationService } from '../../services/notification.service';
 import { notifyRemindersChanged } from '../../hooks/useReminders';
+import { formatReminderDistance } from '../../utils/reminders';
 import ReminderModal from '../../components/reminders/ReminderModal';
 import { usePageMeta } from '../../hooks/usePageMeta';
 import type { Notification } from '../../types/notification';
@@ -264,7 +265,6 @@ export default function RemindersPage() {
           role="status"
           className="fixed bottom-6 right-6 z-50 flex items-center gap-3 rounded-lg border border-brand-border/30 bg-[#2C2824] px-4 py-3 text-[#F7F4EE] shadow-lg"
         >
-          <div className="h-1.5 w-1.5 rounded-full bg-[#8FB59C]" />
           <span className="text-sm">{toastMessage}</span>
           <button
             type="button"
@@ -284,9 +284,6 @@ export default function RemindersPage() {
             <BellRing className="h-6 w-6 text-brand-text" strokeWidth={1.75} />
             Notificaciones
           </h1>
-          <p className="mt-1 text-sm text-ink-muted">
-            Programa avisos para ti o para el equipo y consulta los que has enviado.
-          </p>
         </div>
         <button
           type="button"
@@ -459,7 +456,7 @@ export default function RemindersPage() {
                       </span>
                       <span className="inline-flex items-center gap-1.5">
                         <Clock className="h-3.5 w-3.5" strokeWidth={1.75} />
-                        {reminder.lead_days} {reminder.lead_days === 1 ? 'día' : 'días'} antes
+                        {formatReminderDistance(reminder.remind_at)}
                       </span>
                       <span className="font-medium uppercase tracking-[0.08em] text-ink-faint">
                         {counterpart}

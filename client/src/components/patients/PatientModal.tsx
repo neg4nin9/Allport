@@ -298,7 +298,7 @@ export default function PatientModal({
                       id="patient-phone"
                       type="tel"
                       name="phone"
-                      placeholder="Ej. +52 55 1234 5678"
+                      placeholder="Ej. 1234 5678"
                       value={formData.phone}
                       onChange={handleChange}
                       className={`${fieldClass} pl-10 pr-3.5`}
@@ -362,7 +362,7 @@ export default function PatientModal({
                     id="patient-emergency-phone"
                     type="tel"
                     name="emergency_contact_phone"
-                    placeholder="Ej. +52 55 9876 5432"
+                    placeholder="Ej. 9876 5432"
                     value={formData.emergency_contact_phone}
                     onChange={handleChange}
                     className={`${fieldClass} px-3.5 tabular-nums`}

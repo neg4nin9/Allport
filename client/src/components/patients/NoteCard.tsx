@@ -98,8 +98,7 @@ export function NoteCard({
     <div className="group relative bg-surface border border-line rounded-lg p-4 hover:border-line-emphasis transition-colors">
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-center gap-2 flex-wrap">
-          <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded text-[11px] tracking-[0.03em] font-semibold border ${tagCfg.bg} ${tagCfg.text} ${tagCfg.border}`}>
-            <span className={`h-1.5 w-1.5 rounded-full ${tagCfg.dot}`} />
+          <span className={`inline-flex items-center gap-1 rounded border border-l-[3px] px-2.5 py-0.5 text-[11px] tracking-[0.03em] font-semibold ${tagCfg.accent} ${tagCfg.bg} ${tagCfg.text} ${tagCfg.border}`}>
             {note.category_tag || 'General'}
           </span>
           <span className="font-mono tabular-nums text-[11px] text-ink-faint">

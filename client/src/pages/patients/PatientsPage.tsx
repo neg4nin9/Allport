@@ -44,7 +44,6 @@ export default function PatientsPage() {
           role="status"
           className="fixed bottom-6 right-6 z-50 flex items-center gap-3 rounded-lg border border-brand-border/30 bg-[#2C2824] px-4 py-3 text-[#F7F4EE] shadow-lg"
         >
-          <div className="h-1.5 w-1.5 rounded-full bg-[#8FB59C]" />
           <span className="text-sm">{toastMessage}</span>
           <button
             type="button"

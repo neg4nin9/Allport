@@ -75,13 +75,12 @@ export function NoteComposer({
                 key={t.name}
                 type="button"
                 onClick={() => { setIsAddingCustomTag(false); setSelectedTag(t.name); }}
-                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-[11px] font-medium border transition-colors focus-visible:ring-2 focus-visible:ring-brand-ring/30 focus-visible:outline-none ${
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-[11px] font-medium border border-l-[3px] ${t.accent} transition-colors focus-visible:ring-2 focus-visible:ring-brand-ring/30 focus-visible:outline-none ${
                   isSelected
                     ? `${t.bg} ${t.text} ${t.border} ring-2 ring-brand-ring/30 font-semibold`
                     : 'bg-surface border-line text-ink-muted hover:border-line-emphasis hover:bg-surface-raised'
                 }`}
               >
-                <span className={`h-2 w-2 rounded-full ${t.dot}`} />
                 {t.name}
               </button>
             );

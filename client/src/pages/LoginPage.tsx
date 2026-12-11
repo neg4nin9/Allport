@@ -77,15 +77,12 @@ export default function LoginPage() {
               </span>
             </div>
           </div>
-          <span className="mt-1 font-mono text-[10px] uppercase tracking-[0.18em] text-ink-faint tabular-nums">
-            Registro 001
-          </span>
         </div>
 
         {/* Propuesta editorial */}
-        <div className="relative z-10 max-w-md py-10">
+        <div className="relative z-10 max-w-md py-10 md:ml-10">
           <div className="inline-flex items-center gap-2 text-[10px] font-medium uppercase tracking-[0.18em] text-ink-soft">
-            - Entorno clínico seguro
+            Entorno clínico seguro
           </div>
 
           <h2 className="mt-5 font-serif text-[2.35rem] leading-[1.14] tracking-tight text-ink xl:text-[2.6rem]">
@@ -272,8 +269,7 @@ export default function LoginPage() {
             </form>
 
             <div className="mt-6 flex items-center gap-2 border-t border-line-soft pt-4 text-[10px] uppercase tracking-[0.14em] text-ink-faint">
-              <span className="h-1 w-1 rounded-full bg-[#3F5E4D]/70" />
-              <span>Uso interno · Información confidencial</span>
+              <span>Uso interno. Información confidencial.</span>
             </div>
           </div>
 

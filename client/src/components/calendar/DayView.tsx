@@ -5,13 +5,13 @@ import { pad2, formatDateKey, formatTime } from './calendarUtils';
 
 const CLINICAL_STATUS_STYLES: Record<
   AppointmentStatus,
-  { bg: string; border: string; text: string; dot: string }
+  { bg: string; border: string; text: string; accent: string }
 > = {
-  pending: { bg: 'bg-warning-tint', border: 'border-warning-border', text: 'text-warning-text', dot: 'bg-[#7A6035]' },
-  confirmed: { bg: 'bg-success-tint', border: 'border-success-border', text: 'text-brand-text', dot: 'bg-[#3F5E4D]' },
-  completed: { bg: 'bg-surface-elevated', border: 'border-line-emphasis', text: 'text-ink-soft', dot: 'bg-[#5C554E]' },
-  cancelled: { bg: 'bg-danger-tint', border: 'border-danger-border', text: 'text-danger-text', dot: 'bg-[#8E3B33]' },
-  no_show: { bg: 'bg-surface-raised', border: 'border-line-emphasis', text: 'text-ink-muted', dot: 'bg-[#7A7269]' },
+  pending: { bg: 'bg-warning-tint', border: 'border-warning-border', text: 'text-warning-text', accent: 'border-l-[#7A6035]' },
+  confirmed: { bg: 'bg-success-tint', border: 'border-success-border', text: 'text-brand-text', accent: 'border-l-[#3F5E4D]' },
+  completed: { bg: 'bg-surface-elevated', border: 'border-line-emphasis', text: 'text-ink-soft', accent: 'border-l-[#5C554E]' },
+  cancelled: { bg: 'bg-danger-tint', border: 'border-danger-border', text: 'text-danger-text', accent: 'border-l-[#8E3B33]' },
+  no_show: { bg: 'bg-surface-raised', border: 'border-line-emphasis', text: 'text-ink-muted', accent: 'border-l-[#7A7269]' },
 };
 
 interface DayViewProps {
@@ -117,8 +117,7 @@ export default function DayView({
                           </div>
 
                           <div className="flex items-center gap-2">
-                            <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded text-xs font-semibold border ${statusStyle.bg} ${statusStyle.text} ${statusStyle.border}`}>
-                              <span className={`h-2 w-2 rounded-full shrink-0 ${statusStyle.dot}`} />
+                            <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded text-xs font-semibold border border-l-[3px] ${statusStyle.accent} ${statusStyle.bg} ${statusStyle.text} ${statusStyle.border}`}>
                               {statusConfig.label}
                             </span>
                             <div className="text-xs font-mono tabular-nums font-medium text-ink bg-surface px-2.5 py-1 rounded border border-line-strong">

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Outlet, Link } from 'react-router-dom';
+import { Outlet, Link, useLocation } from 'react-router-dom';
 import Sidebar from './Sidebar';
 import Topbar from './Topbar';
 import WelcomeBanner from '../notifications/WelcomeBanner';
@@ -8,6 +8,8 @@ import GlobalSearch from '../GlobalSearch';
 export default function AppLayout() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [globalSearchOpen, setGlobalSearchOpen] = useState(false);
+  const { pathname } = useLocation();
+  const isDashboard = pathname === '/dashboard';
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -40,7 +42,7 @@ export default function AppLayout() {
           onOpenGlobalSearch={() => setGlobalSearchOpen(true)}
         />
         <main className="px-4 py-6 sm:px-6 sm:py-7 lg:px-10 lg:py-8 flex-1 max-w-7xl w-full mx-auto">
-          <WelcomeBanner />
+          {isDashboard && <WelcomeBanner />}
           <Outlet />
         </main>
         <footer className="border-t border-line bg-surface">

@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { useParams } from 'react-router-dom';
 import {
   ArrowLeft, Phone, Mail, Calendar, HeartPulse, FileText,
-  AlertCircle, Edit2, X, Plus, Users, Archive, ArchiveRestore, AlertTriangle, Download,
+  AlertCircle, Edit2, X, Plus, Users, Archive, ArchiveRestore, AlertTriangle, Download, MoreHorizontal,
 } from 'lucide-react';
 import { usePatientDetail } from '../../hooks/usePatientDetail';
 import { patientService } from '../../services/patient.service';
@@ -18,6 +18,7 @@ import {
 import { SessionModal, SessionTimeline } from '../../components/sessions';
 import { AppointmentModal } from '../../components/calendar';
 import { usePageMeta } from '../../hooks/usePageMeta';
+import { formatDate } from '../../utils/dateFormat';
 
 export default function PatientDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -98,6 +99,15 @@ export default function PatientDetailPage() {
   })();
 
   const initials = `${patient.first_name[0] || ''}${patient.last_name[0] || ''}`.toUpperCase();
+
+  const formatBirthDate = (value: string) => {
+    const date = new Date(`${value}T00:00:00`);
+    return Number.isNaN(date.getTime()) ? value : formatDate(date);
+  };
+
+  const formatRegisteredDate = (value: string) => {
+    return formatDate(value) || value;
+  };
 
   const canManageSharing =
     user?.role === 'admin' ||
@@ -182,15 +192,15 @@ export default function PatientDetailPage() {
       </div>
 
       {/* Profile Header */}
-      <div className="rounded-lg border border-line border-t-2 border-t-brand-border/60 bg-surface p-6 sm:p-7">
-        <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
-          <div className="flex min-w-0 items-start gap-5">
-            <div className="flex h-16 w-16 flex-shrink-0 items-center justify-center rounded-md border border-line bg-surface-muted font-serif text-xl tracking-wide text-brand-text">
+      <section className="rounded-lg border border-line border-t-2 border-t-brand-border/60 bg-surface p-5 sm:p-7" aria-labelledby="patient-name">
+        <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_auto] xl:items-start">
+          <div className="flex min-w-0 items-start gap-3.5 sm:gap-5">
+            <div className="flex h-14 w-14 flex-shrink-0 items-center justify-center rounded-md border border-line bg-surface-muted font-serif text-lg tracking-wide text-brand-text sm:h-16 sm:w-16 sm:text-xl">
               {initials}
             </div>
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                <h1 className="font-serif text-2xl leading-tight text-ink sm:text-[1.75rem]">
+                <h1 id="patient-name" className="font-serif text-2xl leading-tight text-ink sm:text-[1.75rem]">
                   {patient.first_name} {patient.last_name}
                 </h1>
                 <span className="inline-flex items-center gap-1 rounded border border-line bg-surface-raised px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.14em] text-ink-ghost">
@@ -225,116 +235,147 @@ export default function PatientDetailPage() {
                     <span className="flex items-center gap-1">
                       <Calendar className="h-3.5 w-3.5 text-ink-faint" strokeWidth={1.75} />
                       <span className="text-ink-faint">Nacimiento</span>
-                      <span className="font-mono tabular-nums text-ink-ghost">{patient.dob}</span>
+                      <time className="font-mono tabular-nums text-ink-ghost" dateTime={patient.dob}>
+                        {formatBirthDate(patient.dob)}
+                      </time>
                     </span>
                   </>
                 )}
                 <span aria-hidden="true" className="text-[#C9C2B8]">·</span>
-                <span className="font-mono tabular-nums text-ink-ghost">
-                  Registrado el {new Date(patient.created_at).toLocaleDateString()}
-                </span>
+                <time className="font-mono tabular-nums text-ink-ghost" dateTime={patient.created_at}>
+                  Registrado el {formatRegisteredDate(patient.created_at)}
+                </time>
               </div>
-              <div className="mt-4 flex flex-wrap items-center gap-2">
+              <dl className="mt-4 grid gap-2 sm:grid-cols-2">
                 {patient.phone ? (
-                  <a
-                    href={`tel:${patient.phone}`}
-                    className="group inline-flex items-center gap-1.5 rounded-md border border-line bg-surface px-2.5 py-1.5 text-xs text-ink-soft transition-colors hover:border-brand-border/40 hover:bg-success-tint hover:text-brand-deep-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 active:bg-surface-muted"
-                  >
-                    <Phone className="h-3.5 w-3.5 text-ink-faint transition-colors group-hover:text-brand-text" strokeWidth={1.75} />
-                    <span className="tabular-nums">{patient.phone}</span>
-                  </a>
+                  <div className="min-w-0">
+                    <dt className="text-[10px] font-medium uppercase tracking-[0.12em] text-ink-faint">Teléfono</dt>
+                    <dd className="mt-0.5">
+                      <a
+                        href={`tel:${patient.phone}`}
+                        className="group inline-flex max-w-full items-center gap-1.5 rounded-sm text-xs text-ink-soft underline-offset-4 transition-colors hover:text-brand-deep-text hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40"
+                      >
+                        <Phone className="h-3.5 w-3.5 flex-shrink-0 text-ink-faint transition-colors group-hover:text-brand-text" strokeWidth={1.75} />
+                        <span className="truncate tabular-nums">{patient.phone}</span>
+                      </a>
+                    </dd>
+                  </div>
                 ) : (
-                  <span className="inline-flex items-center gap-1.5 rounded-md border border-dashed border-line-emphasis px-2.5 py-1.5 text-xs italic text-ink-faint">
-                    <Phone className="h-3.5 w-3.5" strokeWidth={1.75} />Sin teléfono
-                  </span>
+                  <div>
+                    <dt className="text-[10px] font-medium uppercase tracking-[0.12em] text-ink-faint">Teléfono</dt>
+                    <dd className="mt-1 flex items-center gap-1.5 text-xs italic text-ink-faint">
+                      <Phone className="h-3.5 w-3.5" strokeWidth={1.75} />Sin registrar
+                    </dd>
+                  </div>
                 )}
                 {patient.email ? (
-                  <a
-                    href={`mailto:${patient.email}`}
-                    className="group inline-flex items-center gap-1.5 rounded-md border border-line bg-surface px-2.5 py-1.5 text-xs text-ink-soft transition-colors hover:border-brand-border/40 hover:bg-success-tint hover:text-brand-deep-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 active:bg-surface-muted"
-                  >
-                    <Mail className="h-3.5 w-3.5 text-ink-faint transition-colors group-hover:text-brand-text" strokeWidth={1.75} />
-                    {patient.email}
-                  </a>
+                  <div className="min-w-0">
+                    <dt className="text-[10px] font-medium uppercase tracking-[0.12em] text-ink-faint">Correo</dt>
+                    <dd className="mt-0.5">
+                      <a
+                        href={`mailto:${patient.email}`}
+                        className="group inline-flex max-w-full items-center gap-1.5 rounded-sm text-xs text-ink-soft underline-offset-4 transition-colors hover:text-brand-deep-text hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40"
+                      >
+                        <Mail className="h-3.5 w-3.5 flex-shrink-0 text-ink-faint transition-colors group-hover:text-brand-text" strokeWidth={1.75} />
+                        <span className="truncate">{patient.email}</span>
+                      </a>
+                    </dd>
+                  </div>
                 ) : (
-                  <span className="inline-flex items-center gap-1.5 rounded-md border border-dashed border-line-emphasis px-2.5 py-1.5 text-xs italic text-ink-faint">
-                    <Mail className="h-3.5 w-3.5" strokeWidth={1.75} />Sin correo
-                  </span>
+                  <div>
+                    <dt className="text-[10px] font-medium uppercase tracking-[0.12em] text-ink-faint">Correo</dt>
+                    <dd className="mt-1 flex items-center gap-1.5 text-xs italic text-ink-faint">
+                      <Mail className="h-3.5 w-3.5" strokeWidth={1.75} />Sin registrar
+                    </dd>
+                  </div>
                 )}
                 {patient.emergency_contact_name && (
-                  <span className="inline-flex items-center gap-1.5 rounded-md border border-danger-border bg-danger-tint px-2.5 py-1.5 text-xs text-danger-text">
-                    <HeartPulse className="h-3.5 w-3.5 text-danger-text" strokeWidth={1.75} />
-                    <span className="text-danger-muted-text">Emergencia:</span>
-                    {patient.emergency_contact_name}
-                    {patient.emergency_contact_phone ? ` (${patient.emergency_contact_phone})` : ''}
-                  </span>
+                  <div className="sm:col-span-2">
+                    <dt className="text-[10px] font-medium uppercase tracking-[0.12em] text-ink-faint">Contacto de emergencia</dt>
+                    <dd className="mt-0.5 flex items-center gap-1.5 text-xs text-ink-soft">
+                      <HeartPulse className="h-3.5 w-3.5 flex-shrink-0 text-ink-faint" strokeWidth={1.75} />
+                      <span>{patient.emergency_contact_name}</span>
+                      {patient.emergency_contact_phone && (
+                        <a href={`tel:${patient.emergency_contact_phone}`} className="tabular-nums underline-offset-4 hover:underline">
+                          {patient.emergency_contact_phone}
+                        </a>
+                      )}
+                    </dd>
+                  </div>
                 )}
-              </div>
+              </dl>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5 lg:flex-shrink-0">
-            {canManageSharing && (
-              <button
-                type="button"
-                onClick={() => setIsSharingModalOpen(true)}
-                className="inline-flex items-center gap-2 rounded-md border border-line bg-surface px-3.5 py-2 text-sm font-medium text-ink-soft transition-colors hover:border-brand-border/40 hover:bg-success-tint hover:text-brand-deep-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 active:bg-surface-muted"
-                title="Compartir o transferir el expediente con otro terapeuta"
-              >
-                <Users className="h-4 w-4 text-ink-ghost" strokeWidth={1.75} />
-                <span>Compartir / Transferir</span>
-              </button>
-            )}
-            {canManageSharing && (
-              <button
-                type="button"
-                onClick={handleExport}
-                disabled={exporting}
-                className="inline-flex items-center gap-2 rounded-md border border-line bg-surface px-3.5 py-2 text-sm font-medium text-ink-soft transition-colors hover:border-brand-border/40 hover:bg-success-tint hover:text-brand-deep-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 active:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-50"
-                title="Exportar el expediente clínico a PDF"
-              >
-                {exporting ? (
-                  <div className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
-                ) : (
-                  <Download className="h-4 w-4 text-ink-ghost" strokeWidth={1.75} />
-                )}
-                <span>{exporting ? 'Exportando...' : 'Exportar expediente'}</span>
-              </button>
-            )}
+          <div className="flex items-center gap-2 xl:justify-end">
             <button
               type="button"
               onClick={() => setIsEditModalOpen(true)}
-              className="inline-flex items-center gap-2 rounded-md border border-brand-border bg-[#3F5E4D] px-4 py-2 text-sm font-medium text-[#FDFCFA] transition-colors hover:bg-[#35503F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 focus-visible:ring-offset-2 focus-visible:ring-offset-surface active:bg-[#2E4739]"
+              className="inline-flex flex-1 items-center justify-center gap-2 rounded-md border border-brand-border bg-[#3F5E4D] px-4 py-2.5 text-sm font-medium text-[#FDFCFA] transition-colors hover:bg-[#35503F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 focus-visible:ring-offset-2 focus-visible:ring-offset-surface active:bg-[#2E4739] sm:flex-none"
             >
               <Edit2 className="h-4 w-4" strokeWidth={1.75} />
               Editar Paciente
             </button>
-            {canRestore && (
-              <button
-                type="button"
-                onClick={handleRestore}
-                disabled={restoring}
-                className="inline-flex items-center gap-2 rounded-md border border-brand-border bg-surface px-3.5 py-2 text-sm font-medium text-brand-deep-text transition-colors hover:bg-success-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 active:bg-success-tint-strong disabled:opacity-50"
+            <details className="relative">
+              <summary
+                className="flex h-[42px] w-[42px] cursor-pointer list-none items-center justify-center rounded-md border border-line bg-surface text-ink-soft transition-colors hover:border-brand-border/40 hover:bg-success-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 [&::-webkit-details-marker]:hidden"
+                aria-label="Más acciones del paciente"
               >
-                {restoring ? (
-                  <div className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
-                ) : (
-                  <ArchiveRestore className="h-4 w-4" strokeWidth={1.75} />
+                <MoreHorizontal className="h-5 w-5" strokeWidth={1.75} />
+              </summary>
+              <div className="absolute right-0 z-20 mt-2 w-56 rounded-md border border-line bg-surface p-1.5 shadow-lg">
+                {canManageSharing && (
+                  <button
+                    type="button"
+                    onClick={() => setIsSharingModalOpen(true)}
+                    className="flex w-full items-center gap-2 rounded px-3 py-2 text-left text-sm text-ink-soft hover:bg-success-tint hover:text-brand-deep-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-ring/40"
+                  >
+                    <Users className="h-4 w-4" strokeWidth={1.75} />
+                    Compartir / Transferir
+                  </button>
                 )}
-                Restaurar
-              </button>
-            )}
-            {canArchive && (
-              <button
-                type="button"
-                onClick={() => setIsArchiveDialogOpen(true)}
-                className="inline-flex items-center gap-2 rounded-md border border-line bg-surface px-3.5 py-2 text-sm font-medium text-ink-soft transition-colors hover:border-danger-border hover:bg-danger-tint hover:text-danger-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger-text/40 active:bg-danger-tint-strong"
-                title="Mover el expediente a la papelera"
-              >
-                <Archive className="h-4 w-4" strokeWidth={1.75} />
-                Archivar
-              </button>
-            )}
+                {canManageSharing && (
+                  <button
+                    type="button"
+                    onClick={handleExport}
+                    disabled={exporting}
+                    className="flex w-full items-center gap-2 rounded px-3 py-2 text-left text-sm text-ink-soft hover:bg-success-tint hover:text-brand-deep-text disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-ring/40"
+                  >
+                    {exporting ? (
+                      <div className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
+                    ) : (
+                      <Download className="h-4 w-4" strokeWidth={1.75} />
+                    )}
+                    {exporting ? 'Exportando...' : 'Exportar expediente'}
+                  </button>
+                )}
+                {canRestore && (
+                  <button
+                    type="button"
+                    onClick={handleRestore}
+                    disabled={restoring}
+                    className="flex w-full items-center gap-2 rounded px-3 py-2 text-left text-sm text-brand-deep-text hover:bg-success-tint disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-ring/40"
+                  >
+                    {restoring ? (
+                      <div className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
+                    ) : (
+                      <ArchiveRestore className="h-4 w-4" strokeWidth={1.75} />
+                    )}
+                    Restaurar
+                  </button>
+                )}
+                {canArchive && (
+                  <button
+                    type="button"
+                    onClick={() => setIsArchiveDialogOpen(true)}
+                    className="flex w-full items-center gap-2 rounded px-3 py-2 text-left text-sm text-ink-soft hover:bg-danger-tint hover:text-danger-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-danger-text/40"
+                  >
+                    <Archive className="h-4 w-4" strokeWidth={1.75} />
+                    Archivar
+                  </button>
+                )}
+              </div>
+            </details>
           </div>
         </div>
 
@@ -351,7 +392,7 @@ export default function PatientDetailPage() {
             </div>
           </div>
         )}
-      </div>
+      </section>
 
       {/* Tab Navigation */}
       <TabNav

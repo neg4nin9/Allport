@@ -2,6 +2,7 @@ import { Clock, User, Phone, Plus } from 'lucide-react';
 import type { Appointment, AppointmentStatus } from '../../types/appointment';
 import { APPOINTMENT_STATUS_CONFIG } from '../../types/appointment';
 import { pad2, formatDateKey, formatTime } from './calendarUtils';
+import { formatDate } from '../../utils/dateFormat';
 
 const CLINICAL_STATUS_STYLES: Record<
   AppointmentStatus,
@@ -40,7 +41,7 @@ export default function DayView({
         <div>
           <p className="text-[10px] uppercase font-semibold tracking-[0.14em] text-ink-muted">Agenda del Día</p>
           <h3 className="font-serif text-base lg:text-lg font-semibold text-ink capitalize mt-0.5">
-            {currentDate.toLocaleDateString('es-MX', {
+            {formatDate(currentDate, {
               weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
             })}
           </h3>
@@ -90,8 +91,16 @@ export default function DayView({
                         key={appt.id}
                         id={`appt-${appt.id}`}
                         onClick={() => onSelectAppointment(appt)}
+                        role="button"
+                        tabIndex={0}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            onSelectAppointment(appt);
+                          }
+                        }}
                         style={{ borderLeftColor: appt.type_color || statusConfig.hexColor, borderLeftWidth: '4px' }}
-                        className={`rounded-lg border p-3.5 sm:p-4 transition-colors hover:border-line-emphasis cursor-pointer ${statusStyle.bg} ${statusStyle.border}`}
+                        className={`rounded-lg border p-3.5 sm:p-4 transition-colors hover:border-line-emphasis cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30 ${statusStyle.bg} ${statusStyle.border}`}
                       >
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                           <div className="flex items-center gap-3">

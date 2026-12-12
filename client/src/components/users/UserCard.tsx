@@ -2,6 +2,7 @@ import { Mail, CalendarDays, Edit2, KeyRound, Trash2, UserRound } from 'lucide-r
 import { useAuth } from '../../contexts/AuthContext';
 import type { User } from '../../types/user';
 import type { UserRole } from '../../types/auth';
+import { formatDate } from '../../utils/dateFormat';
 
 const ROLE_STYLES: Record<UserRole, { label: string; badge: string }> = {
   admin: {
@@ -26,13 +27,7 @@ function getInitials(fullName: string): string {
 }
 
 function formatCreatedAt(value: string): string {
-  const date = new Date(value);
-  if (isNaN(date.getTime())) return value;
-  return date.toLocaleDateString('es-MX', {
-    day: '2-digit',
-    month: 'short',
-    year: 'numeric',
-  });
+  return formatDate(value) || value;
 }
 
 interface Props {
@@ -91,7 +86,7 @@ export default function UserCard({ user, onEdit, onChangePassword, onDelete }: P
           <div className="flex items-center gap-2">
             <CalendarDays className="h-3.5 w-3.5 flex-shrink-0 text-ink-ghost" strokeWidth={1.75} />
             <span className="font-mono text-[11px] tabular-nums text-ink-ghost">
-              Alta: {formatCreatedAt(user.created_at)}
+              Registro: {formatCreatedAt(user.created_at)}
             </span>
           </div>
           {user.role === 'assistant' && (

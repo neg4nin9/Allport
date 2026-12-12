@@ -18,12 +18,19 @@ import {
 import { useAuth } from '../../contexts/AuthContext';
 import { notificationService } from '../../services/notification.service';
 import { notifyRemindersChanged } from '../../hooks/useReminders';
-import { formatReminderDistance } from '../../utils/reminders';
+import {
+  formatReminderDistance,
+  isReminderUpcoming,
+  reminderDayOffset,
+} from '../../utils/reminders';
 import ReminderModal from '../../components/reminders/ReminderModal';
 import { usePageMeta } from '../../hooks/usePageMeta';
 import type { Notification } from '../../types/notification';
+import { formatDateTime } from '../../utils/dateFormat';
 
 type ReminderTab = 'received' | 'sent';
+type ReminderFilter = 'all' | 'unread' | 'upcoming' | 'overdue';
+type ReminderGroupKey = 'overdue' | 'today' | 'tomorrow' | 'week' | 'later' | 'invalid';
 
 function readableError(err: unknown, fallback: string): string {
   const message = (err as { message?: string } | null)?.message;
@@ -31,18 +38,12 @@ function readableError(err: unknown, fallback: string): string {
 }
 
 function formatReminderDateTime(value: string): string {
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return 'Fecha inválida';
-
-  return `${date.toLocaleDateString('es-MX', {
+  return formatDateTime(value, {
     weekday: 'short',
     day: 'numeric',
     month: 'short',
     year: 'numeric',
-  })} · ${date.toLocaleTimeString('es-MX', {
-    hour: '2-digit',
-    minute: '2-digit',
-  })}`;
+  }) || 'Fecha inválida';
 }
 
 function RemindersSkeleton() {
@@ -146,6 +147,7 @@ export default function RemindersPage() {
   );
 
   const [scope, setScope] = useState<ReminderTab>('received');
+  const [reminderFilter, setReminderFilter] = useState<ReminderFilter>('all');
   const [items, setItems] = useState<Notification[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -197,6 +199,72 @@ export default function RemindersPage() {
   );
 
   const visibleItems = scope === 'received' ? received : sent;
+  const filteredItems = useMemo(() => {
+    if (reminderFilter === 'unread') {
+      return visibleItems.filter(
+        (item) => item.is_read === 0 && isReminderUpcoming(item.remind_at),
+      );
+    }
+    if (reminderFilter === 'upcoming') {
+      return visibleItems.filter((item) => isReminderUpcoming(item.remind_at));
+    }
+    if (reminderFilter === 'overdue') {
+      return visibleItems.filter((item) => {
+        const date = new Date(item.remind_at);
+        return !Number.isNaN(date.getTime()) && date.getTime() < Date.now();
+      });
+    }
+    return visibleItems.filter((item) => isReminderUpcoming(item.remind_at));
+  }, [reminderFilter, visibleItems]);
+
+  const reminderGroups = useMemo(() => {
+    const buckets = new Map<ReminderGroupKey, Notification[]>();
+    for (const reminder of filteredItems) {
+      const date = new Date(reminder.remind_at);
+      let key: ReminderGroupKey = 'invalid';
+      if (!Number.isNaN(date.getTime())) {
+        if (!isReminderUpcoming(reminder.remind_at)) key = 'overdue';
+        else {
+          const dayOffset = reminderDayOffset(reminder.remind_at) ?? 0;
+          if (dayOffset === 0) key = 'today';
+          else if (dayOffset === 1) key = 'tomorrow';
+          else if (dayOffset <= 7) key = 'week';
+          else key = 'later';
+        }
+      }
+      const bucket = buckets.get(key);
+      if (bucket) bucket.push(reminder);
+      else buckets.set(key, [reminder]);
+    }
+
+    const labels: Record<ReminderGroupKey, string> = {
+      overdue: 'Vencidos',
+      today: 'Hoy',
+      tomorrow: 'Mañana',
+      week: 'Esta semana',
+      later: 'Más adelante',
+      invalid: 'Sin fecha válida',
+    };
+    const order: ReminderGroupKey[] = [
+      'overdue',
+      'today',
+      'tomorrow',
+      'week',
+      'later',
+      'invalid',
+    ];
+    return order
+      .filter((key) => buckets.has(key))
+      .map((key) => ({
+        key,
+        label: labels[key],
+        reminders: [...(buckets.get(key) ?? [])].sort((a, b) => {
+          const aTime = new Date(a.remind_at).getTime();
+          const bTime = new Date(b.remind_at).getTime();
+          return aTime - bTime;
+        }),
+      }));
+  }, [filteredItems]);
 
   const handleOpenCreate = () => {
     setReminderToEdit(null);
@@ -280,7 +348,7 @@ export default function RemindersPage() {
       {/* Header */}
       <div className="flex flex-col gap-4 border-b border-line pb-5 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="flex items-center gap-2.5 text-2xl font-semibold tracking-tight text-ink">
+          <h1 className="page-title flex items-center gap-2.5">
             <BellRing className="h-6 w-6 text-brand-text" strokeWidth={1.75} />
             Notificaciones
           </h1>
@@ -333,6 +401,32 @@ export default function RemindersPage() {
         </button>
       </div>
 
+      <div className="flex flex-wrap items-center gap-2 border-b border-line pb-4" aria-label="Filtros de notificaciones">
+        {([
+          ['all', 'Todos'],
+          ['unread', 'Sin leer'],
+          ['upcoming', 'Próximos'],
+          ['overdue', 'Vencidos'],
+        ] as const).map(([value, label]) => {
+          const active = reminderFilter === value;
+          return (
+            <button
+              key={value}
+              type="button"
+              aria-pressed={active}
+              onClick={() => setReminderFilter(value)}
+              className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 ${
+                active
+                  ? 'bg-surface-chip text-ink'
+                  : 'text-ink-muted hover:bg-surface-raised hover:text-ink'
+              }`}
+            >
+              {label}
+            </button>
+          );
+        })}
+      </div>
+
       {/* Content */}
       {isLoading ? (
         <RemindersSkeleton />
@@ -349,7 +443,7 @@ export default function RemindersPage() {
             Reintentar
           </button>
         </div>
-      ) : visibleItems.length === 0 ? (
+      ) : filteredItems.length === 0 ? (
         <div className="rounded-lg border border-dashed border-line-emphasis bg-surface p-12 text-center">
           <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-md border border-line bg-surface-muted text-brand-text">
             {scope === 'received' ? (
@@ -359,9 +453,15 @@ export default function RemindersPage() {
             )}
           </div>
           <h3 className="text-base font-semibold text-ink">
-            {scope === 'received'
-              ? 'No tienes notificaciones recibidas'
-              : 'Aún no has enviado notificaciones'}
+            {reminderFilter === 'unread'
+              ? 'No tienes notificaciones sin leer'
+              : reminderFilter === 'upcoming'
+                ? 'No tienes notificaciones próximas'
+                : reminderFilter === 'overdue'
+                  ? 'No tienes notificaciones vencidas'
+                  : scope === 'received'
+                    ? 'No tienes notificaciones recibidas'
+                    : 'Aún no has enviado notificaciones'}
           </h3>
           <p className="mx-auto mt-1 max-w-sm text-sm text-ink-muted">
             {scope === 'received'
@@ -378,8 +478,22 @@ export default function RemindersPage() {
           </button>
         </div>
       ) : (
-        <ul className="space-y-3">
-          {visibleItems.map((reminder) => {
+        <div className="space-y-6">
+          {reminderGroups.map((group) => (
+            <section key={group.key} aria-labelledby={`reminder-group-${group.key}`}>
+              <div className="mb-2 flex items-center justify-between">
+                <h2
+                  id={`reminder-group-${group.key}`}
+                  className="text-xs font-semibold text-ink-soft"
+                >
+                  {group.label}
+                </h2>
+                <span className="font-mono text-[10px] tabular-nums text-ink-faint">
+                  {group.reminders.length}
+                </span>
+              </div>
+              <ul className="space-y-2">
+                {group.reminders.map((reminder) => {
             const isUnread = reminder.is_read === 0;
             const isOwnReminder = reminder.sender_id === user?.id;
             const counterpart = isOwnReminder
@@ -506,9 +620,12 @@ export default function RemindersPage() {
                   </div>
                 </div>
               </li>
-            );
-          })}
-        </ul>
+                );
+              })}
+              </ul>
+            </section>
+          ))}
+        </div>
       )}
 
       {/* Modals */}

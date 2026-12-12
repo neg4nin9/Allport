@@ -14,6 +14,7 @@ import type {
   PatientAuditEntry,
   PatientAuditFilterAction,
 } from '../../types/patient';
+import { formatDate, formatTime } from '../../utils/dateFormat';
 
 const PAGE_LIMIT = 20;
 
@@ -96,15 +97,12 @@ function formatDateTime(iso: string): { date: string; time: string } {
     return { date: iso, time: '' };
   }
   return {
-    date: parsed.toLocaleDateString('es-MX', {
+    date: formatDate(parsed, {
       day: '2-digit',
       month: 'short',
       year: 'numeric',
     }),
-    time: parsed.toLocaleTimeString('es-MX', {
-      hour: '2-digit',
-      minute: '2-digit',
-    }),
+    time: formatTime(parsed),
   };
 }
 

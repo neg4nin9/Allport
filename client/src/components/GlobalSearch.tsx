@@ -5,6 +5,7 @@ import {
   searchService,
   type GlobalSearchResults,
 } from '../services/search.service';
+import { formatDate } from '../utils/dateFormat';
 
 interface GlobalSearchProps {
   open: boolean;
@@ -179,7 +180,7 @@ export default function GlobalSearch({ open, onClose }: GlobalSearchProps) {
                           {session.patient_first_name} {session.patient_last_name}
                         </p>
                         <p className="truncate text-xs text-ink-muted">
-                          Sesión · {new Date(session.session_date).toLocaleDateString('es-MX')}
+                          Sesión · {formatDate(session.session_date)}
                         </p>
                       </div>
                     </button>

@@ -1,6 +1,7 @@
 import { Edit2, Trash2, Copy, Check, X, Loader2 } from 'lucide-react';
 import type { QuickNote } from '../../types/patient';
 import { PRESET_NOTE_TAGS, getTagConfig } from './tagUtils';
+import { formatDateTime } from '../../utils/dateFormat';
 
 interface NoteCardProps {
   note: QuickNote;
@@ -102,9 +103,7 @@ export function NoteCard({
             {note.category_tag || 'General'}
           </span>
           <span className="font-mono tabular-nums text-[11px] text-ink-faint">
-            {new Date(note.created_at).toLocaleString([], {
-              day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit',
-            })}
+            {formatDateTime(note.created_at)}
           </span>
           {isEdited && <span className="text-[10px] text-ink-faint italic">(editado)</span>}
         </div>

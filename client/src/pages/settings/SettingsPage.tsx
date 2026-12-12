@@ -25,6 +25,7 @@ import ChangePasswordModal from '../../components/users/ChangePasswordModal';
 import DeleteAccountModal from '../../components/settings/DeleteAccountModal';
 import SessionTemplatesManager from '../../components/settings/SessionTemplatesManager';
 import { usePageMeta } from '../../hooks/usePageMeta';
+import { formatDate } from '../../utils/dateFormat';
 
 const ROLE_LABELS: Record<UserRole, string> = {
   admin: 'Administrador',
@@ -69,7 +70,7 @@ function SettingsSection({
           
           <h2
             id={`${id}-title`}
-            className="mt-0.5 font-serif text-lg leading-snug tracking-tight text-ink"
+            className="section-title"
           >
             {title}
           </h2>
@@ -225,11 +226,7 @@ export default function SettingsPage() {
   };
 
   const memberSince = user?.created_at
-    ? new Date(user.created_at).toLocaleDateString('es-MX', {
-        day: 'numeric',
-        month: 'long',
-        year: 'numeric',
-      })
+    ? formatDate(user.created_at)
     : '—';
 
   return (
@@ -237,7 +234,7 @@ export default function SettingsPage() {
       <div className="space-y-6">
         {/* Header */}
         <div className="border-b border-line pb-5">
-          <h1 className="flex items-center gap-2.5 text-2xl font-semibold tracking-tight text-ink">
+          <h1 className="page-title flex items-center gap-2.5">
             <Settings className="h-6 w-6 text-brand-text" strokeWidth={1.75} />
             Ajustes
           </h1>

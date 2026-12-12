@@ -12,6 +12,7 @@ import { sessionService } from '../../services/session.service';
 import { sessionTemplateService } from '../../services/session-template.service';
 import type { SessionItem, CreateSessionData, UpdateSessionData } from '../../types/session';
 import type { SessionTemplate } from '../../types/session-template';
+import { formatLocalDateKey } from '../../utils/dateFormat';
 
 interface SessionModalProps {
   isOpen: boolean;
@@ -31,7 +32,7 @@ export default function SessionModal({
   const isEditing = Boolean(sessionToEdit);
 
   const [formData, setFormData] = useState({
-    session_date: new Date().toISOString().split('T')[0],
+    session_date: formatLocalDateKey(),
     subjective: '',
     objective: '',
     assessment: '',
@@ -47,7 +48,7 @@ export default function SessionModal({
   useEffect(() => {
     if (sessionToEdit) {
       setFormData({
-        session_date: sessionToEdit.session_date || new Date().toISOString().split('T')[0],
+        session_date: sessionToEdit.session_date || formatLocalDateKey(),
         subjective: sessionToEdit.subjective || '',
         objective: sessionToEdit.objective || '',
         assessment: sessionToEdit.assessment || '',
@@ -56,7 +57,7 @@ export default function SessionModal({
       });
     } else {
       setFormData({
-        session_date: new Date().toISOString().split('T')[0],
+        session_date: formatLocalDateKey(),
         subjective: '',
         objective: '',
         assessment: '',

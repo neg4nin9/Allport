@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import type { PatientFile } from '../../types/patient';
 import { patientService } from '../../services/patient.service';
+import { formatDate } from '../../utils/dateFormat';
 import FilePreviewModal from './FilePreviewModal';
 import DeleteFileModal from './DeleteFileModal';
 import { useFileFilters, type SortOption } from './useFileFilters';
@@ -456,7 +457,7 @@ export default function AttachmentsManager({
                   <p className="text-[11px] font-mono tabular-nums text-ink-faint flex items-center gap-2 mt-0.5">
                     <span>{formatFileSize(file.size)}</span>
                     <span>•</span>
-                    <span>{new Date(file.created_at).toLocaleDateString()}</span>
+                    <span>{formatDate(file.created_at)}</span>
                   </p>
                 </div>
               </div>
@@ -516,7 +517,7 @@ export default function AttachmentsManager({
                   <div className="flex items-center gap-2 text-[11px] font-mono tabular-nums text-ink-faint mt-1">
                     <span>{formatFileSize(file.size)}</span>
                     <span>•</span>
-                    <span>{new Date(file.created_at).toLocaleDateString()}</span>
+                    <span>{formatDate(file.created_at)}</span>
                   </div>
                 </div>
               </div>

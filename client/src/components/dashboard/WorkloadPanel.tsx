@@ -43,16 +43,22 @@ export default function WorkloadPanel() {
     <div className="overflow-x-auto">
       <table className="w-full text-sm">
         <thead>
-          <tr className="border-b border-line text-left text-xs font-semibold uppercase tracking-[0.12em] text-ink-muted">
+          <tr className="border-b border-line text-left text-xs font-medium text-ink-muted">
             <th className="pb-3 pr-4">Terapeuta</th>
             <th className="pb-3 pr-4 text-right">
-              <span className="flex items-center justify-end gap-1"><Users className="h-3.5 w-3.5" />Pacientes</span>
+              <span className="flex items-center justify-end gap-1" title="Pacientes activos asignados">
+                <Users className="h-3.5 w-3.5" />Pacientes activos
+              </span>
             </th>
             <th className="pb-3 pr-4 text-right">
-              <span className="flex items-center justify-end gap-1"><CalendarDays className="h-3.5 w-3.5" />Sesiones mes</span>
+              <span className="flex items-center justify-end gap-1" title="Sesiones registradas en el mes actual">
+                <CalendarDays className="h-3.5 w-3.5" />Sesiones este mes
+              </span>
             </th>
             <th className="pb-3 text-right">
-              <span className="flex items-center justify-end gap-1"><AlertTriangle className="h-3.5 w-3.5" />Con alerta</span>
+              <span className="flex items-center justify-end gap-1" title="Pacientes cuya última sesión excedió la frecuencia configurada">
+                <AlertTriangle className="h-3.5 w-3.5" />Con seguimiento vencido
+              </span>
             </th>
           </tr>
         </thead>

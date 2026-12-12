@@ -15,6 +15,7 @@ import {
   RefreshCw,
 } from 'lucide-react';
 import type { PatientFile } from '../../types/patient';
+import { formatDate } from '../../utils/dateFormat';
 import { patientService } from '../../services/patient.service';
 import { formatFileSize } from './tagUtils';
 
@@ -169,7 +170,7 @@ export default function FilePreviewModal({
               <p className="text-xs font-mono tabular-nums text-ink-muted flex items-center gap-2">
                 <span>{formatFileSize(file.size)}</span>
                 <span>•</span>
-                <span>Subido el {new Date(file.created_at).toLocaleDateString()}</span>
+                <span>Subido el {formatDate(file.created_at)}</span>
                 {file.mime_type && (
                   <>
                     <span>•</span>

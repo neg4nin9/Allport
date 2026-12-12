@@ -3,7 +3,7 @@ import { patientService } from '../services/patient.service';
 import type { Patient } from '../types/patient';
 
 export type SortBy = 'name_asc' | 'name_desc' | 'recent';
-export type FilterMode = 'all' | 'with_phone' | 'with_history';
+export type FilterMode = 'all' | 'with_follow_up' | 'with_dob';
 export type PatientView = 'active' | 'archived';
 
 export function usePatientsPage() {
@@ -112,13 +112,11 @@ export function usePatientsPage() {
         const query = searchQuery.toLowerCase().trim();
         const matchesSearch =
           !query ||
-          `${p.first_name} ${p.last_name}`.toLowerCase().includes(query) ||
-          (p.phone && p.phone.toLowerCase().includes(query)) ||
-          (p.email && p.email.toLowerCase().includes(query));
+          `${p.first_name} ${p.last_name}`.toLowerCase().includes(query);
         if (!matchesSearch) return false;
         // Los filtros clínicos del directorio no se aplican a la papelera.
-        if (viewMode === 'active' && filterMode === 'with_phone') return Boolean(p.phone);
-        if (viewMode === 'active' && filterMode === 'with_history') return Boolean(p.medical_history);
+        if (viewMode === 'active' && filterMode === 'with_follow_up') return Boolean(p.overdue_session);
+        if (viewMode === 'active' && filterMode === 'with_dob') return Boolean(p.dob);
         return true;
       })
       .sort((a, b) => {

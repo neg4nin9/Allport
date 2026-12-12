@@ -1,4 +1,5 @@
 import type { SessionItem } from '../../types/session';
+import { formatDate } from '../../utils/dateFormat';
 
 interface DeleteSessionDialogProps {
   session: SessionItem;
@@ -14,7 +15,7 @@ export function DeleteSessionDialog({ session, deleting, onConfirm, onCancel }: 
         <h3 className="text-base font-serif font-semibold text-ink mb-2">¿Eliminar sesión clínica?</h3>
         <p className="text-sm text-ink-soft leading-relaxed">
           ¿Seguro que deseas eliminar la sesión del{' '}
-          <strong className="font-mono tabular-nums font-semibold text-ink">{session.session_date}</strong>{' '}
+          <strong className="font-mono tabular-nums font-semibold text-ink">{formatDate(session.session_date)}</strong>{' '}
           <span className="font-mono tabular-nums text-ink-muted">(ID #{session.id})</span>? Esta acción no se puede deshacer.
         </p>
         <div className="mt-6 flex items-center justify-end gap-3">

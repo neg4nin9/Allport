@@ -15,6 +15,7 @@ import {
 import { patientService } from '../../services/patient.service';
 import type { TherapeuticGoal, TherapeuticGoalStatus } from '../../types/patient';
 import GoalModal from './GoalModal';
+import { formatDate } from '../../utils/dateFormat';
 
 type GoalFilter = 'all' | TherapeuticGoalStatus;
 
@@ -64,13 +65,7 @@ const FILTER_OPTIONS: { value: GoalFilter; label: string }[] = [
 ];
 
 function formatTargetDate(dateStr: string): string {
-  const parsed = new Date(`${dateStr}T00:00:00`);
-  if (Number.isNaN(parsed.getTime())) return dateStr;
-  return parsed.toLocaleDateString('es-MX', {
-    day: '2-digit',
-    month: 'short',
-    year: 'numeric',
-  });
+  return formatDate(`${dateStr}T00:00:00`) || dateStr;
 }
 
 function isPastTargetDate(dateStr: string): boolean {
@@ -390,7 +385,7 @@ export default function GoalsSection({
 
                       {goal.created_at && (
                         <span className="font-mono tabular-nums text-ink-faint">
-                          Creado el {new Date(goal.created_at).toLocaleDateString('es-MX')}
+                          Creado el {formatDate(goal.created_at)}
                         </span>
                       )}
                     </div>

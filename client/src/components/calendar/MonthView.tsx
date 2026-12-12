@@ -1,7 +1,9 @@
-import { Plus } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Plus, X } from 'lucide-react';
 import type { Appointment, AppointmentStatus } from '../../types/appointment';
 import { APPOINTMENT_STATUS_CONFIG } from '../../types/appointment';
-import { WEEK_DAYS, formatTime } from './calendarUtils';
+import { WEEK_DAYS, formatDateKey, formatTime } from './calendarUtils';
+import { formatDate } from '../../utils/dateFormat';
 
 const CLINICAL_STATUS_STYLES: Record<
   AppointmentStatus,
@@ -22,6 +24,7 @@ interface MonthCell {
 }
 
 interface MonthViewProps {
+  currentDate: Date;
   monthCells: MonthCell[];
   appointmentsByDate: Record<string, Appointment[]>;
   onDateChange: (date: Date) => void;
@@ -31,6 +34,7 @@ interface MonthViewProps {
 }
 
 export default function MonthView({
+  currentDate,
   monthCells,
   appointmentsByDate,
   onDateChange,
@@ -38,9 +42,69 @@ export default function MonthView({
   onCreateAppointment,
   onSelectAppointment,
 }: MonthViewProps) {
+  const [overflowDate, setOverflowDate] = useState<string | null>(null);
+  const overflowAppointments = overflowDate ? appointmentsByDate[overflowDate] || [] : [];
+
+  useEffect(() => {
+    if (!overflowDate) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setOverflowDate(null);
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [overflowDate]);
+
+  const selectedKey = formatDateKey(currentDate);
+  const selectedAppointments = appointmentsByDate[selectedKey] || [];
+
   return (
-    <div className="w-full overflow-x-auto bg-surface">
-      <div className="min-w-[640px] md:min-w-0">
+    <>
+      <div className="md:hidden bg-surface">
+        <div className="px-4 py-3 border-b border-line bg-surface-raised">
+          <p className="text-sm font-semibold text-ink">
+            {formatDate(currentDate, { weekday: 'long', day: 'numeric', month: 'long' })}
+          </p>
+          <p className="mt-0.5 text-xs text-ink-muted">{selectedAppointments.length} cita(s)</p>
+        </div>
+        <div className="divide-y divide-line">
+          {selectedAppointments.length === 0 ? (
+            <div className="px-4 py-8 text-center">
+              <p className="text-sm font-medium text-ink">No hay citas para este día</p>
+              <button
+                type="button"
+                onClick={() => onCreateAppointment(selectedKey)}
+                className="mt-3 rounded-lg bg-[#3F5E4D] px-4 py-2 text-sm font-semibold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30"
+              >
+                Agendar cita
+              </button>
+            </div>
+          ) : selectedAppointments.map((appt) => {
+            const statusConfig = APPOINTMENT_STATUS_CONFIG[appt.status] || APPOINTMENT_STATUS_CONFIG.confirmed;
+            return (
+              <button
+                type="button"
+                key={appt.id}
+                onClick={() => onSelectAppointment(appt)}
+                className="w-full px-4 py-3 text-left hover:bg-surface-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-ring/30"
+              >
+                <span className="block text-xs font-mono tabular-nums font-semibold text-ink">
+                  {formatTime(appt.start_datetime)} - {formatTime(appt.end_datetime)}
+                </span>
+                <span className="mt-1 block text-sm font-semibold text-ink">
+                  {appt.patient_first_name} {appt.patient_last_name}
+                </span>
+                <span className="mt-0.5 block text-xs text-ink-soft">{appt.title}</span>
+                <span className="mt-1.5 inline-block rounded border border-line-strong bg-surface px-2 py-0.5 text-[11px] font-semibold text-ink-soft">
+                  {statusConfig.label}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <div className="hidden md:block w-full overflow-x-auto bg-surface">
+        <div className="min-w-[640px] md:min-w-0">
         <div className="grid grid-cols-7 border-b border-line bg-surface-raised text-center">
           {WEEK_DAYS.map((day) => (
             <div
@@ -117,8 +181,9 @@ export default function MonthView({
                   {dayAppointments.length > 3 && (
                     <button
                       type="button"
-                      onClick={(e) => { e.stopPropagation(); onDateChange(cell.date); onViewModeChange('day'); }}
+                      onClick={(e) => { e.stopPropagation(); setOverflowDate(cell.key); }}
                       className="text-[10px] font-mono tabular-nums font-semibold text-brand-text hover:text-brand-deep-text hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30 rounded block w-full text-left pl-1"
+                      aria-haspopup="dialog"
                     >
                       +{dayAppointments.length - 3} más...
                     </button>
@@ -129,6 +194,65 @@ export default function MonthView({
           })}
         </div>
       </div>
-    </div>
+      </div>
+
+      {overflowDate && (
+        <div
+          className="fixed inset-0 z-50 flex items-end justify-center bg-black/30 p-0 sm:items-center sm:p-6"
+          role="presentation"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) setOverflowDate(null);
+          }}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="overflow-calendar-title"
+            className="max-h-[80vh] w-full overflow-hidden rounded-t-xl border border-line bg-surface shadow-xl sm:max-w-lg sm:rounded-xl"
+          >
+            <div className="flex items-center justify-between border-b border-line px-4 py-3">
+              <div>
+                <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-ink-muted">Agenda completa</p>
+                <h3 id="overflow-calendar-title" className="mt-0.5 text-base font-semibold text-ink">
+                  {formatDate(new Date(overflowDate + 'T12:00:00'), { weekday: 'long', day: 'numeric', month: 'long' })}
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setOverflowDate(null)}
+                aria-label="Cerrar agenda"
+                className="flex h-8 w-8 items-center justify-center rounded-lg border border-line text-ink-soft hover:bg-surface-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <div className="max-h-[60vh] divide-y divide-line overflow-y-auto">
+              {overflowAppointments.map((appt) => {
+                const statusConfig = APPOINTMENT_STATUS_CONFIG[appt.status] || APPOINTMENT_STATUS_CONFIG.confirmed;
+                return (
+                  <button
+                    type="button"
+                    key={appt.id}
+                    onClick={() => { setOverflowDate(null); onSelectAppointment(appt); }}
+                    className="w-full px-4 py-3 text-left hover:bg-surface-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-ring/30"
+                  >
+                    <span className="block text-xs font-mono tabular-nums font-semibold text-ink">
+                      {formatTime(appt.start_datetime)} - {formatTime(appt.end_datetime)}
+                    </span>
+                    <span className="mt-1 block text-sm font-semibold text-ink">
+                      {appt.patient_first_name} {appt.patient_last_name}
+                    </span>
+                    <span className="mt-0.5 block text-xs text-ink-soft">{appt.title}</span>
+                    <span className="mt-1.5 inline-block rounded border border-line-strong bg-surface px-2 py-0.5 text-[11px] font-semibold text-ink-soft">
+                      {statusConfig.label}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      )}
+    </>
   );
 }

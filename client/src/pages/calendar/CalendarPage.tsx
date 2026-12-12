@@ -44,7 +44,7 @@ export default function CalendarPage() {
   });
   const [viewMode, setViewMode] = useState<CalendarViewMode>(() => {
     const v = searchParams.get('view');
-    return (v === 'day' || v === 'week' || v === 'month') ? v : 'month';
+    return (v === 'day' || v === 'week' || v === 'month') ? v : 'week';
   });
   const [appointments, setAppointments] = useState<Appointment[]>([]);
   const [loading, setLoading] = useState(false);
@@ -230,7 +230,7 @@ export default function CalendarPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2.5">
-            <h1 className="font-serif text-2xl font-semibold tracking-tight text-ink">
+            <h1 className="page-title">
               Calendario y Agenda
             </h1>
           </div>

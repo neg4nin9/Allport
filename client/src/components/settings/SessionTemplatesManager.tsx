@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Plus, Pencil, Trash2, X, Save, AlertCircle, LayoutTemplate } from 'lucide-react';
 import { sessionTemplateService } from '../../services/session-template.service';
 import type { SessionTemplate, CreateSessionTemplateData } from '../../types/session-template';
+import EmptyState from '../EmptyState';
 
 const MAX_FIELD = 20_000;
 
@@ -248,11 +249,22 @@ export default function SessionTemplatesManager() {
       {loading ? (
         <p className="text-sm text-ink-muted py-4 text-center">Cargando plantillas…</p>
       ) : templates.length === 0 ? (
-        <div className="rounded-lg border border-dashed border-line py-8 text-center">
-          <LayoutTemplate className="mx-auto h-8 w-8 text-ink-faint mb-2" />
-          <p className="text-sm text-ink-muted">Aún no tienes plantillas SOAP.</p>
-          <p className="text-xs text-ink-faint mt-1">Crea una para reutilizarla al registrar sesiones.</p>
-        </div>
+        <EmptyState
+          compact
+          icon={LayoutTemplate}
+          title="Aún no tienes plantillas SOAP"
+          description="Crea una plantilla con textos clínicos reutilizables para agilizar el registro de sesiones."
+          action={
+            <button
+              type="button"
+              onClick={openCreate}
+              className="inline-flex items-center gap-1.5 rounded-md border border-brand-border bg-[#3F5E4D] px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#35503F] active:bg-[#2E4739] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
+            >
+              <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+              Crear primera plantilla
+            </button>
+          }
+        />
       ) : (
         <ul className="divide-y divide-line-soft">
           {templates.map((t) => (

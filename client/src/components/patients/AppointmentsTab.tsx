@@ -1,6 +1,8 @@
 import { CalendarDays, Clock, Plus, ChevronDown, ChevronUp } from 'lucide-react';
 import { useState } from 'react';
 import type { PatientAppointment, AppointmentStatus } from '../../types/patient';
+import { formatDate, formatTime } from '../../utils/dateFormat';
+import EmptyState from '../EmptyState';
 
 const STATUS_CONFIG: Record<
   AppointmentStatus,
@@ -23,9 +25,7 @@ function StatusBadge({ status }: { status: AppointmentStatus }) {
 }
 
 function TimelineItem({ appt, isPast }: { appt: PatientAppointment; isPast: boolean }) {
-  const fmt = (dt: string) =>
-    new Date(dt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-  const dateLabel = new Date(appt.start_datetime).toLocaleDateString('es-MX', {
+  const dateLabel = formatDate(appt.start_datetime, {
     weekday: 'short', day: '2-digit', month: 'short', year: 'numeric',
   });
 
@@ -59,7 +59,7 @@ function TimelineItem({ appt, isPast }: { appt: PatientAppointment; isPast: bool
           <div className="flex items-center gap-1.5 text-[11px] text-ink-muted">
             <Clock className="h-3.5 w-3.5 text-ink-faint flex-shrink-0" aria-hidden="true" />
             <span className="font-mono tabular-nums text-ink-soft">
-              {fmt(appt.start_datetime)}–{fmt(appt.end_datetime)}
+              {formatTime(appt.start_datetime)}–{formatTime(appt.end_datetime)}
             </span>
             <span className="text-[#C9C2B8]">·</span>
             <span className="capitalize">{dateLabel}</span>
@@ -131,23 +131,21 @@ export function AppointmentsTab({ appointments, loading, onNewAppointment }: App
 
       /* Vacío */
       ) : appointments.length === 0 ? (
-        <div className="rounded-lg border border-dashed border-line-emphasis bg-surface p-10 text-center">
-          <div className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-lg bg-surface-muted border border-line">
-            <CalendarDays className="h-5 w-5 text-ink-faint" aria-hidden="true" />
-          </div>
-          <h4 className="text-sm font-semibold text-ink">Sin citas agendadas</h4>
-          <p className="mt-1.5 text-xs text-ink-muted max-w-xs mx-auto leading-relaxed">
-            Este paciente no tiene citas registradas en el calendario.
-          </p>
-          <button
-            type="button"
-            onClick={onNewAppointment}
-            className="mt-4 inline-flex items-center gap-1.5 rounded border border-success-border bg-success-tint px-3 py-1.5 text-xs font-medium text-brand-text hover:bg-success-tint-strong hover:border-success-border active:bg-success-tint-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30 transition-colors"
-          >
-            <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-            Agendar primera cita
-          </button>
-        </div>
+        <EmptyState
+          icon={CalendarDays}
+          title="Sin citas agendadas"
+          description="Este paciente aún no tiene citas en el calendario. Programa la primera para comenzar su agenda."
+          action={
+            <button
+              type="button"
+              onClick={onNewAppointment}
+              className="inline-flex items-center gap-1.5 rounded-md border border-brand-border bg-[#3F5E4D] px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#35503F] active:bg-[#2E4739] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
+            >
+              <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+              Agendar primera cita
+            </button>
+          }
+        />
 
       /* Línea de tiempo */
       ) : (

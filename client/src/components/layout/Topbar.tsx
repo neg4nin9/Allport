@@ -17,6 +17,7 @@ import {
   isReminderUpcoming,
 } from '../../utils/reminders';
 import type { Notification } from '../../types/notification';
+import { formatDate, formatTime } from '../../utils/dateFormat';
 
 interface TopbarProps {
   onOpenMobileMenu?: () => void;
@@ -27,16 +28,13 @@ function formatReminderDate(value: string): string {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return '';
 
-  const day = date.toLocaleDateString('es-MX', { day: 'numeric', month: 'short' });
+  const day = formatDate(date, { day: 'numeric', month: 'short' });
   const hours = date.getHours();
   const minutes = date.getMinutes();
 
   if (hours === 0 && minutes === 0) return day;
 
-  return `${day} · ${date.toLocaleTimeString('es-MX', {
-    hour: '2-digit',
-    minute: '2-digit',
-  })}`;
+  return `${day} · ${formatTime(date)}`;
 }
 
 export default function Topbar({ onOpenMobileMenu, onOpenGlobalSearch }: TopbarProps) {
@@ -127,7 +125,7 @@ export default function Topbar({ onOpenMobileMenu, onOpenGlobalSearch }: TopbarP
     assistant: 'Asistente',
   };
 
-  const today = new Date().toLocaleDateString('es-MX', {
+  const today = formatDate(new Date(), {
     weekday: 'long',
     day: 'numeric',
     month: 'long',

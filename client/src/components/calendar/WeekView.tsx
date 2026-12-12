@@ -2,6 +2,7 @@ import { Plus } from 'lucide-react';
 import type { Appointment, AppointmentStatus } from '../../types/appointment';
 import { APPOINTMENT_STATUS_CONFIG } from '../../types/appointment';
 import { pad2, formatTime } from './calendarUtils';
+import { formatDate } from '../../utils/dateFormat';
 
 const CLINICAL_STATUS_STYLES: Record<
   AppointmentStatus,
@@ -47,7 +48,7 @@ export default function WeekView({
             className={`py-2 px-1 text-center border-r border-line last:border-r-0 ${day.isToday ? 'bg-success-tint' : ''}`}
           >
             <p className={`text-[10px] font-semibold uppercase tracking-[0.14em] ${day.isToday ? 'text-brand-text' : 'text-ink-muted'}`}>
-              {day.date.toLocaleDateString('es-MX', { weekday: 'short' })}
+              {formatDate(day.date, { weekday: 'short' })}
             </p>
             <span
               className={`inline-flex items-center justify-center h-6 w-6 rounded font-mono tabular-nums text-xs font-bold mt-0.5 ${
@@ -87,7 +88,15 @@ export default function WeekView({
                         key={appt.id}
                         onClick={(e) => { e.stopPropagation(); onSelectAppointment(appt); }}
                         style={{ borderLeftColor: appt.type_color || statusConfig.hexColor, borderLeftWidth: '3px' }}
-                        className={`p-1.5 rounded-md mb-1 border text-xs transition-colors hover:border-line-emphasis cursor-pointer ${statusStyle.bg} ${statusStyle.border}`}
+                        role="button"
+                        tabIndex={0}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            onSelectAppointment(appt);
+                          }
+                        }}
+                        className={`p-1.5 rounded-md mb-1 border text-xs transition-colors hover:border-line-emphasis cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30 ${statusStyle.bg} ${statusStyle.border}`}
                       >
                         <div className={`flex items-center justify-between text-[10px] font-mono tabular-nums font-semibold ${statusStyle.text}`}>
                           <span>{formatTime(appt.start_datetime)} - {formatTime(appt.end_datetime)}</span>
@@ -96,6 +105,7 @@ export default function WeekView({
                           {appt.patient_first_name} {appt.patient_last_name}
                         </p>
                         <p className="text-[11px] text-ink-soft truncate">{appt.title}</p>
+                        <p className={`mt-1 text-[10px] font-semibold ${statusStyle.text}`}>{statusConfig.label}</p>
                       </div>
                     );
                   })}

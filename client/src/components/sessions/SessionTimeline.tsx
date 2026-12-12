@@ -11,6 +11,8 @@ import {
   Plus,
 } from 'lucide-react';
 import type { SessionItem } from '../../types/session';
+import { formatDate, formatDateTime } from '../../utils/dateFormat';
+import EmptyState from '../EmptyState';
 
 interface SessionTimelineProps {
   sessions: SessionItem[];
@@ -69,26 +71,21 @@ export default function SessionTimeline({
   /* ── Estado vacío ── */
   if (sessions.length === 0) {
     return (
-      <div className="rounded-lg border border-dashed border-line-emphasis bg-surface p-12 text-center">
-        <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-lg bg-surface-muted border border-line">
-          <FileText className="h-6 w-6 text-ink-faint" />
-        </div>
-        <h4 className="text-sm font-semibold text-ink">
-          Sin sesiones clínicas registradas
-        </h4>
-        <p className="mt-1.5 text-xs text-ink-muted max-w-sm mx-auto leading-relaxed">
-          Aún no se han documentado consultas o notas SOAP para este paciente. Agrega la primera
-          sesión para iniciar la línea de tiempo clínica.
-        </p>
-        <button
-          type="button"
-          onClick={onNewSession}
-          className="mt-5 inline-flex items-center gap-1.5 rounded-lg bg-[#3F5E4D] px-4 py-2 text-xs font-semibold text-white hover:bg-[#35503F] active:bg-[#2E4739] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
-        >
-          <Plus className="h-4 w-4" />
-          Registrar Primera Sesión
-        </button>
-      </div>
+      <EmptyState
+        icon={FileText}
+        title="Sin sesiones clínicas registradas"
+        description="Este paciente aún no tiene consultas o notas SOAP. Registra la primera sesión para iniciar su historial clínico."
+        action={
+          <button
+            type="button"
+            onClick={onNewSession}
+            className="inline-flex items-center gap-1.5 rounded-md border border-brand-border bg-[#3F5E4D] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#35503F] active:bg-[#2E4739] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
+          >
+            <Plus className="h-4 w-4" aria-hidden="true" />
+            Registrar primera sesión
+          </button>
+        }
+      />
     );
   }
 
@@ -137,7 +134,7 @@ export default function SessionTimeline({
                   <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
                     <div className="flex items-center gap-1.5 text-sm font-semibold text-ink" style={{ fontFamily: 'Georgia, serif' }}>
                       <Calendar className="h-3.5 w-3.5 text-brand-text" />
-                      <span>Sesión del {session.session_date}</span>
+                      <span>Sesión del {formatDate(session.session_date)}</span>
                     </div>
                     {session.therapist_name && (
                       <div className="flex items-center gap-1 text-xs text-ink-muted">
@@ -148,11 +145,7 @@ export default function SessionTimeline({
                     <div className="flex items-center gap-1 text-[11px] text-ink-faint">
                       <Clock className="h-3 w-3" />
                       <span className="font-mono tabular-nums">
-                        {new Date(session.created_at).toLocaleDateString()}{' '}
-                        {new Date(session.created_at).toLocaleTimeString([], {
-                          hour: '2-digit',
-                          minute: '2-digit',
-                        })}
+                        {formatDateTime(session.created_at)}
                       </span>
                     </div>
                   </div>

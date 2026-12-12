@@ -32,8 +32,8 @@ export function isSameDay(d1: Date, d2: Date): boolean {
   );
 }
 
+import { formatTime as formatLocalTime } from '../../utils/dateFormat';
+
 export function formatTime(isoString: string): string {
-  const d = new Date(isoString);
-  if (isNaN(d.getTime())) return '';
-  return d.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit', hour12: false });
+  return formatLocalTime(isoString);
 }

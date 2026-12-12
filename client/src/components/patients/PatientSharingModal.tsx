@@ -5,6 +5,7 @@ import {
 } from 'lucide-react';
 import { patientService } from '../../services/patient.service';
 import type { Patient, PatientSharingInfo } from '../../types/patient';
+import { formatDate } from '../../utils/dateFormat';
 
 interface Props {
   isOpen: boolean;
@@ -397,7 +398,7 @@ export default function PatientSharingModal({
                               {therapistLabel(share.therapist_name, share.therapist_id)}
                             </p>
                             <p className="font-mono text-[10px] uppercase tracking-[0.1em] text-ink-ghost">
-                              Compartido el {new Date(share.created_at).toLocaleDateString('es-MX')}
+                              Compartido el {formatDate(share.created_at)}
                             </p>
                           </div>
                         </div>

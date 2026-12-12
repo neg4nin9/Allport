@@ -11,9 +11,9 @@ const WELCOME_TYPE = 'welcome';
  * Banner prioritario para la notificación de bienvenida de cuentas nuevas.
  *
  * La notificación se genera en `POST /api/users` con `type = 'welcome'`.
- * Mientras siga sin leer se muestra por encima del contenido de cualquier
- * página; al descartarla o al abrir Ajustes desde el banner se marca como
- * leída y deja de aparecer.
+ * Mientras siga sin leer se muestra por encima del contenido del dashboard;
+ * al descartarla o al abrir Ajustes desde el banner se marca como leída y
+ * deja de aparecer.
  */
 export default function WelcomeBanner() {
   const { user } = useAuth();

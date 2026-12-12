@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import {
   CalendarDays,
   UserPlus,
@@ -8,6 +8,7 @@ import {
   Loader2,
   AlertCircle,
   X,
+  ArrowRight,
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import {
@@ -18,6 +19,8 @@ import ReminderModal from '../components/reminders/ReminderModal';
 import { notifyRemindersChanged } from '../hooks/useReminders';
 import { usePageMeta } from '../hooks/usePageMeta';
 import WorkloadPanel from '../components/dashboard/WorkloadPanel';
+import { formatDate, formatTime } from '../utils/dateFormat';
+import EmptyState from '../components/EmptyState';
 
 /* ------------------------------------------------------------------ */
 /*  Quick Link Card                                                    */
@@ -116,7 +119,6 @@ function StatusBadge({ status }: { status: string }) {
 /* ------------------------------------------------------------------ */
 export default function DashboardPage() {
   const { user } = useAuth();
-  const navigate = useNavigate();
   usePageMeta(
     'Dashboard',
     'Resumen de la actividad clínica del día, citas próximas y accesos rápidos de Allport.'
@@ -158,6 +160,10 @@ export default function DashboardPage() {
   /* Greeting based on time of day */
   const hour = new Date().getHours();
   const greeting = hour < 12 ? 'Buenos días' : hour < 19 ? 'Buenas tardes' : 'Buenas noches';
+  const sortedTodayAppts = [...todayAppts].sort(
+    (a, b) =>
+      new Date(a.start_datetime).getTime() - new Date(b.start_datetime).getTime()
+  );
 
   if (loading) {
     return (
@@ -180,12 +186,12 @@ export default function DashboardPage() {
     <div className="space-y-8">
       {/* Header */}
       <div className="border-b border-line pb-5">
-        <h1 className="text-2xl font-semibold tracking-tight text-ink">
+        <h1 className="page-title">
           {greeting}, {user?.full_name?.split(' ')[0]}
         </h1>
         <p className="mt-1 text-sm text-ink-muted">
           Resumen de tu actividad clínica de hoy,{' '}
-          {new Date().toLocaleDateString('es-MX', {
+          {formatDate(new Date(), {
             weekday: 'long',
             year: 'numeric',
             month: 'long',
@@ -198,64 +204,74 @@ export default function DashboardPage() {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         {/* Today's appointments */}
         <div className="lg:col-span-2 rounded-lg border border-line bg-surface">
-          <div className="flex items-center justify-between border-b border-line px-6 py-4">
-            <h2 className="text-base font-semibold tracking-tight text-ink">
-              Citas de Hoy
-            </h2>
+          <div className="flex items-center justify-between gap-4 border-b border-line px-5 py-4 sm:px-6">
+            <div className="flex items-baseline gap-2">
+              <h2 className="section-title">
+                Citas de hoy
+              </h2>
+              {todayAppts.length > 0 && (
+                <span className="text-sm tabular-nums text-ink-muted">
+                  {todayAppts.length}
+                </span>
+              )}
+            </div>
             <Link
               to="/calendario"
-              className="rounded text-sm font-medium text-brand-text transition-colors hover:text-brand-deep-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40"
+              className="shrink-0 rounded text-sm font-medium text-brand-text transition-colors hover:text-brand-deep-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40"
             >
-              Ver calendario →
+              Ver calendario
             </Link>
           </div>
 
           {todayAppts.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-12 text-ink-ghost">
-              <CalendarDays className="mb-2 h-9 w-9" strokeWidth={1.5} />
-              <p className="text-sm">No hay citas programadas para hoy.</p>
-            </div>
+            <EmptyState
+              icon={CalendarDays}
+              title="Hoy no tienes citas programadas"
+              description="La agenda está libre. Revisa el calendario o programa la próxima cita."
+              className="m-5 min-h-56 border-0 bg-transparent sm:m-6"
+              action={
+                <Link
+                  to="/calendario"
+                  className="inline-flex items-center gap-2 rounded-md border border-brand-border bg-[#3F5E4D] px-3.5 py-2 text-sm font-medium text-white transition-colors hover:bg-[#35503F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
+                >
+                  Programar cita
+                  <ArrowRight className="h-4 w-4" strokeWidth={1.75} />
+                </Link>
+              }
+            />
           ) : (
             <ul className="divide-y divide-line-soft">
-              {todayAppts.map((appt) => {
-                const startTime = new Date(appt.start_datetime).toLocaleTimeString('es-MX', {
-                  hour: '2-digit',
-                  minute: '2-digit',
-                });
-                const endTime = new Date(appt.end_datetime).toLocaleTimeString('es-MX', {
-                  hour: '2-digit',
-                  minute: '2-digit',
-                });
+              {sortedTodayAppts.map((appt) => {
+                const startTime = formatTime(appt.start_datetime);
+                const endTime = formatTime(appt.end_datetime);
 
                 return (
-                  <li
-                    key={appt.id}
-                    onClick={() => {
-                      const d = new Date(appt.start_datetime);
-                      const pad = (n: number) => n < 10 ? `0${n}` : `${n}`;
-                      const dateStr = `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
-                      navigate(`/calendario?view=day&date=${dateStr}&appt=${appt.id}`);
-                    }}
-                    className="flex items-center justify-between gap-4 px-6 py-3.5 transition-colors hover:bg-surface-raised cursor-pointer"
-                  >
-                    <div className="flex min-w-0 items-center gap-3.5">
-                      <div
-                        className="h-8 w-1 shrink-0 rounded-full"
-                        style={{ backgroundColor: appt.type_color || '#3F5E4D' }}
-                      />
-                      <div className="min-w-0">
-                        <p className="truncate text-sm font-medium text-ink">
-                          {appt.patient_name}
-                        </p>
-                        <p className="truncate text-xs text-ink-muted">{appt.title}</p>
+                  <li key={appt.id}>
+                    <Link
+                      to={`/pacientes/${appt.patient_id}`}
+                      aria-label={`Abrir expediente de ${appt.patient_name}`}
+                      className="flex flex-col items-start justify-between gap-3 px-5 py-3.5 transition-colors hover:bg-surface-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-ring/40 sm:flex-row sm:items-center sm:px-6"
+                    >
+                      <div className="flex min-w-0 items-center gap-3.5">
+                        <div
+                          className="h-8 w-1 shrink-0 rounded-full"
+                          style={{ backgroundColor: appt.type_color || '#3F5E4D' }}
+                        />
+                        <div className="min-w-0">
+                          <p className="truncate text-sm font-medium text-ink">
+                            {appt.patient_name}
+                          </p>
+                          <p className="truncate text-xs text-ink-muted">{appt.title}</p>
+                        </div>
                       </div>
-                    </div>
-                    <div className="flex shrink-0 items-center gap-4">
-                      <span className="font-mono text-xs text-ink-muted tabular-nums">
-                        {startTime} – {endTime}
-                      </span>
-                      <StatusBadge status={appt.status} />
-                    </div>
+                      <div className="flex w-full shrink-0 items-center justify-between gap-3 pl-4.5 sm:w-auto sm:justify-end sm:pl-0 sm:gap-4">
+                        <span className="font-mono text-xs text-ink-muted tabular-nums">
+                          {startTime} – {endTime}
+                        </span>
+                        <StatusBadge status={appt.status} />
+                        <ArrowRight className="hidden h-4 w-4 text-ink-ghost sm:block" strokeWidth={1.75} />
+                      </div>
+                    </Link>
                   </li>
                 );
               })}
@@ -265,7 +281,7 @@ export default function DashboardPage() {
 
         {/* Quick links */}
         <div className="space-y-3.5">
-          <h2 className="text-base font-semibold tracking-tight text-ink">
+          <h2 className="section-title">
             Accesos Rápidos
           </h2>
           <div className="space-y-3">
@@ -293,8 +309,11 @@ export default function DashboardPage() {
 
       {user?.role === 'admin' && (
         <div className="rounded-lg border border-line bg-surface">
-          <div className="border-b border-line px-6 py-4">
-            <h2 className="text-base font-semibold tracking-tight text-ink">Carga de trabajo del equipo</h2>
+          <div className="border-b border-line px-5 py-4 sm:px-6">
+            <h2 className="section-title">Carga de trabajo del equipo</h2>
+            <p className="mt-1 text-xs text-ink-muted">
+              Actividad del mes actual y pacientes que requieren seguimiento.
+            </p>
           </div>
           <div className="px-6 py-4">
             <WorkloadPanel />

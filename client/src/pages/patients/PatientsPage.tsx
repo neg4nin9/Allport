@@ -30,7 +30,7 @@ export default function PatientsPage() {
     isArchivedView ? 'Papelera de pacientes' : 'Pacientes',
     isArchivedView
       ? 'Expedientes archivados de Allport. Restaura un paciente para devolverlo al directorio principal.'
-      : 'Directorio de pacientes con expedientes clínicos, datos de contacto y evolución.'
+      : 'Directorio reducido para identificar pacientes y continuar a su expediente.'
   );
 
   const canManagePatient = (patient: Patient) =>
@@ -59,7 +59,7 @@ export default function PatientsPage() {
       {/* Header */}
       <div className="flex flex-col gap-4 border-b border-line pb-5 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="flex items-center gap-2.5 text-2xl font-semibold tracking-tight text-ink">
+          <h1 className="page-title flex items-center gap-2.5">
             {isArchivedView ? (
               <Archive className="h-6 w-6 text-brand-text" strokeWidth={1.75} />
             ) : (
@@ -70,7 +70,7 @@ export default function PatientsPage() {
           <p className="mt-1 text-sm text-ink-muted">
             {isArchivedView
               ? 'Expedientes archivados. Restaura un paciente para devolverlo al directorio principal.'
-              : 'Administra expedientes clínicos, datos de contacto y evolución de tus pacientes.'}
+              : 'Identifica pacientes y abre su expediente clínico.'}
           </p>
         </div>
         {!isArchivedView && (
@@ -189,7 +189,7 @@ export default function PatientsPage() {
           )}
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
           {filteredPatients.map((patient) => (
             isArchivedView ? (
               <PatientCard

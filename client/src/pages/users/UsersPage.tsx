@@ -219,7 +219,7 @@ export default function UsersPage() {
       {/* Header */}
       <div className="flex flex-col gap-4 border-b border-line pb-5 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="flex items-center gap-2.5 text-2xl font-semibold tracking-tight text-ink">
+          <h1 className="page-title flex items-center gap-2.5">
             <UsersRound className="h-6 w-6 text-brand-text" strokeWidth={1.75} />
             Equipo
           </h1>

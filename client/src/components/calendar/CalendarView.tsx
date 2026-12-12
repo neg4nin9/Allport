@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import type { Appointment, AppointmentStatus } from '../../types/appointment';
 import {
   formatDateKey,
@@ -13,6 +13,7 @@ import CalendarFilters from './CalendarFilters';
 import MonthView from './MonthView';
 import WeekView from './WeekView';
 import DayView from './DayView';
+import { formatDate } from '../../utils/dateFormat';
 
 export type CalendarViewMode = 'month' | 'week' | 'day';
 
@@ -42,6 +43,18 @@ export default function CalendarView({
   const today = useMemo(() => new Date(), []);
   const [selectedStatusFilter, setSelectedStatusFilter] = useState<AppointmentStatus | 'all'>('all');
   const [searchQuery, setSearchQuery] = useState('');
+  const [isNarrowScreen, setIsNarrowScreen] = useState(() =>
+    typeof window !== 'undefined' ? window.matchMedia('(max-width: 767px)').matches : false
+  );
+  const effectiveViewMode: CalendarViewMode = isNarrowScreen ? 'day' : viewMode;
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const mediaQuery = window.matchMedia('(max-width: 767px)');
+    const handleChange = (event: MediaQueryListEvent) => setIsNarrowScreen(event.matches);
+    mediaQuery.addEventListener('change', handleChange);
+    return () => mediaQuery.removeEventListener('change', handleChange);
+  });
 
   const filteredAppointments = useMemo(() => {
     return appointments.filter((appt) => {
@@ -73,34 +86,34 @@ export default function CalendarView({
 
   const handlePrev = () => {
     const next = new Date(currentDate);
-    if (viewMode === 'month') next.setMonth(next.getMonth() - 1);
-    else if (viewMode === 'week') next.setDate(next.getDate() - 7);
+    if (effectiveViewMode === 'month') next.setMonth(next.getMonth() - 1);
+    else if (effectiveViewMode === 'week') next.setDate(next.getDate() - 7);
     else next.setDate(next.getDate() - 1);
     onDateChange(next);
   };
 
   const handleNext = () => {
     const next = new Date(currentDate);
-    if (viewMode === 'month') next.setMonth(next.getMonth() + 1);
-    else if (viewMode === 'week') next.setDate(next.getDate() + 7);
+    if (effectiveViewMode === 'month') next.setMonth(next.getMonth() + 1);
+    else if (effectiveViewMode === 'week') next.setDate(next.getDate() + 7);
     else next.setDate(next.getDate() + 1);
     onDateChange(next);
   };
 
   const headerTitle = useMemo(() => {
-    if (viewMode === 'month') {
-      return currentDate.toLocaleDateString('es-MX', { month: 'long', year: 'numeric' });
+    if (effectiveViewMode === 'month') {
+      return formatDate(currentDate, { month: 'long', year: 'numeric' });
     }
-    if (viewMode === 'week') {
+    if (effectiveViewMode === 'week') {
       const start = startOfWeek(currentDate);
       const end = addDays(start, 6);
       if (start.getMonth() === end.getMonth()) {
-        return `${start.getDate()} - ${end.getDate()} de ${start.toLocaleDateString('es-MX', { month: 'long', year: 'numeric' })}`;
+        return `${start.getDate()} - ${end.getDate()} de ${formatDate(start, { month: 'long', year: 'numeric' })}`;
       }
-      return `${start.getDate()} de ${start.toLocaleDateString('es-MX', { month: 'short' })} - ${end.getDate()} de ${end.toLocaleDateString('es-MX', { month: 'short', year: 'numeric' })}`;
+      return `${start.getDate()} de ${formatDate(start, { month: 'short' })} - ${end.getDate()} de ${formatDate(end, { month: 'short', year: 'numeric' })}`;
     }
-    return currentDate.toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-  }, [viewMode, currentDate]);
+    return formatDate(currentDate, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  }, [effectiveViewMode, currentDate]);
 
   const monthCells = useMemo(() => {
     const year = currentDate.getFullYear();
@@ -127,16 +140,16 @@ export default function CalendarView({
       const h = new Date(iso).getHours();
       if (!isNaN(h)) { if (h < minHour) minHour = Math.max(0, h); if (h > maxHour) maxHour = Math.min(23, h); }
     };
-    if (viewMode === 'week') weekDays.forEach((d) => (appointmentsByDate[d.key] || []).forEach((a) => check(a.start_datetime)));
-    else if (viewMode === 'day') (appointmentsByDate[formatDateKey(currentDate)] || []).forEach((a) => check(a.start_datetime));
+    if (effectiveViewMode === 'week') weekDays.forEach((d) => (appointmentsByDate[d.key] || []).forEach((a) => check(a.start_datetime)));
+    else if (effectiveViewMode === 'day') (appointmentsByDate[formatDateKey(currentDate)] || []).forEach((a) => check(a.start_datetime));
     return Array.from({ length: maxHour - minHour + 1 }, (_, i) => minHour + i);
-  }, [viewMode, weekDays, currentDate, appointmentsByDate]);
+  }, [effectiveViewMode, weekDays, currentDate, appointmentsByDate]);
 
   return (
     <div className="flex flex-col bg-surface rounded-lg border border-line overflow-hidden">
       <CalendarHeader
         currentDate={currentDate}
-        viewMode={viewMode}
+        viewMode={effectiveViewMode}
         headerTitle={headerTitle}
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
@@ -163,8 +176,9 @@ export default function CalendarView({
           </div>
         )}
 
-        {viewMode === 'month' && (
+        {effectiveViewMode === 'month' && (
           <MonthView
+            currentDate={currentDate}
             monthCells={monthCells}
             appointmentsByDate={appointmentsByDate}
             onDateChange={onDateChange}
@@ -174,7 +188,7 @@ export default function CalendarView({
           />
         )}
 
-        {viewMode === 'week' && (
+        {effectiveViewMode === 'week' && (
           <WeekView
             weekDays={weekDays}
             displayHours={displayHours}
@@ -184,7 +198,7 @@ export default function CalendarView({
           />
         )}
 
-        {viewMode === 'day' && (
+        {effectiveViewMode === 'day' && (
           <DayView
             currentDate={currentDate}
             displayHours={displayHours}

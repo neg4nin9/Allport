@@ -16,8 +16,8 @@ interface Props {
 
 const filterPills: { value: FilterMode; label: (n: number) => string }[] = [
   { value: 'all', label: (n) => `Todos (${n})` },
-  { value: 'with_phone', label: () => 'Con Teléfono' },
-  { value: 'with_history', label: () => 'Con Historial' },
+  { value: 'with_follow_up', label: () => 'Seguimiento requerido' },
+  { value: 'with_dob', label: () => 'Edad registrada' },
 ];
 
 export default function PatientsToolbar({
@@ -36,7 +36,7 @@ export default function PatientsToolbar({
           />
           <input
             type="text"
-            placeholder="Buscar por nombre, apellidos, teléfono o correo..."
+            placeholder="Buscar por nombre o apellidos..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="w-full rounded-md border border-line bg-surface py-2.5 pl-10 pr-10 text-sm text-ink placeholder-ink-faint transition-colors hover:border-line-emphasis focus:border-brand-border focus:outline-none focus:ring-2 focus:ring-brand-ring/25"

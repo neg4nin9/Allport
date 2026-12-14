@@ -212,20 +212,12 @@ export default function UserModal({
               <User className="h-4 w-4" strokeWidth={1.75} />
             </div>
             <div className="min-w-0">
-              <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-ink-faint">
-                Administración de cuentas
-              </p>
               <h3
                 id="user-modal-title"
-                className="mt-1 font-serif text-xl leading-snug tracking-tight text-ink"
+                className="font-serif text-xl leading-snug tracking-tight text-ink"
               >
                 {isEditing ? 'Editar Usuario' : 'Nuevo Usuario'}
               </h3>
-              <p className="mt-1 text-[13px] leading-relaxed text-ink-muted">
-                {isEditing
-                  ? 'Modifica los datos de acceso del usuario'
-                  : 'Ingresa los datos para registrar una nueva cuenta'}
-              </p>
             </div>
           </div>
           <button
@@ -251,13 +243,8 @@ export default function UserModal({
               </div>
             )}
 
-            {/* 01 · Identidad */}
             <section>
               <div className={sectionRule}>
-                <span className="font-mono text-[10px] tabular-nums tracking-[0.16em] text-[#C9C2B8]">
-                  01
-                </span>
-                <span aria-hidden="true" className="h-1 w-1 rounded-full bg-[#3F5E4D]/60" />
                 <h4 className={sectionLabel}>Identidad</h4>
               </div>
               <div>
@@ -280,13 +267,8 @@ export default function UserModal({
               </div>
             </section>
 
-            {/* 02 · Acceso */}
             <section>
               <div className={sectionRule}>
-                <span className="font-mono text-[10px] tabular-nums tracking-[0.16em] text-[#C9C2B8]">
-                  02
-                </span>
-                <span aria-hidden="true" className="h-1 w-1 rounded-full bg-[#3F5E4D]/60" />
                 <h4 className={sectionLabel}>Acceso</h4>
               </div>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -337,13 +319,8 @@ export default function UserModal({
               </div>
             </section>
 
-            {/* 03 · Rol */}
             <section>
               <div className={sectionRule}>
-                <span className="font-mono text-[10px] tabular-nums tracking-[0.16em] text-[#C9C2B8]">
-                  03
-                </span>
-                <span aria-hidden="true" className="h-1 w-1 rounded-full bg-[#3F5E4D]/60" />
                 <h4 className={`${sectionLabel} flex items-center gap-1.5`}>
                   <ShieldCheck className="h-3.5 w-3.5 text-brand-text" strokeWidth={1.75} />
                   Rol y Permisos

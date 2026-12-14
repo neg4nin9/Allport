@@ -232,59 +232,43 @@ export default function SessionModal({
   ];
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 overflow-y-auto">
-      {/* Backdrop — tinta espresso translúcida */}
-      <div
-        className="fixed inset-0 bg-[#2C2824]/40 backdrop-blur-[2px] transition-opacity"
-        onClick={onClose}
-      />
-
-      {/* Hoja clínica SOAP */}
+    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#2C2824]/40 p-4 backdrop-blur-[2px] sm:p-6">
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="session-modal-title"
-        className="relative w-full max-w-3xl rounded-lg bg-surface border border-line overflow-hidden my-8 z-10 flex flex-col max-h-[90vh] shadow-[0_4px_24px_-4px_rgba(44,40,36,0.14)]"
-        style={{ borderTop: '3px solid rgba(63,94,77,0.65)' }}
+        className="relative flex max-h-[calc(100vh-2rem)] w-full max-w-3xl flex-col overflow-hidden rounded-lg border border-line bg-surface shadow-[0_18px_44px_-28px_rgba(44,40,36,0.5)]"
       >
-        {/* Cabecera — ficha clínica */}
-        <div className="flex items-center justify-between border-b border-line px-5 py-4 bg-surface-raised">
-          <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-surface-muted border border-line">
-              <ClipboardList className="h-4.5 w-4.5 text-brand-text" />
+        <div aria-hidden="true" className="absolute inset-x-0 top-0 h-[2px] bg-[#3F5E4D]/70" />
+        <div className="flex shrink-0 items-start justify-between gap-4 border-b border-line px-6 pb-4 pt-5">
+          <div className="flex min-w-0 items-start gap-3">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-line bg-surface-muted text-brand-text">
+              <ClipboardList className="h-4 w-4" />
             </div>
-            <div>
-              <p className="font-mono text-[10px] tracking-[0.14em] uppercase text-ink-faint">
-                Ficha SOAP
-              </p>
+            <div className="min-w-0">
               <h3
                 id="session-modal-title"
-                className="text-base font-semibold text-ink leading-tight"
-                style={{ fontFamily: 'Georgia, serif' }}
+                className="font-serif text-xl leading-snug tracking-tight text-ink"
               >
                 {isEditing
                   ? `Editar Sesión Clínica #${sessionToEdit?.id}`
                   : 'Nueva Sesión Clínica'}
               </h3>
-              <p className="text-xs text-ink-muted mt-0.5">
-                {isEditing
-                  ? 'Modifica los campos clínicos estructurados o las notas complementarias'
-                  : 'Documenta la evolución estructurada del paciente'}
-              </p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Cerrar modal"
-            className="rounded-md p-2 text-ink-faint hover:bg-surface-hover hover:text-ink-soft active:bg-surface-chip transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30"
+            className="rounded-md p-1.5 text-ink-ghost transition-colors hover:bg-surface-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 active:bg-surface-chip"
           >
-            <X className="h-5 w-5" />
+            <X className="h-4 w-4" strokeWidth={1.75} />
           </button>
         </div>
 
         {/* Cuerpo del formulario */}
-        <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-5 space-y-5">
+        <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col">
+          <div className="min-h-0 flex-1 space-y-5 overflow-y-auto px-6 py-6">
           {/* Error clínico contenido */}
           {error && (
             <div
@@ -410,24 +394,24 @@ export default function SessionModal({
             />
           </div>
 
-          {/* Pie de acciones */}
-          <div className="flex items-center justify-between gap-3 pt-3 border-t border-line-soft">
-            <p className="text-[10px] tracking-[0.1em] uppercase text-ink-faint">
+          </div>
+          <div className="flex shrink-0 flex-col gap-3 border-t border-line bg-surface-raised/60 px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
+            <p className="order-2 text-[10px] uppercase tracking-[0.14em] text-ink-faint sm:order-1">
               Los campos con <span className="text-xs font-semibold leading-none text-danger-bright-text">*</span> son obligatorios
             </p>
-            <div className="flex items-center gap-2.5">
+            <div className="order-1 flex items-center justify-end gap-2.5 sm:order-2">
               <button
                 type="button"
                 onClick={onClose}
                 disabled={loading}
-                className="rounded-lg border border-line px-4 py-2.5 text-xs font-semibold text-ink-soft hover:bg-surface-muted active:bg-surface-muted disabled:opacity-50 disabled:cursor-not-allowed transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30"
+                className="rounded-md border border-line bg-surface px-4 py-2 text-sm font-medium text-ink-soft transition-colors hover:border-line-emphasis hover:bg-surface-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 active:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-60"
               >
                 Cancelar
               </button>
               <button
                 type="submit"
                 disabled={loading}
-                className="flex items-center gap-2 rounded-lg bg-[#3F5E4D] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#35503F] active:bg-[#2E4739] disabled:bg-surface-hover disabled:text-ink-faint disabled:cursor-not-allowed transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
+                className="inline-flex items-center justify-center gap-2 rounded-md border border-brand-border bg-[#3F5E4D] px-5 py-2 text-sm font-medium text-[#FDFCFA] transition-colors hover:bg-[#35503F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 focus-visible:ring-offset-2 focus-visible:ring-offset-surface active:bg-[#2E4739] disabled:cursor-not-allowed disabled:border-line-soft disabled:bg-surface-hover disabled:text-ink-faint"
               >
                 <Save className="h-4 w-4" />
                 <span>{loading ? 'Guardando...' : isEditing ? 'Actualizar Sesión' : 'Guardar Sesión'}</span>

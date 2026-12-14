@@ -96,10 +96,10 @@ export const onRequestPost: PagesFunction<Env> = withApi<Env>(async (context) =>
 
   // Aviso interno de bienvenida creado junto con la cuenta. `last_insert_rowid()`
   // resuelve el destinatario dentro de la misma transacción atómica.
-  const welcomeTitle = '¡Bienvenido a Allport!';
+  const welcomeTitle = '¡Bienvenido/a a Allport!';
   const welcomeMessage =
     'Tu cuenta está lista. Te recomendamos cambiar tu contraseña inicial desde ' +
-    'Ajustes → Seguridad (/ajustes) para proteger tu acceso.';
+    'Ajustes → Seguridad para proteger tu acceso.';
   const welcomeAt = new Date().toISOString();
 
   try {

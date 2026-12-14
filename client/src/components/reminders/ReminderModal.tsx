@@ -250,20 +250,12 @@ export default function ReminderModal({
               <BellPlus className="h-4 w-4" strokeWidth={1.75} />
             </div>
             <div className="min-w-0">
-              <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-ink-faint">
-                Agenda clínica
-              </p>
               <h3
                 id="reminder-modal-title"
-                className="mt-1 font-serif text-xl leading-snug tracking-tight text-ink"
+                className="font-serif text-xl leading-snug tracking-tight text-ink"
               >
                 {isEditing ? 'Editar Notificación' : 'Nueva Notificación'}
               </h3>
-              <p className="mt-1 text-[13px] leading-relaxed text-ink-muted">
-                {isEditing
-                  ? 'Actualiza el contenido y la fecha de la notificación'
-                  : 'Programa un aviso para ti o para otro miembro del equipo'}
-              </p>
             </div>
           </div>
           <button
@@ -290,13 +282,8 @@ export default function ReminderModal({
               </div>
             )}
 
-            {/* 01 · Destinatario */}
             <section>
               <div className={sectionRule}>
-                <span className="font-mono text-[10px] tabular-nums tracking-[0.16em] text-[#C9C2B8]">
-                  01
-                </span>
-                <span aria-hidden="true" className="h-1 w-1 rounded-full bg-[#3F5E4D]/60" />
                 <h4 className={sectionLabel}>Destinatario</h4>
               </div>
               <label htmlFor="reminder-recipient" className={labelClass}>
@@ -347,13 +334,8 @@ export default function ReminderModal({
               )}
             </section>
 
-            {/* 02 · Contenido */}
             <section>
               <div className={sectionRule}>
-                <span className="font-mono text-[10px] tabular-nums tracking-[0.16em] text-[#C9C2B8]">
-                  02
-                </span>
-                <span aria-hidden="true" className="h-1 w-1 rounded-full bg-[#3F5E4D]/60" />
                 <h4 className={sectionLabel}>Contenido</h4>
               </div>
               <div className="space-y-4">
@@ -397,13 +379,8 @@ export default function ReminderModal({
               </div>
             </section>
 
-            {/* 03 · Programación */}
             <section>
               <div className={sectionRule}>
-                <span className="font-mono text-[10px] tabular-nums tracking-[0.16em] text-[#C9C2B8]">
-                  03
-                </span>
-                <span aria-hidden="true" className="h-1 w-1 rounded-full bg-[#3F5E4D]/60" />
                 <h4 className={sectionLabel}>Programación</h4>
               </div>
               <div>

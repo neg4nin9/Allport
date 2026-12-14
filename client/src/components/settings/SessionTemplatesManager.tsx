@@ -87,21 +87,20 @@ function TemplateModal({ template, onClose, onSaved }: TemplateModalProps) {
   ];
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto">
-      <div className="fixed inset-0 bg-[#2C2824]/40 backdrop-blur-[2px]" onClick={onClose} />
+    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#2C2824]/40 p-4 backdrop-blur-[2px]">
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="template-modal-title"
-        className="relative w-full max-w-2xl rounded-lg bg-surface border border-line overflow-hidden my-8 z-10 flex flex-col max-h-[90vh] shadow-lg"
-        style={{ borderTop: '3px solid rgba(63,94,77,0.65)' }}
+        className="relative flex max-h-[calc(100vh-2rem)] w-full max-w-2xl flex-col overflow-hidden rounded-lg border border-line bg-surface shadow-[0_18px_44px_-28px_rgba(44,40,36,0.5)]"
       >
-        <div className="flex items-center justify-between border-b border-line px-5 py-4 bg-surface-raised">
-          <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-surface-muted border border-line">
-              <LayoutTemplate className="h-4.5 w-4.5 text-brand-text" />
+        <div aria-hidden="true" className="absolute inset-x-0 top-0 h-[2px] bg-[#3F5E4D]/70" />
+        <div className="flex shrink-0 items-start justify-between gap-4 border-b border-line px-6 pb-4 pt-5">
+          <div className="flex min-w-0 items-center gap-3">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-line bg-surface-muted text-brand-text">
+              <LayoutTemplate className="h-4 w-4" />
             </div>
-            <h3 id="template-modal-title" className="text-base font-semibold text-ink">
+            <h3 id="template-modal-title" className="font-serif text-xl leading-snug tracking-tight text-ink">
               {isEditing ? 'Editar plantilla' : 'Nueva plantilla SOAP'}
             </h3>
           </div>
@@ -109,66 +108,68 @@ function TemplateModal({ template, onClose, onSaved }: TemplateModalProps) {
             type="button"
             onClick={onClose}
             aria-label="Cerrar"
-            className="rounded-md p-2 text-ink-faint hover:bg-surface-hover hover:text-ink-soft transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30"
+            className="rounded-md p-1.5 text-ink-ghost transition-colors hover:bg-surface-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 active:bg-surface-chip"
           >
-            <X className="h-5 w-5" />
+            <X className="h-4 w-4" strokeWidth={1.75} />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-5 space-y-4">
-          {error && (
-            <div role="alert" className="flex items-center gap-2 rounded-lg bg-danger-tint border border-danger-border p-3 text-xs text-danger-text">
-              <AlertCircle className="h-4 w-4 flex-shrink-0" />
-              <span>{error}</span>
-            </div>
-          )}
+        <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col">
+          <div className="min-h-0 flex-1 space-y-5 overflow-y-auto px-6 py-6">
+            {error && (
+              <div role="alert" className="flex items-start gap-2.5 rounded-md border border-danger-border bg-danger-tint px-3.5 py-3 text-[13px] leading-snug text-danger-text">
+                <AlertCircle className="mt-0.5 h-4 w-4 flex-shrink-0" />
+                <span>{error}</span>
+              </div>
+            )}
 
-          <div>
-            <label htmlFor="tpl-name" className="block text-xs font-semibold uppercase tracking-[0.14em] text-ink-muted mb-1.5">
-              Nombre <span className="text-danger-bright-text">*</span>
-            </label>
-            <input
-              id="tpl-name"
-              type="text"
-              required
-              maxLength={200}
-              value={form.name}
-              onChange={(e) => setForm({ ...form, name: e.target.value })}
-              className="w-full rounded-lg border border-line-strong px-3 py-2.5 text-sm text-ink bg-surface focus:border-brand-border focus:outline-none focus:ring-2 focus:ring-brand-ring/20 transition-colors"
-              placeholder="Ej. Sesión de seguimiento estándar"
-            />
-          </div>
-
-          {fields.map(({ key, label, placeholder }) => (
-            <div key={key}>
-              <label htmlFor={`tpl-${key}`} className="block text-xs font-semibold uppercase tracking-[0.14em] text-ink-muted mb-1.5">
-                {label}
+            <div>
+              <label htmlFor="tpl-name" className="mb-1.5 block text-[10px] font-medium uppercase tracking-[0.14em] text-ink-muted">
+                Nombre <span className="text-danger-bright-text">*</span>
               </label>
-              <textarea
-                id={`tpl-${key}`}
-                rows={3}
-                maxLength={MAX_FIELD}
-                placeholder={placeholder}
-                value={form[key]}
-                onChange={(e) => setForm({ ...form, [key]: e.target.value })}
-                className="w-full rounded-lg border border-line-strong bg-surface px-3 py-2 text-sm text-ink placeholder-ink-ghost focus:border-brand-border focus:outline-none focus:ring-2 focus:ring-brand-ring/20 resize-none transition-colors"
+              <input
+                id="tpl-name"
+                type="text"
+                required
+                maxLength={200}
+                value={form.name}
+                onChange={(e) => setForm({ ...form, name: e.target.value })}
+                className="w-full rounded-md border border-line-strong bg-surface px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-faint transition-colors hover:border-line-emphasis focus:border-brand-border focus:outline-none focus:ring-2 focus:ring-brand-ring/20"
+                placeholder="Ej. Sesión de seguimiento estándar"
               />
             </div>
-          ))}
 
-          <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-line-soft">
+            {fields.map(({ key, label, placeholder }) => (
+              <div key={key}>
+                <label htmlFor={`tpl-${key}`} className="mb-1.5 block text-[10px] font-medium uppercase tracking-[0.14em] text-ink-muted">
+                  {label}
+                </label>
+                <textarea
+                  id={`tpl-${key}`}
+                  rows={3}
+                  maxLength={MAX_FIELD}
+                  placeholder={placeholder}
+                  value={form[key]}
+                  onChange={(e) => setForm({ ...form, [key]: e.target.value })}
+                  className="w-full rounded-md border border-line-strong bg-surface px-3.5 py-2.5 text-sm leading-relaxed text-ink placeholder:text-ink-faint transition-colors hover:border-line-emphasis focus:border-brand-border focus:outline-none focus:ring-2 focus:ring-brand-ring/20 resize-none"
+                />
+              </div>
+            ))}
+
+          </div>
+          <div className="flex shrink-0 items-center justify-end gap-2.5 border-t border-line bg-surface-raised/60 px-6 py-4">
             <button
               type="button"
               onClick={onClose}
               disabled={loading}
-              className="rounded-lg border border-line px-4 py-2.5 text-xs font-semibold text-ink-soft hover:bg-surface-muted disabled:opacity-50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30"
+              className="rounded-md border border-line bg-surface px-4 py-2 text-sm font-medium text-ink-soft transition-colors hover:border-line-emphasis hover:bg-surface-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 active:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-60"
             >
               Cancelar
             </button>
             <button
               type="submit"
               disabled={loading}
-              className="flex items-center gap-2 rounded-lg bg-[#3F5E4D] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#35503F] disabled:bg-surface-hover disabled:text-ink-faint disabled:cursor-not-allowed transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40"
+              className="inline-flex min-h-10 items-center justify-center gap-2 rounded-md border border-brand-border bg-[#3F5E4D] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#35503F] active:bg-[#2E4739] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 focus-visible:ring-offset-2 focus-visible:ring-offset-surface disabled:cursor-not-allowed disabled:bg-surface-hover disabled:text-ink-faint"
             >
               <Save className="h-4 w-4" />
               {loading ? 'Guardando...' : isEditing ? 'Actualizar' : 'Crear plantilla'}
@@ -225,14 +226,14 @@ export default function SessionTemplatesManager() {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-[13px] text-ink-muted">
           Las plantillas son privadas y se cargan al crear una nueva sesión.
         </p>
         <button
           type="button"
           onClick={openCreate}
-          className="flex items-center gap-1.5 rounded-md border border-brand-border bg-[#3F5E4D] px-3 py-2 text-xs font-semibold text-white hover:bg-[#35503F] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40"
+          className="primary-action min-h-10 px-3.5 text-sm"
         >
           <Plus className="h-3.5 w-3.5" />
           Nueva plantilla
@@ -258,7 +259,7 @@ export default function SessionTemplatesManager() {
             <button
               type="button"
               onClick={openCreate}
-              className="inline-flex items-center gap-1.5 rounded-md border border-brand-border bg-[#3F5E4D] px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#35503F] active:bg-[#2E4739] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
+              className="primary-action px-3.5 text-sm"
             >
               <Plus className="h-3.5 w-3.5" aria-hidden="true" />
               Crear primera plantilla

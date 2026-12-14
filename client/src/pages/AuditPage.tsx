@@ -97,8 +97,7 @@ export default function AuditPage() {
     <main className="mx-auto max-w-7xl space-y-6 p-4 sm:p-6 lg:p-8">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2 text-brand-text"><History className="h-5 w-5" /><span className="text-xs font-semibold uppercase tracking-widest">Seguridad</span></div>
-          <h1 className="mt-2 text-2xl font-semibold text-ink">Auditoría global de actividad</h1>
+          <h1 className="mt-2 text-2xl font-semibold text-ink">Auditoría de actividad</h1>
         </div>
         <button onClick={exportCsv} className="inline-flex items-center gap-2 rounded-md border border-line bg-surface px-3 py-2 text-sm font-medium text-ink hover:bg-surface-raised"><Download className="h-4 w-4" />Exportar CSV</button>
       </div>

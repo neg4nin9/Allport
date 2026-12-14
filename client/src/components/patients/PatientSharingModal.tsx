@@ -182,21 +182,12 @@ export default function PatientSharingModal({
               <Users className="h-4 w-4" strokeWidth={1.75} />
             </div>
             <div className="min-w-0">
-              <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-ink-faint">
-                Expediente clínico
-              </p>
               <h3
                 id="patient-sharing-title"
                 className="mt-1 font-serif text-xl leading-snug tracking-tight text-ink"
               >
                 Acceso y Titularidad
               </h3>
-              <p className="mt-1 truncate text-[13px] leading-relaxed text-ink-muted">
-                {patient.first_name} {patient.last_name}
-                <span className="ml-2 font-mono text-[11px] tabular-nums text-ink-faint">
-                  #{patient.id}
-                </span>
-              </p>
             </div>
           </div>
           <button

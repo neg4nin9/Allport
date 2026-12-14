@@ -154,7 +154,7 @@ export default function PatientModal({
     'font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-ink-muted';
 
   return (
-    <div className="fixed h-full inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#2C2824]/40 p-4 backdrop-blur-[2px]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#2C2824]/40 p-4 backdrop-blur-[2px]">
       <div
         role="dialog"
         aria-modal="true"
@@ -167,25 +167,17 @@ export default function PatientModal({
 
         {/* Modal Header */}
         <div className="flex shrink-0 items-start justify-between gap-4 border-b border-line px-6 pb-4 pt-5">
-          <div className="flex min-w-0 items-start gap-3">
+          <div className="flex min-w-0 items-center gap-3">
             <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-md border border-line bg-surface-muted text-brand-text">
               <User className="h-4 w-4" strokeWidth={1.75} />
             </div>
             <div className="min-w-0">
-              <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-ink-faint">
-                Expediente clínico
-              </p>
               <h3
                 id="patient-modal-title"
-                className="mt-1 font-serif text-xl leading-snug tracking-tight text-ink"
+                className="font-serif text-xl leading-snug tracking-tight text-ink"
               >
                 {isEditing ? 'Editar Información del Paciente' : 'Nuevo Paciente'}
               </h3>
-              <p className="mt-1 text-[13px] leading-relaxed text-ink-muted">
-                {isEditing
-                  ? 'Modifica los datos del expediente'
-                  : 'Ingresa los datos para registrar un nuevo expediente'}
-              </p>
             </div>
           </div>
           <button
@@ -211,13 +203,8 @@ export default function PatientModal({
               </div>
             )}
 
-            {/* 01 · Identificación */}
             <section>
               <div className={sectionRule}>
-                <span className="font-mono text-[10px] tabular-nums tracking-[0.16em] text-[#C9C2B8]">
-                  01
-                </span>
-                <span aria-hidden="true" className="h-1 w-1 rounded-full bg-[#3F5E4D]/60" />
                 <h4 className={sectionLabel}>Identificación</h4>
               </div>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
@@ -278,13 +265,8 @@ export default function PatientModal({
               </div>
             </section>
 
-            {/* 02 · Contacto */}
             <section>
               <div className={sectionRule}>
-                <span className="font-mono text-[10px] tabular-nums tracking-[0.16em] text-[#C9C2B8]">
-                  02
-                </span>
-                <span aria-hidden="true" className="h-1 w-1 rounded-full bg-[#3F5E4D]/60" />
                 <h4 className={sectionLabel}>Contacto</h4>
               </div>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -326,13 +308,8 @@ export default function PatientModal({
               </div>
             </section>
 
-            {/* 03 · Contacto de Emergencia */}
             <section>
               <div className={sectionRule}>
-                <span className="font-mono text-[10px] tabular-nums tracking-[0.16em] text-[#C9C2B8]">
-                  03
-                </span>
-                <span aria-hidden="true" className="h-1 w-1 rounded-full bg-[#8E3B33]/70" />
                 <h4 className={`${sectionLabel} flex items-center gap-1.5`}>
                   <HeartPulse className="h-3.5 w-3.5 text-danger-text" strokeWidth={1.75} />
                   Contacto de Emergencia
@@ -371,13 +348,8 @@ export default function PatientModal({
               </div>
             </section>
 
-            {/* 04 · Antecedentes */}
             <section>
               <div className={sectionRule}>
-                <span className="font-mono text-[10px] tabular-nums tracking-[0.16em] text-[#C9C2B8]">
-                  04
-                </span>
-                <span aria-hidden="true" className="h-1 w-1 rounded-full bg-[#3F5E4D]/60" />
                 <label
                   htmlFor="patient-medical-history"
                   className={`${sectionLabel} flex cursor-pointer items-center gap-1.5`}
@@ -397,13 +369,8 @@ export default function PatientModal({
               />
             </section>
 
-            {/* 05 · Frecuencia de sesiones */}
             <section>
               <div className={sectionRule}>
-                <span className="font-mono text-[10px] tabular-nums tracking-[0.16em] text-[#C9C2B8]">
-                  05
-                </span>
-                <span aria-hidden="true" className="h-1 w-1 rounded-full bg-[#3F5E4D]/60" />
                 <label
                   htmlFor="patient-session-frequency"
                   className={`${sectionLabel} flex cursor-pointer items-center gap-1.5`}

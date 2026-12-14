@@ -90,14 +90,7 @@ export default function WelcomeBanner() {
       className="mb-5 overflow-hidden rounded-lg border border-success-border border-l-4 border-l-brand-border bg-success-tint"
     >
       <div className="flex items-start gap-3.5 px-4 py-3.5 sm:px-5">
-        <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-success-border bg-surface text-brand-text">
-          <Sparkles className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-        </div>
-
         <div className="min-w-0 flex-1">
-          <p className="text-[10px] font-medium uppercase tracking-[0.18em] text-brand-deeper-text/70">
-            Bienvenida
-          </p>
           <h2 className="mt-0.5 font-serif text-[15px] leading-snug text-ink">
             {welcome.title}
           </h2>

@@ -75,9 +75,6 @@ export default function Sidebar({ mobileMenuOpen = false, onClose }: SidebarProp
 
       {/* Navigation */}
       <nav className="flex-1 overflow-y-auto px-3 py-5">
-        <p className="mb-2 px-3 text-[10px] font-medium uppercase tracking-[0.18em] text-[#7FA88E]">
-          Consulta
-        </p>
         <div className="space-y-1">
           {visibleNavItems.map(({ to, label, icon: Icon }) => (
             <NavLink

@@ -569,66 +569,41 @@ export default function AppointmentModal({
   });
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      {/* Backdrop */}
-      <div
-        className="fixed inset-0 bg-[#2C2824]/45 backdrop-blur-[2px] transition-opacity"
-        onClick={onClose}
-      />
-
-      {/* Modal Dialog */}
+    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#2C2824]/40 p-4 backdrop-blur-[2px]">
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="appointment-modal-title"
-        className="relative w-full max-w-2xl rounded-lg bg-surface border border-line border-t-2 border-t-brand-border overflow-hidden flex flex-col max-h-[90vh] z-10"
+        className="relative flex max-h-[calc(100vh-2rem)] w-full max-w-2xl flex-col overflow-hidden rounded-lg border border-line bg-surface shadow-[0_18px_44px_-28px_rgba(44,40,36,0.5)]"
       >
-        {/* Header */}
-        <div className="flex items-center justify-between border-b border-line-soft px-6 py-4 bg-surface-raised">
-          <div className="flex items-center gap-3">
+        <div aria-hidden="true" className="absolute inset-x-0 top-0 h-[2px] bg-[#3F5E4D]/70" />
+        <div className="flex shrink-0 items-start justify-between gap-4 border-b border-line px-6 pb-4 pt-5">
+          <div className="flex min-w-0 items-center gap-3">
             <div
-              className="flex h-10 w-10 items-center justify-center rounded-lg text-white"
-              style={{ backgroundColor: typeColor }}
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-line bg-surface-muted"
+              style={{ color: typeColor }}
             >
-              <Calendar className="h-5 w-5" />
+              <Calendar className="h-4 w-4" />
             </div>
-            <div>
-              <h3 id="appointment-modal-title" className="font-serif text-lg font-semibold text-ink">
+            <div className="min-w-0">
+              <h3 id="appointment-modal-title" className="font-serif text-xl leading-snug tracking-tight text-ink">
                 {isEditing ? 'Modificar Cita' : 'Agendar Nueva Cita'}
               </h3>
-              <p className="text-xs text-ink-muted">
-                {isEditing ? (
-                  <>
-                    <span className="font-mono tabular-nums">ID #{appointmentToEdit?.id}</span>
-                    {appointmentToEdit?.series_id ? (
-                      <>
-                        {' · '}
-                        <span className="inline-flex items-center gap-1 font-medium text-brand-text">
-                          <Repeat className="h-3 w-3" />
-                          Serie #{appointmentToEdit.series_id}
-                        </span>
-                      </>
-                    ) : null}
-                    {' — Actualiza los detalles de la sesión'}
-                  </>
-                ) : (
-                  'Programa una cita en la agenda de tu consultorio'
-                )}
-              </p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Cerrar modal"
-            className="rounded-lg p-2 text-ink-muted hover:bg-surface-hover hover:text-ink active:bg-surface-chip focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30 transition-colors"
+            className="rounded-md p-1.5 text-ink-ghost transition-colors hover:bg-surface-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 active:bg-surface-chip"
           >
-            <X className="h-5 w-5" />
+            <X className="h-4 w-4" strokeWidth={1.75} />
           </button>
         </div>
 
         {/* Content / Form */}
-        <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-6 space-y-5">
+        <form onSubmit={handleSubmit} className="min-h-0 flex-1 overflow-y-auto px-6 py-6">
+          <div className="space-y-5">
           {error && (
             <div role="alert" className="rounded-lg bg-danger-tint p-3 text-sm text-danger-text border border-danger-border space-y-2.5">
               <div className="flex items-start gap-2">
@@ -1062,6 +1037,7 @@ export default function AppointmentModal({
               </div>
             </div>
           )}
+          </div>
         </form>
 
         {/* Scope Selector Modal Step for Editing Recurring Appointments */}
@@ -1136,7 +1112,7 @@ export default function AppointmentModal({
         )}
 
         {/* Footer */}
-        <div className="flex items-center justify-between border-t border-line-soft px-6 py-4 bg-surface-raised">
+        <div className="flex shrink-0 flex-col gap-3 border-t border-line bg-surface-raised/60 px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             {isEditing && !showDeleteConfirm && (
               <button
@@ -1155,7 +1131,7 @@ export default function AppointmentModal({
               type="button"
               onClick={onClose}
               disabled={saving || deleting}
-              className="px-4 py-2 rounded-lg border border-line-strong bg-surface text-ink-soft text-sm font-medium hover:bg-surface-hover hover:text-ink active:bg-surface-chip transition-colors disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30"
+              className="rounded-md border border-line bg-surface px-4 py-2 text-sm font-medium text-ink-soft transition-colors hover:border-line-emphasis hover:bg-surface-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 active:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-60"
             >
               Cerrar
             </button>
@@ -1163,7 +1139,7 @@ export default function AppointmentModal({
               type="button"
               onClick={handleSubmit}
               disabled={saving || deleting}
-              className="flex items-center gap-1.5 px-5 py-2 rounded-lg bg-[#3F5E4D] text-white text-sm font-medium hover:bg-[#35503F] active:bg-[#2E4739] transition-colors disabled:bg-surface-hover disabled:text-ink-faint disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 focus-visible:ring-offset-2 focus-visible:ring-offset-surface-raised"
+              className="inline-flex items-center justify-center gap-2 rounded-md border border-brand-border bg-[#3F5E4D] px-5 py-2 text-sm font-medium text-[#FDFCFA] transition-colors hover:bg-[#35503F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 focus-visible:ring-offset-2 focus-visible:ring-offset-surface active:bg-[#2E4739] disabled:cursor-not-allowed disabled:border-line-soft disabled:bg-surface-hover disabled:text-ink-faint"
             >
               {saving ? (
                 <>

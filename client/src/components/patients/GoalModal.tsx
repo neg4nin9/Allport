@@ -157,25 +157,17 @@ export default function GoalModal({
 
         {/* Modal Header */}
         <div className="flex shrink-0 items-start justify-between gap-4 border-b border-line px-6 pb-4 pt-5">
-          <div className="flex min-w-0 items-start gap-3">
+          <div className="flex min-w-0 items-center gap-3">
             <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-md border border-line bg-surface-muted text-brand-text">
               <Target className="h-4 w-4" strokeWidth={1.75} />
             </div>
             <div className="min-w-0">
-              <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-ink-faint">
-                Plan terapéutico
-              </p>
               <h3
                 id="goal-modal-title"
-                className="mt-1 font-serif text-xl leading-snug tracking-tight text-ink"
+                className="font-serif text-xl leading-snug tracking-tight text-ink"
               >
                 {isEditing ? 'Editar Objetivo Terapéutico' : 'Nuevo Objetivo Terapéutico'}
               </h3>
-              <p className="mt-1 text-[13px] leading-relaxed text-ink-muted">
-                {isEditing
-                  ? 'Actualiza los detalles, estado o fecha límite del objetivo'
-                  : 'Define una meta clínica clara para el seguimiento del paciente'}
-              </p>
             </div>
           </div>
           <button

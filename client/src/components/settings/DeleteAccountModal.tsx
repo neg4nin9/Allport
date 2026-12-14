@@ -83,18 +83,12 @@ export default function DeleteAccountModal({
               <Trash2 className="h-4 w-4" strokeWidth={1.75} />
             </div>
             <div className="min-w-0">
-              <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-danger-text">
-                Zona de peligro
-              </p>
               <h3
                 id="delete-account-modal-title"
                 className="mt-1 font-serif text-xl leading-snug tracking-tight text-ink"
               >
                 Eliminar mi cuenta
               </h3>
-              <p className="mt-1 text-[13px] leading-relaxed text-ink-muted">
-                Esta acción es permanente y no se puede deshacer.
-              </p>
             </div>
           </div>
           <button

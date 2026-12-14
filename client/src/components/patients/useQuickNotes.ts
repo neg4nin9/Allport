@@ -17,24 +17,20 @@ export function useQuickNotes({
   onNoteDeleted,
   onNotify,
 }: UseQuickNotesOptions) {
-  // Composer
   const [content, setContent] = useState('');
   const [selectedTag, setSelectedTag] = useState('General');
   const [customTagInput, setCustomTagInput] = useState('');
   const [isAddingCustomTag, setIsAddingCustomTag] = useState(false);
   const [isCreating, setIsCreating] = useState(false);
 
-  // Edit
   const [editingNoteId, setEditingNoteId] = useState<number | null>(null);
   const [editContent, setEditContent] = useState('');
   const [editTag, setEditTag] = useState('General');
   const [isSavingEdit, setIsSavingEdit] = useState(false);
 
-  // Delete
   const [noteToDelete, setNoteToDelete] = useState<QuickNote | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
 
-  // Copy
   const [copiedId, setCopiedId] = useState<number | null>(null);
 
   const handleConfirmCustomTag = () => {
@@ -137,7 +133,6 @@ export function useQuickNotes({
   };
 
   return {
-    // Composer state
     content, setContent,
     selectedTag, setSelectedTag,
     customTagInput, setCustomTagInput,
@@ -145,7 +140,6 @@ export function useQuickNotes({
     isCreating,
     handleCreateNote,
     handleConfirmCustomTag,
-    // Edit state
     editingNoteId,
     editContent, setEditContent,
     editTag, setEditTag,
@@ -153,11 +147,9 @@ export function useQuickNotes({
     handleStartEdit,
     handleCancelEdit,
     handleSaveEdit,
-    // Delete state
     noteToDelete, setNoteToDelete,
     isDeleting,
     handleDeleteConfirm,
-    // Copy state
     copiedId,
     handleCopyNote,
   };

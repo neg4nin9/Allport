@@ -1,20 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { KeyRound, Sparkles, X } from 'lucide-react';
+import { KeyRound, X } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { notificationService } from '../../services/notification.service';
 import type { Notification } from '../../types/notification';
 
 const WELCOME_TYPE = 'welcome';
 
-/**
- * Banner prioritario para la notificación de bienvenida de cuentas nuevas.
- *
- * La notificación se genera en `POST /api/users` con `type = 'welcome'`.
- * Mientras siga sin leer se muestra por encima del contenido del dashboard;
- * al descartarla o al abrir Ajustes desde el banner se marca como leída y
- * deja de aparecer.
- */
 export default function WelcomeBanner() {
   const { user } = useAuth();
   const navigate = useNavigate();

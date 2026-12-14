@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Download, History, Loader2, RefreshCw, X } from 'lucide-react';
+import { Download, Loader2, RefreshCw, X } from 'lucide-react';
 import { api } from '../services/api';
 import { useAuth } from '../contexts/AuthContext';
 

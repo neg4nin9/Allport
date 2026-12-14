@@ -54,7 +54,7 @@ export default function CalendarView({
     const handleChange = (event: MediaQueryListEvent) => setIsNarrowScreen(event.matches);
     mediaQuery.addEventListener('change', handleChange);
     return () => mediaQuery.removeEventListener('change', handleChange);
-  });
+  }, []);
 
   const filteredAppointments = useMemo(() => {
     return appointments.filter((appt) => {
@@ -84,19 +84,11 @@ export default function CalendarView({
     return map;
   }, [filteredAppointments]);
 
-  const handlePrev = () => {
+  const shiftDate = (direction: -1 | 1) => {
     const next = new Date(currentDate);
-    if (effectiveViewMode === 'month') next.setMonth(next.getMonth() - 1);
-    else if (effectiveViewMode === 'week') next.setDate(next.getDate() - 7);
-    else next.setDate(next.getDate() - 1);
-    onDateChange(next);
-  };
-
-  const handleNext = () => {
-    const next = new Date(currentDate);
-    if (effectiveViewMode === 'month') next.setMonth(next.getMonth() + 1);
-    else if (effectiveViewMode === 'week') next.setDate(next.getDate() + 7);
-    else next.setDate(next.getDate() + 1);
+    const amount = effectiveViewMode === 'month' ? 1 : effectiveViewMode === 'week' ? 7 : 1;
+    if (effectiveViewMode === 'month') next.setMonth(next.getMonth() + direction);
+    else next.setDate(next.getDate() + direction * amount);
     onDateChange(next);
   };
 
@@ -153,8 +145,8 @@ export default function CalendarView({
         headerTitle={headerTitle}
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
-        onPrev={handlePrev}
-        onNext={handleNext}
+        onPrev={() => shiftDate(-1)}
+        onNext={() => shiftDate(1)}
         onToday={() => onDateChange(new Date())}
         onViewModeChange={onViewModeChange}
         onCreateAppointment={onCreateAppointment}

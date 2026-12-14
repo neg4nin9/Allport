@@ -48,7 +48,6 @@ export default function Sidebar({ mobileMenuOpen = false, onClose }: SidebarProp
         mobileMenuOpen ? 'translate-x-0' : '-translate-x-full'
       }`}
     >
-      {/* Brand Header */}
       <div className="flex h-16 items-center justify-between border-b border-[#243D2F] px-5">
         <div className="flex items-center gap-3">
           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-brand-border bg-[#243D2F] text-[#C9D9CB]">
@@ -73,7 +72,6 @@ export default function Sidebar({ mobileMenuOpen = false, onClose }: SidebarProp
         </button>
       </div>
 
-      {/* Navigation */}
       <nav className="flex-1 overflow-y-auto px-3 py-5">
         <div className="space-y-1">
           {visibleNavItems.map(({ to, label, icon: Icon }) => (
@@ -108,7 +106,6 @@ export default function Sidebar({ mobileMenuOpen = false, onClose }: SidebarProp
         </div>
       </nav>
 
-      {/* Footer / Settings */}
       <div className="border-t border-[#243D2F] px-3 py-3">
         <NavLink
           to="/ajustes"

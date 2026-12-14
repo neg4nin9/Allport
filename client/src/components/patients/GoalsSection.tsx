@@ -191,7 +191,6 @@ export default function GoalsSection({
 
   return (
     <div className="space-y-5">
-      {/* Cabecera */}
       <div className="flex flex-col gap-4 border-b border-line-soft pb-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <h3 className="text-base font-semibold leading-snug text-ink">
@@ -208,7 +207,6 @@ export default function GoalsSection({
         </button>
       </div>
 
-      {/* Filtros por estado y resumen */}
       {!loading && !error && goals.length > 0 && (
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filtrar objetivos por estado">
@@ -250,7 +248,6 @@ export default function GoalsSection({
         </div>
       )}
 
-      {/* Contenido */}
       {loading ? (
         <div className="space-y-3" role="status" aria-label="Cargando objetivos terapéuticos">
           {[1, 2, 3].map((i) => (
@@ -391,7 +388,6 @@ export default function GoalsSection({
                     </div>
                   </div>
 
-                  {/* Acciones */}
                   <div className="flex flex-shrink-0 items-center gap-1.5 self-end sm:self-start">
                     {!isAchieved && (
                       <button
@@ -438,7 +434,6 @@ export default function GoalsSection({
         </div>
       )}
 
-      {/* Modal crear / editar objetivo */}
       <GoalModal
         isOpen={isModalOpen}
         onClose={() => {
@@ -450,7 +445,6 @@ export default function GoalsSection({
         onSaved={handleGoalSaved}
       />
 
-      {/* Diálogo de confirmación de eliminación */}
       {goalToDelete && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-[#2C2824]/55 p-4 backdrop-blur-sm"

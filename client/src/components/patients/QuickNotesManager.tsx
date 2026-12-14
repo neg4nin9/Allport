@@ -50,6 +50,15 @@ export default function QuickNotesManager({
       .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
   }, [notes, tagFilter, searchTerm]);
 
+  const noteCountsByTag = useMemo(() => {
+    const counts = new Map<string, number>();
+    notes.forEach((note) => {
+      const tag = (note.category_tag || '').toLowerCase();
+      counts.set(tag, (counts.get(tag) ?? 0) + 1);
+    });
+    return counts;
+  }, [notes]);
+
   return (
     <div className="space-y-4">
       <NoteComposer
@@ -63,7 +72,6 @@ export default function QuickNotesManager({
         onConfirmCustomTag={qn.handleConfirmCustomTag}
       />
 
-      {/* Filter and Search Bar */}
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-1">
         <div className="relative flex-1 max-w-sm">
           <Search className="absolute left-3 top-2.5 h-4 w-4 text-ink-faint" />
@@ -97,7 +105,7 @@ export default function QuickNotesManager({
             Todas ({notes.length})
           </button>
           {availableTags.map((tagName) => {
-            const count = notes.filter((n) => (n.category_tag || '').toLowerCase() === tagName.toLowerCase()).length;
+            const count = noteCountsByTag.get(tagName.toLowerCase()) ?? 0;
             const tagCfg = getTagConfig(tagName);
             const isSelected = tagFilter.toLowerCase() === tagName.toLowerCase();
             return (
@@ -118,7 +126,6 @@ export default function QuickNotesManager({
         </div>
       </div>
 
-      {/* Notes List */}
       {loading ? (
         <div className="space-y-3" role="status" aria-label="Cargando notas">
           {[1, 2, 3].map((i) => (

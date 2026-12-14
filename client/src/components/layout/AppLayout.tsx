@@ -24,7 +24,6 @@ export default function AppLayout() {
 
   return (
     <div className="min-h-screen bg-surface-sunken text-ink antialiased selection:bg-success-tint-strong selection:text-brand-deep-text">
-      {/* Mobile overlay backdrop */}
       {mobileMenuOpen && (
         <div
           role="presentation"

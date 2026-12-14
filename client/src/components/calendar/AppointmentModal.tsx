@@ -198,19 +198,16 @@ export default function AppointmentModal({
   const [error, setError] = useState<string | null>(null);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
 
-  // Recurrence state (creation)
   const [recurrence, setRecurrence] = useState<RecurrenceOption>('none');
   const [endMode, setEndMode] = useState<SeriesEndMode>('max_occurrences');
   const [untilDate, setUntilDate] = useState('');
   const [maxOccurrences, setMaxOccurrences] = useState<number>(8);
   const [seriesConflicts, setSeriesConflicts] = useState<SeriesConflict[]>([]);
 
-  // Scope confirmation state (edit / delete of series occurrence)
   const [showEditScopeModal, setShowEditScopeModal] = useState(false);
   const [editScope, setEditScope] = useState<AppointmentScope>('single');
   const [deleteScope, setDeleteScope] = useState<AppointmentScope>('single');
 
-  // Load patients list
   useEffect(() => {
     if (!isOpen) return;
 
@@ -245,7 +242,6 @@ export default function AppointmentModal({
     };
   }, [isOpen]);
 
-  // Close on Escape key press
   useEffect(() => {
     if (!isOpen) return;
 
@@ -261,7 +257,6 @@ export default function AppointmentModal({
     };
   }, [isOpen, onClose]);
 
-  // Sync form when opening / changing edit target
   useEffect(() => {
     if (!isOpen) {
       setShowDeleteConfirm(false);
@@ -290,7 +285,6 @@ export default function AppointmentModal({
         setEndTime(formatTimeToInput(end));
       }
     } else {
-      // New appointment setup
       const baseDate = initialDate ? new Date(initialDate) : new Date();
       const defaultDateStr = formatDateToInput(baseDate);
 
@@ -328,7 +322,6 @@ export default function AppointmentModal({
 
   if (!isOpen) return null;
 
-  // Handle start time change - auto bump end time by 50-60 mins
   const handleStartTimeChange = (newStartTime: string) => {
     setStartTime(newStartTime);
     setSeriesConflicts([]);
@@ -601,7 +594,6 @@ export default function AppointmentModal({
           </button>
         </div>
 
-        {/* Content / Form */}
         <form onSubmit={handleSubmit} className="min-h-0 flex-1 overflow-y-auto px-6 py-6">
           <div className="space-y-5">
           {error && (
@@ -639,7 +631,6 @@ export default function AppointmentModal({
             </div>
           )}
 
-          {/* Patient Selector */}
           <div>
             <label className="flex items-center justify-between text-[10px] font-semibold uppercase tracking-[0.14em] text-ink-muted mb-1.5">
               <span className="flex items-center gap-1.5">
@@ -681,7 +672,6 @@ export default function AppointmentModal({
             )}
           </div>
 
-          {/* Title & Suggestions */}
           <div>
             <label className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-ink-muted mb-1.5">
               <FileText className="h-3.5 w-3.5 text-brand-text" />
@@ -695,7 +685,6 @@ export default function AppointmentModal({
               placeholder="Ej. Sesión de Psicoterapia, Evaluación Inicial..."
               className="w-full rounded-lg border border-line-strong bg-surface px-3 py-2 text-sm text-ink placeholder-ink-faint hover:border-line-emphasis focus:border-brand-border focus:outline-none focus:ring-2 focus:ring-brand-ring/20 transition-colors"
             />
-            {/* Quick chips */}
             <div className="flex flex-wrap gap-1.5 mt-2">
               {TITLE_SUGGESTIONS.map((sug) => (
                 <button
@@ -714,9 +703,7 @@ export default function AppointmentModal({
             </div>
           </div>
 
-          {/* Date & Time Range */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 rounded-lg border border-line bg-surface-raised p-4">
-            {/* Start */}
             <div className="space-y-2">
               <div className="text-xs font-semibold text-ink flex items-center gap-1.5">
                 <Clock className="h-3.5 w-3.5 text-brand-text" />
@@ -746,7 +733,6 @@ export default function AppointmentModal({
               </div>
             </div>
 
-            {/* End */}
             <div className="space-y-2">
               <div className="text-xs font-semibold text-ink flex items-center gap-1.5">
                 <Clock className="h-3.5 w-3.5 text-ink-ghost" />
@@ -783,7 +769,6 @@ export default function AppointmentModal({
             </div>
           </div>
 
-          {/* Recurrence Selector (creation only) */}
           {!isEditing && (
             <div className="rounded-lg border border-line bg-surface-raised p-4 space-y-3">
               <label className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-ink-muted">
@@ -893,7 +878,6 @@ export default function AppointmentModal({
             </div>
           )}
 
-          {/* Status Selection with Color Badges */}
           <div>
             <label className="block text-[10px] font-semibold uppercase tracking-[0.14em] text-ink-muted mb-2">
               Estado de la Cita
@@ -921,7 +905,6 @@ export default function AppointmentModal({
             </div>
           </div>
 
-          {/* Custom Type Color Preset Palette */}
           <div>
             <label className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-ink-muted mb-1.5">
               <Palette className="h-3.5 w-3.5 text-brand-text" />
@@ -959,7 +942,6 @@ export default function AppointmentModal({
             </div>
           </div>
 
-          {/* Notes */}
           <div>
             <label className="block text-[10px] font-semibold uppercase tracking-[0.14em] text-ink-muted mb-1.5">
               Notas u Observaciones (Opcional)
@@ -973,7 +955,6 @@ export default function AppointmentModal({
             />
           </div>
 
-          {/* Delete Confirmation Alert if triggered */}
           {showDeleteConfirm && (
             <div className="rounded-lg border border-danger-border bg-danger-tint p-4">
               <div className="flex items-start gap-3">
@@ -1040,7 +1021,6 @@ export default function AppointmentModal({
           </div>
         </form>
 
-        {/* Scope Selector Modal Step for Editing Recurring Appointments */}
         {showEditScopeModal && appointmentToEdit?.series_id && (
           <div className="absolute inset-0 z-20 flex items-center justify-center bg-[#2C2824]/50 backdrop-blur-[1px] p-4">
             <div
@@ -1111,7 +1091,6 @@ export default function AppointmentModal({
           </div>
         )}
 
-        {/* Footer */}
         <div className="flex shrink-0 flex-col gap-3 border-t border-line bg-surface-raised/60 px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             {isEditing && !showDeleteConfirm && (

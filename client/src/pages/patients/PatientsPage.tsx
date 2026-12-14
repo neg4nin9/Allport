@@ -38,7 +38,6 @@ export default function PatientsPage() {
 
   return (
     <div className="space-y-6">
-      {/* Toast */}
       {toastMessage && (
         <div
           role="status"
@@ -56,7 +55,6 @@ export default function PatientsPage() {
         </div>
       )}
 
-      {/* Header */}
       <div className="flex flex-col gap-4 border-b border-line pb-5 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="page-title flex items-center gap-2.5">
@@ -80,7 +78,6 @@ export default function PatientsPage() {
         )}
       </div>
 
-      {/* View tabs */}
       <div
         role="tablist"
         aria-label="Vistas de pacientes"
@@ -116,7 +113,6 @@ export default function PatientsPage() {
         </button>
       </div>
 
-      {/* Toolbar */}
       <PatientsToolbar
         searchQuery={searchQuery} setSearchQuery={setSearchQuery}
         sortBy={sortBy} setSortBy={setSortBy}
@@ -125,7 +121,6 @@ export default function PatientsPage() {
         archived={isArchivedView}
       />
 
-      {/* Content */}
       {loading ? (
         <PatientsSkeleton />
       ) : error ? (
@@ -207,7 +202,6 @@ export default function PatientsPage() {
         </div>
       )}
 
-      {/* Modals */}
       <PatientModal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}

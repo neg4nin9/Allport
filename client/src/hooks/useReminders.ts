@@ -16,11 +16,6 @@ export function notifyRemindersChanged(): void {
   }
 }
 
-/**
- * Reactive state for the incoming reminders shown in the Topbar popover.
- * Loads every `received` reminder and keeps the local list in sync after
- * read/unread mutations. La cercanía a la fecha se calcula al presentar.
- */
 export function useReminders() {
   const [reminders, setReminders] = useState<Notification[]>([]);
   const [isLoading, setIsLoading] = useState(true);

@@ -162,7 +162,6 @@ export default function PatientDetailPage() {
 
   return (
     <div className="space-y-6">
-      {/* Toast */}
       {toastMessage && (
         <div
           role="status"
@@ -180,7 +179,6 @@ export default function PatientDetailPage() {
         </div>
       )}
 
-      {/* Back */}
       <div>
         <Link
           to="/pacientes"
@@ -191,7 +189,6 @@ export default function PatientDetailPage() {
         </Link>
       </div>
 
-      {/* Profile Header */}
       <section className="rounded-lg border border-line border-t-2 border-t-brand-border/60 bg-surface p-5 sm:p-7" aria-labelledby="patient-name">
         <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_auto] xl:items-start">
           <div className="flex min-w-0 items-start gap-3.5 sm:gap-5">
@@ -394,7 +391,6 @@ export default function PatientDetailPage() {
         )}
       </section>
 
-      {/* Tab Navigation */}
       <TabNav
         activeTab={activeTab}
         onTabChange={setActiveTab}
@@ -402,7 +398,6 @@ export default function PatientDetailPage() {
         showHistory={canViewAudit}
       />
 
-      {/* Tab Panels */}
       <div>
         {activeTab === 'expediente' && (
           <div className="space-y-6">
@@ -484,7 +479,6 @@ export default function PatientDetailPage() {
         )}
       </div>
 
-      {/* Modals & Drawers */}
       <PatientMarginDrawer
         isOpen={isMarginDrawerOpen}
         onClose={() => setIsMarginDrawerOpen(false)}

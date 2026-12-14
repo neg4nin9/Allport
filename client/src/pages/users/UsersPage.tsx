@@ -198,7 +198,6 @@ export default function UsersPage() {
 
   return (
     <div className="space-y-6">
-      {/* Toast */}
       {toastMessage && (
         <div
           role="status"
@@ -216,7 +215,6 @@ export default function UsersPage() {
         </div>
       )}
 
-      {/* Header */}
       <div className="flex flex-col gap-4 border-b border-line pb-5 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="page-title flex items-center gap-2.5">
@@ -234,7 +232,6 @@ export default function UsersPage() {
         </button>
       </div>
 
-      {/* Content */}
       {isLoading ? (
         <UsersSkeleton />
       ) : error ? (
@@ -284,7 +281,6 @@ export default function UsersPage() {
         </div>
       )}
 
-      {/* Modals */}
       <UserModal
         isOpen={isUserModalOpen}
         onClose={() => {

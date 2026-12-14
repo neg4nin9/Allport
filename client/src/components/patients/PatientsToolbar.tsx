@@ -28,7 +28,6 @@ export default function PatientsToolbar({
   return (
     <div className="space-y-3 rounded-lg border border-line bg-surface p-4">
       <div className="flex flex-col items-stretch gap-3 md:flex-row md:items-center">
-        {/* Search */}
         <div className="relative w-full md:flex-1">
           <Search
             className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-ghost"
@@ -53,7 +52,6 @@ export default function PatientsToolbar({
           )}
         </div>
 
-        {/* Filter tabs */}
         {!archived && (
         <div className="flex w-full flex-wrap items-center gap-1 md:w-auto">
           {filterPills.map(({ value, label }) => (
@@ -74,7 +72,6 @@ export default function PatientsToolbar({
         </div>
         )}
 
-        {/* Sort */}
         <div className="relative w-full md:w-52">
           <ArrowUpDown
             className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-ink-ghost"
@@ -97,7 +94,6 @@ export default function PatientsToolbar({
         </div>
       </div>
 
-      {/* Counter */}
       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line-soft pt-3 text-xs text-ink-muted">
         <span>
           Mostrando{' '}

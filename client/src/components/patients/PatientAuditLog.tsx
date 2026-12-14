@@ -212,7 +212,6 @@ export function PatientAuditLog({ patientId }: PatientAuditLogProps) {
 
   return (
     <div className="space-y-5">
-      {/* Cabecera */}
       <div className="flex flex-col gap-4 border-b border-line-soft pb-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h3 className="text-base font-semibold leading-snug text-ink">
@@ -220,7 +219,6 @@ export function PatientAuditLog({ patientId }: PatientAuditLogProps) {
           </h3>
         </div>
 
-        {/* Filtros por acción */}
         <div
           role="group"
           aria-label="Filtrar historial por tipo de acción"
@@ -247,7 +245,6 @@ export function PatientAuditLog({ patientId }: PatientAuditLogProps) {
         </div>
       </div>
 
-      {/* Estado de carga */}
       {loading && (
         <div
           role="status"
@@ -261,7 +258,6 @@ export function PatientAuditLog({ patientId }: PatientAuditLogProps) {
         </div>
       )}
 
-      {/* Estado de error (incluyendo 403) */}
       {!loading && error && (
         <div
           role="alert"
@@ -293,7 +289,6 @@ export function PatientAuditLog({ patientId }: PatientAuditLogProps) {
         </div>
       )}
 
-      {/* Estado vacío */}
       {!loading && !error && entries.length === 0 && (
         <div className="rounded-lg border border-dashed border-line-emphasis bg-surface p-10 text-center">
           <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-md border border-line bg-surface-raised">
@@ -319,7 +314,6 @@ export function PatientAuditLog({ patientId }: PatientAuditLogProps) {
         </div>
       )}
 
-      {/* Tabla de auditoría */}
       {!loading && !error && entries.length > 0 && (
         <div className="overflow-hidden rounded-lg border border-line bg-surface">
           <div className="overflow-x-auto">
@@ -379,7 +373,6 @@ export function PatientAuditLog({ patientId }: PatientAuditLogProps) {
             </table>
           </div>
 
-          {/* Paginación */}
           <div className="flex flex-col items-center justify-between gap-3 border-t border-line bg-surface-raised px-4 py-3 sm:flex-row">
             <p className="font-mono text-[11px] tabular-nums text-ink-ghost">
               Mostrando {rangeStart}–{rangeEnd} de {total} {total === 1 ? 'registro' : 'registros'}

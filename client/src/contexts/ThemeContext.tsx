@@ -56,7 +56,6 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   const resolvedTheme: ResolvedTheme =
     theme === 'system' ? systemTheme : theme;
 
-  // Aplica la clase `dark` al elemento raíz cada vez que cambia el tema.
   useEffect(() => {
     applyTheme(resolvedTheme);
   }, [resolvedTheme]);

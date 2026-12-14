@@ -175,7 +175,6 @@ export default function PatientSharingModal({
       >
         <div aria-hidden="true" className="absolute inset-x-0 top-0 h-[2px] bg-[#3F5E4D]/70" />
 
-        {/* Header */}
         <div className="flex shrink-0 items-start justify-between gap-4 border-b border-line px-6 pb-4 pt-5">
           <div className="flex min-w-0 items-start gap-3">
             <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-md border border-line bg-surface-muted text-brand-text">
@@ -201,7 +200,6 @@ export default function PatientSharingModal({
           </button>
         </div>
 
-        {/* Tabs */}
         <div className="shrink-0 border-b border-line px-6">
           <div role="tablist" aria-label="Acceso y titularidad" className="flex gap-1">
             {([
@@ -239,7 +237,6 @@ export default function PatientSharingModal({
           </div>
         </div>
 
-        {/* Body */}
         <div className="min-h-0 flex-1 space-y-6 overflow-y-auto px-6 py-6">
           {actionError && (
             <div
@@ -281,7 +278,6 @@ export default function PatientSharingModal({
             >
               {activeTab === 'share' ? (
                 <>
-              {/* 01 · Titular actual */}
               <section>
                 <div className={sectionRule}>
                   <span className="font-mono text-[10px] tabular-nums tracking-[0.16em] text-[#C9C2B8]">
@@ -305,7 +301,6 @@ export default function PatientSharingModal({
                 </div>
               </section>
 
-              {/* 02 · Compartir acceso */}
               <section>
                 <div className={sectionRule}>
                   <span className="font-mono text-[10px] tabular-nums tracking-[0.16em] text-[#C9C2B8]">
@@ -353,7 +348,6 @@ export default function PatientSharingModal({
                 )}
               </section>
 
-              {/* 03 · Accesos compartidos */}
               <section>
                 <div className={sectionRule}>
                   <span className="font-mono text-[10px] tabular-nums tracking-[0.16em] text-[#C9C2B8]">
@@ -439,7 +433,6 @@ export default function PatientSharingModal({
                 </>
               ) : (
                 <>
-              {/* 01 · Transferir titularidad */}
               <section>
                 <div className={sectionRule}>
                   <span className="font-mono text-[10px] tabular-nums tracking-[0.16em] text-[#C9C2B8]">
@@ -551,7 +544,6 @@ export default function PatientSharingModal({
           )}
         </div>
 
-        {/* Footer */}
         <div className="flex shrink-0 items-center justify-end gap-2 border-t border-line-soft bg-surface-raised px-6 py-4">
           <button
             type="button"

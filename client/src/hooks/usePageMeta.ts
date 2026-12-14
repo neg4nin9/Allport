@@ -3,7 +3,6 @@ import { useEffect } from 'react';
 const SITE_NAME = 'Allport';
 const DEFAULT_IMAGE = '/og-image.png';
 
-/** Asegura una meta tag por `name` o `property` y devuelve el elemento. */
 function upsertMeta(attr: 'name' | 'property', key: string, content: string): void {
   let el = document.head.querySelector<HTMLMetaElement>(`meta[${attr}="${key}"]`);
   if (!el) {
@@ -14,12 +13,6 @@ function upsertMeta(attr: 'name' | 'property', key: string, content: string): vo
   el.setAttribute('content', content);
 }
 
-/**
- * Actualiza el título y la descripción del documento, además de las meta
- * tags de Open Graph y Twitter necesarias para compartir la ruta actual.
- *
- * Uso: `usePageMeta('Pacientes', 'Descripción de la página')`.
- */
 export function usePageMeta(title: string, description?: string): void {
   useEffect(() => {
     const fullTitle = title ? `${title} · ${SITE_NAME}` : `${SITE_NAME} — Gestión Clínica`;

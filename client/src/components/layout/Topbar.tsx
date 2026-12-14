@@ -133,7 +133,6 @@ export default function Topbar({ onOpenMobileMenu, onOpenGlobalSearch }: TopbarP
 
   return (
     <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-4 border-b border-line bg-surface/95 px-4 backdrop-blur-md sm:px-6 lg:px-8">
-      {/* Left side: mobile menu trigger + dateline */}
       <div className="flex min-w-0 items-center gap-3">
         <button
           type="button"
@@ -156,7 +155,6 @@ export default function Topbar({ onOpenMobileMenu, onOpenGlobalSearch }: TopbarP
         </p>
       </div>
 
-      {/* User info & logout */}
       <div className="flex shrink-0 items-center gap-3 sm:gap-4">
         <button
           type="button"
@@ -171,7 +169,6 @@ export default function Topbar({ onOpenMobileMenu, onOpenGlobalSearch }: TopbarP
             {typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘K' : 'Ctrl K'}
           </kbd>
         </button>
-        {/* Notifications */}
         <div className="relative" ref={popoverRef}>
           <button
             type="button"

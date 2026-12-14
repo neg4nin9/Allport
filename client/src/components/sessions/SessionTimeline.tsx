@@ -29,7 +29,6 @@ export default function SessionTimeline({
   onEditSession,
   onDeleteSession,
 }: SessionTimelineProps) {
-  // Mantener registro de sesiones desplegadas individualmente (por defecto las 2 más recientes abiertas)
   const [expandedIds, setExpandedIds] = useState<Record<number, boolean>>({});
 
   const toggleExpand = (id: number) => {
@@ -43,11 +42,9 @@ export default function SessionTimeline({
     if (expandedIds[id] !== undefined) {
       return expandedIds[id];
     }
-    // Primeras 2 sesiones expandidas por defecto
     return index < 2;
   };
 
-  /* ── Estado de carga ── */
   if (loading) {
     return (
       <div className="space-y-4" role="status" aria-label="Cargando sesiones">
@@ -68,7 +65,6 @@ export default function SessionTimeline({
     );
   }
 
-  /* ── Estado vacío ── */
   if (sessions.length === 0) {
     return (
       <EmptyState
@@ -89,7 +85,6 @@ export default function SessionTimeline({
     );
   }
 
-  /* ── Tokens SOAP por cuadrante ── */
   const soapMeta = {
     S: { label: 'S', bg: 'bg-surface-muted', border: 'border-line-emphasis', text: 'text-ink-soft', accentBg: 'bg-surface-hover', accentText: 'text-ink-soft' },
     O: { label: 'O', bg: 'bg-success-tint', border: 'border-success-border', text: 'text-brand-deep-text', accentBg: 'bg-success-tint-strong', accentText: 'text-brand-deep-text' },
@@ -99,7 +94,6 @@ export default function SessionTimeline({
 
   return (
     <div className="relative">
-      {/* Línea vertical cronológica — margen de cuaderno */}
       <div className="absolute left-[17px] sm:left-[19px] top-8 bottom-8 w-px bg-surface-chip -z-0" />
 
       <div className="space-y-5 relative z-10">
@@ -108,7 +102,6 @@ export default function SessionTimeline({
 
           return (
             <div key={session.id} className="flex items-start gap-4 sm:gap-5 group">
-              {/* Nodo indicador en la línea de tiempo */}
               <div className="flex flex-col items-center flex-shrink-0 mt-1">
                 <div
                   className={`flex h-9 w-9 items-center justify-center rounded-lg border transition-all ${
@@ -117,7 +110,6 @@ export default function SessionTimeline({
                       : 'bg-surface-muted border-line-emphasis text-ink-ghost group-hover:border-brand-border/50 group-hover:text-brand-text'
                   }`}
                 >
-                  {/* Número secuencial como folio */}
                   <span className="font-mono text-[11px] font-bold tabular-nums leading-none">
                     {String(sessions.length - index).padStart(2, '0')}
                   </span>
@@ -127,9 +119,7 @@ export default function SessionTimeline({
                 </span>
               </div>
 
-              {/* Tarjeta de sesión — hoja clínica */}
               <div className="flex-1 rounded-lg border border-line bg-surface overflow-hidden hover:border-line-emphasis transition-colors">
-                {/* Cabecera */}
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line-soft px-4 sm:px-5 py-3 bg-surface-raised">
                   <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
                     <div className="flex items-center gap-1.5 text-sm font-semibold text-ink" style={{ fontFamily: 'Georgia, serif' }}>
@@ -150,7 +140,6 @@ export default function SessionTimeline({
                     </div>
                   </div>
 
-                  {/* Acciones */}
                   <div className="flex items-center gap-1 ml-auto">
                     <button
                       type="button"
@@ -189,11 +178,9 @@ export default function SessionTimeline({
                   </div>
                 </div>
 
-                {/* Cuerpo expandido — cuatro cuadrantes SOAP en estética papel */}
                 {expanded ? (
                   <div className="p-4 sm:p-5 space-y-4">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                      {/* S: Subjetivo */}
                       <div className={`rounded-lg border ${soapMeta.S.border} ${soapMeta.S.bg} p-4 space-y-2`}>
                         <div className="flex items-center gap-2">
                           <span className={`flex h-5 w-5 items-center justify-center rounded bg-[#3F5E4D] text-white font-bold text-[10px] font-mono`}>
@@ -210,7 +197,6 @@ export default function SessionTimeline({
                         </p>
                       </div>
 
-                      {/* O: Objetivo */}
                       <div className={`rounded-lg border ${soapMeta.O.border} ${soapMeta.O.bg} p-4 space-y-2`}>
                         <div className="flex items-center gap-2">
                           <span className="flex h-5 w-5 items-center justify-center rounded bg-[#4A7260] text-white font-bold text-[10px] font-mono">
@@ -227,7 +213,6 @@ export default function SessionTimeline({
                         </p>
                       </div>
 
-                      {/* A: Evaluación */}
                       <div className={`rounded-lg border ${soapMeta.A.border} ${soapMeta.A.bg} p-4 space-y-2`}>
                         <div className="flex items-center gap-2">
                           <span className="flex h-5 w-5 items-center justify-center rounded bg-[#7A6035] text-white font-bold text-[10px] font-mono">
@@ -244,7 +229,6 @@ export default function SessionTimeline({
                         </p>
                       </div>
 
-                      {/* P: Plan */}
                       <div className={`rounded-lg border ${soapMeta.P.border} ${soapMeta.P.bg} p-4 space-y-2`}>
                         <div className="flex items-center gap-2">
                           <span className="flex h-5 w-5 items-center justify-center rounded bg-[#5C554E] text-white font-bold text-[10px] font-mono">
@@ -262,7 +246,6 @@ export default function SessionTimeline({
                       </div>
                     </div>
 
-                    {/* Notas adicionales como nota al margen */}
                     {session.general_notes && (
                       <div className="rounded-lg border border-line bg-surface-raised p-3.5 flex items-start gap-2.5 border-l-2 border-l-line-emphasis">
                         <FileText className="h-3.5 w-3.5 text-ink-faint flex-shrink-0 mt-0.5" />
@@ -278,7 +261,6 @@ export default function SessionTimeline({
                     )}
                   </div>
                 ) : (
-                  /* Resumen compacto colapsado — clic para expandir */
                   <div
                     onClick={() => toggleExpand(session.id)}
                     className="px-4 sm:px-5 py-3 cursor-pointer hover:bg-surface flex flex-wrap items-center gap-3 text-xs text-ink-muted transition-colors"
@@ -287,7 +269,6 @@ export default function SessionTimeline({
                       <span className="font-semibold text-ink">Resumen: </span>
                       {session.assessment || session.subjective || session.general_notes || 'Detalles registrados'}
                     </div>
-                    {/* Sellos SOAP presentes */}
                     <div className="flex items-center gap-1.5 text-[10px]">
                       {session.subjective && (
                         <span className="rounded bg-surface-hover px-1.5 py-0.5 text-ink-soft font-mono font-bold tabular-nums">

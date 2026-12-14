@@ -39,7 +39,6 @@ function pad(value: number): string {
   return value < 10 ? `0${value}` : `${value}`;
 }
 
-/** Converts an ISO string into the local `datetime-local` input value. */
 function toDateTimeLocal(value: string | null | undefined): string {
   if (!value) return '';
   const date = new Date(value);
@@ -49,7 +48,6 @@ function toDateTimeLocal(value: string | null | undefined): string {
   )}:${pad(date.getMinutes())}`;
 }
 
-/** Default reminder: tomorrow at 09:00 local time. */
 function defaultRemindAt(): string {
   const date = new Date();
   date.setDate(date.getDate() + 1);
@@ -78,7 +76,6 @@ export default function ReminderModal({
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Load the team directory used by the recipient selector.
   useEffect(() => {
     if (!isOpen) return;
 
@@ -91,7 +88,6 @@ export default function ReminderModal({
         if (!cancelled) setRecipients(data);
       })
       .catch(() => {
-        // Fall back to the current user so a reminder can still be created.
         if (!cancelled) setRecipients([]);
       })
       .finally(() => {
@@ -103,7 +99,6 @@ export default function ReminderModal({
     };
   }, [isOpen]);
 
-  // Seed the form whenever the modal opens or the edited reminder changes.
   useEffect(() => {
     if (!isOpen) return;
 
@@ -243,7 +238,6 @@ export default function ReminderModal({
       >
         <div aria-hidden="true" className="absolute inset-x-0 top-0 h-[2px] bg-[#3F5E4D]/70" />
 
-        {/* Header */}
         <div className="flex shrink-0 items-start justify-between gap-4 border-b border-line px-6 pb-4 pt-5">
           <div className="flex min-w-0 items-start gap-3">
             <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-md border border-line bg-surface-muted text-brand-text">
@@ -269,7 +263,6 @@ export default function ReminderModal({
           </button>
         </div>
 
-        {/* Body */}
         <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col">
           <div className="min-h-0 flex-1 space-y-6 overflow-y-auto px-6 py-6">
             {error && (
@@ -407,7 +400,6 @@ export default function ReminderModal({
             </section>
           </div>
 
-          {/* Footer */}
           <div className="flex shrink-0 flex-col gap-3 border-t border-line bg-surface-raised/60 px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
             <p className="order-2 text-[10px] uppercase tracking-[0.14em] text-ink-faint sm:order-1">
               Los campos con <span className="text-xs font-semibold leading-none text-danger-bright-text">*</span> son obligatorios

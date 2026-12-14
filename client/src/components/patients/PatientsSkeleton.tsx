@@ -1,3 +1,5 @@
+const SKELETON_CARDS = Array.from({ length: 6 }, (_, index) => index);
+
 export default function PatientsSkeleton() {
   return (
     <div
@@ -5,7 +7,7 @@ export default function PatientsSkeleton() {
       role="status"
       aria-label="Cargando pacientes"
     >
-      {[1, 2, 3, 4, 5, 6].map((i) => (
+      {SKELETON_CARDS.map((i) => (
         <div
           key={i}
           className="animate-pulse space-y-4 rounded-lg border border-line bg-surface p-5"

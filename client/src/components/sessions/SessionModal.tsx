@@ -147,7 +147,6 @@ export default function SessionModal({
     }
   };
 
-  /* ── Definición de cuadrantes SOAP ── */
   type SoapKey = 'subjective' | 'objective' | 'assessment' | 'plan';
   const soapFields: Array<{
     key: SoapKey;
@@ -266,10 +265,8 @@ export default function SessionModal({
           </button>
         </div>
 
-        {/* Cuerpo del formulario */}
         <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col">
           <div className="min-h-0 flex-1 space-y-5 overflow-y-auto px-6 py-6">
-          {/* Error clínico contenido */}
           {error && (
             <div
               role="alert"
@@ -280,7 +277,6 @@ export default function SessionModal({
             </div>
           )}
 
-          {/* Selector de plantilla — solo en creación */}
           {!isEditing && templates.length > 0 && (
             <div className="flex items-center gap-2">
               <LayoutTemplate className="h-4 w-4 text-ink-faint flex-shrink-0" />
@@ -301,7 +297,6 @@ export default function SessionModal({
             </div>
           )}
 
-          {/* Fecha de la sesión */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label
@@ -323,7 +318,6 @@ export default function SessionModal({
             </div>
           </div>
 
-          {/* Divisor con rótulo de sección */}
           <div className="flex items-center gap-3 pt-1">
             <span className="font-mono text-[10px] tracking-[0.16em] uppercase text-ink-ghost">
               Estructura SOAP
@@ -331,7 +325,6 @@ export default function SessionModal({
             <div className="flex-1 h-px bg-surface-hover" />
           </div>
 
-          {/* Cuadrantes SOAP */}
           <div className="space-y-3">
             {soapFields.map((f) => (
               <div
@@ -366,7 +359,6 @@ export default function SessionModal({
             ))}
           </div>
 
-          {/* Notas libres — nota al margen */}
           <div className="rounded-lg border border-line bg-surface-raised p-4 space-y-2.5 border-l-2 border-l-line-emphasis">
             <div className="flex items-start gap-2.5">
               <div className="flex h-5 w-5 items-center justify-center rounded bg-surface-chip flex-shrink-0 mt-0.5">

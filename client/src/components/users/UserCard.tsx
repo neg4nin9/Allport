@@ -46,7 +46,6 @@ export default function UserCard({ user, onEdit, onChangePassword, onDelete }: P
   return (
     <div className="group relative flex flex-col justify-between rounded-lg border border-line bg-surface p-5 transition-colors hover:border-brand-border/40 hover:bg-surface">
       <div>
-        {/* Avatar & Name */}
         <div className="flex items-start justify-between gap-3">
           <div className="flex min-w-0 items-center gap-3">
             <div className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-md border border-line bg-surface-muted text-sm font-semibold tracking-wide text-brand-text">
@@ -72,7 +71,6 @@ export default function UserCard({ user, onEdit, onChangePassword, onDelete }: P
           </div>
         </div>
 
-        {/* Contact & metadata */}
         <div className="mt-4 space-y-1.5 border-t border-line-soft pt-3 text-xs text-ink-soft">
           <div className="flex items-center gap-2">
             <Mail className="h-3.5 w-3.5 flex-shrink-0 text-ink-ghost" strokeWidth={1.75} />
@@ -105,7 +103,6 @@ export default function UserCard({ user, onEdit, onChangePassword, onDelete }: P
         </div>
       </div>
 
-      {/* Actions */}
       <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-line-soft pt-3">
         <button
           type="button"

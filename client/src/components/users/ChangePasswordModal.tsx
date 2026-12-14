@@ -129,10 +129,8 @@ export default function ChangePasswordModal({
         className="relative flex max-h-[calc(100vh-2rem)] w-full max-w-lg flex-col overflow-hidden rounded-lg border border-line bg-surface shadow-[0_18px_44px_-28px_rgba(44,40,36,0.5)]"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Filete de margen superior */}
         <div aria-hidden="true" className="absolute inset-x-0 top-0 h-[2px] bg-[#3F5E4D]/70" />
 
-        {/* Modal Header */}
         <div className="flex shrink-0 items-start justify-between gap-4 border-b border-line px-6 pb-4 pt-5">
           <div className="flex min-w-0 items-start gap-3">
             <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-md border border-line bg-surface-muted text-brand-text">
@@ -165,7 +163,6 @@ export default function ChangePasswordModal({
           </button>
         </div>
 
-        {/* Modal Body / Form */}
         <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col">
           <div className="min-h-0 flex-1 space-y-6 overflow-y-auto px-6 py-6">
             {error && (
@@ -178,7 +175,6 @@ export default function ChangePasswordModal({
               </div>
             )}
 
-            {/* 01 · Contraseña actual (solo auto-cambio) */}
             {!isAdminReset && (
               <section>
                 <div className={sectionRule}>
@@ -210,7 +206,6 @@ export default function ChangePasswordModal({
               </section>
             )}
 
-            {/* Nueva contraseña */}
             <section>
               <div className={sectionRule}>
                 <span className="font-mono text-[10px] tabular-nums tracking-[0.16em] text-[#C9C2B8]">
@@ -272,7 +267,6 @@ export default function ChangePasswordModal({
             </section>
           </div>
 
-          {/* Modal Footer */}
           <div className="flex shrink-0 flex-col gap-3 border-t border-line bg-surface-raised/60 px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
             <p className="order-2 text-[10px] uppercase tracking-[0.14em] text-ink-faint sm:order-1">
               Los campos con <span className="text-xs font-semibold leading-none text-danger-bright-text">*</span> son obligatorios

@@ -22,9 +22,6 @@ import WorkloadPanel from '../components/dashboard/WorkloadPanel';
 import { formatDate, formatTime } from '../utils/dateFormat';
 import EmptyState from '../components/EmptyState';
 
-/* ------------------------------------------------------------------ */
-/*  Quick Link Card                                                    */
-/* ------------------------------------------------------------------ */
 function QuickLink({
   to,
   label,
@@ -54,9 +51,6 @@ function QuickLink({
   );
 }
 
-/* ------------------------------------------------------------------ */
-/*  Quick Action Card (button)                                         */
-/* ------------------------------------------------------------------ */
 function QuickAction({
   label,
   description,
@@ -85,9 +79,6 @@ function QuickAction({
   );
 }
 
-/* ------------------------------------------------------------------ */
-/*  Status Badge                                                       */
-/* ------------------------------------------------------------------ */
 function StatusBadge({ status }: { status: string }) {
   const styles: Record<string, string> = {
     confirmed: 'border-success-border bg-success-tint text-brand-deeper-text',
@@ -114,9 +105,6 @@ function StatusBadge({ status }: { status: string }) {
   );
 }
 
-/* ------------------------------------------------------------------ */
-/*  Dashboard Page                                                     */
-/* ------------------------------------------------------------------ */
 export default function DashboardPage() {
   const { user } = useAuth();
   usePageMeta(
@@ -157,7 +145,6 @@ export default function DashboardPage() {
     return () => { cancelled = true; };
   }, []);
 
-  /* Greeting based on time of day */
   const hour = new Date().getHours();
   const greeting = hour < 12 ? 'Buenos días' : hour < 19 ? 'Buenas tardes' : 'Buenas noches';
   const sortedTodayAppts = [...todayAppts].sort(
@@ -184,7 +171,6 @@ export default function DashboardPage() {
 
   return (
     <div className="space-y-8">
-      {/* Header */}
       <div className="border-b border-line pb-5">
         <h1 className="page-title">
           {greeting}, {user?.full_name?.split(' ')[0]}
@@ -202,7 +188,6 @@ export default function DashboardPage() {
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        {/* Today's appointments */}
         <div className="lg:col-span-2 rounded-lg border border-line bg-surface">
           <div className="flex items-center justify-between gap-4 border-b border-line px-5 py-4 sm:px-6">
             <div className="flex items-baseline gap-2">
@@ -279,7 +264,6 @@ export default function DashboardPage() {
           )}
         </div>
 
-        {/* Quick links */}
         <div className="space-y-3.5">
           <h2 className="section-title">
             Accesos Rápidos

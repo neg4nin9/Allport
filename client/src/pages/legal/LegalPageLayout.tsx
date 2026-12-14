@@ -9,10 +9,6 @@ interface LegalPageLayoutProps {
   children: ReactNode;
 }
 
-/**
- * Marco común de las páginas legales públicas. Se mantiene fuera del
- * ProtectedRoute: no requiere sesión y conserva la identidad visual de Allport.
- */
 export default function LegalPageLayout({
   title,
   intro,

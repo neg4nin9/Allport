@@ -24,6 +24,14 @@ export default function CalendarFilters({
   selectedStatusFilter,
   onFilterChange,
 }: CalendarFiltersProps) {
+  const counts = appointments.reduce<Record<AppointmentStatus, number>>(
+    (statusCounts, appointment) => {
+      statusCounts[appointment.status] += 1;
+      return statusCounts;
+    },
+    { pending: 0, confirmed: 0, completed: 0, cancelled: 0, no_show: 0 }
+  );
+
   return (
     <div className="flex flex-wrap items-center gap-1.5 px-4 lg:px-6 py-2.5 bg-surface-muted/70 border-b border-line text-xs">
       <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-ink-muted mr-2 flex items-center gap-1.5">
@@ -44,7 +52,7 @@ export default function CalendarFilters({
       {(Object.keys(APPOINTMENT_STATUS_CONFIG) as AppointmentStatus[]).map((st) => {
         const conf = APPOINTMENT_STATUS_CONFIG[st];
         const style = CLINICAL_STATUS_STYLES[st];
-        const count = appointments.filter((a) => a.status === st).length;
+        const count = counts[st];
         const isSelected = selectedStatusFilter === st;
         return (
           <button

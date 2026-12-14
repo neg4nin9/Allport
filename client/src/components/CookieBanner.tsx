@@ -2,10 +2,8 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Cookie } from 'lucide-react';
 
-/** Clave de localStorage donde se guarda la elección del usuario. */
 export const COOKIES_CONSENT_KEY = 'allport_cookies_consent';
 
-/** Evento interno para reabrir el banner (p. ej. desde /cookies). */
 export const COOKIES_CONSENT_EVENT = 'allport:cookies-consent-change';
 
 function readConsent(): string | null {
@@ -16,7 +14,6 @@ function readConsent(): string | null {
   }
 }
 
-/** Guarda la preferencia y notifica a los componentes suscritos. */
 export function setCookiesConsent(value: 'accepted' | 'rejected') {
   try {
     localStorage.setItem(COOKIES_CONSENT_KEY, value);
@@ -26,7 +23,6 @@ export function setCookiesConsent(value: 'accepted' | 'rejected') {
   window.dispatchEvent(new Event(COOKIES_CONSENT_EVENT));
 }
 
-/** Borra la preferencia guardada y vuelve a mostrar el banner. */
 export function resetCookiesConsent() {
   try {
     localStorage.removeItem(COOKIES_CONSENT_KEY);
@@ -36,10 +32,6 @@ export function resetCookiesConsent() {
   window.dispatchEvent(new Event(COOKIES_CONSENT_EVENT));
 }
 
-/**
- * Aviso de cookies: aparece en el primer acceso y no vuelve a mostrarse una vez
- * que el usuario acepta o rechaza. La decisión se guarda en localStorage.
- */
 export default function CookieBanner() {
   const [visible, setVisible] = useState(false);
 

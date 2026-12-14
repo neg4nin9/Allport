@@ -31,7 +31,6 @@ function TimelineItem({ appt, isPast }: { appt: PatientAppointment; isPast: bool
 
   return (
     <div className="relative flex gap-4">
-      {/* Nodo de línea de tiempo */}
       <div className="flex flex-col items-center">
         <div className={`mt-1 h-3 w-3 rounded-full border-2 flex-shrink-0 ${
           isPast
@@ -41,7 +40,6 @@ function TimelineItem({ appt, isPast }: { appt: PatientAppointment; isPast: bool
         <div className="w-px flex-1 bg-surface-chip mt-1" />
       </div>
 
-      {/* Tarjeta */}
       <div className={`mb-4 flex-1 rounded-lg border transition-colors ${
         isPast
           ? 'border-line bg-surface opacity-75 hover:opacity-100 hover:border-line-emphasis'
@@ -84,15 +82,24 @@ interface AppointmentsTabProps {
 export function AppointmentsTab({ appointments, loading, onNewAppointment }: AppointmentsTabProps) {
   const [showPast, setShowPast] = useState(false);
   const now = new Date();
+  const upcoming: PatientAppointment[] = [];
+  const past: PatientAppointment[] = [];
 
-  const upcoming = appointments.filter((a) => new Date(a.start_datetime) >= now)
-    .sort((a, b) => new Date(a.start_datetime).getTime() - new Date(b.start_datetime).getTime());
-  const past = appointments.filter((a) => new Date(a.start_datetime) < now)
-    .sort((a, b) => new Date(b.start_datetime).getTime() - new Date(a.start_datetime).getTime());
+  for (const appointment of appointments) {
+    const startTime = new Date(appointment.start_datetime);
+    if (Number.isNaN(startTime.getTime())) continue;
+    (startTime >= now ? upcoming : past).push(appointment);
+  }
+
+  upcoming.sort(
+    (a, b) => new Date(a.start_datetime).getTime() - new Date(b.start_datetime).getTime(),
+  );
+  past.sort(
+    (a, b) => new Date(b.start_datetime).getTime() - new Date(a.start_datetime).getTime(),
+  );
 
   return (
     <div className="space-y-5">
-      {/* Cabecera */}
       <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 pb-4 border-b border-line-soft">
         <div>
           <h3 className="text-base font-semibold text-ink leading-snug">
@@ -109,7 +116,6 @@ export function AppointmentsTab({ appointments, loading, onNewAppointment }: App
         </button>
       </div>
 
-      {/* Skeleton */}
       {loading ? (
         <div className="space-y-3" role="status" aria-label="Cargando citas">
           {[1, 2].map((i) => (
@@ -129,7 +135,6 @@ export function AppointmentsTab({ appointments, loading, onNewAppointment }: App
           ))}
         </div>
 
-      /* Vacío */
       ) : appointments.length === 0 ? (
         <EmptyState
           icon={CalendarDays}
@@ -147,10 +152,8 @@ export function AppointmentsTab({ appointments, loading, onNewAppointment }: App
           }
         />
 
-      /* Línea de tiempo */
       ) : (
         <div>
-          {/* Próximas */}
           {upcoming.length > 0 && (
             <div className="mb-6">
               <p className="mb-3 text-[10px] font-mono uppercase tracking-[0.16em] text-brand-text font-semibold">
@@ -164,7 +167,6 @@ export function AppointmentsTab({ appointments, loading, onNewAppointment }: App
             </div>
           )}
 
-          {/* Pasadas (colapsables) */}
           {past.length > 0 && (
             <div>
               <button

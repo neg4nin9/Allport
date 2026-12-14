@@ -16,7 +16,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     isLoading: true,
   });
 
-  // Check session on mount
   useEffect(() => {
     let cancelled = false;
 

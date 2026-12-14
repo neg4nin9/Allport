@@ -232,7 +232,6 @@ export default function SettingsPage() {
   return (
     <>
       <div className="space-y-6">
-        {/* Header */}
         <div className="border-b border-line pb-5">
           <h1 className="page-title flex items-center gap-2.5">
             <Settings className="h-6 w-6 text-brand-text" strokeWidth={1.75} />
@@ -244,7 +243,6 @@ export default function SettingsPage() {
         </div>
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-[200px_minmax(0,1fr)]">
-          {/* Section navigation */}
           <nav
             aria-label="Secciones de ajustes"
             className="hidden lg:block"
@@ -272,7 +270,6 @@ export default function SettingsPage() {
             </div>
           </nav>
 
-          {/* Sections */}
           <div className="space-y-5">
             <SettingsSection
               id="cuenta"

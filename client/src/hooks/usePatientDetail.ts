@@ -46,7 +46,6 @@ export function usePatientDetail(patientId: number) {
     setTimeout(() => setToastMessage(null), 3500);
   };
 
-  // Fetch patient
   useEffect(() => {
     if (isNaN(patientId) || patientId <= 0) {
       setPatientError('ID de paciente no válido.');
@@ -62,7 +61,6 @@ export function usePatientDetail(patientId: number) {
       .finally(() => setLoadingPatient(false));
   }, [patientId]);
 
-  // Fetch tab content
   useEffect(() => {
     if (!patientId || isNaN(patientId)) return;
     if (activeTab === 'expediente') {
@@ -128,18 +126,15 @@ export function usePatientDetail(patientId: number) {
     }
   }, [patientId]);
 
-  // File handlers
   const handleFileUploaded = (file: PatientFile) => setFiles((prev) => [file, ...prev]);
   const handleFileDeleted = (fileId: number) => setFiles((prev) => prev.filter((f) => f.id !== fileId));
 
-  // Note handlers
   const handleNoteCreated = (note: QuickNote) => setQuickNotes((prev) => [note, ...prev]);
   const handleNoteUpdated = (note: QuickNote) =>
     setQuickNotes((prev) => prev.map((n) => (n.id === note.id ? note : n)));
   const handleNoteDeleted = (noteId: number) =>
     setQuickNotes((prev) => prev.filter((n) => n.id !== noteId));
 
-  // Session handlers
   const handleOpenNewSession = () => {
     setSessionToEdit(null);
     setIsSessionModalOpen(true);
@@ -205,26 +200,19 @@ export function usePatientDetail(patientId: number) {
   };
 
   return {
-    // Patient
     patient, setPatient, loadingPatient, patientError,
-    // Tabs
     activeTab, setActiveTab,
-    // Sessions
     sessions, loadingSessions,
     isSessionModalOpen, setIsSessionModalOpen,
     sessionToEdit, setSessionToEdit,
     sessionToDelete, setSessionToDelete,
     deletingSession,
     handleOpenNewSession, handleEditSession, handleSessionSaved, handleDeleteSession,
-    // Appointments
     appointments, loadingAppointments,
     isAppointmentModalOpen, setIsAppointmentModalOpen,
     handleAppointmentSaved, handleSeriesChanged,
-    // Files
     files, loadingFiles, handleFileUploaded, handleFileDeleted,
-    // Notes
     quickNotes, loadingNotes, handleNoteCreated, handleNoteUpdated, handleNoteDeleted,
-    // UI
     isMarginDrawerOpen, setIsMarginDrawerOpen,
     isEditModalOpen, setIsEditModalOpen,
     toastMessage, setToastMessage, showToast,

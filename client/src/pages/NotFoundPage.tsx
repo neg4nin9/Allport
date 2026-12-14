@@ -2,10 +2,6 @@ import { Link } from 'react-router-dom';
 import { Compass, LayoutDashboard, ArrowLeft } from 'lucide-react';
 import { usePageMeta } from '../hooks/usePageMeta';
 
-/**
- * Página 404 pública: se muestra para cualquier ruta inexistente, dentro o
- * fuera de la sesión, conservando la identidad visual de Allport.
- */
 export default function NotFoundPage() {
   usePageMeta(
     'Página no encontrada',

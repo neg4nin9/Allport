@@ -327,7 +327,6 @@ export default function RemindersPage() {
 
   return (
     <div className="space-y-6">
-      {/* Toast */}
       {toastMessage && (
         <div
           role="status"
@@ -345,7 +344,6 @@ export default function RemindersPage() {
         </div>
       )}
 
-      {/* Header */}
       <div className="flex flex-col gap-4 border-b border-line pb-5 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="page-title flex items-center gap-2.5">
@@ -362,7 +360,6 @@ export default function RemindersPage() {
         </button>
       </div>
 
-      {/* Tabs */}
       <div className="flex flex-wrap items-center gap-2" role="tablist" aria-label="Bandejas de notificaciones">
         <button
           type="button"
@@ -426,7 +423,6 @@ export default function RemindersPage() {
         })}
       </div>
 
-      {/* Content */}
       {isLoading ? (
         <RemindersSkeleton />
       ) : error ? (
@@ -627,7 +623,6 @@ export default function RemindersPage() {
         </div>
       )}
 
-      {/* Modals */}
       <ReminderModal
         isOpen={isModalOpen}
         onClose={handleCloseModal}

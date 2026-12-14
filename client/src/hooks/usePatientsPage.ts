@@ -106,13 +106,14 @@ export function usePatientsPage() {
     }
   };
 
+  const normalizedSearchQuery = searchQuery.toLowerCase().trim();
+
   const filteredPatients = useMemo(() => {
     return patients
       .filter((p) => {
-        const query = searchQuery.toLowerCase().trim();
         const matchesSearch =
-          !query ||
-          `${p.first_name} ${p.last_name}`.toLowerCase().includes(query);
+          !normalizedSearchQuery ||
+          `${p.first_name} ${p.last_name}`.toLowerCase().includes(normalizedSearchQuery);
         if (!matchesSearch) return false;
         // Los filtros clínicos del directorio no se aplican a la papelera.
         if (viewMode === 'active' && filterMode === 'with_follow_up') return Boolean(p.overdue_session);
@@ -125,7 +126,7 @@ export function usePatientsPage() {
         if (sortBy === 'recent') return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
         return 0;
       });
-  }, [patients, searchQuery, sortBy, filterMode, viewMode]);
+  }, [patients, normalizedSearchQuery, sortBy, filterMode, viewMode]);
 
   return {
     patients,

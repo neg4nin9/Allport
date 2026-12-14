@@ -67,13 +67,11 @@ export default function CalendarPage() {
     return map;
   }, [therapists]);
 
-  // Modal State
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedAppointment, setSelectedAppointment] = useState<Appointment | null>(null);
   const [initialSlotDate, setInitialSlotDate] = useState<string | null>(null);
   const [initialSlotTime, setInitialSlotTime] = useState<string | null>(null);
 
-  // Scroll to appointment from dashboard link
   useEffect(() => {
     const apptId = searchParams.get('appt');
     if (!apptId) return;
@@ -97,13 +95,11 @@ export default function CalendarPage() {
     }, 4000);
   };
 
-  // Calculate date range for current view
   const fetchRange = useMemo(() => {
     const year = currentDate.getFullYear();
     const month = currentDate.getMonth();
 
     if (viewMode === 'month') {
-      // Fetch entire month plus padding days
       const start = new Date(year, month - 1, 20);
       const end = new Date(year, month + 2, 10);
       return {
@@ -122,7 +118,6 @@ export default function CalendarPage() {
         endDate: formatDateStr(end),
       };
     } else {
-      // Day view
       return {
         startDate: formatDateStr(currentDate),
         endDate: formatDateStr(currentDate),
@@ -163,7 +158,6 @@ export default function CalendarPage() {
     loadAppointments();
   }, [loadAppointments]);
 
-  // Handlers for modal interactions
   const handleOpenCreateModal = (dateStr?: string, timeStr?: string) => {
     setSelectedAppointment(null);
     setInitialSlotDate(dateStr || formatDateStr(currentDate));
@@ -214,16 +208,20 @@ export default function CalendarPage() {
     }
   };
 
-  // Stats computation
   const todayKey = formatDateStr(new Date());
-  const todayCount = appointments.filter((a) => formatDateStr(new Date(a.start_datetime)) === todayKey).length;
-  const confirmedCount = appointments.filter((a) => a.status === 'confirmed').length;
-  const pendingCount = appointments.filter((a) => a.status === 'pending').length;
-  const completedCount = appointments.filter((a) => a.status === 'completed').length;
+  const { todayCount, confirmedCount, pendingCount, completedCount } = appointments.reduce(
+    (counts, appointment) => {
+      if (formatDateStr(new Date(appointment.start_datetime)) === todayKey) counts.todayCount++;
+      if (appointment.status === 'confirmed') counts.confirmedCount++;
+      if (appointment.status === 'pending') counts.pendingCount++;
+      if (appointment.status === 'completed') counts.completedCount++;
+      return counts;
+    },
+    { todayCount: 0, confirmedCount: 0, pendingCount: 0, completedCount: 0 },
+  );
 
   return (
     <div className="space-y-6">
-      {/* Toast Notification */}
       {toastMessage && (
         <div className="fixed bottom-6 right-6 z-50 flex items-center gap-2.5 rounded-lg bg-[#2C2824] text-[#FDFCFA] border border-brand-border/40 px-4 py-3 text-sm animate-in fade-in slide-in-from-bottom-4 duration-200">
           <CheckCircle2 className="h-4 w-4 text-[#C9D9CB] shrink-0" />
@@ -231,7 +229,6 @@ export default function CalendarPage() {
         </div>
       )}
 
-      {/* Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2.5">
@@ -286,7 +283,6 @@ export default function CalendarPage() {
         </div>
       </div>
 
-      {/* Stats Summary Strip */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="rounded-lg border border-line bg-surface p-4 flex items-center justify-between">
           <div>
@@ -336,7 +332,6 @@ export default function CalendarPage() {
         </div>
       )}
 
-      {/* Main Interactive Calendar View */}
       <CalendarView
         appointments={appointmentsForView}
         currentDate={currentDate}
@@ -349,7 +344,6 @@ export default function CalendarPage() {
         loading={loading}
       />
 
-      {/* Interactive Appointment Modal */}
       <AppointmentModal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}

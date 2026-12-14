@@ -43,7 +43,6 @@ export default function PatientMarginDrawer({
 }: PatientMarginDrawerProps) {
   const [activeSubTab, setActiveSubTab] = useState<'notas' | 'adjuntos'>('notas');
 
-  // Close on ESC
   useEffect(() => {
     if (!isOpen) return;
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -59,16 +58,13 @@ export default function PatientMarginDrawer({
 
   return (
     <div className="fixed inset-0 z-50 overflow-hidden">
-      {/* Backdrop */}
       <div
         onClick={onClose}
         className="fixed inset-0 bg-[#2C2824]/45 backdrop-blur-[2px] transition-opacity animate-fadeIn"
       />
 
-      {/* Sliding Margin Drawer */}
       <div className="fixed inset-y-0 right-0 max-w-full flex pl-10">
         <div className="w-screen max-w-md sm:max-w-lg bg-surface flex flex-col border-l border-line animate-slideInRight">
-          {/* Header */}
           <div className="p-4 sm:p-5 border-b border-line-soft bg-surface-raised">
             <div className="flex items-center justify-between">
               <div className="min-w-0 pr-3">
@@ -99,7 +95,6 @@ export default function PatientMarginDrawer({
               </div>
             </div>
 
-            {/* Sub-tabs inside Margin Drawer */}
             <div className="mt-4 flex rounded-lg bg-surface-muted border border-line p-1">
               <button
                 type="button"
@@ -147,7 +142,6 @@ export default function PatientMarginDrawer({
             </div>
           </div>
 
-          {/* Drawer Scrollable Body */}
           <div className="flex-1 overflow-y-auto p-4 sm:p-5">
             {activeSubTab === 'notas' && (
               <QuickNotesManager

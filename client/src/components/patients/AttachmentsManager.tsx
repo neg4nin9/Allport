@@ -22,6 +22,7 @@ import { formatDate } from '../../utils/dateFormat';
 import FilePreviewModal from './FilePreviewModal';
 import DeleteFileModal from './DeleteFileModal';
 import { useFileFilters, type SortOption } from './useFileFilters';
+import { isImageFile, isPdfFile, isSpreadsheetFile } from './fileUtils';
 import { formatFileSize } from './tagUtils';
 
 interface AttachmentsManagerProps {
@@ -46,19 +47,16 @@ export default function AttachmentsManager({
   const { searchTerm, setSearchTerm, categoryFilter, setCategoryFilter, sortBy, setSortBy, filteredFiles, imageCount, pdfCount, docCount } = useFileFilters(files);
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
 
-  // Drag & drop state
   const [isDragging, setIsDragging] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
 
-  // Modals state
   const [previewFile, setPreviewFile] = useState<PatientFile | null>(null);
   const [fileToDelete, setFileToDelete] = useState<PatientFile | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  // File upload processor
   const processUpload = async (fileList: FileList | File[]) => {
     if (!fileList || fileList.length === 0) return;
     setUploadError(null);
@@ -96,7 +94,6 @@ export default function AttachmentsManager({
     }
   };
 
-  // Drag handlers
   const handleDragOver = (e: React.DragEvent) => {
     e.preventDefault();
     e.stopPropagation();
@@ -125,7 +122,6 @@ export default function AttachmentsManager({
     }
   };
 
-  // Delete file
   const handleDeleteConfirm = async () => {
     if (!fileToDelete) return;
     setIsDeleting(true);
@@ -146,7 +142,6 @@ export default function AttachmentsManager({
     }
   };
 
-  // Download file
   const handleDownloadFile = async (file: PatientFile) => {
     try {
       await patientService.downloadFile(file.id, file.original_name);
@@ -155,25 +150,14 @@ export default function AttachmentsManager({
     }
   };
 
-  // Render file icon helper
   const renderFileIcon = (file: PatientFile) => {
-    if (
-      file.mime_type.includes('pdf') ||
-      /\.pdf$/i.test(file.original_name)
-    ) {
+    if (isPdfFile(file)) {
       return <FileType className="h-6 w-6 text-danger-text" />;
     }
-    if (
-      file.mime_type.startsWith('image/') ||
-      /\.(jpg|jpeg|png|gif|webp)$/i.test(file.original_name)
-    ) {
+    if (isImageFile(file)) {
       return <FileText className="h-6 w-6 text-brand-text" />;
     }
-    if (
-      file.mime_type.includes('sheet') ||
-      file.mime_type.includes('excel') ||
-      file.mime_type.includes('csv')
-    ) {
+    if (isSpreadsheetFile(file)) {
       return <FileSpreadsheet className="h-6 w-6 text-brand-mid-text" />;
     }
     return <File className="h-6 w-6 text-ink-muted" />;
@@ -181,7 +165,6 @@ export default function AttachmentsManager({
 
   return (
     <div className="space-y-4">
-      {/* Hidden file input for native picking */}
       <input
         ref={fileInputRef}
         type="file"
@@ -191,7 +174,6 @@ export default function AttachmentsManager({
         disabled={isUploading}
       />
 
-      {/* Drag & Drop Zone */}
       <div
         onDragOver={handleDragOver}
         onDragLeave={handleDragLeave}
@@ -268,9 +250,7 @@ export default function AttachmentsManager({
         </div>
       )}
 
-      {/* Filter & Search Bar */}
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-1">
-        {/* Search */}
         <div className="relative flex-1 max-w-sm">
           <Search className="absolute left-3 top-2.5 h-4 w-4 text-ink-faint" />
           <input
@@ -290,7 +270,6 @@ export default function AttachmentsManager({
           )}
         </div>
 
-        {/* Categories Pills */}
         <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
           <button
             type="button"
@@ -340,10 +319,8 @@ export default function AttachmentsManager({
           )}
         </div>
 
-        {/* View & Sort controls (hidden in compact mode) */}
         {!compact && (
           <div className="flex items-center gap-2 self-end sm:self-auto shrink-0">
-            {/* Sort Dropdown */}
             <div className="flex items-center gap-1.5 bg-surface border border-line-strong hover:border-line-emphasis rounded-lg px-2.5 py-1 text-xs text-ink-soft transition-colors">
               <ArrowUpDown className="h-3.5 w-3.5 text-ink-faint" />
               <select
@@ -359,7 +336,6 @@ export default function AttachmentsManager({
               </select>
             </div>
 
-            {/* Grid / List Mode */}
             <div className="flex items-center bg-surface-muted p-0.5 rounded-lg border border-line">
               <button
                 type="button"
@@ -390,7 +366,6 @@ export default function AttachmentsManager({
         )}
       </div>
 
-      {/* Files Content Feed */}
       {loading ? (
         <div
           role="status"
@@ -433,7 +408,6 @@ export default function AttachmentsManager({
           </p>
         </div>
       ) : compact || viewMode === 'list' ? (
-        /* List Mode / Compact Table */
         <div className="bg-surface rounded-lg border border-line divide-y divide-line-soft overflow-hidden">
           {filteredFiles.map((file) => (
             <div
@@ -462,7 +436,6 @@ export default function AttachmentsManager({
                 </div>
               </div>
 
-              {/* Action buttons */}
               <div className="flex items-center gap-1 shrink-0">
                 <button
                   type="button"
@@ -493,7 +466,6 @@ export default function AttachmentsManager({
           ))}
         </div>
       ) : (
-        /* Grid Mode (Full cards with metadata) */
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
           {filteredFiles.map((file) => (
             <div
@@ -522,7 +494,6 @@ export default function AttachmentsManager({
                 </div>
               </div>
 
-              {/* Action buttons footer */}
               <div className="mt-3.5 pt-2.5 border-t border-line-soft flex items-center justify-between">
                 <button
                   type="button"
@@ -557,7 +528,6 @@ export default function AttachmentsManager({
         </div>
       )}
 
-      {/* File Preview Modal */}
       <FilePreviewModal
         file={previewFile}
         isOpen={Boolean(previewFile)}

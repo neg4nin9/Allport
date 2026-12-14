@@ -18,6 +18,7 @@ import type { PatientFile } from '../../types/patient';
 import { formatDate } from '../../utils/dateFormat';
 import { patientService } from '../../services/patient.service';
 import { formatFileSize } from './tagUtils';
+import { isImageFile, isPdfFile, isSpreadsheetFile } from './fileUtils';
 
 interface FilePreviewModalProps {
   file: PatientFile | null;
@@ -37,7 +38,6 @@ export default function FilePreviewModal({
   const [textContent, setTextContent] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  // Image manipulation controls
   const [zoom, setZoom] = useState(1);
   const [rotation, setRotation] = useState(0);
 
@@ -67,7 +67,6 @@ export default function FilePreviewModal({
         createdUrl = URL.createObjectURL(blob);
         setBlobUrl(createdUrl);
 
-        // If it's plain text, markdown or csv, also read text
         if (
           file.mime_type.includes('text') ||
           file.mime_type.includes('json') ||
@@ -90,7 +89,6 @@ export default function FilePreviewModal({
 
     loadContent();
 
-    // Keyboard ESC handler
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         onClose();
@@ -109,11 +107,8 @@ export default function FilePreviewModal({
 
   if (!isOpen || !file) return null;
 
-  const isImage =
-    file.mime_type.startsWith('image/') ||
-    /\.(jpg|jpeg|png|gif|webp|svg)$/i.test(file.original_name);
-  const isPdf =
-    file.mime_type.includes('pdf') || /\.pdf$/i.test(file.original_name);
+  const isImage = isImageFile(file);
+  const isPdf = isPdfFile(file);
   const isText = Boolean(textContent !== null);
 
   const handleZoomIn = () => setZoom((prev) => Math.min(prev + 0.25, 3));
@@ -135,11 +130,7 @@ export default function FilePreviewModal({
   const getFileBadgeIcon = () => {
     if (isPdf) return <FileType className="h-5 w-5 text-danger-text" />;
     if (isImage) return <FileText className="h-5 w-5 text-brand-text" />;
-    if (
-      file.mime_type.includes('sheet') ||
-      file.mime_type.includes('excel') ||
-      file.mime_type.includes('csv')
-    ) {
+    if (isSpreadsheetFile(file)) {
       return <FileSpreadsheet className="h-5 w-5 text-brand-mid-text" />;
     }
     return <File className="h-5 w-5 text-ink-muted" />;
@@ -153,7 +144,6 @@ export default function FilePreviewModal({
         aria-labelledby="file-preview-title"
         className="relative flex flex-col w-full max-w-5xl h-[88vh] bg-surface rounded-lg overflow-hidden border border-line-strong"
       >
-        {/* Header */}
         <div className="flex md:flex-row flex-col items-center justify-between px-5 py-3.5 border-b border-line-soft bg-surface-raised">
           <div className="flex items-center gap-3 min-w-0 pr-4">
             <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-surface-muted border border-line">
@@ -183,7 +173,6 @@ export default function FilePreviewModal({
             </div>
           </div>
 
-          {/* Action Toolbar */}
           <div className="flex items-center gap-1.5 shrink-0 my-0 md:my-1.5">
             {isImage && (
               <div className="flex items-center gap-1 bg-surface border border-line rounded-lg p-1 mr-2">
@@ -265,7 +254,6 @@ export default function FilePreviewModal({
           </div>
         </div>
 
-        {/* Content Viewer Body */}
         <div className="flex-1 bg-surface-muted relative overflow-hidden flex items-center justify-center p-2 sm:p-4">
           {loading && (
             <div className="flex flex-col items-center gap-3 text-ink-soft">

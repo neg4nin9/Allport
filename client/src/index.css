@@ -200,17 +200,6 @@ body {
   font-family: "Atkinson Hyperlegible", "Segoe UI", system-ui, -apple-system, sans-serif !important;
 }
 
-/* Renglones de papel del login: la tinta se adapta al tema activo */
-.paper-rules {
-  background-image: repeating-linear-gradient(
-    to bottom,
-    transparent 0px,
-    transparent 31px,
-    rgb(var(--line-soft)) 31px,
-    rgb(var(--line-soft)) 32px
-  );
-}
-
 /* Scrollbars coherentes con el tema */
 * {
   scrollbar-color: rgb(var(--line-emphasis)) transparent;

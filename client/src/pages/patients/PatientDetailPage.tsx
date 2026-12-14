@@ -42,7 +42,7 @@ export default function PatientDetailPage() {
     handleOpenNewSession, handleEditSession, handleSessionSaved, handleDeleteSession,
     appointments, loadingAppointments,
     isAppointmentModalOpen, setIsAppointmentModalOpen,
-    handleAppointmentSaved,
+    handleAppointmentSaved, handleSeriesChanged,
     files, loadingFiles, handleFileUploaded, handleFileDeleted,
     quickNotes, loadingNotes, handleNoteCreated, handleNoteUpdated, handleNoteDeleted,
     isMarginDrawerOpen, setIsMarginDrawerOpen,
@@ -533,6 +533,7 @@ export default function PatientDetailPage() {
         onClose={() => setIsAppointmentModalOpen(false)}
         initialPatientId={patientId}
         onSaved={handleAppointmentSaved}
+        onSeriesChanged={handleSeriesChanged}
       />
 
       {sessionToDelete && (

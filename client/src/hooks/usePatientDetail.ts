@@ -73,18 +73,26 @@ export function usePatientDetail(patientId: number) {
         .catch((err) => console.error('Error fetching sessions:', String(err?.message ?? err).replace(/[\r\n\t\x00-\x1F\x7F[\]]/g, ' ')))
         .finally(() => setLoadingSessions(false));
     } else if (activeTab === 'citas') {
-      setLoadingAppointments(true);
-      patientService
-        .getAppointments(patientId)
-        .then((res: any) => setAppointments(res?.data ?? res ?? []))
-        .catch((err) => console.error('Error fetching appointments:', String(err?.message ?? err).replace(/[\r\n\t\x00-\x1F\x7F[\]]/g, ' ')))
-        .finally(() => setLoadingAppointments(false));
+      loadAppointments();
     } else if (activeTab === 'archivos') {
       loadFiles();
     } else if (activeTab === 'notas') {
       loadQuickNotes();
     }
   }, [patientId, activeTab]);
+
+  const loadAppointments = async () => {
+    if (!patientId || isNaN(patientId)) return;
+    setLoadingAppointments(true);
+    try {
+      const res: any = await patientService.getAppointments(patientId);
+      setAppointments(res?.data ?? res ?? []);
+    } catch (err: any) {
+      console.error('Error fetching appointments:', String(err?.message ?? err).replace(/[\r\n\t\x00-\x1F\x7F[\]]/g, ' '));
+    } finally {
+      setLoadingAppointments(false);
+    }
+  };
 
   const loadFiles = async () => {
     if (!patientId || isNaN(patientId)) return;
@@ -175,6 +183,12 @@ export function usePatientDetail(patientId: number) {
     showToast('Cita agendada exitosamente.');
   };
 
+  const handleSeriesChanged = () => {
+    setIsAppointmentModalOpen(false);
+    loadAppointments();
+    showToast('Serie de citas programada exitosamente.');
+  };
+
   const handleDeleteSession = async () => {
     if (!sessionToDelete) return;
     setDeletingSession(true);
@@ -205,7 +219,7 @@ export function usePatientDetail(patientId: number) {
     // Appointments
     appointments, loadingAppointments,
     isAppointmentModalOpen, setIsAppointmentModalOpen,
-    handleAppointmentSaved,
+    handleAppointmentSaved, handleSeriesChanged,
     // Files
     files, loadingFiles, handleFileUploaded, handleFileDeleted,
     // Notes

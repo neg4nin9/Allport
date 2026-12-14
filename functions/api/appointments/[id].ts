@@ -1,17 +1,19 @@
 import { withApi } from '../../lib/http';
 import { getDatabase } from '../../lib/db';
-import { badRequest, forbidden, notFound, validationError } from '../../lib/errors';
-import { requireAuth, type AuthUser } from '../../lib/auth';
-import { findActiveTherapist } from '../../lib/users';
+import { badRequest, forbidden, notFound } from '../../lib/errors';
+import { requireAuth } from '../../lib/auth';
 import { requirePatientAccess } from '../../lib/patients';
 import {
   APPOINTMENT_COLOR_PATTERN,
+  APPOINTMENT_SCOPES,
   APPOINTMENT_STATUSES,
-  DEFAULT_APPOINTMENT_COLOR,
-  assertNoAppointmentOverlap,
   canManageAppointment,
+  deleteAppointmentWithScope,
   findAppointmentById,
+  resolveUpdatedTherapist,
+  updateAppointmentWithScope,
 } from '../../lib/appointments';
+import { clinicTimeZone } from '../../lib/time';
 import {
   idParam,
   integer,
@@ -22,10 +24,14 @@ import {
   optional,
   parseBody,
   parseParams,
+  parseQuery,
   string,
 } from '../../lib/validation';
 
 const paramsSchema = object({ id: idParam() });
+const scopeQuerySchema = object({
+  scope: oneOf(APPOINTMENT_SCOPES).default('single'),
+});
 
 const updateAppointmentSchema = object({
   patient_id: optional(integer({ min: 1 })),
@@ -40,34 +46,6 @@ const updateAppointmentSchema = object({
   }))),
   notes: nullable(optional(string({ min: 1, max: 5_000 }))),
 });
-
-/** Resuelve el terapeuta resultante respetando que solo `admin` reasigna. */
-async function resolveUpdatedTherapist(
-  db: ReturnType<typeof getDatabase>,
-  actor: AuthUser,
-  current: number | null,
-  requested: number | null | undefined,
-): Promise<number | null> {
-  if (requested === undefined) return current;
-
-  if (actor.role !== 'admin') {
-    // Enviar el valor actual es inocuo; cualquier otro es una reasignación.
-    if (requested !== current) {
-      throw forbidden('Solo un administrador puede reasignar el terapeuta de una cita.');
-    }
-    return current;
-  }
-
-  if (requested === null) return null;
-
-  const target = await findActiveTherapist(db, requested);
-  if (!target) {
-    throw validationError([
-      { path: 'therapist_id', message: 'El terapeuta debe ser un terapeuta activo.' },
-    ]);
-  }
-  return target.id;
-}
 
 export const onRequestGet: PagesFunction<Env> = withApi<Env>(async (context) => {
   const actor = await requireAuth(context);
@@ -84,12 +62,13 @@ export const onRequestGet: PagesFunction<Env> = withApi<Env>(async (context) => 
 });
 
 /**
- * `PUT` y `PATCH` comparten semántica: actualización parcial con los valores
- * resultantes validados (rango, color y solapamiento).
+ * `PUT` y `PATCH` comparten semántica: actualización parcial con soporte
+ * para `?scope=single|following|series` (por defecto `single`).
  */
 const updateAppointment: PagesFunction<Env> = withApi<Env>(async (context) => {
   const actor = await requireAuth(context);
   const { id } = parseParams(context.params, paramsSchema);
+  const { scope } = parseQuery(context.request, scopeQuerySchema);
   const db = getDatabase(context.env);
 
   const appointment = await findAppointmentById(db, id);
@@ -115,48 +94,21 @@ const updateAppointment: PagesFunction<Env> = withApi<Env>(async (context) => {
     body.therapist_id,
   );
 
-  const start = body.start_datetime ?? appointment.start_datetime;
-  const end = body.end_datetime ?? appointment.end_datetime;
-  if (Date.parse(end) <= Date.parse(start)) {
-    throw validationError([
-      { path: 'end_datetime', message: 'La fecha de fin debe ser posterior a la de inicio.' },
-    ]);
-  }
-
-  const status = body.status ?? appointment.status;
-  const typeColor = body.type_color === undefined
-    ? appointment.type_color
-    : (body.type_color ?? DEFAULT_APPOINTMENT_COLOR);
-
-  await assertNoAppointmentOverlap(db, {
-    therapistId,
-    start,
-    end,
-    status,
-    excludeId: id,
+  const updated = await updateAppointmentWithScope(db, {
+    appointment,
+    scope,
+    patch: {
+      patient_id: patientId,
+      therapist_id: therapistId,
+      title: body.title,
+      start_datetime: body.start_datetime,
+      end_datetime: body.end_datetime,
+      status: body.status,
+      type_color: body.type_color,
+      notes: body.notes,
+    },
+    timeZone: clinicTimeZone(context.env),
   });
-
-  await db.run(
-    `UPDATE appointments
-     SET patient_id = ?, therapist_id = ?, title = ?, start_datetime = ?,
-         end_datetime = ?, status = ?, type_color = ?, notes = ?, updated_at = ?
-     WHERE id = ?`,
-    [
-      patientId,
-      therapistId,
-      body.title ?? appointment.title,
-      start,
-      end,
-      status,
-      typeColor,
-      body.notes === undefined ? appointment.notes : body.notes,
-      new Date().toISOString(),
-      id,
-    ],
-  );
-
-  const updated = await findAppointmentById(db, id);
-  if (!updated) throw new Error('La cita actualizada no se pudo leer.');
 
   return context.ok(updated);
 });
@@ -167,6 +119,7 @@ export const onRequestPatch = updateAppointment;
 export const onRequestDelete: PagesFunction<Env> = withApi<Env>(async (context) => {
   const actor = await requireAuth(context);
   const { id } = parseParams(context.params, paramsSchema);
+  const { scope } = parseQuery(context.request, scopeQuerySchema);
   const db = getDatabase(context.env);
 
   const appointment = await findAppointmentById(db, id);
@@ -177,7 +130,11 @@ export const onRequestDelete: PagesFunction<Env> = withApi<Env>(async (context) 
     throw forbidden('Solo el responsable de la cita, el responsable del paciente o un administrador pueden eliminarla.');
   }
 
-  await db.run('DELETE FROM appointments WHERE id = ?', [id]);
+  const result = await deleteAppointmentWithScope(db, {
+    appointment,
+    scope,
+    timeZone: clinicTimeZone(context.env),
+  });
 
-  return context.deleted(id, 'Cita eliminada correctamente');
+  return context.ok(result);
 });

@@ -1,12 +1,10 @@
 import { withApi } from '../../lib/http';
 import { getDatabase } from '../../lib/db';
 import { validationError } from '../../lib/errors';
-import { requireAuth, type AuthUser } from '../../lib/auth';
-import { findActiveTherapist } from '../../lib/users';
+import { requireAuth } from '../../lib/auth';
 import {
   clinicalScope,
   requirePatientAccess,
-  type PatientRow,
 } from '../../lib/patients';
 import {
   APPOINTMENT_COLOR_PATTERN,
@@ -15,6 +13,7 @@ import {
   assertNoAppointmentOverlap,
   findAppointmentById,
   listAppointments,
+  resolveCreateTherapist,
 } from '../../lib/appointments';
 import {
   clinicTimeZone,
@@ -69,33 +68,6 @@ function assertRange(fromDate: string, toDate: string): void {
       { path: 'startDate', message: 'La fecha inicial no puede ser posterior a la final.' },
     ]);
   }
-}
-
-/**
- * Terapeuta de una cita nueva: `admin` puede elegir (o dejar `null`),
- * `assistant` usa su tutor y `therapist` se asigna a sí mismo.
- */
-async function resolveCreateTherapist(
-  db: ReturnType<typeof getDatabase>,
-  actor: AuthUser,
-  requested: number | null | undefined,
-  patient: PatientRow,
-): Promise<number | null> {
-  if (actor.role === 'admin') {
-    if (requested === undefined) return patient.therapist_id;
-    if (requested === null) return null;
-
-    const target = await findActiveTherapist(db, requested);
-    if (!target) {
-      throw validationError([
-        { path: 'therapist_id', message: 'El terapeuta debe ser un terapeuta activo.' },
-      ]);
-    }
-    return target.id;
-  }
-
-  if (actor.role === 'assistant') return actor.tutor_id;
-  return actor.id;
 }
 
 export const onRequestGet: PagesFunction<Env> = withApi<Env>(async (context) => {

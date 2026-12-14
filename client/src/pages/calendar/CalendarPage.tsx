@@ -199,6 +199,11 @@ export default function CalendarPage() {
     showToast('Cita eliminada de la agenda');
   };
 
+  const handleSeriesChanged = () => {
+    showToast('Serie de citas actualizada correctamente');
+    loadAppointments();
+  };
+
   const handleQuickStatusUpdate = async (id: number, status: AppointmentStatus) => {
     try {
       const updated = await appointmentService.updateStatus(id, status);
@@ -353,6 +358,7 @@ export default function CalendarPage() {
         onClose={() => setIsModalOpen(false)}
         onSaved={handleAppointmentSaved}
         onDeleted={handleAppointmentDeleted}
+        onSeriesChanged={handleSeriesChanged}
         appointmentToEdit={selectedAppointment}
         initialDate={initialSlotDate}
         initialTime={initialSlotTime}

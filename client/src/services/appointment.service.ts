@@ -2,7 +2,10 @@ import { api } from './api';
 import type { Paginated } from './api';
 import type {
   Appointment,
+  AppointmentScope,
   CreateAppointmentInput,
+  CreateSeriesInput,
+  CreateSeriesResponse,
   UpdateAppointmentInput,
   AppointmentQueryParams,
   AppointmentStatus,
@@ -33,15 +36,30 @@ export const appointmentService = {
     return api.post<Appointment>('/appointments', data);
   },
 
-  async update(id: number, data: UpdateAppointmentInput): Promise<Appointment> {
-    return api.put<Appointment>(`/appointments/${id}`, data);
+  async createSeries(data: CreateSeriesInput): Promise<CreateSeriesResponse> {
+    return api.post<CreateSeriesResponse>('/appointments/series', data);
+  },
+
+  async update(
+    id: number,
+    data: UpdateAppointmentInput,
+    scope?: AppointmentScope,
+  ): Promise<Appointment> {
+    const query = scope ? `?scope=${encodeURIComponent(scope)}` : '';
+    return api.put<Appointment>(`/appointments/${id}${query}`, data);
   },
 
   async updateStatus(id: number, status: AppointmentStatus): Promise<Appointment> {
     return api.patch<Appointment>(`/appointments/${id}/status`, { status });
   },
 
-  async delete(id: number): Promise<{ message: string; id: number }> {
-    return api.delete<{ message: string; id: number }>(`/appointments/${id}`);
+  async delete(
+    id: number,
+    scope?: AppointmentScope,
+  ): Promise<{ message: string; id: number; deleted_count?: number }> {
+    const query = scope ? `?scope=${encodeURIComponent(scope)}` : '';
+    return api.delete<{ message: string; id: number; deleted_count?: number }>(
+      `/appointments/${id}${query}`,
+    );
   },
 };

@@ -10,6 +10,7 @@ class ApiError extends Error {
   constructor(
     public status: number,
     message: string,
+    public details?: unknown,
   ) {
     super(message);
     this.name = 'ApiError';
@@ -58,7 +59,11 @@ async function request<T>(endpoint: string, options: ApiOptions = {}): Promise<T
         }
 
         const errorBody = await response.json().catch(() => ({ message: 'Request failed' }));
-        throw new ApiError(response.status, errorBody.message || `HTTP ${response.status}`);
+        throw new ApiError(
+          response.status,
+          errorBody.message || `HTTP ${response.status}`,
+          errorBody.details,
+        );
       }
 
       return response.json();

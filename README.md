@@ -94,6 +94,9 @@ por git.
 ```env
 # .dev.vars (ejemplo, no versionado)
 CLINIC_TIMEZONE=America/Mexico_City
+MAILERSEND_API_KEY=tu_clave_de_api
+MAILERSEND_FROM_EMAIL=noreply@test-vz9dlemz1k74kj50.mlsender.net
+MAILERSEND_FROM_NAME=Allport
 ```
 
 ## API

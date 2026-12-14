@@ -10,14 +10,20 @@ import {
   AlertTriangle,
   Palette,
   FileText,
+  Repeat,
 } from 'lucide-react';
+import { ApiError } from '../../services/api';
 import { appointmentService } from '../../services/appointment.service';
 import { patientService } from '../../services/patient.service';
 import type { Patient } from '../../types/patient';
 import type {
   Appointment,
+  AppointmentScope,
   AppointmentStatus,
   CreateAppointmentInput,
+  CreateSeriesInput,
+  SeriesConflict,
+  SeriesFrequency,
   UpdateAppointmentInput,
 } from '../../types/appointment';
 import {
@@ -30,11 +36,58 @@ interface AppointmentModalProps {
   onClose: () => void;
   onSaved: (appointment: Appointment) => void;
   onDeleted?: (appointmentId: number) => void;
+  onSeriesChanged?: () => void;
   appointmentToEdit?: Appointment | null;
   initialDate?: string | null;
   initialTime?: string | null;
   initialPatientId?: number | null;
 }
+
+type RecurrenceOption = 'none' | SeriesFrequency;
+type SeriesEndMode = 'max_occurrences' | 'until_date';
+
+const RECURRENCE_OPTIONS: Array<{ value: RecurrenceOption; label: string }> = [
+  { value: 'none', label: 'No se repite' },
+  { value: 'weekly', label: 'Semanal' },
+  { value: 'biweekly', label: 'Quincenal' },
+  { value: 'monthly', label: 'Mensual' },
+];
+
+const EDIT_SCOPE_OPTIONS: Array<{ value: AppointmentScope; label: string; description: string }> = [
+  {
+    value: 'single',
+    label: 'Solo esta cita',
+    description: 'Aplica los cambios únicamente a esta sesión (se marcará como excepción).',
+  },
+  {
+    value: 'following',
+    label: 'Esta y las siguientes',
+    description: 'Actualiza esta sesión y reprograma las ocurrencias futuras pendientes o confirmadas.',
+  },
+  {
+    value: 'series',
+    label: 'Toda la serie',
+    description: 'Actualiza título, color y notas en toda la serie (conserva completadas y excepciones).',
+  },
+];
+
+const DELETE_SCOPE_OPTIONS: Array<{ value: AppointmentScope; label: string; description: string }> = [
+  {
+    value: 'single',
+    label: 'Solo esta cita',
+    description: 'Elimina únicamente esta sesión.',
+  },
+  {
+    value: 'following',
+    label: 'Esta y las siguientes',
+    description: 'Elimina esta sesión y las ocurrencias futuras no completadas.',
+  },
+  {
+    value: 'series',
+    label: 'Toda la serie',
+    description: 'Elimina todas las citas no completadas de esta serie.',
+  },
+];
 
 const CLINICAL_STATUS_STYLES: Record<
   AppointmentStatus,
@@ -93,11 +146,32 @@ function formatTimeToInput(d: Date): string {
   return `${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
 }
 
+function formatConflictLabel(conflict: SeriesConflict): string {
+  const [y, m, d] = conflict.date.split('-').map(Number);
+  const dateObj = new Date(y, (m || 1) - 1, d || 1);
+  const dateLabel = !isNaN(dateObj.getTime())
+    ? dateObj.toLocaleDateString('es-MX', {
+        weekday: 'short',
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+      })
+    : conflict.date;
+  const start = new Date(conflict.start_datetime);
+  const end = new Date(conflict.end_datetime);
+  const timeRange =
+    !isNaN(start.getTime()) && !isNaN(end.getTime())
+      ? `${formatTimeToInput(start)}–${formatTimeToInput(end)}`
+      : '';
+  return timeRange ? `${dateLabel} · ${timeRange}` : dateLabel;
+}
+
 export default function AppointmentModal({
   isOpen,
   onClose,
   onSaved,
   onDeleted,
+  onSeriesChanged,
   appointmentToEdit,
   initialDate,
   initialTime,
@@ -123,6 +197,18 @@ export default function AppointmentModal({
   const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+
+  // Recurrence state (creation)
+  const [recurrence, setRecurrence] = useState<RecurrenceOption>('none');
+  const [endMode, setEndMode] = useState<SeriesEndMode>('max_occurrences');
+  const [untilDate, setUntilDate] = useState('');
+  const [maxOccurrences, setMaxOccurrences] = useState<number>(8);
+  const [seriesConflicts, setSeriesConflicts] = useState<SeriesConflict[]>([]);
+
+  // Scope confirmation state (edit / delete of series occurrence)
+  const [showEditScopeModal, setShowEditScopeModal] = useState(false);
+  const [editScope, setEditScope] = useState<AppointmentScope>('single');
+  const [deleteScope, setDeleteScope] = useState<AppointmentScope>('single');
 
   // Load patients list
   useEffect(() => {
@@ -179,6 +265,8 @@ export default function AppointmentModal({
   useEffect(() => {
     if (!isOpen) {
       setShowDeleteConfirm(false);
+      setShowEditScopeModal(false);
+      setSeriesConflicts([]);
       setError(null);
       return;
     }
@@ -226,6 +314,14 @@ export default function AppointmentModal({
       setNotes('');
     }
 
+    setRecurrence('none');
+    setEndMode('max_occurrences');
+    setUntilDate('');
+    setMaxOccurrences(8);
+    setSeriesConflicts([]);
+    setShowEditScopeModal(false);
+    setEditScope('single');
+    setDeleteScope('single');
     setShowDeleteConfirm(false);
     setError(null);
   }, [isOpen, appointmentToEdit, initialDate, initialTime, initialPatientId]);
@@ -235,6 +331,7 @@ export default function AppointmentModal({
   // Handle start time change - auto bump end time by 50-60 mins
   const handleStartTimeChange = (newStartTime: string) => {
     setStartTime(newStartTime);
+    setSeriesConflicts([]);
     if (newStartTime && (!endTime || startDate === endDate)) {
       const [h, m] = newStartTime.split(':').map(Number);
       if (!isNaN(h)) {
@@ -246,69 +343,186 @@ export default function AppointmentModal({
 
   const handleStartDateChange = (newStartDate: string) => {
     setStartDate(newStartDate);
+    setSeriesConflicts([]);
     if (!endDate || endDate < newStartDate) {
       setEndDate(newStartDate);
+    }
+    if (untilDate && untilDate < newStartDate) {
+      setUntilDate(newStartDate);
+    }
+  };
+
+  const validateBaseFields = (): { startIso: string; endIso: string; durationMinutes: number } | null => {
+    if (!patientId) {
+      setError('Por favor selecciona un paciente');
+      return null;
+    }
+
+    if (!title.trim()) {
+      setError('El título o motivo de la cita es obligatorio');
+      return null;
+    }
+
+    if (!startDate || !startTime || !endDate || !endTime) {
+      setError('Debes especificar fecha y hora de inicio y fin');
+      return null;
+    }
+
+    const startIso = new Date(`${startDate}T${startTime}:00`).toISOString();
+    const endIso = new Date(`${endDate}T${endTime}:00`).toISOString();
+    const diffMs = new Date(endIso).getTime() - new Date(startIso).getTime();
+
+    if (diffMs <= 0) {
+      setError('La fecha y hora de fin debe ser posterior a la de inicio');
+      return null;
+    }
+
+    const durationMinutes = Math.round(diffMs / 60_000);
+    return { startIso, endIso, durationMinutes };
+  };
+
+  const submitCreateSeries = async (skipConflicts: boolean) => {
+    setError(null);
+    const validated = validateBaseFields();
+    if (!validated) return;
+
+    const { durationMinutes } = validated;
+    if (durationMinutes < 5 || durationMinutes > 720) {
+      setError('La duración de una cita recurrente debe estar entre 5 minutos y 12 horas');
+      return;
+    }
+
+    if (endMode === 'until_date') {
+      if (!untilDate) {
+        setError('Debes seleccionar la fecha límite de la serie');
+        return;
+      }
+      if (untilDate < startDate) {
+        setError('La fecha límite debe ser igual o posterior a la fecha de inicio');
+        return;
+      }
+    } else {
+      if (!Number.isInteger(maxOccurrences) || maxOccurrences < 1 || maxOccurrences > 52) {
+        setError('El número de sesiones debe estar entre 1 y 52');
+        return;
+      }
+    }
+
+    const seriesData: CreateSeriesInput = {
+      patient_id: Number(patientId),
+      title: title.trim(),
+      type_color: typeColor,
+      frequency: recurrence as SeriesFrequency,
+      interval_count: 1,
+      starts_on: startDate,
+      local_start_time: startTime,
+      duration_minutes: durationMinutes,
+      status,
+      notes: notes.trim() || null,
+      skip_conflicts: skipConflicts,
+      ...(endMode === 'until_date'
+        ? { until_date: untilDate }
+        : { max_occurrences: maxOccurrences }),
+    };
+
+    setSaving(true);
+    try {
+      const result = await appointmentService.createSeries(seriesData);
+      setSeriesConflicts([]);
+      if (onSeriesChanged) {
+        onSeriesChanged();
+      } else if (result.appointments[0]) {
+        onSaved(result.appointments[0]);
+      }
+      onClose();
+    } catch (err: any) {
+      if (err instanceof ApiError && err.status === 409) {
+        const conflicts = (err.details as { conflicts?: SeriesConflict[] } | undefined)?.conflicts;
+        setSeriesConflicts(Array.isArray(conflicts) ? conflicts : []);
+      }
+      setError(err?.message || 'Error al programar la serie de citas');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const executeUpdate = async (scope?: AppointmentScope) => {
+    if (!appointmentToEdit) return;
+    setError(null);
+    const validated = validateBaseFields();
+    if (!validated) return;
+
+    const updateData: UpdateAppointmentInput = {
+      patient_id: Number(patientId),
+      title: title.trim(),
+      start_datetime: validated.startIso,
+      end_datetime: validated.endIso,
+      status,
+      type_color: typeColor,
+      notes: notes.trim() || null,
+    };
+
+    setSaving(true);
+    try {
+      const updated = await appointmentService.update(appointmentToEdit.id, updateData, scope);
+      setShowEditScopeModal(false);
+      setSeriesConflicts([]);
+      if ((scope === 'following' || scope === 'series') && onSeriesChanged) {
+        onSeriesChanged();
+      } else {
+        onSaved(updated);
+      }
+      onClose();
+    } catch (err: any) {
+      setShowEditScopeModal(false);
+      if (err instanceof ApiError && err.status === 409) {
+        const conflicts = (err.details as { conflicts?: SeriesConflict[] } | undefined)?.conflicts;
+        setSeriesConflicts(Array.isArray(conflicts) ? conflicts : []);
+      }
+      setError(err?.message || 'Error al guardar la cita');
+    } finally {
+      setSaving(false);
     }
   };
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setError(null);
+    setSeriesConflicts([]);
 
-    if (!patientId) {
-      setError('Por favor selecciona un paciente');
+    const validated = validateBaseFields();
+    if (!validated) return;
+
+    if (isEditing && appointmentToEdit) {
+      if (appointmentToEdit.series_id) {
+        setShowDeleteConfirm(false);
+        setShowEditScopeModal(true);
+        return;
+      }
+      await executeUpdate();
       return;
     }
 
-    if (!title.trim()) {
-      setError('El título o motivo de la cita es obligatorio');
-      return;
-    }
-
-    if (!startDate || !startTime || !endDate || !endTime) {
-      setError('Debes especificar fecha y hora de inicio y fin');
-      return;
-    }
-
-    const startIso = new Date(`${startDate}T${startTime}:00`).toISOString();
-    const endIso = new Date(`${endDate}T${endTime}:00`).toISOString();
-
-    if (new Date(endIso).getTime() < new Date(startIso).getTime()) {
-      setError('La fecha y hora de fin debe ser posterior a la de inicio');
+    if (recurrence !== 'none') {
+      await submitCreateSeries(false);
       return;
     }
 
     setSaving(true);
     try {
-      if (isEditing && appointmentToEdit) {
-        const updateData: UpdateAppointmentInput = {
-          patient_id: Number(patientId),
-          title: title.trim(),
-          start_datetime: startIso,
-          end_datetime: endIso,
-          status,
-          type_color: typeColor,
-          notes: notes.trim() || null,
-        };
+      const createData: CreateAppointmentInput = {
+        patient_id: Number(patientId),
+        title: title.trim(),
+        start_datetime: validated.startIso,
+        end_datetime: validated.endIso,
+        status,
+        type_color: typeColor,
+        notes: notes.trim() || null,
+      };
 
-        const updated = await appointmentService.update(appointmentToEdit.id, updateData);
-        onSaved(updated);
-        onClose();
-      } else {
-        const createData: CreateAppointmentInput = {
-          patient_id: Number(patientId),
-          title: title.trim(),
-          start_datetime: startIso,
-          end_datetime: endIso,
-          status,
-          type_color: typeColor,
-          notes: notes.trim() || null,
-        };
-
-        const created = await appointmentService.create(createData);
-        onSaved(created);
-        onClose();
-      }
+      const created = await appointmentService.create(createData);
+      onSaved(created);
+      onClose();
     } catch (err: any) {
       setError(err?.message || 'Error al guardar la cita');
     } finally {
@@ -318,10 +532,13 @@ export default function AppointmentModal({
 
   const handleDelete = async () => {
     if (!appointmentToEdit) return;
+    const scope = appointmentToEdit.series_id ? deleteScope : undefined;
     setDeleting(true);
     try {
-      await appointmentService.delete(appointmentToEdit.id);
-      if (onDeleted) {
+      await appointmentService.delete(appointmentToEdit.id, scope);
+      if ((scope === 'following' || scope === 'series') && onSeriesChanged) {
+        onSeriesChanged();
+      } else if (onDeleted) {
         onDeleted(appointmentToEdit.id);
       }
       onClose();
@@ -382,7 +599,17 @@ export default function AppointmentModal({
               <p className="text-xs text-ink-muted">
                 {isEditing ? (
                   <>
-                    <span className="font-mono tabular-nums">ID #{appointmentToEdit?.id}</span> — Actualiza los detalles de la sesión
+                    <span className="font-mono tabular-nums">ID #{appointmentToEdit?.id}</span>
+                    {appointmentToEdit?.series_id ? (
+                      <>
+                        {' · '}
+                        <span className="inline-flex items-center gap-1 font-medium text-brand-text">
+                          <Repeat className="h-3 w-3" />
+                          Serie #{appointmentToEdit.series_id}
+                        </span>
+                      </>
+                    ) : null}
+                    {' — Actualiza los detalles de la sesión'}
                   </>
                 ) : (
                   'Programa una cita en la agenda de tu consultorio'
@@ -403,9 +630,37 @@ export default function AppointmentModal({
         {/* Content / Form */}
         <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-6 space-y-5">
           {error && (
-            <div role="alert" className="flex items-center gap-2 rounded-lg bg-danger-tint p-3 text-sm text-danger-text border border-danger-border">
-              <AlertCircle className="h-4 w-4 flex-shrink-0" />
-              <span>{error}</span>
+            <div role="alert" className="rounded-lg bg-danger-tint p-3 text-sm text-danger-text border border-danger-border space-y-2.5">
+              <div className="flex items-start gap-2">
+                <AlertCircle className="h-4 w-4 flex-shrink-0 mt-0.5" />
+                <span>{error}</span>
+              </div>
+
+              {seriesConflicts.length > 0 && (
+                <div className="border-t border-danger-border/60 pt-2.5 space-y-2">
+                  <p className="text-xs font-semibold text-danger-deep-text">
+                    Fechas en conflicto ({seriesConflicts.length}):
+                  </p>
+                  <ul className="max-h-32 overflow-y-auto space-y-1 text-xs font-mono tabular-nums text-danger-deep-text pl-1">
+                    {seriesConflicts.map((c) => (
+                      <li key={`${c.occurrence_index}-${c.date}`} className="flex items-center gap-1.5">
+                        <span className="h-1.5 w-1.5 rounded-full bg-danger-text flex-shrink-0" />
+                        <span>{formatConflictLabel(c)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  {!isEditing && (
+                    <button
+                      type="button"
+                      disabled={saving}
+                      onClick={() => submitCreateSeries(true)}
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-[#3F5E4D] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#35503F] active:bg-[#2E4739] transition-colors disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40"
+                    >
+                      Omitir fechas en conflicto y programar el resto
+                    </button>
+                  )}
+                </div>
+              )}
             </div>
           )}
 
@@ -529,7 +784,10 @@ export default function AppointmentModal({
                     type="date"
                     required
                     value={endDate}
-                    onChange={(e) => setEndDate(e.target.value)}
+                    onChange={(e) => {
+                      setEndDate(e.target.value);
+                      setSeriesConflicts([]);
+                    }}
                     className="w-full rounded-lg border border-line-strong bg-surface px-2.5 py-1.5 text-xs font-mono tabular-nums text-ink hover:border-line-emphasis focus:border-brand-border focus:outline-none focus:ring-2 focus:ring-brand-ring/20 transition-colors"
                   />
                 </div>
@@ -539,13 +797,126 @@ export default function AppointmentModal({
                     type="time"
                     required
                     value={endTime}
-                    onChange={(e) => setEndTime(e.target.value)}
+                    onChange={(e) => {
+                      setEndTime(e.target.value);
+                      setSeriesConflicts([]);
+                    }}
                     className="w-full rounded-lg border border-line-strong bg-surface px-2.5 py-1.5 text-xs font-mono tabular-nums text-ink hover:border-line-emphasis focus:border-brand-border focus:outline-none focus:ring-2 focus:ring-brand-ring/20 transition-colors"
                   />
                 </div>
               </div>
             </div>
           </div>
+
+          {/* Recurrence Selector (creation only) */}
+          {!isEditing && (
+            <div className="rounded-lg border border-line bg-surface-raised p-4 space-y-3">
+              <label className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-ink-muted">
+                <Repeat className="h-3.5 w-3.5 text-brand-text" />
+                Recurrencia
+              </label>
+
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                {RECURRENCE_OPTIONS.map((opt) => {
+                  const isSelected = recurrence === opt.value;
+                  return (
+                    <button
+                      type="button"
+                      key={opt.value}
+                      onClick={() => {
+                        setRecurrence(opt.value);
+                        setSeriesConflicts([]);
+                      }}
+                      className={`px-3 py-2 rounded-lg text-xs font-medium border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30 ${
+                        isSelected
+                          ? 'bg-success-tint border-success-border text-brand-text font-semibold ring-2 ring-brand-ring/25'
+                          : 'bg-surface border-line text-ink-muted hover:bg-surface-hover hover:border-line-emphasis hover:text-ink'
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {recurrence !== 'none' && (
+                <div className="pt-2 border-t border-line-soft space-y-3">
+                  <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-ink-muted">
+                    Finalización de la serie
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <label
+                      className={`flex items-center gap-2.5 rounded-lg border p-2.5 cursor-pointer transition-colors ${
+                        endMode === 'max_occurrences'
+                          ? 'bg-surface border-brand-border ring-1 ring-brand-ring/20'
+                          : 'bg-surface border-line hover:border-line-emphasis'
+                      }`}
+                    >
+                      <input
+                        type="radio"
+                        name="series-end-mode"
+                        checked={endMode === 'max_occurrences'}
+                        onChange={() => {
+                          setEndMode('max_occurrences');
+                          setSeriesConflicts([]);
+                        }}
+                        className="accent-[#3F5E4D]"
+                      />
+                      <div className="flex-1 flex items-center justify-between gap-2">
+                        <span className="text-xs font-medium text-ink">N sesiones</span>
+                        <input
+                          type="number"
+                          min={1}
+                          max={52}
+                          disabled={endMode !== 'max_occurrences'}
+                          value={maxOccurrences}
+                          onChange={(e) => {
+                            const val = parseInt(e.target.value, 10);
+                            setMaxOccurrences(Number.isNaN(val) ? 1 : val);
+                            setSeriesConflicts([]);
+                          }}
+                          className="w-20 rounded-lg border border-line-strong bg-surface px-2 py-1 text-xs font-mono tabular-nums text-ink disabled:opacity-50 focus:border-brand-border focus:outline-none focus:ring-2 focus:ring-brand-ring/20"
+                        />
+                      </div>
+                    </label>
+
+                    <label
+                      className={`flex items-center gap-2.5 rounded-lg border p-2.5 cursor-pointer transition-colors ${
+                        endMode === 'until_date'
+                          ? 'bg-surface border-brand-border ring-1 ring-brand-ring/20'
+                          : 'bg-surface border-line hover:border-line-emphasis'
+                      }`}
+                    >
+                      <input
+                        type="radio"
+                        name="series-end-mode"
+                        checked={endMode === 'until_date'}
+                        onChange={() => {
+                          setEndMode('until_date');
+                          setSeriesConflicts([]);
+                        }}
+                        className="accent-[#3F5E4D]"
+                      />
+                      <div className="flex-1 flex items-center justify-between gap-2">
+                        <span className="text-xs font-medium text-ink whitespace-nowrap">Hasta fecha</span>
+                        <input
+                          type="date"
+                          min={startDate || undefined}
+                          disabled={endMode !== 'until_date'}
+                          value={untilDate}
+                          onChange={(e) => {
+                            setUntilDate(e.target.value);
+                            setSeriesConflicts([]);
+                          }}
+                          className="w-36 rounded-lg border border-line-strong bg-surface px-2 py-1 text-xs font-mono tabular-nums text-ink disabled:opacity-50 focus:border-brand-border focus:outline-none focus:ring-2 focus:ring-brand-ring/20"
+                        />
+                      </div>
+                    </label>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
 
           {/* Status Selection with Color Badges */}
           <div>
@@ -633,10 +1004,43 @@ export default function AppointmentModal({
               <div className="flex items-start gap-3">
                 <AlertTriangle className="h-5 w-5 text-danger-text flex-shrink-0 mt-0.5" />
                 <div className="flex-1">
-                  <h4 className="font-serif text-sm font-semibold text-danger-text">¿Eliminar esta cita?</h4>
+                  <h4 className="font-serif text-sm font-semibold text-danger-text">
+                    {appointmentToEdit?.series_id ? '¿Eliminar cita recurrente?' : '¿Eliminar esta cita?'}
+                  </h4>
                   <p className="text-xs text-danger-deep-text mt-1">
-                    Esta acción quitará la cita permanentemente de la agenda. No podrá recuperarse.
+                    {appointmentToEdit?.series_id
+                      ? 'Esta cita forma parte de una serie. Elige el alcance de la eliminación (las citas completadas se conservan).'
+                      : 'Esta acción quitará la cita permanentemente de la agenda. No podrá recuperarse.'}
                   </p>
+
+                  {appointmentToEdit?.series_id && (
+                    <div className="mt-3 space-y-1.5">
+                      {DELETE_SCOPE_OPTIONS.map((opt) => (
+                        <label
+                          key={opt.value}
+                          className={`flex items-start gap-2.5 rounded-lg border p-2.5 cursor-pointer transition-colors ${
+                            deleteScope === opt.value
+                              ? 'bg-surface border-danger-border ring-1 ring-danger-text/30'
+                              : 'bg-surface/80 border-danger-border/50 hover:bg-surface'
+                          }`}
+                        >
+                          <input
+                            type="radio"
+                            name="delete-series-scope"
+                            value={opt.value}
+                            checked={deleteScope === opt.value}
+                            onChange={() => setDeleteScope(opt.value)}
+                            className="mt-0.5 accent-[#8E3B33]"
+                          />
+                          <div>
+                            <div className="text-xs font-semibold text-ink">{opt.label}</div>
+                            <div className="text-[11px] text-ink-muted">{opt.description}</div>
+                          </div>
+                        </label>
+                      ))}
+                    </div>
+                  )}
+
                   <div className="mt-3 flex items-center gap-2">
                     <button
                       type="button"
@@ -644,7 +1048,7 @@ export default function AppointmentModal({
                       onClick={handleDelete}
                       className="px-3 py-1.5 rounded-lg bg-[#8E3B33] text-white text-xs font-semibold hover:bg-[#7A312A] active:bg-[#692923] transition-colors disabled:bg-surface-hover disabled:text-ink-faint disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger-text/30"
                     >
-                      {deleting ? 'Eliminando...' : 'Sí, eliminar cita'}
+                      {deleting ? 'Eliminando...' : 'Confirmar eliminación'}
                     </button>
                     <button
                       type="button"
@@ -659,6 +1063,77 @@ export default function AppointmentModal({
             </div>
           )}
         </form>
+
+        {/* Scope Selector Modal Step for Editing Recurring Appointments */}
+        {showEditScopeModal && appointmentToEdit?.series_id && (
+          <div className="absolute inset-0 z-20 flex items-center justify-center bg-[#2C2824]/50 backdrop-blur-[1px] p-4">
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="edit-scope-title"
+              className="w-full max-w-md rounded-lg border border-line bg-surface p-5 shadow-lg space-y-4"
+            >
+              <div className="flex items-start gap-3">
+                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-success-tint border border-success-border text-brand-text shrink-0">
+                  <Repeat className="h-4 w-4" />
+                </div>
+                <div>
+                  <h4 id="edit-scope-title" className="font-serif text-base font-semibold text-ink">
+                    Editar cita recurrente
+                  </h4>
+                  <p className="text-xs text-ink-muted mt-0.5">
+                    Esta cita pertenece a una serie. ¿A qué citas deseas aplicar estos cambios?
+                  </p>
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                {EDIT_SCOPE_OPTIONS.map((opt) => (
+                  <label
+                    key={opt.value}
+                    className={`flex items-start gap-2.5 rounded-lg border p-3 cursor-pointer transition-colors ${
+                      editScope === opt.value
+                        ? 'bg-success-tint/60 border-brand-border ring-1 ring-brand-ring/25'
+                        : 'bg-surface-raised border-line hover:border-line-emphasis'
+                    }`}
+                  >
+                    <input
+                      type="radio"
+                      name="edit-series-scope"
+                      value={opt.value}
+                      checked={editScope === opt.value}
+                      onChange={() => setEditScope(opt.value)}
+                      className="mt-0.5 accent-[#3F5E4D]"
+                    />
+                    <div>
+                      <div className="text-xs font-semibold text-ink">{opt.label}</div>
+                      <div className="text-[11px] text-ink-muted mt-0.5">{opt.description}</div>
+                    </div>
+                  </label>
+                ))}
+              </div>
+
+              <div className="flex items-center justify-end gap-2 pt-2 border-t border-line-soft">
+                <button
+                  type="button"
+                  disabled={saving}
+                  onClick={() => setShowEditScopeModal(false)}
+                  className="px-3.5 py-1.5 rounded-lg border border-line-strong bg-surface text-ink-soft text-xs font-medium hover:bg-surface-hover hover:text-ink transition-colors disabled:opacity-50"
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="button"
+                  disabled={saving}
+                  onClick={() => executeUpdate(editScope)}
+                  className="flex items-center gap-1.5 px-4 py-1.5 rounded-lg bg-[#3F5E4D] text-white text-xs font-semibold hover:bg-[#35503F] active:bg-[#2E4739] transition-colors disabled:bg-surface-hover disabled:text-ink-faint disabled:cursor-not-allowed"
+                >
+                  {saving ? 'Guardando...' : 'Aplicar cambios'}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* Footer */}
         <div className="flex items-center justify-between border-t border-line-soft px-6 py-4 bg-surface-raised">

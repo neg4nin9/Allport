@@ -1,4 +1,6 @@
 export type AppointmentStatus = 'pending' | 'confirmed' | 'completed' | 'cancelled' | 'no_show';
+export type SeriesFrequency = 'weekly' | 'biweekly' | 'monthly';
+export type AppointmentScope = 'single' | 'following' | 'series';
 
 export interface Appointment {
   id: number;
@@ -10,6 +12,9 @@ export interface Appointment {
   status: AppointmentStatus;
   type_color: string | null;
   notes: string | null;
+  series_id?: number | null;
+  occurrence_index?: number | null;
+  is_exception?: number;
   created_at: string;
   patient_first_name?: string;
   patient_last_name?: string;
@@ -38,6 +43,59 @@ export interface UpdateAppointmentInput {
   status?: AppointmentStatus;
   type_color?: string | null;
   notes?: string | null;
+}
+
+export interface CreateSeriesInput {
+  patient_id: number;
+  therapist_id?: number;
+  title: string;
+  type_color?: string | null;
+  frequency: SeriesFrequency;
+  interval_count?: number;
+  starts_on: string;
+  local_start_time: string;
+  duration_minutes: number;
+  until_date?: string | null;
+  max_occurrences?: number | null;
+  status?: AppointmentStatus;
+  notes?: string | null;
+  skip_conflicts?: boolean;
+}
+
+export interface SeriesConflict {
+  occurrence_index: number;
+  date: string;
+  start_datetime: string;
+  end_datetime: string;
+  conflicting_appointment_id: number;
+  conflicting_start: string;
+  conflicting_end: string;
+}
+
+export interface AppointmentSeries {
+  id: number;
+  patient_id: number;
+  therapist_id: number | null;
+  title: string;
+  type_color: string;
+  frequency: SeriesFrequency;
+  interval_count: number;
+  by_weekday: string | null;
+  local_start_time: string;
+  duration_minutes: number;
+  timezone: string;
+  starts_on: string;
+  until_date: string | null;
+  max_occurrences: number | null;
+  notes: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface CreateSeriesResponse {
+  series: AppointmentSeries;
+  appointments: Appointment[];
+  skipped_dates: string[];
 }
 
 export interface AppointmentQueryParams {

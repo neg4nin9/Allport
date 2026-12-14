@@ -1663,6 +1663,108 @@ async function runSuite() {
     expectError(missing, 404, 'borrar cita inexistente', 'Not Found');
   });
 
+  await test('Citas recurrentes: creación, conflictos, edición single/following/series y conservación de completed', async () => {
+    // 1. Cita individual en la 2da ocurrencia para provocar conflicto
+    const blocker = await api('POST', '/api/appointments', {
+      as: 'laura',
+      body: {
+        patient_id: lifecycle.patientId,
+        title: 'Bloqueo intermedio',
+        start_datetime: '2031-06-09T15:00:00.000Z',
+        end_datetime: '2031-06-09T16:00:00.000Z',
+      },
+    });
+    expectStatus(blocker, 201, 'crear cita bloqueadora');
+
+    // 2. Intentar crear serie semanal de 4 sesiones (2031-06-02, 09, 16, 23 a las 09:00 America/Mexico_City = 15:00Z)
+    const conflictRes = await api('POST', '/api/appointments/series', {
+      as: 'laura',
+      body: {
+        patient_id: lifecycle.patientId,
+        title: 'Terapia semanal',
+        frequency: 'weekly',
+        starts_on: '2031-06-02',
+        local_start_time: '09:00',
+        duration_minutes: 60,
+        max_occurrences: 4,
+      },
+    });
+    expectError(conflictRes, 409, 'serie detecta conflicto intermedio', 'Conflict');
+    assertEqual(conflictRes.json.details?.conflicts?.length, 1, 'serie devuelve 1 conflicto');
+
+    // 3. Reintentar con skip_conflicts: true -> crea 3 sesiones y omite 2031-06-09
+    const skippedRes = await api('POST', '/api/appointments/series', {
+      as: 'laura',
+      body: {
+        patient_id: lifecycle.patientId,
+        title: 'Terapia semanal',
+        frequency: 'weekly',
+        starts_on: '2031-06-02',
+        local_start_time: '09:00',
+        duration_minutes: 60,
+        max_occurrences: 4,
+        skip_conflicts: true,
+      },
+    });
+    expectStatus(skippedRes, 201, 'serie con skip_conflicts');
+    assertEqual(skippedRes.json.appointments?.length, 3, 'serie omitiendo conflicto crea 3 citas');
+    assertEqual(skippedRes.json.skipped_dates?.length, 1, 'serie reporta 1 fecha omitida');
+
+    const occ1 = skippedRes.json.appointments[0];
+    const occ2 = skippedRes.json.appointments[1];
+    const occ3 = skippedRes.json.appointments[2];
+
+    // Borrar bloqueador para no estorbar
+    expectStatus(await api('DELETE', `/api/appointments/${blocker.json.id}`, { as: 'laura' }), 200, 'limpiar bloqueador');
+
+    // 4. Marcar occ1 como completed para verificar conservación clínica
+    const completedOcc1 = await api('PATCH', `/api/appointments/${occ1.id}/status`, {
+      as: 'laura',
+      body: { status: 'completed' },
+    });
+    expectStatus(completedOcc1, 200, 'marcar primera ocurrencia completed');
+
+    // 5. Editar occ2 con scope=single -> marca is_exception = 1
+    const singleEdit = await api('PUT', `/api/appointments/${occ2.id}?scope=single`, {
+      as: 'laura',
+      body: { title: 'Excepción puntual', notes: 'Cambio único' },
+    });
+    expectStatus(singleEdit, 200, 'edición single en serie');
+    assertEqual(singleEdit.json.is_exception, 1, 'edición single marca is_exception=1');
+    assertEqual(singleEdit.json.title, 'Excepción puntual', 'edición single cambia título');
+
+    // 6. Editar occ2 con scope=following -> cambia occ2 y occ3 a nueva serie, conserva occ1
+    const followingEdit = await api('PUT', `/api/appointments/${occ2.id}?scope=following`, {
+      as: 'laura',
+      body: { title: 'Serie ajustada', notes: 'Desde occ2' },
+    });
+    expectStatus(followingEdit, 200, 'edición following en serie');
+
+    // Verificar que occ1 sigue completed con título original
+    const checkOcc1 = await api('GET', `/api/appointments/${occ1.id}`, { as: 'laura' });
+    expectStatus(checkOcc1, 200, 'consultar occ1 tras following');
+    assertEqual(checkOcc1.json.status, 'completed', 'occ1 conserva status completed');
+    assertEqual(checkOcc1.json.title, 'Terapia semanal', 'occ1 conserva título original');
+
+    // 7. Eliminar nueva serie con scope=series -> borra citas no completed, conserva si hubiera completed
+    const newOccId = followingEdit.json.appointments?.[0]?.id ?? followingEdit.json.id;
+    const deleteNewSeries = await api('DELETE', `/api/appointments/${newOccId}?scope=series`, {
+      as: 'laura',
+    });
+    expectStatus(deleteNewSeries, 200, 'eliminar nueva serie completa');
+
+    // 8. Intentar DELETE scope=series en serie original -> conserva occ1 porque está completed
+    const deleteOrigSeries = await api('DELETE', `/api/appointments/${occ1.id}?scope=series`, {
+      as: 'laura',
+    });
+    expectStatus(deleteOrigSeries, 200, 'delete series respeta completed');
+    const stillCompleted = await api('GET', `/api/appointments/${occ1.id}`, { as: 'laura' });
+    expectStatus(stillCompleted, 200, 'occ1 completed sigue existiendo tras delete series');
+
+    // Limpieza final de occ1 para dejar paciente en 0 citas
+    expectStatus(await api('DELETE', `/api/appointments/${occ1.id}`, { as: 'laura' }), 200, 'limpiar occ1');
+  });
+
   await test('GET /api/patients/:patientId/appointments: listado anidado y permisos', async () => {
     const own = await api('GET', `/api/patients/${lifecycle.patientId}/appointments`, { as: 'laura' });
     expectList(own, 0, 'citas anidadas tras limpieza');

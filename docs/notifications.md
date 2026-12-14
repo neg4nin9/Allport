@@ -1,7 +1,6 @@
 # Notificaciones y recordatorios — Allport
 
-Documento de la Fase 10. El contrato HTTP normativo sigue siendo
-[`api-contract.md`](api-contract.md), sección 10.
+Contrato HTTP: [`api-contract.md`](api-contract.md), sección 10.
 
 ## 1. Módulos
 
@@ -21,18 +20,18 @@ Documento de la Fase 10. El contrato HTTP normativo sigue siendo
   "type": "reminder",
   "sender_id": 7,
   "recipient_id": 8,
-  "title": "Revisar expediente",
-  "message": "Antes de la sesión de las 16:00.",
+  "title": "Recordatorio de ejemplo",
+  "message": "Mensaje de ejemplo.",
   "remind_at": "2026-12-04T14:00:00.000Z",
   "is_read": 0,
   "read_at": null,
   "created_at": "2026-12-03T11:00:00.000Z",
-  "sender_name": "Laura Méndez",
-  "recipient_name": "Carlos Vega"
+  "sender_name": "Usuario emisor",
+  "recipient_name": "Usuario destinatario"
 }
 ```
 
-Nunca se exponen correos, tutores ni otros metadatos internos.
+La respuesta incluye los IDs y nombres de emisor y destinatario. No expone sus correos, tutores ni otros metadatos internos.
 
 ## 3. Reglas aplicadas
 
@@ -65,22 +64,6 @@ Nunca se exponen correos, tutores ni otros metadatos internos.
 
 ## 4. Verificación
 
-Se ejecutaron comprobaciones HTTP con `wrangler pages dev` sobre D1 local y los
-datos sintéticos de la Fase 2:
-
-- listado por bandeja para administrador, terapeuta, asistente con tutor y
-  asistente sin tutor; sin sesión (`401`);
-- separación estricta de notificaciones de terceros en lista y consulta
-  individual (`404`), sin filtrar nombres ni contenido;
-- filtros por `type`, `unreadOnly` (`true/false/1/0`), `scope` y
-  paginación; límites fuera de rango (`400`);
-- destinatarios: orden por rol y nombre, solo campos de presentación;
-- creación con valores por defecto, fecha normalizada a UTC, destinatario
-  inexistente o inactivo (`400`), título/mensaje/fecha inválidos (`400`);
-- edición por emisor, bloqueo de contenido para el destinatario (`403`),
-  marcado de leído idempotente, `403` del emisor en `/read` y cuerpo vacío
-  (`400`);
-- borrado por emisor y destinatario, `404` posterior y doble borrado (`404`).
-
-Al finalizar, `npm run db:verify:local` confirmó `foreign_key_check: OK`. Las
-pruebas permanentes de integración se añaden en la Fase 13.
+La cobertura automatizada se mantiene en `scripts/test-api.mjs` (integración HTTP)
+y `scripts/test-file-failures.mjs` (fallos parciales R2/D1). Ejecuta ambas con
+`npm test`; alcance y requisitos previos: [`verification-phase-13.md`](verification-phase-13.md).

@@ -16,6 +16,7 @@ export default function LoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [keepSignedIn, setKeepSignedIn] = useState(false);
   const [error, setError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -84,15 +85,17 @@ export default function LoginPage() {
               </p>
             </div>
 
-            {error && (
-              <div
-                role="alert"
-                className="mt-6 flex items-start gap-2.5 rounded-md border border-danger-border bg-danger-tint px-3.5 py-3 text-[13px] leading-snug text-danger-text"
-              >
-                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={1.75} />
-                <span>{error}</span>
-              </div>
-            )}
+            <div className="mt-6" aria-live="polite">
+              {error && (
+                <div
+                  role="alert"
+                  className="login-error-enter flex items-start gap-2.5 rounded-md border border-danger-border bg-danger-tint px-3.5 py-3 text-[13px] leading-snug text-danger-text"
+                >
+                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={1.75} />
+                  <span>{error}</span>
+                </div>
+              )}
+            </div>
 
             <form onSubmit={handleSubmit} className="mt-6 space-y-5">
               <div>
@@ -167,6 +170,17 @@ export default function LoginPage() {
                   </button>
                 </div>
               </div>
+
+              <label className="flex cursor-pointer items-center gap-2.5 text-sm text-ink-soft">
+                <input
+                  type="checkbox"
+                  checked={keepSignedIn}
+                  onChange={(e) => setKeepSignedIn(e.target.checked)}
+                  disabled={isSubmitting}
+                  className="h-4 w-4 rounded border-line-strong accent-[#3F5E4D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40"
+                />
+                <span>Mantener sesión iniciada</span>
+              </label>
 
               <div className="pt-2">
                 <button

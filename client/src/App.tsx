@@ -49,7 +49,7 @@ function App() {
                 <Route path="/auditoria" element={<AuditPage />} />
                 <Route path="/ajustes" element={<SettingsPage />} />
                 <Route path="/sesiones" element={<div className="text-ink-muted">Sesiones SOAP — Próximamente</div>} />
-                <Route path="/notas" element={<div className="text-ink-muted">Notas Rápidas — Próximamente</div>} />
+                <Route path="/notas" element={<div className="text-ink-muted">Notas rápidas — Próximamente</div>} />
               </Route>
             </Route>
 

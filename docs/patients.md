@@ -1,22 +1,8 @@
 # Autorización y pacientes — Allport
 
-Documento de la Fase 5. El contrato HTTP normativo sigue siendo
-[`api-contract.md`](api-contract.md), secciones 2 y 5.
+Contrato HTTP: [`api-contract.md`](api-contract.md), secciones 2 y 5.
 
-## 1. Módulos
-
-| Archivo | Responsabilidad |
-|---|---|
-| `functions/lib/patients.ts` | Alcance clínico, condición SQL de acceso, listado, accesos compartidos, auditoría y comprobaciones 403/404. |
-| `functions/api/patients/index.ts` | `GET /api/patients` y `POST /api/patients`. |
-| `functions/api/patients/[id].ts` | `GET`, `PUT` y `DELETE /api/patients/:id`. |
-| `functions/api/patients/[id]/sharing.ts` | `GET /api/patients/:id/sharing`. |
-| `functions/api/patients/[id]/share.ts` | `POST /api/patients/:id/share`. |
-| `functions/api/patients/[id]/share/[therapistId].ts` | `DELETE /api/patients/:id/share/:therapistId`. |
-| `functions/api/patients/[id]/transfer.ts` | `POST /api/patients/:id/transfer`. |
-| `functions/api/patients/[id]/restore.ts` | `POST /api/patients/:id/restore`. |
-
-## 2. Alcance clínico
+## 1. Alcance clínico
 
 `clinicalScope` traduce el rol del usuario a un alcance único:
 
@@ -34,7 +20,7 @@ El mismo alcance se aplica al listado (condición SQL en el `WHERE`, por lo que
 pero queda fuera del alcance. Un asistente sin tutor recibe `403` incluso antes
 de comprobar la existencia.
 
-## 3. Reglas aplicadas
+## 2. Reglas aplicadas
 
 - **Listado:** búsqueda por nombre, apellido, email y teléfono con `LIKE`
   escapado; filtro `therapist_id` solo para `admin`; orden
@@ -72,29 +58,9 @@ de comprobar la existencia.
 - **Datos sensibles:** las respuestas usan la forma pública de paciente y nunca
   incluyen datos de autenticación.
 
-## 4. Verificación
+## 3. Verificación
 
-Se ejecutaron 70 comprobaciones HTTP con `wrangler pages dev`, D1 y R2 locales:
-
-- listados y aislamiento entre terapeutas, accesos compartidos, asistente con
-  tutor y asistente sin tutor;
-- búsqueda, paginación, filtro de responsable solo para `admin` y límites
-  inválidos;
-- consulta individual con `403` fuera de alcance y `404` inexistente;
-- creación por cada rol, asignación de responsable y validación de fecha, email
-  y campos vacíos;
-- edición con acceso, rechazo sin acceso, edición administrativa, limpieza de
-  campos con `null` y rechazo de `therapist_id`;
-- consulta de accesos compartidos por cada rol;
-- compartir con validación de destino, duplicados `409` y permisos de
-  responsable/admin;
-- revocar con permisos, `404` de acceso inexistente y pérdida inmediata de
-  acceso;
-- transferencia con permisos, destino inválido, cambio de responsable y
-  pérdida de acceso del anterior responsable;
-- eliminación solo por `admin`, cascada y `404` posterior.
-
-`PRAGMA foreign_key_check` quedó sin problemas y las filas de
-`patient_transfers` concuerdan con los cambios de `patient_shares` y
-`patients.therapist_id`. Las pruebas permanentes de integración se añaden en la
-Fase 13.
+La cobertura automatizada está en `scripts/test-api.mjs` (integración HTTP) y
+`scripts/test-file-failures.mjs` (fallos parciales R2/D1). Ejecuta ambas suites
+con `npm test`; el alcance y los requisitos previos están en
+[`verification-phase-13.md`](verification-phase-13.md).

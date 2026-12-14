@@ -3,6 +3,9 @@ import { useNavigate } from 'react-router-dom';
 import { FileText, Search, StickyNote, UserRound, X } from 'lucide-react';
 import {
   searchService,
+  type SearchPatientResult,
+  type SearchQuickNoteResult,
+  type SearchSessionResult,
   type GlobalSearchResults,
 } from '../services/search.service';
 import { formatDate } from '../utils/dateFormat';
@@ -17,6 +20,27 @@ const EMPTY_RESULTS: GlobalSearchResults = {
   sessions: [],
   quick_notes: [],
 };
+const RECENT_SEARCHES_KEY = 'allport.globalSearch.recentTerms';
+type RecentResult =
+  | { type: 'patient'; item: SearchPatientResult }
+  | { type: 'session'; item: SearchSessionResult }
+  | { type: 'note'; item: SearchQuickNoteResult };
+
+function readRecentSearches(): RecentResult[] {
+  try {
+    const stored = window.localStorage.getItem(RECENT_SEARCHES_KEY);
+    const parsed: unknown = stored ? JSON.parse(stored) : [];
+    return Array.isArray(parsed)
+      ? parsed.filter((entry): entry is RecentResult =>
+          entry && typeof entry === 'object' &&
+          ['patient', 'session', 'note'].includes((entry as RecentResult).type) &&
+          !!(entry as RecentResult).item,
+        ).slice(0, 3)
+      : [];
+  } catch {
+    return [];
+  }
+}
 
 export default function GlobalSearch({ open, onClose }: GlobalSearchProps) {
   const navigate = useNavigate();
@@ -25,6 +49,23 @@ export default function GlobalSearch({ open, onClose }: GlobalSearchProps) {
   const [results, setResults] = useState<GlobalSearchResults>(EMPTY_RESULTS);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
+  const [recentSearches, setRecentSearches] = useState<RecentResult[]>(readRecentSearches);
+
+  const rememberResult = (result: RecentResult) => {
+    setRecentSearches((current) => {
+      return [result, ...current.filter((entry) =>
+        entry.type !== result.type || entry.item.id !== result.item.id,
+      )].slice(0, 3);
+    });
+  };
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(RECENT_SEARCHES_KEY, JSON.stringify(recentSearches));
+    } catch {
+      // El historial seguirá disponible mientras este componente permanezca montado.
+    }
+  }, [recentSearches]);
 
   useEffect(() => {
     if (!open) return;
@@ -60,7 +101,9 @@ export default function GlobalSearch({ open, onClose }: GlobalSearchProps) {
     const timeout = window.setTimeout(async () => {
       try {
         const next = await searchService.search(trimmed);
-        if (!cancelled) setResults(next);
+        if (!cancelled) {
+          setResults(next);
+        }
       } catch (caught) {
         if (!cancelled) {
           setError(caught instanceof Error ? caught.message : 'No se pudo realizar la búsqueda.');
@@ -83,7 +126,8 @@ export default function GlobalSearch({ open, onClose }: GlobalSearchProps) {
     results.sessions.length > 0 ||
     results.quick_notes.length > 0;
 
-  const goTo = (path: string) => {
+  const goTo = (path: string, result?: RecentResult) => {
+    if (result) rememberResult(result);
     onClose();
     navigate(path);
   };
@@ -127,9 +171,54 @@ export default function GlobalSearch({ open, onClose }: GlobalSearchProps) {
               {error}
             </p>
           ) : !query.trim() ? (
-            <p className="px-3 py-8 text-center text-sm text-ink-muted">
-              Escribe para buscar en pacientes, sesiones y notas rápidas.
-            </p>
+            recentSearches.length > 0 ? (
+              <section className="py-1">
+                <div className="flex items-center justify-between px-3 py-1.5">
+                  <h3 className="text-[10px] font-semibold uppercase tracking-[0.16em] text-ink-faint">
+                    Búsquedas recientes
+                  </h3>
+                  <button
+                    type="button"
+                    onClick={() => setRecentSearches([])}
+                    className="text-xs text-ink-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30"
+                  >
+                    Limpiar
+                  </button>
+                </div>
+                {recentSearches.map((result) => (
+                  <button
+                    key={`${result.type}-${result.item.id}`}
+                    type="button"
+                    onClick={() => goTo(
+                      result.type === 'patient'
+                        ? `/pacientes/${result.item.id}`
+                        : `/pacientes/${result.item.patient_id}?tab=${result.type === 'session' ? 'expediente' : 'notas'}`,
+                      result,
+                    )}
+                    className="flex w-full items-center gap-3 rounded-md px-3 py-2.5 text-left text-sm text-ink-soft hover:bg-surface-raised hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30"
+                  >
+                    {result.type === 'patient' ? (
+                      <UserRound className="h-4 w-4 shrink-0 text-brand-text" strokeWidth={1.75} />
+                    ) : result.type === 'session' ? (
+                      <FileText className="h-4 w-4 shrink-0 text-brand-text" strokeWidth={1.75} />
+                    ) : (
+                      <StickyNote className="h-4 w-4 shrink-0 text-brand-text" strokeWidth={1.75} />
+                    )}
+                    <span className="truncate">
+                      {result.type === 'patient'
+                        ? `${result.item.first_name} ${result.item.last_name}`
+                        : result.type === 'session'
+                          ? `${result.item.patient_first_name} ${result.item.patient_last_name} · Sesión ${formatDate(result.item.session_date)}`
+                          : `${result.item.content} · ${result.item.patient_first_name} ${result.item.patient_last_name}`}
+                    </span>
+                  </button>
+                ))}
+              </section>
+            ) : (
+              <p className="px-3 py-8 text-center text-sm text-ink-muted">
+                Escribe para buscar en pacientes, sesiones y notas rápidas.
+              </p>
+            )
           ) : !hasResults ? (
             <p className="px-3 py-8 text-center text-sm text-ink-muted">
               No se encontraron resultados.
@@ -145,7 +234,7 @@ export default function GlobalSearch({ open, onClose }: GlobalSearchProps) {
                     <button
                       key={patient.id}
                       type="button"
-                      onClick={() => goTo(`/pacientes/${patient.id}`)}
+                      onClick={() => goTo(`/pacientes/${patient.id}`, { type: 'patient', item: patient })}
                       className="flex w-full items-center gap-3 rounded-md px-3 py-2.5 text-left hover:bg-surface-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30"
                     >
                       <UserRound className="h-4 w-4 shrink-0 text-brand-text" strokeWidth={1.75} />
@@ -171,7 +260,7 @@ export default function GlobalSearch({ open, onClose }: GlobalSearchProps) {
                     <button
                       key={session.id}
                       type="button"
-                      onClick={() => goTo(`/pacientes/${session.patient_id}?tab=sesiones`)}
+                      onClick={() => goTo(`/pacientes/${session.patient_id}?tab=expediente`, { type: 'session', item: session })}
                       className="flex w-full items-center gap-3 rounded-md px-3 py-2.5 text-left hover:bg-surface-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30"
                     >
                       <FileText className="h-4 w-4 shrink-0 text-brand-text" strokeWidth={1.75} />
@@ -197,7 +286,7 @@ export default function GlobalSearch({ open, onClose }: GlobalSearchProps) {
                     <button
                       key={note.id}
                       type="button"
-                      onClick={() => goTo(`/pacientes/${note.patient_id}?tab=notas`)}
+                      onClick={() => goTo(`/pacientes/${note.patient_id}?tab=notas`, { type: 'note', item: note })}
                       className="flex w-full items-center gap-3 rounded-md px-3 py-2.5 text-left hover:bg-surface-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30"
                     >
                       <StickyNote className="h-4 w-4 shrink-0 text-brand-text" strokeWidth={1.75} />

@@ -17,7 +17,6 @@ interface Props {
 const filterPills: { value: FilterMode; label: (n: number) => string }[] = [
   { value: 'all', label: (n) => `Todos (${n})` },
   { value: 'with_follow_up', label: () => 'Seguimiento requerido' },
-  { value: 'with_dob', label: () => 'Edad registrada' },
 ];
 
 export default function PatientsToolbar({
@@ -83,6 +82,8 @@ export default function PatientsToolbar({
             aria-label="Ordenar pacientes"
             className="w-full appearance-none rounded-md border border-line bg-surface py-2.5 pl-9 pr-8 text-xs font-medium text-ink-soft transition-colors hover:border-line-emphasis focus:border-brand-border focus:outline-none focus:ring-2 focus:ring-brand-ring/25"
           >
+            <option value="last_consultation">Consulta más reciente</option>
+            <option value="nearest_appointment">Cita más próxima</option>
             <option value="name_asc">Nombre: A a Z</option>
             <option value="name_desc">Nombre: Z a A</option>
             <option value="recent">Registro reciente</option>

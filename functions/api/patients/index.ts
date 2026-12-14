@@ -73,10 +73,26 @@ export const onRequestGet: PagesFunction<Env> = withApi<Env>(async (context) => 
   });
 
   const data = await Promise.all(
-    result.data.map(async (p) => ({
-      ...p,
-      overdue_session: await isSessionOverdue(db, p.id, p.session_frequency_weeks),
-    })),
+    result.data.map(async (p) => {
+      const [lastSession, nextAppointment] = await Promise.all([
+        db.first<{ session_date: string }>(
+          'SELECT session_date FROM sessions WHERE patient_id = ? ORDER BY session_date DESC, id DESC LIMIT 1',
+          [p.id],
+        ),
+        db.first<{ start_datetime: string }>(
+          `SELECT start_datetime FROM appointments
+           WHERE patient_id = ? AND status IN ('pending', 'confirmed') AND start_datetime >= ?
+           ORDER BY start_datetime ASC, id ASC LIMIT 1`,
+          [p.id, new Date().toISOString()],
+        ),
+      ]);
+      return {
+        ...p,
+        overdue_session: await isSessionOverdue(db, p.id, p.session_frequency_weeks),
+        last_session_date: lastSession?.session_date ?? null,
+        next_appointment_date: nextAppointment?.start_datetime ?? null,
+      };
+    }),
   );
 
   return context.paginated(data, result.total, query.limit, query.offset);

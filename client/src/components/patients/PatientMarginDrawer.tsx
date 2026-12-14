@@ -106,7 +106,7 @@ export default function PatientMarginDrawer({
                 }`}
               >
                 <StickyNote className="h-3.5 w-3.5" />
-                Notas Rápidas
+                Notas rápidas
                 <span
                   className={`rounded px-1.5 py-0.2 text-[10px] font-mono tabular-nums font-bold ${
                     activeSubTab === 'notas'

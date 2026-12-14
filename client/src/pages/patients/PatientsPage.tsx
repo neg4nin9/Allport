@@ -1,4 +1,4 @@
-import { Users, UserPlus, AlertCircle, X, Archive, ArchiveRestore } from 'lucide-react';
+import { Users, UserPlus, AlertCircle, X, ArchiveRestore } from 'lucide-react';
 import { usePatientsPage } from '../../hooks/usePatientsPage';
 import { useAuth } from '../../contexts/AuthContext';
 import PatientModal from '../../components/patients/PatientModal';
@@ -25,6 +25,7 @@ export default function PatientsPage() {
 
   const isAdmin = user?.role === 'admin';
   const isArchivedView = viewMode === 'archived';
+  const hasActiveFilters = Boolean(searchQuery) || (!isArchivedView && filterMode !== 'all');
 
   usePageMeta(
     isArchivedView ? 'Archivo de Pacientes' : 'Pacientes',
@@ -57,12 +58,7 @@ export default function PatientsPage() {
 
       <div className="flex flex-col gap-4 border-b border-line pb-5 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="page-title flex items-center gap-2.5">
-            {isArchivedView ? (
-              <Archive className="h-6 w-6 text-brand-text" strokeWidth={1.75} />
-            ) : (
-              <Users className="h-6 w-6 text-brand-text" strokeWidth={1.75} />
-            )}
+          <h1 className="page-title">
             {isArchivedView ? 'Archivo de Pacientes' : 'Directorio de Pacientes'}
           </h1>
         </div>
@@ -146,26 +142,26 @@ export default function PatientsPage() {
             )}
           </div>
           <h3 className="text-base font-semibold text-ink">
-            {searchQuery
-              ? 'No se encontraron coincidencias'
+            {hasActiveFilters
+              ? 'No hay pacientes que coincidan con los filtros'
               : isArchivedView
                 ? 'La papelera está vacía'
                 : 'Aún no hay pacientes registrados'}
           </h3>
           <p className="mx-auto mt-1 max-w-sm text-sm text-ink-muted">
-            {searchQuery
-              ? `No se encontró ningún expediente con el término "${searchQuery}". Revisa la ortografía o limpia el filtro.`
+            {hasActiveFilters
+              ? 'Prueba cambiar o limpiar la búsqueda y los filtros aplicados.'
               : isArchivedView
                 ? 'Los pacientes que archives aparecerán aquí y podrás restaurarlos cuando lo necesites.'
                 : 'Empieza agregando tu primer paciente para llevar registro de sesiones, notas y citas.'}
           </p>
-          {searchQuery ? (
+          {hasActiveFilters ? (
             <button
               type="button"
-              onClick={() => setSearchQuery('')}
+              onClick={() => { setSearchQuery(''); setFilterMode('all'); }}
               className="mt-4 inline-flex items-center gap-2 rounded-md border border-line bg-surface px-4 py-2 text-sm font-medium text-ink-soft transition-colors hover:border-brand-border/40 hover:bg-surface-raised hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 active:bg-surface-muted"
             >
-              Limpiar búsqueda
+              Limpiar filtros
             </button>
           ) : !isArchivedView && (
             <button

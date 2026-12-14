@@ -14,6 +14,8 @@ export interface Patient {
   status: PatientStatus;
   session_frequency_weeks: number | null;
   overdue_session?: boolean;
+  last_session_date?: string | null;
+  next_appointment_date?: string | null;
   created_at: string;
   updated_at: string;
 }

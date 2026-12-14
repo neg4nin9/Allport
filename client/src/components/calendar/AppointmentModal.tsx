@@ -580,7 +580,7 @@ export default function AppointmentModal({
             </div>
             <div className="min-w-0">
               <h3 id="appointment-modal-title" className="font-serif text-xl leading-snug tracking-tight text-ink">
-                {isEditing ? 'Modificar Cita' : 'Agendar Nueva Cita'}
+                {isEditing ? 'Modificar cita' : 'Agendar cita'}
               </h3>
             </div>
           </div>
@@ -823,7 +823,7 @@ export default function AppointmentModal({
                         className="accent-[#3F5E4D]"
                       />
                       <div className="flex-1 flex items-center justify-between gap-2">
-                        <span className="text-xs font-medium text-ink">N sesiones</span>
+                        <span className="text-xs font-medium text-ink">N° sesiones</span>
                         <input
                           type="number"
                           min={1}

@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { useParams } from 'react-router-dom';
+import { useParams, useSearchParams } from 'react-router-dom';
 import {
   ArrowLeft, Phone, Mail, Calendar, HeartPulse, FileText,
   AlertCircle, Edit2, X, Plus, Users, Archive, ArchiveRestore, AlertTriangle, Download, MoreHorizontal,
@@ -22,6 +22,7 @@ import { formatDate } from '../../utils/dateFormat';
 
 export default function PatientDetailPage() {
   const { id } = useParams<{ id: string }>();
+  const [searchParams] = useSearchParams();
   const patientId = Number(id);
   const { user } = useAuth();
   const [isSharingModalOpen, setIsSharingModalOpen] = useState(false);
@@ -49,6 +50,11 @@ export default function PatientDetailPage() {
     isEditModalOpen, setIsEditModalOpen,
     toastMessage, setToastMessage, showToast,
   } = usePatientDetail(patientId);
+
+  const requestedTab = searchParams.get('tab');
+  useEffect(() => {
+    if (requestedTab === 'notas' || requestedTab === 'expediente') setActiveTab(requestedTab);
+  }, [requestedTab, setActiveTab]);
 
   usePageMeta(
     patient ? `Paciente: ${patient.first_name} ${patient.last_name}` : 'Expediente de paciente',
@@ -452,7 +458,7 @@ export default function PatientDetailPage() {
         {activeTab === 'notas' && (
           <div className="space-y-5">
             <div>
-              <h3 className="text-base font-semibold text-ink">Bloc de Notas Rápidas y Anotaciones</h3>
+              <h3 className="text-base font-semibold text-ink">Notas rápidas</h3>
             </div>
             <QuickNotesManager
               patientId={patientId}

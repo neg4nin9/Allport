@@ -2,8 +2,8 @@ import { useEffect, useState, useMemo } from 'react';
 import { patientService } from '../services/patient.service';
 import type { Patient } from '../types/patient';
 
-export type SortBy = 'name_asc' | 'name_desc' | 'recent';
-export type FilterMode = 'all' | 'with_follow_up' | 'with_dob';
+export type SortBy = 'last_consultation' | 'nearest_appointment' | 'name_asc' | 'name_desc' | 'recent';
+export type FilterMode = 'all' | 'with_follow_up';
 export type PatientView = 'active' | 'archived';
 
 export function usePatientsPage() {
@@ -14,7 +14,7 @@ export function usePatientsPage() {
   const [viewMode, setViewMode] = useState<PatientView>('active');
 
   const [searchQuery, setSearchQuery] = useState('');
-  const [sortBy, setSortBy] = useState<SortBy>('name_asc');
+  const [sortBy, setSortBy] = useState<SortBy>('last_consultation');
   const [filterMode, setFilterMode] = useState<FilterMode>('all');
 
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -117,10 +117,19 @@ export function usePatientsPage() {
         if (!matchesSearch) return false;
         // Los filtros clínicos del directorio no se aplican a la papelera.
         if (viewMode === 'active' && filterMode === 'with_follow_up') return Boolean(p.overdue_session);
-        if (viewMode === 'active' && filterMode === 'with_dob') return Boolean(p.dob);
         return true;
       })
       .sort((a, b) => {
+        if (sortBy === 'last_consultation') {
+          const aDate = a.last_session_date ? new Date(a.last_session_date).getTime() : 0;
+          const bDate = b.last_session_date ? new Date(b.last_session_date).getTime() : 0;
+          return bDate - aDate || `${a.last_name} ${a.first_name}`.localeCompare(`${b.last_name} ${b.first_name}`);
+        }
+        if (sortBy === 'nearest_appointment') {
+          const aDate = a.next_appointment_date ? new Date(a.next_appointment_date).getTime() : Number.POSITIVE_INFINITY;
+          const bDate = b.next_appointment_date ? new Date(b.next_appointment_date).getTime() : Number.POSITIVE_INFINITY;
+          return aDate - bDate || `${a.last_name} ${a.first_name}`.localeCompare(`${b.last_name} ${b.first_name}`);
+        }
         if (sortBy === 'name_asc') return `${a.last_name} ${a.first_name}`.localeCompare(`${b.last_name} ${b.first_name}`);
         if (sortBy === 'name_desc') return `${b.last_name} ${b.first_name}`.localeCompare(`${a.last_name} ${a.first_name}`);
         if (sortBy === 'recent') return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();

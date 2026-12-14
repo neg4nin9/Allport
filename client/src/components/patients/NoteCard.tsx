@@ -85,7 +85,7 @@ export function NoteCard({
               type="button"
               onClick={() => onSaveEdit(note.id)}
               disabled={isSavingEdit || !editContent.trim()}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#3F5E4D] text-xs font-semibold text-white hover:bg-[#35503F] active:bg-[#2E4739] transition-colors focus-visible:ring-2 focus-visible:ring-brand-ring/40 focus-visible:outline-none disabled:bg-surface-hover disabled:text-ink-faint disabled:cursor-not-allowed"
+              className="primary-action disabled:bg-surface-hover disabled:text-ink-faint"
             >
               {isSavingEdit ? <><Loader2 className="h-3 w-3 animate-spin" />Guardando...</> : 'Guardar'}
             </button>

@@ -207,7 +207,7 @@ body {
   }
 
   .primary-action {
-    @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-md border border-brand-border bg-[#3F5E4D] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#35503F] active:bg-[#2E4739] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 focus-visible:ring-offset-2 focus-visible:ring-offset-surface;
+    @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-brand-border bg-[#3F5E4D] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#35503F] active:bg-[#2E4739] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30 focus-visible:ring-offset-2 focus-visible:ring-offset-surface disabled:cursor-not-allowed disabled:opacity-60;
   }
 
   .secondary-action {

@@ -2,12 +2,9 @@ import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
   Plus,
-  Clock,
   CheckCircle2,
   AlertCircle,
-  CalendarCheck,
   RefreshCw,
-  Users,
 } from 'lucide-react';
 import { appointmentService } from '../../services/appointment.service';
 import { userService } from '../../services/user.service';
@@ -209,7 +206,7 @@ export default function CalendarPage() {
   };
 
   const todayKey = formatDateStr(new Date());
-  const { todayCount, confirmedCount, pendingCount, completedCount } = appointments.reduce(
+  appointments.reduce(
     (counts, appointment) => {
       if (formatDateStr(new Date(appointment.start_datetime)) === todayKey) counts.todayCount++;
       if (appointment.status === 'confirmed') counts.confirmedCount++;
@@ -217,7 +214,7 @@ export default function CalendarPage() {
       if (appointment.status === 'completed') counts.completedCount++;
       return counts;
     },
-    { todayCount: 0, confirmedCount: 0, pendingCount: 0, completedCount: 0 },
+    { todayCount: 0, confirmedCount: 0, pendingCount: 0, completedCount: 0 }
   );
 
   return (
@@ -229,14 +226,12 @@ export default function CalendarPage() {
         </div>
       )}
 
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
+      <div className="flex sm:items-center justify-between gap-4">
           <div className="flex items-center gap-2.5">
             <h1 className="page-title">
               Calendario y Agenda
             </h1>
           </div>
-        </div>
 
         <div className="flex items-center gap-2.5">
           {isAdmin && therapists.length > 0 && (
@@ -275,7 +270,7 @@ export default function CalendarPage() {
           <button
             type="button"
             onClick={() => handleOpenCreateModal()}
-            className="flex items-center gap-2 rounded-lg bg-[#3F5E4D] px-4 py-2 text-sm font-semibold text-white hover:bg-[#35503F] active:bg-[#2E4739] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30 transition-colors"
+            className="primary-action"
           >
             <Plus className="h-4 w-4" />
             <span>Nueva Cita</span>
@@ -283,47 +278,7 @@ export default function CalendarPage() {
         </div>
       </div>
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="rounded-lg border border-line bg-surface p-4 flex items-center justify-between">
-          <div>
-            <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-ink-muted">Citas para Hoy</p>
-            <p className="mt-1 text-2xl font-mono tabular-nums font-bold text-ink">{todayCount}</p>
-          </div>
-          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-surface-muted border border-line text-brand-text">
-            <CalendarCheck className="h-5 w-5" />
-          </div>
-        </div>
 
-        <div className="rounded-lg border border-success-border bg-success-tint p-4 flex items-center justify-between">
-          <div>
-            <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-brand-text">Confirmadas</p>
-            <p className="mt-1 text-2xl font-mono tabular-nums font-bold text-brand-deep-text">{confirmedCount}</p>
-          </div>
-          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-surface border border-success-border text-brand-text">
-            <CheckCircle2 className="h-5 w-5" />
-          </div>
-        </div>
-
-        <div className="rounded-lg border border-warning-border bg-warning-tint p-4 flex items-center justify-between">
-          <div>
-            <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-warning-text">Pendientes</p>
-            <p className="mt-1 text-2xl font-mono tabular-nums font-bold text-warning-text">{pendingCount}</p>
-          </div>
-          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-surface border border-warning-border text-warning-text">
-            <Clock className="h-5 w-5" />
-          </div>
-        </div>
-
-        <div className="rounded-lg border border-line-emphasis bg-surface-elevated p-4 flex items-center justify-between">
-          <div>
-            <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-ink-soft">Completadas</p>
-            <p className="mt-1 text-2xl font-mono tabular-nums font-bold text-ink">{completedCount}</p>
-          </div>
-          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-surface border border-line-emphasis text-ink-soft">
-            <Users className="h-5 w-5" />
-          </div>
-        </div>
-      </div>
 
       {error && (
         <div className="flex items-center gap-2.5 rounded-lg bg-danger-tint p-4 text-sm text-danger-text border border-danger-border">

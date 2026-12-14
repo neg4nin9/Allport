@@ -61,7 +61,7 @@ function DeleteUserDialog({
   onCancel,
 }: DeleteUserDialogProps) {
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#2C2824]/55 p-4 backdrop-blur-sm">
+    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#2C2824]/40 p-4 backdrop-blur-[2px]">
       <div className="w-full max-w-md rounded-lg border border-line-strong border-t-2 border-t-danger-solid-border bg-surface p-6">
         <div className="mb-3 flex items-center gap-3">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-danger-border bg-danger-tint text-danger-text">
@@ -73,8 +73,9 @@ function DeleteUserDialog({
         </div>
         <p className="text-sm leading-relaxed text-ink-soft">
           Estás a punto de eliminar la cuenta de{' '}
-          <strong className="font-semibold text-ink">{user.full_name}</strong>. Esta
-          acción no se puede deshacer y el usuario perderá acceso al sistema.
+          <strong className="font-semibold text-ink">{user.full_name}</strong>.
+          Esta acción no se puede deshacer y el usuario perderá acceso al
+          sistema.
         </p>
         {error && (
           <div
@@ -124,7 +125,8 @@ export default function UsersPage() {
   const [isUserModalOpen, setIsUserModalOpen] = useState(false);
   const [userToEdit, setUserToEdit] = useState<User | null>(null);
 
-  const [isChangePasswordModalOpen, setIsChangePasswordModalOpen] = useState(false);
+  const [isChangePasswordModalOpen, setIsChangePasswordModalOpen] =
+    useState(false);
   const [selectedUserId, setSelectedUserId] = useState<number | null>(null);
   const [selectedUserName, setSelectedUserName] = useState('');
 
@@ -171,7 +173,9 @@ export default function UsersPage() {
       setUserToDelete(null);
       setToastMessage('Usuario eliminado correctamente.');
     } catch (err: any) {
-      setDeleteError(err?.message || 'Error al eliminar el usuario. Intenta de nuevo.');
+      setDeleteError(
+        err?.message || 'Error al eliminar el usuario. Intenta de nuevo.'
+      );
     } finally {
       setDeleting(false);
     }
@@ -215,16 +219,14 @@ export default function UsersPage() {
         </div>
       )}
 
-      <div className="flex flex-col gap-4 border-b border-line pb-5 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="page-title flex items-center gap-2.5">
-            Equipo
-          </h1>
+      <div className="flex sm:items-center justify-between gap-4">
+        <div className="flex items-center gap-2.5">
+          <h1 className="page-title flex items-center gap-2.5">Equipo</h1>
         </div>
         <button
           type="button"
           onClick={handleOpenCreateModal}
-          className="inline-flex items-center justify-center gap-2 rounded-md border border-brand-border bg-[#3F5E4D] px-4 py-2.5 text-sm font-medium text-[#FDFCFA] transition-colors hover:bg-[#35503F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 focus-visible:ring-offset-2 focus-visible:ring-offset-surface active:bg-[#2E4739]"
+          className="primary-action"
         >
           <UserPlus className="h-4 w-4" strokeWidth={1.75} />
           Nuevo usuario
@@ -235,8 +237,13 @@ export default function UsersPage() {
         <UsersSkeleton />
       ) : error ? (
         <div className="rounded-lg border border-danger-border bg-surface p-8 text-center">
-          <AlertCircle className="mx-auto mb-2 h-8 w-8 text-danger-text" strokeWidth={1.75} />
-          <h3 className="text-base font-semibold text-ink">Error al cargar usuarios</h3>
+          <AlertCircle
+            className="mx-auto mb-2 h-8 w-8 text-danger-text"
+            strokeWidth={1.75}
+          />
+          <h3 className="text-base font-semibold text-ink">
+            Error al cargar usuarios
+          </h3>
           <p className="mt-1 text-sm text-danger-text">{error}</p>
           <button
             type="button"
@@ -255,12 +262,13 @@ export default function UsersPage() {
             Aún no hay usuarios registrados
           </h3>
           <p className="mx-auto mt-1 max-w-sm text-sm text-ink-muted">
-            Agrega la primera cuenta del equipo para comenzar a asignar terapeutas y asistentes.
+            Agrega la primera cuenta del equipo para comenzar a asignar
+            terapeutas y asistentes.
           </p>
           <button
             type="button"
             onClick={handleOpenCreateModal}
-            className="mt-4 inline-flex items-center gap-2 rounded-md border border-brand-border bg-[#3F5E4D] px-4 py-2 text-sm font-medium text-[#FDFCFA] transition-colors hover:bg-[#35503F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 focus-visible:ring-offset-2 focus-visible:ring-offset-surface active:bg-[#2E4739]"
+            className="primary-action mt-4"
           >
             <UserPlus className="h-4 w-4" strokeWidth={1.75} />
             Crear usuario

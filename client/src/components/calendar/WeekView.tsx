@@ -96,16 +96,15 @@ export default function WeekView({
                             onSelectAppointment(appt);
                           }
                         }}
-                        className={`p-1.5 rounded-md mb-1 border text-xs transition-colors hover:border-line-emphasis cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30 ${statusStyle.bg} ${statusStyle.border}`}
+                        className={`p-1 rounded-md mb-1 border text-xs transition-colors hover:border-line-emphasis cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30 ${statusStyle.bg} ${statusStyle.border}`}
                       >
                         <div className={`flex items-center justify-between text-[10px] font-mono tabular-nums font-semibold ${statusStyle.text}`}>
                           <span>{formatTime(appt.start_datetime)} - {formatTime(appt.end_datetime)}</span>
                         </div>
-                        <p className="font-semibold text-ink truncate mt-0.5">
+                        <p className="font-semibold text-ink truncate">
                           {appt.patient_first_name} {appt.patient_last_name}
                         </p>
                         <p className="text-[11px] text-ink-soft truncate">{appt.title}</p>
-                        <p className={`mt-1 text-[10px] font-semibold ${statusStyle.text}`}>{statusConfig.label}</p>
                       </div>
                     );
                   })}

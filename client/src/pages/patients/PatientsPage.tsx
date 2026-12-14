@@ -56,17 +56,17 @@ export default function PatientsPage() {
         </div>
       )}
 
-      <div className="flex flex-col gap-4 border-b border-line pb-5 sm:flex-row sm:items-end sm:justify-between">
-        <div>
+      <div className="flex sm:items-center justify-between gap-4">
+        <div className="flex items-center gap-2.5">
           <h1 className="page-title">
-            {isArchivedView ? 'Archivo de Pacientes' : 'Directorio de Pacientes'}
+            {isArchivedView ? 'Archivo' : 'Directorio'}
           </h1>
         </div>
         {!isArchivedView && (
           <button
             type="button"
             onClick={handleOpenCreateModal}
-            className="inline-flex items-center justify-center gap-2 rounded-md border border-brand-border bg-[#3F5E4D] px-4 py-2.5 text-sm font-medium text-[#FDFCFA] transition-colors hover:bg-[#35503F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 focus-visible:ring-offset-2 focus-visible:ring-offset-surface active:bg-[#2E4739]"
+            className="primary-action"
           >
             <UserPlus className="h-4 w-4" strokeWidth={1.75} />
             Nuevo Paciente
@@ -167,7 +167,7 @@ export default function PatientsPage() {
             <button
               type="button"
               onClick={handleOpenCreateModal}
-              className="mt-4 inline-flex items-center gap-2 rounded-md border border-brand-border bg-[#3F5E4D] px-4 py-2 text-sm font-medium text-[#FDFCFA] transition-colors hover:bg-[#35503F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 focus-visible:ring-offset-2 focus-visible:ring-offset-surface active:bg-[#2E4739]"
+              className="primary-action mt-4"
             >
               <UserPlus className="h-4 w-4" strokeWidth={1.75} />
               Registrar Paciente

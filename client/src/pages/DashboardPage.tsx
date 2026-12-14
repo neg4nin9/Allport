@@ -171,7 +171,8 @@ export default function DashboardPage() {
 
   return (
     <div className="space-y-8">
-      <div className="border-b border-line pb-5">
+      <div>
+        <div className="border-b border-line pb-5">
         <h1 className="page-title">
           {greeting}, {user?.full_name?.split(' ')[0]}
         </h1>
@@ -185,6 +186,7 @@ export default function DashboardPage() {
           })}
           .
         </p>
+</div>
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
@@ -217,7 +219,7 @@ export default function DashboardPage() {
               action={
                 <Link
                   to="/calendario"
-                  className="inline-flex items-center gap-2 rounded-md border border-brand-border bg-[#3F5E4D] px-3.5 py-2 text-sm font-medium text-white transition-colors hover:bg-[#35503F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
+                  className="primary-action"
                 >
                   Programar cita
                   <ArrowRight className="h-4 w-4" strokeWidth={1.75} />

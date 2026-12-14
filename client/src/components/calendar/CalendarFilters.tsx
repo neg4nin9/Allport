@@ -12,11 +12,11 @@ const CLINICAL_STATUS_STYLES: Record<
   AppointmentStatus,
   { bg: string; border: string; text: string; accent: string }
 > = {
-  pending:   { bg: 'bg-warning-tint', border: 'border-warning-border', text: 'text-warning-text', accent: 'border-l-[#7A6035]' },
-  confirmed: { bg: 'bg-success-tint', border: 'border-success-border', text: 'text-brand-text', accent: 'border-l-[#3F5E4D]' },
-  completed: { bg: 'bg-surface-elevated', border: 'border-line-emphasis', text: 'text-ink-soft', accent: 'border-l-[#5C554E]' },
-  cancelled: { bg: 'bg-danger-tint', border: 'border-danger-border', text: 'text-danger-text', accent: 'border-l-[#8E3B33]' },
-  no_show:   { bg: 'bg-surface-raised', border: 'border-line-emphasis', text: 'text-ink-muted', accent: 'border-l-[#7A7269]' },
+  pending:   { bg: 'bg-warning-tint', border: 'border-warning-border', text: 'text-warning-text', accent: 'border-l-warning-border' },
+  confirmed: { bg: 'bg-success-tint', border: 'border-success-border', text: 'text-success-text', accent: 'border-l-success-border' },
+  completed: { bg: 'bg-surface-elevated', border: 'border-line-emphasis', text: 'text-ink-soft', accent: 'border-l-line-emphasis' },
+  cancelled: { bg: 'bg-danger-tint', border: 'border-danger-border', text: 'text-danger-text', accent: 'border-l-danger-border' },
+  no_show:   { bg: 'bg-surface-raised', border: 'border-line-emphasis', text: 'text-ink-muted', accent: 'border-l-line-emphasis' },
 };
 
 export default function CalendarFilters({

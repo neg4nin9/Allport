@@ -73,7 +73,7 @@ export default function MonthView({
               <button
                 type="button"
                 onClick={() => onCreateAppointment(selectedKey)}
-                className="mt-3 rounded-lg bg-[#3F5E4D] px-4 py-2 text-sm font-semibold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30"
+                className="primary-action mt-3"
               >
                 Agendar cita
               </button>

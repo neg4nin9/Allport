@@ -331,7 +331,7 @@ export default function PatientSharingModal({
                     type="button"
                     onClick={handleShare}
                     disabled={busy !== null || !shareTherapistId}
-                    className="inline-flex flex-shrink-0 items-center justify-center gap-2 rounded-md border border-brand-border bg-[#3F5E4D] px-4 py-2.5 text-sm font-medium text-[#FDFCFA] transition-colors hover:bg-[#35503F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 focus-visible:ring-offset-2 focus-visible:ring-offset-surface active:bg-[#2E4739] disabled:cursor-not-allowed disabled:border-line-emphasis disabled:bg-surface-chip disabled:text-ink-ghost"
+                    className="primary-action flex-shrink-0 disabled:border-line-emphasis disabled:bg-surface-chip disabled:text-ink-ghost"
                   >
                     {busy === 'share' ? (
                       <Loader2 className="h-4 w-4 animate-spin" strokeWidth={1.75} />

@@ -33,28 +33,28 @@ const ACTION_BADGE_MAP: Record<
 > = {
   created: {
     label: 'Creado',
-    classes: 'border-success-border bg-success-tint text-brand-deep-text',
-    accent: 'border-l-emerald-500',
+    classes: 'border-success-border bg-success-tint text-success-text',
+    accent: 'border-l-success-border',
   },
   updated: {
     label: 'Actualizado',
-    classes: 'border-indigo-300 bg-indigo-50 text-indigo-800 dark:border-[#343A5C] dark:bg-[#1D2133] dark:text-[#B3BAE8]',
-    accent: 'border-l-indigo-500',
+    classes: 'border-info-border bg-info-tint text-info-text',
+    accent: 'border-l-info-border',
   },
   archived: {
     label: 'Archivado',
     classes: 'border-warning-border bg-warning-tint text-warning-text',
-    accent: 'border-l-amber-500',
+    accent: 'border-l-warning-border',
   },
   restored: {
     label: 'Restaurado',
-    classes: 'border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-[#2F5040] dark:bg-[#1B2A21] dark:text-[#A6D8BC]',
-    accent: 'border-l-emerald-500',
+    classes: 'border-success-border bg-success-tint text-success-text',
+    accent: 'border-l-success-border',
   },
   transfer: {
     label: 'Transferido',
-    classes: 'border-sky-300 bg-sky-50 text-sky-800 dark:border-[#30445C] dark:bg-[#1B2633] dark:text-[#AAC7E4]',
-    accent: 'border-l-sky-500',
+    classes: 'border-info-border bg-info-tint text-info-text',
+    accent: 'border-l-info-border',
   },
 };
 

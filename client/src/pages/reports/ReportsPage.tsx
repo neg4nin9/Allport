@@ -122,9 +122,11 @@ export default function ReportsPage() {
   );
 
   return (
-    <main className="mx-auto max-w-7xl space-y-6 p-4 sm:p-6 lg:p-8">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-          <h1 className="mt-2 text-2xl font-semibold text-ink">Reportes y analítica</h1>
+    <div className="space-y-6">
+      <div className="flex sm:items-center justify-between gap-4">
+        <div className="flex items-center gap-2.5">
+          <h1 className="page-title">Reportes y analítica</h1>
+        </div>
         <div className="flex gap-2"><button onClick={exportCsv} className="inline-flex items-center gap-2 rounded-md border border-line bg-surface px-3 py-2 text-sm font-medium text-ink hover:bg-surface-raised"><Download className="h-4 w-4" />CSV</button><button onClick={exportPdf} disabled={!overview} className="inline-flex items-center gap-2 rounded-md border border-line bg-surface px-3 py-2 text-sm font-medium text-ink hover:bg-surface-raised disabled:opacity-50"><Download className="h-4 w-4" />PDF ejecutivo</button></div>
       </div>
 
@@ -167,6 +169,6 @@ export default function ReportsPage() {
 
         {isAdmin && overview.workload.length > 0 && <section className="rounded-lg border border-line bg-surface"><div className="border-b border-line p-5"><h2 className="font-semibold text-ink">Carga por terapeuta</h2><p className="mt-1 text-xs text-ink-muted">Actividad registrada en el periodo seleccionado.</p></div><div className="overflow-x-auto"><table className="w-full text-left text-sm"><thead className="bg-surface-raised text-xs uppercase text-ink-muted"><tr><th className="px-5 py-3">Terapeuta</th><th className="px-5 py-3">Citas completas</th><th className="px-5 py-3">Sesiones SOAP</th><th className="px-5 py-3">Pacientes activos</th></tr></thead><tbody>{overview.workload.map((row) => <tr key={row.therapist_id} className="border-t border-line"><td className="px-5 py-3 font-medium text-ink">{row.therapist_name}</td><td className="px-5 py-3">{row.completed_appointments}</td><td className="px-5 py-3">{row.soap_sessions}</td><td className="px-5 py-3">{row.active_patients}</td></tr>)}</tbody></table></div></section>}
       </>}
-    </main>
+    </div>
   );
 }

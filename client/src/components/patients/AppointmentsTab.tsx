@@ -8,11 +8,11 @@ const STATUS_CONFIG: Record<
   AppointmentStatus,
   { label: string; bg: string; border: string; text: string; accent: string }
 > = {
-  pending:   { label: 'Pendiente',  bg: 'bg-amber-50 dark:bg-[#2B2417]',   border: 'border-amber-300 dark:border-[#4C3F25]',   text: 'text-amber-800 dark:text-[#E5C489]',   accent: 'border-l-amber-500' },
-  confirmed: { label: 'Confirmada', bg: 'bg-emerald-50 dark:bg-[#1B2A21]',  border: 'border-emerald-300 dark:border-[#2F5040]', text: 'text-emerald-800 dark:text-[#A6D8BC]', accent: 'border-l-emerald-500' },
-  completed: { label: 'Completada', bg: 'bg-indigo-50 dark:bg-[#1D2133]',   border: 'border-indigo-300 dark:border-[#343A5C]',  text: 'text-indigo-800 dark:text-[#B3BAE8]',  accent: 'border-l-indigo-500' },
-  cancelled: { label: 'Cancelada',  bg: 'bg-rose-50 dark:bg-[#2E1F1D]',     border: 'border-rose-300 dark:border-[#523130]',    text: 'text-rose-800 dark:text-[#E8A8A0]',    accent: 'border-l-rose-500' },
-  no_show:   { label: 'No Asistió', bg: 'bg-purple-50 dark:bg-[#251E30]',   border: 'border-purple-300 dark:border-[#43345A]',  text: 'text-purple-800 dark:text-[#C9B4E8]',  accent: 'border-l-purple-500' },
+  pending:   { label: 'Pendiente',  bg: 'bg-warning-tint',       border: 'border-warning-border', text: 'text-warning-text', accent: 'border-l-warning-border' },
+  confirmed: { label: 'Confirmada', bg: 'bg-success-tint',       border: 'border-success-border', text: 'text-success-text', accent: 'border-l-success-border' },
+  completed: { label: 'Completada', bg: 'bg-surface-elevated',   border: 'border-line-emphasis',   text: 'text-ink-soft',    accent: 'border-l-line-emphasis' },
+  cancelled: { label: 'Cancelada',  bg: 'bg-danger-tint',        border: 'border-danger-border',  text: 'text-danger-text',  accent: 'border-l-danger-border' },
+  no_show:   { label: 'No Asistió', bg: 'bg-surface-raised',     border: 'border-line-emphasis',   text: 'text-ink-muted',   accent: 'border-l-line-emphasis' },
 };
 
 function StatusBadge({ status }: { status: AppointmentStatus }) {
@@ -109,7 +109,7 @@ export function AppointmentsTab({ appointments, loading, onNewAppointment }: App
         <button
           type="button"
           onClick={onNewAppointment}
-          className="inline-flex items-center gap-2 self-start sm:self-auto flex-shrink-0 rounded bg-[#3F5E4D] px-4 py-2 text-xs font-semibold text-white hover:bg-[#35503F] active:bg-[#2E4739] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring focus-visible:ring-offset-2 transition-colors"
+          className="primary-action self-start flex-shrink-0 sm:self-auto"
         >
           <Plus className="h-3.5 w-3.5" aria-hidden="true" />
           Nueva Cita
@@ -144,7 +144,7 @@ export function AppointmentsTab({ appointments, loading, onNewAppointment }: App
             <button
               type="button"
               onClick={onNewAppointment}
-              className="inline-flex items-center gap-1.5 rounded-md border border-brand-border bg-[#3F5E4D] px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#35503F] active:bg-[#2E4739] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
+              className="primary-action"
             >
               <Plus className="h-3.5 w-3.5" aria-hidden="true" />
               Agendar primera cita

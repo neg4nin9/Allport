@@ -29,14 +29,14 @@ export default function NotFoundPage() {
         <div className="mt-7 flex flex-col items-center justify-center gap-2.5 sm:flex-row">
           <Link
             to="/dashboard"
-            className="inline-flex w-full items-center justify-center gap-2 rounded-md border border-brand-border bg-[#3F5E4D] px-4 py-2.5 text-sm font-medium text-[#FDFCFA] transition-colors hover:bg-[#35503F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 focus-visible:ring-offset-2 focus-visible:ring-offset-surface active:bg-[#2E4739] sm:w-auto"
+            className="primary-action w-full sm:w-auto"
           >
             <LayoutDashboard className="h-4 w-4" strokeWidth={1.75} />
             Ir al dashboard
           </Link>
           <Link
             to="/pacientes"
-            className="inline-flex w-full items-center justify-center gap-2 rounded-md border border-line-strong bg-surface px-4 py-2.5 text-sm font-medium text-ink-soft transition-colors hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 sm:w-auto"
+            className="secondary-action w-full sm:w-auto"
           >
             <ArrowLeft className="h-4 w-4" strokeWidth={1.75} />
             Ver pacientes

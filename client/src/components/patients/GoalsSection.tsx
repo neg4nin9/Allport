@@ -36,23 +36,20 @@ const STATUS_CONFIG: Record<
 > = {
   pending: {
     label: 'Pendiente',
-    badgeClasses:
-      'border-amber-300 bg-amber-50 text-amber-800 dark:border-[#4C3F25] dark:bg-[#2B2417] dark:text-[#E5C489]',
-    accentClasses: 'border-l-amber-500',
+    badgeClasses: 'border-warning-border bg-warning-tint text-warning-text',
+    accentClasses: 'border-l-warning-border',
     icon: <Clock className="h-3 w-3" strokeWidth={2} />,
   },
   in_progress: {
     label: 'En progreso',
-    badgeClasses:
-      'border-indigo-300 bg-indigo-50 text-indigo-800 dark:border-[#343A5C] dark:bg-[#1D2133] dark:text-[#B3BAE8]',
-    accentClasses: 'border-l-indigo-500',
+    badgeClasses: 'border-info-border bg-info-tint text-info-text',
+    accentClasses: 'border-l-info-border',
     icon: <TrendingUp className="h-3 w-3" strokeWidth={2} />,
   },
   achieved: {
     label: 'Conseguido',
-    badgeClasses:
-      'border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-[#2F5040] dark:bg-[#1B2A21] dark:text-[#A6D8BC]',
-    accentClasses: 'border-l-emerald-500',
+    badgeClasses: 'border-success-border bg-success-tint text-success-text',
+    accentClasses: 'border-l-success-border',
     icon: <CheckCircle2 className="h-3 w-3" strokeWidth={2} />,
   },
 };
@@ -200,7 +197,7 @@ export default function GoalsSection({
         <button
           type="button"
           onClick={handleOpenNew}
-          className="inline-flex flex-shrink-0 items-center gap-2 self-start rounded bg-[#3F5E4D] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#35503F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring focus-visible:ring-offset-2 active:bg-[#2E4739] sm:self-auto"
+          className="primary-action self-start flex-shrink-0 sm:self-auto"
         >
           <Plus className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
           Nuevo Objetivo
@@ -296,7 +293,7 @@ export default function GoalsSection({
           <button
             type="button"
             onClick={handleOpenNew}
-            className="mt-4 inline-flex items-center gap-2 rounded bg-[#3F5E4D] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#35503F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring focus-visible:ring-offset-2 active:bg-[#2E4739]"
+            className="primary-action mt-4"
           >
             <Plus className="h-3.5 w-3.5" strokeWidth={1.75} />
             Crear Primer Objetivo
@@ -447,7 +444,7 @@ export default function GoalsSection({
 
       {goalToDelete && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#2C2824]/55 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#2C2824]/40 p-4 backdrop-blur-[2px]"
           onClick={() => {
             if (!deletingGoal) setGoalToDelete(null);
           }}

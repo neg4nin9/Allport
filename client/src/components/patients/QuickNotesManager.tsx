@@ -96,10 +96,10 @@ export default function QuickNotesManager({
           <button
             type="button"
             onClick={() => setTagFilter('all')}
-            className={`px-2.5 py-1 rounded text-xs transition-colors shrink-0 focus-visible:ring-2 focus-visible:ring-brand-ring/30 focus-visible:outline-none ${
+            className={`shrink-0 rounded-md border px-2.5 py-1 text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30 ${
               tagFilter === 'all'
-                ? 'font-semibold bg-[#3F5E4D] text-white'
-                : 'font-medium bg-surface border border-line text-ink-muted hover:bg-surface-raised hover:border-line-emphasis'
+                ? 'border-success-border bg-success-tint font-semibold text-brand-deep-text'
+                : 'border-line bg-surface font-medium text-ink-muted hover:border-line-emphasis hover:bg-surface-raised'
             }`}
           >
             Todas ({notes.length})

@@ -191,7 +191,7 @@ export default function PatientDetailPage() {
           className="group inline-flex items-center gap-1.5 rounded-sm text-xs font-medium text-ink-muted transition-colors hover:text-brand-deep-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40"
         >
           <ArrowLeft className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-0.5" strokeWidth={1.75} />
-          Volver a Directorio de Pacientes
+          Volver al directorio
         </Link>
       </div>
 
@@ -314,7 +314,7 @@ export default function PatientDetailPage() {
             <button
               type="button"
               onClick={() => setIsEditModalOpen(true)}
-              className="inline-flex flex-1 items-center justify-center gap-2 rounded-md border border-brand-border bg-[#3F5E4D] px-4 py-2.5 text-sm font-medium text-[#FDFCFA] transition-colors hover:bg-[#35503F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 focus-visible:ring-offset-2 focus-visible:ring-offset-surface active:bg-[#2E4739] sm:flex-none"
+              className="primary-action flex-1 sm:flex-none"
             >
               <Edit2 className="h-4 w-4" strokeWidth={1.75} />
               Editar Paciente
@@ -415,7 +415,7 @@ export default function PatientDetailPage() {
               <button
   type="button"
   onClick={handleOpenNewSession}
-  className="inline-flex items-center gap-2 self-start sm:self-auto flex-shrink-0 rounded bg-[#3F5E4D] px-4 py-2 text-xs font-semibold text-white hover:bg-[#35503F] active:bg-[#2E4739] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring focus-visible:ring-offset-2 transition-colors"
+  className="primary-action self-start flex-shrink-0 sm:self-auto"
 >
   <Plus className="h-4 w-4" strokeWidth={1.75} />
   Nueva Sesión (SOAP)

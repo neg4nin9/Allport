@@ -135,7 +135,7 @@ export function NoteComposer({
             type="button"
             onClick={() => onSubmit()}
             disabled={isCreating || !content.trim()}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[#3F5E4D] px-4 py-2 text-xs font-semibold text-white hover:bg-[#35503F] active:bg-[#2E4739] transition-colors focus-visible:ring-2 focus-visible:ring-brand-ring/40 focus-visible:outline-none disabled:bg-surface-hover disabled:text-ink-faint disabled:cursor-not-allowed"
+            className="primary-action disabled:bg-surface-hover disabled:text-ink-faint"
           >
             {isCreating ? (
               <><Loader2 className="h-3.5 w-3.5 animate-spin" />Guardando...</>

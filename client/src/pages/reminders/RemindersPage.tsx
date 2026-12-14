@@ -85,7 +85,7 @@ function DeleteReminderDialog({
   onCancel,
 }: DeleteReminderDialogProps) {
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#2C2824]/55 p-4 backdrop-blur-sm">
+    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#2C2824]/40 p-4 backdrop-blur-[2px]">
       <div className="w-full max-w-md rounded-lg border border-line-strong border-t-2 border-t-danger-solid-border bg-surface p-6">
         <div className="mb-3 flex items-center gap-3">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-danger-border bg-danger-tint text-danger-text">
@@ -344,16 +344,16 @@ export default function RemindersPage() {
         </div>
       )}
 
-      <div className="flex flex-col gap-4 border-b border-line pb-5 sm:flex-row sm:items-end sm:justify-between">
-        <div>
+      <div className="flex sm:items-center justify-between gap-4">
+        <div className="flex items-center gap-2.5">
           <h1 className="page-title flex items-center gap-2.5">
             Notificaciones
           </h1>
-        </div>
+          </div>
         <button
           type="button"
           onClick={handleOpenCreate}
-          className="inline-flex items-center justify-center gap-2 rounded-md border border-brand-border bg-[#3F5E4D] px-4 py-2.5 text-sm font-medium text-[#FDFCFA] transition-colors hover:bg-[#35503F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 focus-visible:ring-offset-2 focus-visible:ring-offset-surface active:bg-[#2E4739]"
+          className="primary-action"
         >
           <BellPlus className="h-4 w-4" strokeWidth={1.75} />
           Nueva notificación
@@ -466,7 +466,7 @@ export default function RemindersPage() {
           <button
             type="button"
             onClick={handleOpenCreate}
-            className="mt-4 inline-flex items-center gap-2 rounded-md border border-brand-border bg-[#3F5E4D] px-4 py-2 text-sm font-medium text-[#FDFCFA] transition-colors hover:bg-[#35503F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 focus-visible:ring-offset-2 focus-visible:ring-offset-surface active:bg-[#2E4739]"
+            className="primary-action mt-4"
           >
             <BellPlus className="h-4 w-4" strokeWidth={1.75} />
             Crear notificación

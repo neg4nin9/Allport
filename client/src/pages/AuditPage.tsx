@@ -90,14 +90,14 @@ export default function AuditPage() {
   };
 
   if (user?.role !== 'admin') {
-    return <main className="p-6 text-sm text-danger-text">Acceso reservado a administradores.</main>;
+    return <div role="alert" className="rounded-md border border-danger-border bg-danger-tint p-4 text-sm text-danger-text">Acceso reservado a administradores.</div>;
   }
 
   return (
-    <main className="mx-auto max-w-7xl space-y-6 p-4 sm:p-6 lg:p-8">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h1 className="mt-2 text-2xl font-semibold text-ink">Auditoría de actividad</h1>
+    <div className="space-y-6">
+      <div className="flex sm:items-center justify-between gap-4">
+        <div className="flex items-center gap-2.5">
+          <h1 className="page-title">Auditoría de actividad</h1>
         </div>
         <button onClick={exportCsv} className="inline-flex items-center gap-2 rounded-md border border-line bg-surface px-3 py-2 text-sm font-medium text-ink hover:bg-surface-raised"><Download className="h-4 w-4" />Exportar CSV</button>
       </div>
@@ -130,6 +130,6 @@ export default function AuditPage() {
       </section>
 
       {selected && <div className="fixed inset-0 z-50 flex justify-end bg-black/30" onMouseDown={(e) => { if (e.target === e.currentTarget) setSelected(null); }}><aside className="h-full w-full max-w-md overflow-y-auto bg-surface p-6 shadow-xl"><div className="flex items-start justify-between"><div><p className="text-xs uppercase tracking-wide text-ink-muted">Evento #{selected.id}</p><h2 className="mt-1 text-lg font-semibold text-ink">{actionLabels[selected.action] ?? selected.action}</h2></div><button onClick={() => setSelected(null)} className="rounded-md p-2 text-ink-muted hover:bg-surface-raised"><X className="h-5 w-5" /></button></div><dl className="mt-6 space-y-4 text-sm"><div><dt className="text-ink-muted">Resumen</dt><dd className="mt-1 text-ink">{selected.summary ?? '—'}</dd></div><div><dt className="text-ink-muted">Dirección IP</dt><dd className="mt-1 text-ink">{selected.ip_address ?? '—'}</dd></div><div><dt className="text-ink-muted">User-Agent</dt><dd className="mt-1 break-all text-ink">{selected.user_agent ?? '—'}</dd></div><div><dt className="text-ink-muted">Metadatos JSON</dt><dd className="mt-1"><pre className="overflow-x-auto whitespace-pre-wrap rounded-md border border-line bg-surface-raised p-3 text-xs text-ink">{selected.metadata_json ? JSON.stringify(JSON.parse(selected.metadata_json), null, 2) : '—'}</pre></dd></div></dl></aside></div>}
-    </main>
+    </div>
   );
 }

@@ -169,7 +169,7 @@ function TemplateModal({ template, onClose, onSaved }: TemplateModalProps) {
             <button
               type="submit"
               disabled={loading}
-              className="inline-flex min-h-10 items-center justify-center gap-2 rounded-md border border-brand-border bg-[#3F5E4D] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#35503F] active:bg-[#2E4739] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 focus-visible:ring-offset-2 focus-visible:ring-offset-surface disabled:cursor-not-allowed disabled:bg-surface-hover disabled:text-ink-faint"
+          className="primary-action disabled:bg-surface-hover disabled:text-ink-faint"
             >
               <Save className="h-4 w-4" />
               {loading ? 'Guardando...' : isEditing ? 'Actualizar' : 'Crear plantilla'}
@@ -233,7 +233,7 @@ export default function SessionTemplatesManager() {
         <button
           type="button"
           onClick={openCreate}
-          className="primary-action min-h-10 px-3.5 text-sm"
+          className="primary-action"
         >
           <Plus className="h-3.5 w-3.5" />
           Nueva plantilla
@@ -259,7 +259,7 @@ export default function SessionTemplatesManager() {
             <button
               type="button"
               onClick={openCreate}
-              className="primary-action px-3.5 text-sm"
+              className="primary-action"
             >
               <Plus className="h-3.5 w-3.5" aria-hidden="true" />
               Crear primera plantilla

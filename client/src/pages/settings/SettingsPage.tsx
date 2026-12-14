@@ -313,7 +313,7 @@ export default function SettingsPage() {
                   type="button"
                   onClick={openPasswordModal}
                   disabled={!user}
-                  className="inline-flex shrink-0 items-center justify-center gap-2 rounded-md border border-brand-border bg-[#3F5E4D] px-4 py-2 text-sm font-medium text-[#FDFCFA] transition-colors hover:bg-[#35503F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 focus-visible:ring-offset-2 focus-visible:ring-offset-surface active:bg-[#2E4739] disabled:cursor-not-allowed disabled:border-line-soft disabled:bg-surface-hover disabled:text-ink-faint"
+                  className="primary-action shrink-0 disabled:border-line-soft disabled:bg-surface-hover disabled:text-ink-faint"
                 >
                   <KeyRound className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                   Cambiar contraseña

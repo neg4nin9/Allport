@@ -8,6 +8,7 @@ import {
   requirePatientOwnerOrAdmin,
 } from '../../../../lib/patients';
 import { idParam, object, parseParams } from '../../../../lib/validation';
+import { recordActivityAudit, requestIpAddress, requestUserAgent } from '../../../../lib/activity-audit';
 
 const paramsSchema = object({
   id: idParam(),
@@ -38,6 +39,20 @@ export const onRequestDelete: PagesFunction<Env> = withApi<Env>(async (context) 
       createdAt: now,
     }),
   ]);
+
+  await recordActivityAudit(db, {
+    actorId: actor.id,
+    actorRole: actor.role,
+    entityType: 'share',
+    entityId: therapistId,
+    patientId: id,
+    action: 'revoked',
+    summary: 'Acceso compartido revocado',
+    metadata: { revoked_user_id: therapistId },
+    ipAddress: requestIpAddress(context.request),
+    userAgent: requestUserAgent(context.request),
+    createdAt: now,
+  });
 
   return context.ok({
     message: 'Acceso revocado correctamente',

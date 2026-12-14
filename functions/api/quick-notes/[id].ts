@@ -12,6 +12,12 @@ import {
   parseParams,
   string,
 } from '../../lib/validation';
+import {
+  changedFieldNames,
+  recordActivityAudit,
+  requestIpAddress,
+  requestUserAgent,
+} from '../../lib/activity-audit';
 
 const paramsSchema = object({ id: idParam() });
 
@@ -62,6 +68,28 @@ const updateQuickNote: PagesFunction<Env> = withApi<Env>(async (context) => {
     ],
   );
 
+  const fields = changedFieldNames(
+    note as unknown as Record<string, unknown>,
+    {
+      ...note,
+      content: body.content ?? note.content,
+      category_tag: body.category_tag ?? note.category_tag,
+    } as unknown as Record<string, unknown>,
+    ['content', 'category_tag'],
+  );
+  await recordActivityAudit(db, {
+    actorId: actor.id,
+    actorRole: actor.role,
+    entityType: 'quick_note',
+    entityId: id,
+    patientId: note.patient_id,
+    action: 'updated',
+    summary: 'Nota rápida actualizada',
+    metadata: { fields },
+    ipAddress: requestIpAddress(context.request),
+    userAgent: requestUserAgent(context.request),
+  });
+
   const updated = await findQuickNoteById(db, id);
   if (!updated) throw new Error('La nota rápida actualizada no se pudo leer.');
 
@@ -82,6 +110,17 @@ export const onRequestDelete: PagesFunction<Env> = withApi<Env>(async (context) 
   await requirePatientAccess(db, actor, note.patient_id);
 
   await db.run('DELETE FROM quick_notes WHERE id = ?', [id]);
+  await recordActivityAudit(db, {
+    actorId: actor.id,
+    actorRole: actor.role,
+    entityType: 'quick_note',
+    entityId: id,
+    patientId: note.patient_id,
+    action: 'deleted',
+    summary: 'Nota rápida eliminada',
+    ipAddress: requestIpAddress(context.request),
+    userAgent: requestUserAgent(context.request),
+  });
 
   return context.deleted(id, 'Nota rápida eliminada correctamente');
 });

@@ -27,6 +27,12 @@ import {
   parseQuery,
   string,
 } from '../../lib/validation';
+import {
+  changedFieldNames,
+  recordActivityAudit,
+  requestIpAddress,
+  requestUserAgent,
+} from '../../lib/activity-audit';
 
 const paramsSchema = object({ id: idParam() });
 const scopeQuerySchema = object({
@@ -110,6 +116,24 @@ const updateAppointment: PagesFunction<Env> = withApi<Env>(async (context) => {
     timeZone: clinicTimeZone(context.env),
   });
 
+  const fields = changedFieldNames(
+    appointment as unknown as Record<string, unknown>,
+    updated as unknown as Record<string, unknown>,
+    ['patient_id', 'therapist_id', 'title', 'start_datetime', 'end_datetime', 'status', 'type_color', 'notes'],
+  );
+  await recordActivityAudit(db, {
+    actorId: actor.id,
+    actorRole: actor.role,
+    entityType: 'appointment',
+    entityId: id,
+    patientId: patientId,
+    action: 'updated',
+    summary: 'Cita actualizada',
+    metadata: { fields, scope },
+    ipAddress: requestIpAddress(context.request),
+    userAgent: requestUserAgent(context.request),
+  });
+
   return context.ok(updated);
 });
 
@@ -134,6 +158,19 @@ export const onRequestDelete: PagesFunction<Env> = withApi<Env>(async (context) 
     appointment,
     scope,
     timeZone: clinicTimeZone(context.env),
+  });
+
+  await recordActivityAudit(db, {
+    actorId: actor.id,
+    actorRole: actor.role,
+    entityType: 'appointment',
+    entityId: id,
+    patientId: appointment.patient_id,
+    action: 'deleted',
+    summary: 'Cita eliminada',
+    metadata: { scope },
+    ipAddress: requestIpAddress(context.request),
+    userAgent: requestUserAgent(context.request),
   });
 
   return context.ok(result);

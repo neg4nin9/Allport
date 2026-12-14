@@ -16,6 +16,7 @@ import {
   parseBody,
   parseParams,
 } from '../../../lib/validation';
+import { recordActivityAudit, requestIpAddress, requestUserAgent } from '../../../lib/activity-audit';
 
 const idSchema = object({ id: idParam() });
 
@@ -74,6 +75,20 @@ export const onRequestPost: PagesFunction<Env> = withApi<Env>(async (context) =>
     }
     throw error;
   }
+
+  await recordActivityAudit(db, {
+    actorId: actor.id,
+    actorRole: actor.role,
+    entityType: 'share',
+    entityId: body.therapist_id,
+    patientId: id,
+    action: 'shared',
+    summary: 'Acceso al paciente compartido',
+    metadata: { shared_with_user_id: body.therapist_id },
+    ipAddress: requestIpAddress(context.request),
+    userAgent: requestUserAgent(context.request),
+    createdAt: now,
+  });
 
   const [share, transfer] = await Promise.all([
     findPatientShare(db, id, body.therapist_id),

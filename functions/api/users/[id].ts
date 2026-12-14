@@ -33,6 +33,12 @@ import {
   parseParams,
   string,
 } from '../../lib/validation';
+import {
+  changedFieldNames,
+  recordActivityAudit,
+  requestIpAddress,
+  requestUserAgent,
+} from '../../lib/activity-audit';
 
 const idSchema = object({ id: idParam() });
 
@@ -126,6 +132,22 @@ export const onRequestPut: PagesFunction<Env> = withApi<Env>(async (context) => 
 
   const updated = await findUserById(db, id);
   if (!updated) throw new Error('El usuario actualizado no se pudo leer.');
+  const fields = changedFieldNames(
+    existing as unknown as Record<string, unknown>,
+    updated as unknown as Record<string, unknown>,
+    ['email', 'full_name', 'role', 'tutor_id', 'is_active'],
+  );
+  await recordActivityAudit(db, {
+    actorId: actor.id,
+    actorRole: actor.role,
+    entityType: 'user',
+    entityId: id,
+    action: 'updated',
+    summary: 'Usuario actualizado',
+    metadata: { fields },
+    ipAddress: requestIpAddress(context.request),
+    userAgent: requestUserAgent(context.request),
+  });
 
   return context.ok(toPublicUser(updated));
 });
@@ -189,6 +211,16 @@ export const onRequestDelete: PagesFunction<Env> = withApi<Env>(async (context) 
   // Invalida todas las sesiones activas antes de eliminar la cuenta; el
   // borrado en cascada de `auth_sessions` lo garantiza igualmente.
   await revokeUserSessions(db, id);
+  await recordActivityAudit(db, {
+    actorId: actor.id,
+    actorRole: actor.role,
+    entityType: 'user',
+    entityId: id,
+    action: 'deleted',
+    summary: 'Usuario eliminado',
+    ipAddress: requestIpAddress(context.request),
+    userAgent: requestUserAgent(context.request),
+  });
   await db.run('DELETE FROM users WHERE id = ?', [id]);
 
   if (isSelf) {

@@ -33,6 +33,7 @@ import {
   parseQuery,
   string,
 } from '../../lib/validation';
+import { recordActivityAudit, requestIpAddress, requestUserAgent } from '../../lib/activity-audit';
 
 const titleField = string({ trim: true, min: 1, max: 200 });
 const colorField = nullable(optional(string({
@@ -147,6 +148,17 @@ export const onRequestPost: PagesFunction<Env> = withApi<Env>(async (context) =>
   const id = Number(result.meta.last_row_id);
   const appointment = await findAppointmentById(db, id);
   if (!appointment) throw new Error('La cita recién creada no se pudo leer.');
+  await recordActivityAudit(db, {
+    actorId: actor.id,
+    actorRole: actor.role,
+    entityType: 'appointment',
+    entityId: id,
+    patientId: body.patient_id,
+    action: 'created',
+    summary: 'Cita creada',
+    ipAddress: requestIpAddress(context.request),
+    userAgent: requestUserAgent(context.request),
+  });
 
   return context.created(appointment);
 });

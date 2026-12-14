@@ -5,6 +5,7 @@ import { requireAuth } from '../../../lib/auth';
 import { requirePatientAccess } from '../../../lib/patients';
 import { downloadHeaders, findPatientFileById } from '../../../lib/files';
 import { idParam, object, parseParams } from '../../../lib/validation';
+import { recordActivityAudit, requestIpAddress, requestUserAgent } from '../../../lib/activity-audit';
 
 const paramsSchema = object({ id: idParam() });
 
@@ -29,6 +30,19 @@ export const onRequestGet: PagesFunction<Env> = withApi<Env>(async (context) => 
   if (!object) {
     throw notFound('El archivo solicitado no está disponible.');
   }
+
+  await recordActivityAudit(db, {
+    actorId: actor.id,
+    actorRole: actor.role,
+    entityType: 'file',
+    entityId: file.id,
+    patientId: file.patient_id,
+    action: 'downloaded',
+    summary: 'Descarga de archivo clínico',
+    metadata: { mime_type: file.mime_type, size: file.size },
+    ipAddress: requestIpAddress(context.request),
+    userAgent: requestUserAgent(context.request),
+  });
 
   return new Response(object.body, {
     status: 200,

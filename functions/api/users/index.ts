@@ -25,6 +25,7 @@ import {
   search,
   string,
 } from '../../lib/validation';
+import { recordActivityAudit, requestIpAddress, requestUserAgent } from '../../lib/activity-audit';
 
 const createUserSchema = object({
   email: string({
@@ -119,6 +120,17 @@ export const onRequestPost: PagesFunction<Env> = withApi<Env>(async (context) =>
     const id = Number(insertResult.meta.last_row_id);
     const createdUser = await findUserById(db, id);
     if (!createdUser) throw new Error('El usuario recién creado no se pudo leer.');
+    await recordActivityAudit(db, {
+      actorId: actor.id,
+      actorRole: actor.role,
+      entityType: 'user',
+      entityId: id,
+      action: 'created',
+      summary: 'Usuario creado',
+      metadata: { role: body.role, tutor_id: body.tutor_id ?? null },
+      ipAddress: requestIpAddress(context.request),
+      userAgent: requestUserAgent(context.request),
+    });
 
     return context.created(toPublicUser(createdUser));
   } catch (error) {

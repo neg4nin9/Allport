@@ -20,6 +20,12 @@ import {
   parseParams,
   string,
 } from '../../../../lib/validation';
+import {
+  changedFieldNames,
+  recordActivityAudit,
+  requestIpAddress,
+  requestUserAgent,
+} from '../../../../lib/activity-audit';
 
 const paramsSchema = object({
   id: idParam(),
@@ -59,6 +65,23 @@ export const onRequestPut: PagesFunction<Env> = withApi<Env>(async (context) => 
   if (!updated) {
     throw notFound('El objetivo terapéutico solicitado no existe.');
   }
+  const fields = changedFieldNames(
+    existing as unknown as Record<string, unknown>,
+    updated as unknown as Record<string, unknown>,
+    ['title', 'description', 'status', 'target_date'],
+  );
+  await recordActivityAudit(db, {
+    actorId: user.id,
+    actorRole: user.role,
+    entityType: 'goal',
+    entityId: goalId,
+    patientId: patientId,
+    action: 'updated',
+    summary: 'Objetivo terapéutico actualizado',
+    metadata: { fields },
+    ipAddress: requestIpAddress(context.request),
+    userAgent: requestUserAgent(context.request),
+  });
 
   return context.ok(updated);
 });
@@ -76,6 +99,17 @@ export const onRequestDelete: PagesFunction<Env> = withApi<Env>(async (context) 
   }
 
   await deletePatientGoal(db, patientId, goalId);
+  await recordActivityAudit(db, {
+    actorId: user.id,
+    actorRole: user.role,
+    entityType: 'goal',
+    entityId: goalId,
+    patientId: patientId,
+    action: 'deleted',
+    summary: 'Objetivo terapéutico eliminado',
+    ipAddress: requestIpAddress(context.request),
+    userAgent: requestUserAgent(context.request),
+  });
 
   return context.deleted(goalId, 'Objetivo terapéutico eliminado correctamente');
 });

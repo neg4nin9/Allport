@@ -3,6 +3,7 @@ import { getDatabase } from '../../../lib/db';
 import { requireAuth } from '../../../lib/auth';
 import { requirePatientOwnerOrAdmin } from '../../../lib/patients';
 import { idParam, object, parseParams } from '../../../lib/validation';
+import { recordActivityAudit, requestIpAddress, requestUserAgent } from '../../../lib/activity-audit';
 
 const idSchema = object({ id: idParam() });
 
@@ -55,6 +56,21 @@ export const onRequestGet: PagesFunction<Env> = withApi<Env>(async (context) => 
         [id],
       ),
     ]);
+
+  await recordActivityAudit(db, {
+    actorId: actor.id,
+    actorRole: actor.role,
+    entityType: 'patient',
+    entityId: id,
+    patientId: id,
+    action: 'exported',
+    summary: 'Exportación de ficha clínica',
+    metadata: {
+      sections: ['patient', 'sessions', 'appointments', 'quick_notes', 'goals', 'files', 'audit'],
+    },
+    ipAddress: requestIpAddress(context.request),
+    userAgent: requestUserAgent(context.request),
+  });
 
   return context.ok({
     patient,

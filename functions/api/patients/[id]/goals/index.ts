@@ -19,6 +19,7 @@ import {
   parseQuery,
   string,
 } from '../../../../lib/validation';
+import { recordActivityAudit, requestIpAddress, requestUserAgent } from '../../../../lib/activity-audit';
 
 const paramsSchema = object({ id: idParam() });
 
@@ -63,6 +64,17 @@ export const onRequestPost: PagesFunction<Env> = withApi<Env>(async (context) =>
     description: body.description ?? null,
     status: body.status,
     target_date: body.target_date ?? null,
+  });
+  await recordActivityAudit(db, {
+    actorId: user.id,
+    actorRole: user.role,
+    entityType: 'goal',
+    entityId: goal.id,
+    patientId: patientId,
+    action: 'created',
+    summary: 'Objetivo terapéutico creado',
+    ipAddress: requestIpAddress(context.request),
+    userAgent: requestUserAgent(context.request),
   });
 
   return context.created(goal);

@@ -32,6 +32,12 @@ import {
   parseQuery,
   string,
 } from '../../lib/validation';
+import {
+  changedFieldNames,
+  recordActivityAudit,
+  requestIpAddress,
+  requestUserAgent,
+} from '../../lib/activity-audit';
 
 const idSchema = object({ id: idParam() });
 
@@ -132,6 +138,23 @@ export const onRequestPut: PagesFunction<Env> = withApi<Env>(async (context) => 
       ),
     ...buildPatientAuditStatements(context.env.DB, auditEntries),
   ]);
+  const fields = changedFieldNames(
+    existing as unknown as Record<string, unknown>,
+    nextValues as unknown as Record<string, unknown>,
+    ['first_name', 'last_name', 'dob', 'phone', 'email', 'emergency_contact_name', 'emergency_contact_phone', 'medical_history', 'session_frequency_weeks'],
+  );
+  await recordActivityAudit(db, {
+    actorId: actor.id,
+    actorRole: actor.role,
+    entityType: 'patient',
+    entityId: id,
+    patientId: id,
+    action: 'updated',
+    summary: 'Ficha de paciente actualizada',
+    metadata: { fields },
+    ipAddress: requestIpAddress(context.request),
+    userAgent: requestUserAgent(context.request),
+  });
 
   const updated = await findPatientById(db, id);
   if (!updated) throw new Error('El paciente actualizado no se pudo leer.');
@@ -182,6 +205,17 @@ export const onRequestDelete: PagesFunction<Env> = withApi<Env>(async (context) 
         },
       ]),
     ]);
+    await recordActivityAudit(db, {
+      actorId: actor.id,
+      actorRole: actor.role,
+      entityType: 'patient',
+      entityId: id,
+      patientId: id,
+      action: 'archived',
+      summary: 'Paciente archivado',
+      ipAddress: requestIpAddress(context.request),
+      userAgent: requestUserAgent(context.request),
+    });
     const archived = await findPatientById(db, id);
     if (!archived) throw new Error('El paciente archivado no se pudo leer.');
 
@@ -214,6 +248,17 @@ export const onRequestDelete: PagesFunction<Env> = withApi<Env>(async (context) 
   }
 
   await db.run('DELETE FROM patients WHERE id = ?', [id]);
+  await recordActivityAudit(db, {
+    actorId: actor.id,
+    actorRole: actor.role,
+    entityType: 'patient',
+    entityId: id,
+    patientId: id,
+    action: 'deleted',
+    summary: 'Paciente eliminado definitivamente',
+    ipAddress: requestIpAddress(context.request),
+    userAgent: requestUserAgent(context.request),
+  });
 
   return context.deleted(id, 'Paciente eliminado definitivamente');
 });

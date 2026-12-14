@@ -126,7 +126,7 @@ export default function ReportsPage() {
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div><div className="flex items-center gap-2 text-brand-text"><FileBarChart className="h-5 w-5" /><span className="text-xs font-semibold uppercase tracking-widest">Clínica</span></div>
           <h1 className="mt-2 text-2xl font-semibold text-ink">Reportes y analítica</h1>
-          <p className="mt-1 text-sm text-ink-muted">Asistencia, seguimiento y objetivos terapéuticos.</p>
+          
         </div>
         <div className="flex gap-2"><button onClick={exportCsv} className="inline-flex items-center gap-2 rounded-md border border-line bg-surface px-3 py-2 text-sm font-medium text-ink hover:bg-surface-raised"><Download className="h-4 w-4" />CSV</button><button onClick={exportPdf} disabled={!overview} className="inline-flex items-center gap-2 rounded-md border border-line bg-surface px-3 py-2 text-sm font-medium text-ink hover:bg-surface-raised disabled:opacity-50"><Download className="h-4 w-4" />PDF ejecutivo</button></div>
       </div>

@@ -17,6 +17,7 @@ import {
   search,
   string,
 } from '../../lib/validation';
+import { recordActivityAudit, requestIpAddress, requestUserAgent } from '../../lib/activity-audit';
 
 const categoryTagField = string({ trim: true, min: 1, max: 50 });
 
@@ -80,6 +81,18 @@ export const onRequestPost: PagesFunction<Env> = withApi<Env>(async (context) =>
   const id = Number(result.meta.last_row_id);
   const note = await findQuickNoteById(db, id);
   if (!note) throw new Error('La nota rápida recién creada no se pudo leer.');
+  await recordActivityAudit(db, {
+    actorId: actor.id,
+    actorRole: actor.role,
+    entityType: 'quick_note',
+    entityId: id,
+    patientId: body.patient_id,
+    action: 'created',
+    summary: 'Nota rápida creada',
+    metadata: { category_tag: body.category_tag ?? DEFAULT_QUICK_NOTE_CATEGORY },
+    ipAddress: requestIpAddress(context.request),
+    userAgent: requestUserAgent(context.request),
+  });
 
   return context.created(note);
 });

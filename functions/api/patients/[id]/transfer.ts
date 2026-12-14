@@ -18,6 +18,7 @@ import {
   parseParams,
   string,
 } from '../../../lib/validation';
+import { recordActivityAudit, requestIpAddress, requestUserAgent } from '../../../lib/activity-audit';
 
 const idSchema = object({ id: idParam() });
 
@@ -77,6 +78,20 @@ export const onRequestPost: PagesFunction<Env> = withApi<Env>(async (context) =>
       ],
     },
   ]);
+
+  await recordActivityAudit(db, {
+    actorId: actor.id,
+    actorRole: actor.role,
+    entityType: 'share',
+    entityId: body.therapist_id,
+    patientId: id,
+    action: 'transferred',
+    summary: 'Responsabilidad del paciente transferida',
+    metadata: { to_user_id: body.therapist_id },
+    ipAddress: requestIpAddress(context.request),
+    userAgent: requestUserAgent(context.request),
+    createdAt: now,
+  });
 
   const transferId = Number(results[2]?.meta.last_row_id);
   const [updated, transfer] = await Promise.all([

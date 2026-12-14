@@ -16,6 +16,12 @@ import {
   parseParams,
   string,
 } from '../../lib/validation';
+import {
+  changedFieldNames,
+  recordActivityAudit,
+  requestIpAddress,
+  requestUserAgent,
+} from '../../lib/activity-audit';
 
 const idSchema = object({ id: idParam() });
 
@@ -99,6 +105,32 @@ export const onRequestPut: PagesFunction<Env> = withApi<Env>(async (context) => 
     ],
   );
 
+  const fields = changedFieldNames(
+    session as unknown as Record<string, unknown>,
+    {
+      ...session,
+      session_date: sessionDate,
+      subjective: body.subjective === undefined ? session.subjective : body.subjective,
+      objective: body.objective === undefined ? session.objective : body.objective,
+      assessment: body.assessment === undefined ? session.assessment : body.assessment,
+      plan: body.plan === undefined ? session.plan : body.plan,
+      general_notes: body.general_notes === undefined ? session.general_notes : body.general_notes,
+    } as unknown as Record<string, unknown>,
+    ['session_date', 'subjective', 'objective', 'assessment', 'plan', 'general_notes'],
+  );
+  await recordActivityAudit(db, {
+    actorId: actor.id,
+    actorRole: actor.role,
+    entityType: 'session',
+    entityId: id,
+    patientId: session.patient_id,
+    action: 'updated',
+    summary: 'Sesión clínica actualizada',
+    metadata: { fields },
+    ipAddress: requestIpAddress(context.request),
+    userAgent: requestUserAgent(context.request),
+  });
+
   const updated = await findSessionById(db, id);
   if (!updated) throw new Error('La sesión actualizada no se pudo leer.');
 
@@ -119,6 +151,17 @@ export const onRequestDelete: PagesFunction<Env> = withApi<Env>(async (context) 
   }
 
   await db.run('DELETE FROM sessions WHERE id = ?', [id]);
+  await recordActivityAudit(db, {
+    actorId: actor.id,
+    actorRole: actor.role,
+    entityType: 'session',
+    entityId: id,
+    patientId: session.patient_id,
+    action: 'deleted',
+    summary: 'Sesión clínica eliminada',
+    ipAddress: requestIpAddress(context.request),
+    userAgent: requestUserAgent(context.request),
+  });
 
   return context.deleted(id, 'Sesión eliminada correctamente');
 });

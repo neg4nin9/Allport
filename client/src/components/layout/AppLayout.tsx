@@ -48,7 +48,7 @@ export default function AppLayout() {
         <footer className="border-t border-line bg-surface">
           <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-5 text-xs text-ink-muted sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-10">
             <p className="text-ink-faint">
-              Allport © {new Date().getFullYear()} — Plataforma de Gestión Clínica.
+              Allport © {new Date().getFullYear()} — Gestión Clínica.
             </p>
             <nav aria-label="Enlaces legales" className="flex flex-wrap items-center gap-x-5 gap-y-1.5">
               <Link

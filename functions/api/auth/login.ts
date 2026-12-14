@@ -14,6 +14,11 @@ import {
   recordLoginFailure,
   clearLoginAttempts,
 } from '../../lib/rate-limit';
+import {
+  recordActivityAudit,
+  requestIpAddress,
+  requestUserAgent,
+} from '../../lib/activity-audit';
 
 const loginSchema = object({
   email: string({ trim: true, lowercase: true, max: 254, pattern: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, patternMessage: 'El formato del correo electrónico no es válido.' }),
@@ -35,11 +40,31 @@ export const onRequestPost: PagesFunction<Env> = withApi<Env>(async ({ request, 
   const passwordMatches = await verifyPassword(body.password, storedHash);
   if (!user || user.is_active !== 1 || !passwordMatches) {
     recordLoginFailure(request, body.email);
+    await recordActivityAudit(db, {
+      actorId: user?.id ?? null,
+      actorRole: user?.role ?? null,
+      entityType: 'auth',
+      action: 'login_failed',
+      summary: 'Intento de inicio de sesión fallido',
+      metadata: { email_attempt: body.email },
+      ipAddress: requestIpAddress(request),
+      userAgent: requestUserAgent(request),
+    });
     throw unauthorized('Correo o contraseña incorrectos.');
   }
 
   clearLoginAttempts(request, body.email);
   const { token } = await createSession(db, user.id, env);
+  await recordActivityAudit(db, {
+    actorId: user.id,
+    actorRole: user.role,
+    entityType: 'auth',
+    entityId: user.id,
+    action: 'login_success',
+    summary: 'Inicio de sesión correcto',
+    ipAddress: requestIpAddress(request),
+    userAgent: requestUserAgent(request),
+  });
 
   return json(
     { message: 'Sesión iniciada correctamente', user: toPublicUser(user) },

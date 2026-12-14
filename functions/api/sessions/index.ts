@@ -22,6 +22,7 @@ import {
   parseQuery,
   string,
 } from '../../lib/validation';
+import { recordActivityAudit, requestIpAddress, requestUserAgent } from '../../lib/activity-audit';
 
 const MAX_NOTE_LENGTH = 20_000;
 
@@ -155,6 +156,17 @@ export const onRequestPost: PagesFunction<Env> = withApi<Env>(async (context) =>
   const id = Number(result.meta.last_row_id);
   const session = await findSessionById(db, id);
   if (!session) throw new Error('La sesión recién creada no se pudo leer.');
+  await recordActivityAudit(db, {
+    actorId: actor.id,
+    actorRole: actor.role,
+    entityType: 'session',
+    entityId: id,
+    patientId: body.patient_id,
+    action: 'created',
+    summary: 'Sesión clínica creada',
+    ipAddress: requestIpAddress(context.request),
+    userAgent: requestUserAgent(context.request),
+  });
 
   return context.created(session);
 });

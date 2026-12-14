@@ -7,6 +7,7 @@ import {
   UsersRound,
   BellRing,
   FileBarChart,
+  ShieldCheck,
   Settings,
   X,
 } from 'lucide-react';
@@ -26,6 +27,7 @@ const navItems: NavItem[] = [
   { to: '/recordatorios', label: 'Notificaciones', icon: BellRing },
   { to: '/reportes', label: 'Reportes', icon: FileBarChart },
   { to: '/equipo', label: 'Equipo', icon: UsersRound, adminOnly: true },
+  { to: '/auditoria', label: 'Auditoría', icon: ShieldCheck, adminOnly: true },
 ];
 
 interface SidebarProps {

@@ -238,7 +238,7 @@ export default function RemindersPage() {
     }
 
     const labels: Record<ReminderGroupKey, string> = {
-      overdue: 'Vencidos',
+      overdue: 'Vencidas',
       today: 'Hoy',
       tomorrow: 'Mañana',
       week: 'Esta semana',
@@ -406,7 +406,7 @@ export default function RemindersPage() {
           ['all', 'Todos'],
           ['unread', 'Sin leer'],
           ['upcoming', 'Próximos'],
-          ['overdue', 'Vencidos'],
+          ['overdue', 'Vencidas'],
         ] as const).map(([value, label]) => {
           const active = reminderFilter === value;
           return (

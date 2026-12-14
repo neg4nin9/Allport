@@ -239,9 +239,6 @@ export default function CalendarPage() {
               Calendario y Agenda
             </h1>
           </div>
-          <p className="mt-1 text-sm text-ink-muted">
-            Organiza consultas, visualiza estados clínicos por colores y administra horarios de terapia.
-          </p>
         </div>
 
         <div className="flex items-center gap-2.5">

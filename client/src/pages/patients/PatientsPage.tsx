@@ -27,7 +27,7 @@ export default function PatientsPage() {
   const isArchivedView = viewMode === 'archived';
 
   usePageMeta(
-    isArchivedView ? 'Papelera de pacientes' : 'Pacientes',
+    isArchivedView ? 'Archivo de Pacientes' : 'Pacientes',
     isArchivedView
       ? 'Expedientes archivados de Allport. Restaura un paciente para devolverlo al directorio principal.'
       : 'Directorio reducido para identificar pacientes y continuar a su expediente.'
@@ -65,13 +65,8 @@ export default function PatientsPage() {
             ) : (
               <Users className="h-6 w-6 text-brand-text" strokeWidth={1.75} />
             )}
-            {isArchivedView ? 'Papelera de Pacientes' : 'Directorio de Pacientes'}
+            {isArchivedView ? 'Archivo de Pacientes' : 'Directorio de Pacientes'}
           </h1>
-          <p className="mt-1 text-sm text-ink-muted">
-            {isArchivedView
-              ? 'Expedientes archivados. Restaura un paciente para devolverlo al directorio principal.'
-              : 'Identifica pacientes y abre su expediente clínico.'}
-          </p>
         </div>
         {!isArchivedView && (
           <button

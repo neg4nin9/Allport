@@ -223,9 +223,6 @@ export default function UsersPage() {
             <UsersRound className="h-6 w-6 text-brand-text" strokeWidth={1.75} />
             Equipo
           </h1>
-          <p className="mt-1 text-sm text-ink-muted">
-            Administra las cuentas de administradores, terapeutas y asistentes de la clínica.
-          </p>
         </div>
         <button
           type="button"

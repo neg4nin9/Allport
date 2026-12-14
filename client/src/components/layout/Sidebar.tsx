@@ -6,6 +6,7 @@ import {
   CalendarDays,
   UsersRound,
   BellRing,
+  FileBarChart,
   Settings,
   X,
 } from 'lucide-react';
@@ -23,6 +24,7 @@ const navItems: NavItem[] = [
   { to: '/pacientes', label: 'Pacientes', icon: Users },
   { to: '/calendario', label: 'Calendario', icon: CalendarDays },
   { to: '/recordatorios', label: 'Notificaciones', icon: BellRing },
+  { to: '/reportes', label: 'Reportes', icon: FileBarChart },
   { to: '/equipo', label: 'Equipo', icon: UsersRound, adminOnly: true },
 ];
 

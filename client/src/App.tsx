@@ -12,6 +12,7 @@ const PatientDetailPage = lazy(() => import('./pages/patients/PatientDetailPage'
 const CalendarPage = lazy(() => import('./pages/calendar/CalendarPage'));
 const UsersPage = lazy(() => import('./pages/users/UsersPage'));
 const RemindersPage = lazy(() => import('./pages/reminders/RemindersPage'));
+const ReportsPage = lazy(() => import('./pages/reports/ReportsPage'));
 const SettingsPage = lazy(() => import('./pages/settings/SettingsPage'));
 const PrivacyPage = lazy(() => import('./pages/legal/PrivacyPage'));
 const TermsPage = lazy(() => import('./pages/legal/TermsPage'));
@@ -42,6 +43,7 @@ function App() {
                 <Route path="/pacientes/:id" element={<PatientDetailPage />} />
                 <Route path="/calendario" element={<CalendarPage />} />
                 <Route path="/recordatorios" element={<RemindersPage />} />
+                <Route path="/reportes" element={<ReportsPage />} />
                 <Route path="/equipo" element={<UsersPage />} />
                 <Route path="/ajustes" element={<SettingsPage />} />
                 <Route path="/sesiones" element={<div className="text-ink-muted">Sesiones SOAP — Próximamente</div>} />

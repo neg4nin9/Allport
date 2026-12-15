@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { usePageMeta } from '../hooks/usePageMeta';
+import LoginBackdrop from '../components/login/LoginBackdrop';
 import { Mail, Lock, Eye, EyeOff, Loader2, AlertCircle } from 'lucide-react';
 
 export default function LoginPage() {
@@ -45,8 +46,9 @@ export default function LoginPage() {
 
   return (
     <div className="min-h-screen bg-surface-sunken text-ink antialiased selection:bg-success-tint-strong selection:text-brand-deep-text lg:flex">
-      <section className="hidden items-center justify-center bg-[#284B3D] px-12 text-[#F5F2EA] lg:flex lg:w-[40%] xl:px-16">
-        <div className="flex items-center gap-4">
+      <section className="relative hidden items-center justify-center overflow-hidden bg-[#284B3D] px-12 text-[#F5F2EA] lg:flex lg:w-[40%] xl:px-16">
+        <LoginBackdrop />
+        <div className="relative z-10 flex items-center gap-4">
           <img
             src="/brainstem-logo.svg"
             alt=""

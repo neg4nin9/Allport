@@ -24,6 +24,401 @@
 }
 
 /* --------------------------------------------------------------------------
+   Fondo animado del panel verde del login
+   --------------------------------------------------------------------------
+   Curvas de nivel topográficas que respiran con extrema lentitud, auroras
+   verde-salvia y motas de luz a la deriva. Todo ocurre en el compositor:
+   solo se animan transform y opacity para no repintar el SVG en cada frame.
+   -------------------------------------------------------------------------- */
+.login-backdrop__aurora {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  animation-direction: alternate;
+}
+
+.login-backdrop__aurora--warm {
+  animation-name: login-backdrop-aurora-warm;
+  animation-duration: 28s;
+  animation-delay: -6s;
+}
+
+.login-backdrop__aurora--cool {
+  animation-name: login-backdrop-aurora-cool;
+  animation-duration: 36s;
+  animation-delay: -14s;
+}
+
+.login-backdrop__aurora--deep {
+  animation-name: login-backdrop-aurora-deep;
+  animation-duration: 32s;
+  animation-delay: -21s;
+}
+
+.login-backdrop__aurora--mist {
+  animation-name: login-backdrop-aurora-mist;
+  animation-duration: 44s;
+  animation-delay: -16s;
+}
+
+.login-backdrop__aurora--veil {
+  animation-name: login-backdrop-aurora-veil;
+  animation-duration: 38s;
+  animation-delay: -27s;
+}
+
+@keyframes login-backdrop-aurora-warm {
+  0% {
+    opacity: 0.7;
+    transform: translate3d(-18px, 10px, 0) scale(1);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(28px, -24px, 0) scale(1.12);
+  }
+}
+
+@keyframes login-backdrop-aurora-cool {
+  0% {
+    opacity: 0.65;
+    transform: translate3d(16px, 20px, 0) scale(1.06);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(-26px, -18px, 0) scale(1);
+  }
+}
+
+@keyframes login-backdrop-aurora-deep {
+  0% {
+    opacity: 0.75;
+    transform: translate3d(10px, -12px, 0) scale(1);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(-22px, 16px, 0) scale(1.14);
+  }
+}
+
+@keyframes login-backdrop-aurora-mist {
+  0% {
+    opacity: 0.55;
+    transform: translate3d(-30px, 18px, 0) scale(1);
+  }
+  100% {
+    opacity: 0.95;
+    transform: translate3d(26px, -30px, 0) scale(1.18);
+  }
+}
+
+@keyframes login-backdrop-aurora-veil {
+  0% {
+    opacity: 0.5;
+    transform: translate3d(22px, -16px, 0) scale(1.04);
+  }
+  100% {
+    opacity: 0.85;
+    transform: translate3d(-24px, 26px, 0) scale(1);
+  }
+}
+
+.login-backdrop__contours {
+  transform-box: view-box;
+  transform-origin: 50% 50%;
+  animation: login-backdrop-contours 42s ease-in-out infinite alternate;
+}
+
+@keyframes login-backdrop-contours {
+  from {
+    transform: translate3d(-4px, 3px, 0) rotate(-0.25deg) scale(1);
+  }
+  to {
+    transform: translate3d(6px, -8px, 0) rotate(0.25deg) scale(1.01);
+  }
+}
+
+.login-backdrop__contour {
+  fill: none;
+  stroke: #F5F2EA;
+  stroke-opacity: 0.12;
+  stroke-width: 1;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.login-backdrop__contour--major {
+  stroke-opacity: 0.2;
+  stroke-width: 1.3;
+}
+
+/* Las curvas maestras respiran apenas: la luz del mapa parece recorrerlas. */
+.login-backdrop__majors {
+  animation: login-backdrop-majors 12s ease-in-out infinite alternate;
+}
+
+@keyframes login-backdrop-majors {
+  from {
+    opacity: 0.72;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.login-backdrop__trace {
+  fill: none;
+  stroke: #F5F2EA;
+  stroke-opacity: 0.48;
+  stroke-width: 1.1;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+  filter: drop-shadow(0 0 3px rgba(245, 242, 234, 0.3));
+  animation-name: login-backdrop-trace;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+.login-backdrop__trace--reverse {
+  animation-direction: reverse;
+}
+
+@keyframes login-backdrop-trace {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: -1;
+  }
+}
+
+/* Anillos de luz que nacen detrás del logo y se disuelven al expandirse. */
+.login-backdrop__pulse {
+  fill: none;
+  stroke: #F5F2EA;
+  stroke-opacity: 0.7;
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+  animation-name: login-backdrop-pulse;
+  animation-timing-function: cubic-bezier(0.16, 0.62, 0.34, 1);
+  animation-iteration-count: infinite;
+}
+
+@keyframes login-backdrop-pulse {
+  0% {
+    opacity: 0;
+    transform: scale(0.72);
+  }
+  8% {
+    opacity: 0.4;
+  }
+  55% {
+    opacity: 0;
+    transform: scale(1.55);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.55);
+  }
+}
+
+/* Destellos de cuatro puntas: dos parpadeos cortos y un largo descanso. */
+.login-backdrop__sparkle {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+  animation-name: login-backdrop-sparkle;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+
+@keyframes login-backdrop-sparkle {
+  0%,
+  58% {
+    opacity: 0;
+    transform: scale(0.3) rotate(-14deg);
+  }
+  64% {
+    opacity: 0.55;
+    transform: scale(1) rotate(4deg);
+  }
+  69% {
+    opacity: 0.22;
+    transform: scale(0.72) rotate(10deg);
+  }
+  74% {
+    opacity: 0.5;
+    transform: scale(0.95) rotate(16deg);
+  }
+  82%,
+  100% {
+    opacity: 0;
+    transform: scale(0.45) rotate(24deg);
+  }
+}
+
+/* Estrellas fugaces: cruzan en aprox. 3 s y descansan el resto del ciclo.
+   La animación dura tres ciclos y en cada uno la estrella parte de un punto
+   distinto (A, B y C), así el siguiente avistamiento nace en otro lugar. */
+.login-backdrop__streak {
+  opacity: 0;
+  animation-name: login-backdrop-streak;
+  animation-duration: 90s;
+  animation-timing-function: cubic-bezier(0.2, 0.55, 0.35, 1);
+  animation-iteration-count: infinite;
+  filter: drop-shadow(0 0 3px rgba(245, 242, 234, 0.35));
+}
+
+@keyframes login-backdrop-streak {
+  /* Ciclo A: nace en el punto base. */
+  0%,
+  22% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0);
+  }
+  22.7% {
+    opacity: 0;
+  }
+  23.3% {
+    opacity: 0.55;
+  }
+  25.7% {
+    opacity: 0.4;
+    transform: translate3d(var(--streak-dx, 220px), var(--streak-dy, 220px), 0);
+  }
+  26.3%,
+  33.333% {
+    opacity: 0;
+    transform: translate3d(var(--streak-dx, 220px), var(--streak-dy, 220px), 0);
+  }
+
+  /* Ciclo B: salta al segundo punto mientras sigue invisible. */
+  33.334%,
+  55.333% {
+    opacity: 0;
+    transform: translate3d(var(--streak-jump-x, 0px), var(--streak-jump-y, 0px), 0);
+  }
+  56% {
+    opacity: 0;
+  }
+  56.7% {
+    opacity: 0.55;
+  }
+  59% {
+    opacity: 0.4;
+    transform: translate3d(
+      calc(var(--streak-jump-x, 0px) + var(--streak-dx, 220px)),
+      calc(var(--streak-jump-y, 0px) + var(--streak-dy, 220px)),
+      0
+    );
+  }
+  59.7%,
+  66.666% {
+    opacity: 0;
+    transform: translate3d(
+      calc(var(--streak-jump-x, 0px) + var(--streak-dx, 220px)),
+      calc(var(--streak-jump-y, 0px) + var(--streak-dy, 220px)),
+      0
+    );
+  }
+
+  /* Ciclo C: salta al tercer punto antes de volver a empezar. */
+  66.667%,
+  88.667% {
+    opacity: 0;
+    transform: translate3d(var(--streak-jump-x2, 0px), var(--streak-jump-y2, 0px), 0);
+  }
+  89.3% {
+    opacity: 0;
+  }
+  90% {
+    opacity: 0.55;
+  }
+  92.3% {
+    opacity: 0.4;
+    transform: translate3d(
+      calc(var(--streak-jump-x2, 0px) + var(--streak-dx, 220px)),
+      calc(var(--streak-jump-y2, 0px) + var(--streak-dy, 220px)),
+      0
+    );
+  }
+  93%,
+  100% {
+    opacity: 0;
+    transform: translate3d(
+      calc(var(--streak-jump-x2, 0px) + var(--streak-dx, 220px)),
+      calc(var(--streak-jump-y2, 0px) + var(--streak-dy, 220px)),
+      0
+    );
+  }
+}
+
+.login-backdrop__halo {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: login-backdrop-halo 16s ease-in-out infinite;
+}
+
+@keyframes login-backdrop-halo {
+  0%,
+  100% {
+    opacity: 0.7;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.035);
+  }
+}
+
+.login-backdrop__mote {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation-name: login-backdrop-mote;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  animation-direction: alternate;
+}
+
+@keyframes login-backdrop-mote {
+  0% {
+    opacity: 0.35;
+    transform: translate3d(0, 5px, 0) scale(0.85);
+  }
+  55% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0.5;
+    transform: translate3d(var(--mote-dx, 7px), var(--mote-dy, -16px), 0) scale(1.1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .login-backdrop__aurora,
+  .login-backdrop__contours,
+  .login-backdrop__majors,
+  .login-backdrop__trace,
+  .login-backdrop__pulse,
+  .login-backdrop__sparkle,
+  .login-backdrop__streak,
+  .login-backdrop__halo,
+  .login-backdrop__mote {
+    animation: none;
+  }
+
+  .login-backdrop__pulse,
+  .login-backdrop__sparkle,
+  .login-backdrop__streak,
+  .login-backdrop__trace {
+    opacity: 0;
+  }
+}
+
+/* --------------------------------------------------------------------------
    Tokens de color Allport
    --------------------------------------------------------------------------
    Cada token se define como triplete RGB para que Tailwind pueda aplicar

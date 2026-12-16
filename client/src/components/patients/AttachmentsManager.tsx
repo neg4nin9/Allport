@@ -6,7 +6,6 @@ import {
   FileType,
   FileSpreadsheet,
   File,
-  Eye,
   Download,
   Trash2,
   Search,
@@ -412,12 +411,10 @@ export default function AttachmentsManager({
           {filteredFiles.map((file) => (
             <div
               key={file.id}
-              className="flex items-center justify-between p-3 hover:bg-surface-raised transition-colors gap-3"
+              onClick={() => setPreviewFile(file)}
+              className="flex items-center justify-between p-3 hover:bg-surface-raised transition-colors gap-3 cursor-pointer group"
             >
-              <div
-                onClick={() => setPreviewFile(file)}
-                className="flex items-center gap-3 min-w-0 flex-1 cursor-pointer group"
-              >
+              <div className="flex items-center gap-3 min-w-0 flex-1">
                 <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-surface-muted border border-line group-hover:border-success-border group-hover:bg-success-tint transition-colors">
                   {renderFileIcon(file)}
                 </div>
@@ -439,15 +436,7 @@ export default function AttachmentsManager({
               <div className="flex items-center gap-1 shrink-0">
                 <button
                   type="button"
-                  onClick={() => setPreviewFile(file)}
-                  className="p-1.5 rounded text-ink-muted hover:text-brand-text hover:bg-success-tint transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30"
-                  title="Vista previa"
-                >
-                  <Eye className="h-4 w-4" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleDownloadFile(file)}
+                  onClick={(e) => { e.stopPropagation(); handleDownloadFile(file); }}
                   className="p-1.5 rounded text-ink-muted hover:text-brand-text hover:bg-success-tint transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30"
                   title="Descargar archivo"
                 >
@@ -455,7 +444,7 @@ export default function AttachmentsManager({
                 </button>
                 <button
                   type="button"
-                  onClick={() => setFileToDelete(file)}
+                  onClick={(e) => { e.stopPropagation(); setFileToDelete(file); }}
                   className="p-1.5 rounded text-ink-faint hover:text-danger-text hover:bg-danger-tint transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger-text/30"
                   title="Eliminar archivo"
                 >
@@ -470,12 +459,10 @@ export default function AttachmentsManager({
           {filteredFiles.map((file) => (
             <div
               key={file.id}
-              className="flex flex-col justify-between rounded-lg border border-line bg-surface p-4 hover:border-line-emphasis transition-colors"
+              onClick={() => setPreviewFile(file)}
+              className="flex flex-col rounded-lg border border-line bg-surface p-4 hover:border-line-emphasis transition-colors cursor-pointer group"
             >
-              <div
-                onClick={() => setPreviewFile(file)}
-                className="flex items-start gap-3 cursor-pointer group"
-              >
+              <div className="flex items-start gap-3">
                 <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-surface-muted border border-line group-hover:bg-success-tint group-hover:border-success-border transition-colors">
                   {renderFileIcon(file)}
                 </div>
@@ -492,22 +479,11 @@ export default function AttachmentsManager({
                     <span>{formatDate(file.created_at)}</span>
                   </div>
                 </div>
-              </div>
 
-              <div className="mt-3.5 pt-2.5 border-t border-line-soft flex items-center justify-between">
-                <button
-                  type="button"
-                  onClick={() => setPreviewFile(file)}
-                  className="inline-flex items-center gap-1.5 text-xs font-medium text-ink-soft hover:text-brand-text hover:bg-success-tint rounded px-1.5 py-0.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30"
-                >
-                  <Eye className="h-3.5 w-3.5" />
-                  Vista previa
-                </button>
-
-                <div className="flex items-center gap-1">
+                <div className="flex items-center gap-1 shrink-0">
                   <button
                     type="button"
-                    onClick={() => handleDownloadFile(file)}
+                    onClick={(e) => { e.stopPropagation(); handleDownloadFile(file); }}
                     className="p-1.5 rounded text-ink-muted hover:text-brand-text hover:bg-success-tint transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30"
                     title="Descargar archivo"
                   >
@@ -515,7 +491,7 @@ export default function AttachmentsManager({
                   </button>
                   <button
                     type="button"
-                    onClick={() => setFileToDelete(file)}
+                    onClick={(e) => { e.stopPropagation(); setFileToDelete(file); }}
                     className="p-1.5 rounded text-ink-faint hover:text-danger-text hover:bg-danger-tint transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger-text/30"
                     title="Eliminar archivo"
                   >

@@ -2,7 +2,6 @@ import { useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   type LucideIcon,
-  Settings,
   UserRound,
   ShieldCheck,
   Palette,
@@ -44,7 +43,6 @@ const SECTIONS: { id: string; label: string; icon: LucideIcon }[] = [
 interface SettingsSectionProps {
   id: string;
   title: string;
-  description: string;
   icon: LucideIcon;
   children: ReactNode;
 }
@@ -52,7 +50,6 @@ interface SettingsSectionProps {
 function SettingsSection({
   id,
   title,
-  description,
   icon: Icon,
   children,
 }: SettingsSectionProps) {
@@ -62,8 +59,8 @@ function SettingsSection({
       aria-labelledby={`${id}-title`}
       className="scroll-mt-24 rounded-lg border border-line border-t-2 border-t-brand-border/70 bg-surface"
     >
-      <div className="flex items-start gap-3 border-b border-line-soft px-5 py-4 sm:px-6">
-        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-line bg-surface-muted text-brand-text">
+      <div className="flex items-center gap-3 border-b border-line-soft px-5 py-4 sm:px-6">
+        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-line bg-surface-muted text-brand-text">
           <Icon className="h-4 w-4" strokeWidth={1.75} />
         </div>
         <div className="min-w-0">
@@ -74,9 +71,6 @@ function SettingsSection({
           >
             {title}
           </h2>
-          <p className="mt-1 text-[13px] leading-relaxed text-ink-muted">
-            {description}
-          </p>
         </div>
       </div>
       <div className="px-5 py-5 sm:px-6">{children}</div>
@@ -160,7 +154,7 @@ function ThemeSelector() {
               }`}
             >
               <span
-                className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded border ${
+                className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border ${
                   selected
                     ? 'border-brand-border/40 bg-surface text-brand-text'
                     : 'border-line bg-surface-muted text-ink-muted'
@@ -234,12 +228,8 @@ export default function SettingsPage() {
       <div className="space-y-6">
         <div className="border-b border-line pb-5">
           <h1 className="page-title flex items-center gap-2.5">
-            <Settings className="h-6 w-6 text-brand-text" strokeWidth={1.75} />
             Ajustes
           </h1>
-          <p className="mt-1 text-sm text-ink-muted">
-            Configura tu cuenta y las preferencias de la aplicación.
-          </p>
         </div>
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-[200px_minmax(0,1fr)]">
@@ -274,7 +264,6 @@ export default function SettingsPage() {
             <SettingsSection
               id="cuenta"
               title="Cuenta"
-              description="Información del usuario con el que has iniciado sesión."
               icon={UserRound}
             >
               <dl className="divide-y divide-line-soft">
@@ -292,7 +281,6 @@ export default function SettingsPage() {
             <SettingsSection
               id="seguridad"
               title="Seguridad"
-              description="Gestiona la contraseña y la protección de tu cuenta."
               icon={ShieldCheck}
             >
               <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -304,9 +292,6 @@ export default function SettingsPage() {
                   />
                   <div className="min-w-0">
                     <p className="text-sm text-ink">Contraseña</p>
-                    <p className="mt-0.5 text-[13px] leading-relaxed text-ink-muted">
-                      Actualiza la contraseña con la que accedes a la aplicación.
-                    </p>
                   </div>
                 </div>
                 <button
@@ -334,7 +319,6 @@ export default function SettingsPage() {
             <SettingsSection
               id="apariencia"
               title="Apariencia"
-              description="Personaliza el aspecto visual de la aplicación."
               icon={Palette}
             >
               <ThemeSelector />
@@ -343,7 +327,6 @@ export default function SettingsPage() {
             <SettingsSection
               id="plantillas"
               title="Plantillas SOAP"
-              description="Crea y gestiona plantillas reutilizables para tus sesiones clínicas."
               icon={LayoutTemplate}
             >
               <SessionTemplatesManager />
@@ -355,7 +338,7 @@ export default function SettingsPage() {
               className="scroll-mt-24 rounded-lg border border-danger-border bg-surface"
             >
               <div className="flex items-start gap-3 border-b border-danger-border/60 px-5 py-4 sm:px-6">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-danger-border bg-danger-tint text-danger-text">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-danger-border bg-danger-tint text-danger-text">
                   <Trash2 className="h-4 w-4" strokeWidth={1.75} />
                 </div>
                 <div className="min-w-0">

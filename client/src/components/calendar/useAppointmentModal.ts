@@ -174,8 +174,7 @@ export function useAppointmentModal({
         setDurationMinutes(60);
       }
     } else {
-      const baseDate = initialDate ? new Date(initialDate) : new Date();
-      const defaultDateStr = formatDateToInput(baseDate);
+      const defaultDateStr = initialDate || formatDateToInput(new Date());
 
       setPatientId(initialPatientId || '');
       setTitle('Sesión de Psicoterapia');

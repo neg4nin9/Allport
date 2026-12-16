@@ -50,8 +50,8 @@ export default function Sidebar({ mobileMenuOpen = false, onClose }: SidebarProp
     >
       <div className="flex h-16 items-center justify-between border-b border-[#243D2F] px-5">
         <div className="flex items-center gap-3">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-brand-border bg-[#243D2F] text-[#C9D9CB]">
-            <img src="/brainstem-logo.svg" alt="Logo" className="h-5 w-5 opacity-80 invert" />
+          <div className="flex shrink-0 items-center justify-center rounded-md text-[#C9D9CB]">
+            <img src="/brainstem-logo.svg" alt="Logo" className="h-9 w-9 opacity-80 invert" />
           </div>
           <div className="flex flex-col">
             <span className="font-mono text-sm font-semibold tracking-[0.2em] text-[#EFF4F0]">

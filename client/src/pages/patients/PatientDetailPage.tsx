@@ -42,8 +42,10 @@ export default function PatientDetailPage() {
     deletingSession,
     handleOpenNewSession, handleEditSession, handleSessionSaved, handleDeleteSession,
     appointments, loadingAppointments,
-    isAppointmentModalOpen, setIsAppointmentModalOpen,
-    handleAppointmentSaved, handleSeriesChanged,
+    isAppointmentModalOpen, appointmentToEdit,
+    handleOpenNewAppointment, handleEditAppointment, handleCloseAppointmentModal,
+    handleAppointmentSaved, handleAppointmentDeleted, handleAppointmentStatusChange,
+    handleSeriesChanged,
     files, loadingFiles, handleFileUploaded, handleFileDeleted,
     quickNotes, loadingNotes, handleNoteCreated, handleNoteUpdated, handleNoteDeleted,
     isMarginDrawerOpen, setIsMarginDrawerOpen,
@@ -53,7 +55,7 @@ export default function PatientDetailPage() {
 
   const requestedTab = searchParams.get('tab');
   useEffect(() => {
-    if (requestedTab === 'notas' || requestedTab === 'expediente') setActiveTab(requestedTab);
+    if (requestedTab === 'notas' || requestedTab === 'expediente' || requestedTab === 'citas') setActiveTab(requestedTab);
   }, [requestedTab, setActiveTab]);
 
   usePageMeta(
@@ -310,23 +312,23 @@ export default function PatientDetailPage() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2 xl:justify-end">
-            <button
-              type="button"
-              onClick={() => setIsEditModalOpen(true)}
-              className="primary-action flex-1 sm:flex-none"
-            >
-              <Edit2 className="h-4 w-4" strokeWidth={1.75} />
-              Editar Paciente
-            </button>
+          <div className="flex items-center justify-end gap-2">
             <details className="relative">
               <summary
-                className="flex h-[42px] w-[42px] cursor-pointer list-none items-center justify-center rounded-md border border-line bg-surface text-ink-soft transition-colors hover:border-brand-border/40 hover:bg-success-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 [&::-webkit-details-marker]:hidden"
+                className="flex h-[42px] w-[42px] cursor-pointer list-none items-center justify-center rounded-full border border-line bg-surface text-ink-soft transition-colors hover:border-brand-border/40 hover:bg-success-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 [&::-webkit-details-marker]:hidden"
                 aria-label="Más acciones del paciente"
               >
                 <MoreHorizontal className="h-5 w-5" strokeWidth={1.75} />
               </summary>
               <div className="absolute right-0 z-20 mt-2 w-56 rounded-md border border-line bg-surface p-1.5 shadow-lg">
+                <button
+                  type="button"
+                  onClick={() => setIsEditModalOpen(true)}
+                  className="flex w-full items-center gap-2 rounded px-3 py-2 text-left text-sm text-ink-soft hover:bg-success-tint hover:text-brand-deep-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-ring/40"
+                >
+                  <Edit2 className="h-4 w-4" strokeWidth={1.75} />
+                  Editar paciente
+                </button>
                 {canManageSharing && (
                   <button
                     type="button"
@@ -435,7 +437,9 @@ export default function PatientDetailPage() {
           <AppointmentsTab
             appointments={appointments}
             loading={loadingAppointments}
-            onNewAppointment={() => setIsAppointmentModalOpen(true)}
+            onNewAppointment={handleOpenNewAppointment}
+            onUpdateStatus={handleAppointmentStatusChange}
+            onEditAppointment={handleEditAppointment}
           />
         )}
 
@@ -530,9 +534,11 @@ export default function PatientDetailPage() {
 
       <AppointmentModal
         isOpen={isAppointmentModalOpen}
-        onClose={() => setIsAppointmentModalOpen(false)}
+        onClose={handleCloseAppointmentModal}
+        appointmentToEdit={appointmentToEdit}
         initialPatientId={patientId}
         onSaved={handleAppointmentSaved}
+        onDeleted={handleAppointmentDeleted}
         onSeriesChanged={handleSeriesChanged}
       />
 

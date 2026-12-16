@@ -28,7 +28,6 @@ interface MonthViewProps {
   monthCells: MonthCell[];
   appointmentsByDate: Record<string, Appointment[]>;
   onDateChange: (date: Date) => void;
-  onViewModeChange: (mode: 'day') => void;
   onCreateAppointment: (dateStr: string) => void;
   onSelectAppointment: (appt: Appointment) => void;
 }
@@ -38,7 +37,6 @@ export default function MonthView({
   monthCells,
   appointmentsByDate,
   onDateChange,
-  onViewModeChange,
   onCreateAppointment,
   onSelectAppointment,
 }: MonthViewProps) {
@@ -60,11 +58,21 @@ export default function MonthView({
   return (
     <>
       <div className="md:hidden bg-surface">
-        <div className="px-4 py-3 border-b border-line bg-surface-raised">
-          <p className="text-sm font-semibold text-ink">
-            {formatDate(currentDate, { weekday: 'long', day: 'numeric', month: 'long' })}
-          </p>
-          <p className="mt-0.5 text-xs text-ink-muted">{selectedAppointments.length} cita(s)</p>
+        <div className="grid grid-cols-7 border-b border-line bg-surface-raised text-center">
+          {WEEK_DAYS.map((day) => <div key={day} className="py-2 text-[10px] font-semibold uppercase text-ink-muted">{day.slice(0, 2)}</div>)}
+        </div>
+        <div className="grid grid-cols-7 grid-rows-6 border-b border-line">
+          {monthCells.map((cell) => {
+            const count = (appointmentsByDate[cell.key] || []).length;
+            return <button key={cell.key} type="button" onClick={() => onDateChange(cell.date)} aria-label={`${formatDate(cell.date, { weekday: 'long', day: 'numeric', month: 'long' })}, ${count} citas`} className={`flex min-h-[54px] flex-col items-center justify-center gap-0.5 border-r border-b border-line py-1 ${cell.isCurrentMonth ? 'bg-surface' : 'bg-surface-muted/50 text-ink-faint'} ${cell.isToday ? 'bg-success-tint/50' : ''}`}>
+              <span className={`inline-flex h-6 w-6 items-center justify-center rounded-full text-xs font-semibold ${cell.isToday ? 'bg-[#3F5E4D] text-white' : ''}`}>{cell.date.getDate()}</span>
+              <span className={`text-[10px] leading-none font-semibold tabular-nums ${count ? 'text-brand-text' : 'text-transparent'}`}>{count || '0'}</span>
+            </button>;
+          })}
+        </div>
+        <div className="flex items-center justify-between px-3 py-2 border-b border-line bg-surface-raised">
+          <p className="text-xs font-semibold text-ink capitalize">{formatDate(currentDate, { weekday: 'short', day: 'numeric', month: 'short' })} · {selectedAppointments.length} citas</p>
+          <button type="button" onClick={() => onCreateAppointment(selectedKey)} className="text-xs font-semibold text-brand-text">Agendar</button>
         </div>
         <div className="divide-y divide-line">
           {selectedAppointments.length === 0 ? (
@@ -122,7 +130,7 @@ export default function MonthView({
             return (
               <div
                 key={cell.key}
-                onClick={() => { onDateChange(cell.date); onViewModeChange('day'); }}
+                onClick={() => onDateChange(cell.date)}
                 className={`min-h-[108px] p-1.5 flex flex-col justify-between transition-colors group cursor-pointer ${
                   cell.isCurrentMonth
                     ? cell.isToday

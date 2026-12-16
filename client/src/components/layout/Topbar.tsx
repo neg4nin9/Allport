@@ -161,7 +161,7 @@ export default function Topbar({ onOpenMobileMenu, onOpenGlobalSearch }: TopbarP
           onClick={onOpenGlobalSearch}
           aria-label="Abrir búsqueda global"
           title="Buscar (Ctrl/Cmd + K)"
-          className="inline-flex h-9 items-center gap-2 rounded-md border border-line bg-surface px-2.5 text-ink-muted transition-colors hover:border-line-emphasis hover:bg-surface-raised hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40"
+          className="inline-flex h-9 items-center gap-2 rounded-full border border-line bg-surface px-2.5 text-ink-muted transition-colors hover:border-line-emphasis hover:bg-surface-raised hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40"
         >
           <Search className="h-4 w-4" strokeWidth={1.75} />
           <span className="hidden text-xs lg:inline">Buscar</span>
@@ -180,7 +180,7 @@ export default function Topbar({ onOpenMobileMenu, onOpenGlobalSearch }: TopbarP
             }
             aria-haspopup="dialog"
             aria-expanded={isOpen}
-            className={`relative inline-flex h-9 w-9 items-center justify-center rounded-md border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 ${
+            className={`relative inline-flex h-9 w-9 items-center justify-center rounded-full border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 ${
               isOpen
                 ? 'border-brand-border/40 bg-success-tint text-brand-text'
                 : 'border-line bg-surface text-ink-muted hover:border-line-emphasis hover:bg-surface-raised hover:text-ink'
@@ -341,7 +341,7 @@ export default function Topbar({ onOpenMobileMenu, onOpenGlobalSearch }: TopbarP
         </div>
 
         <div className="flex items-center gap-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-md border border-line bg-surface-muted text-brand-text">
+          <div className="flex h-9 w-9 items-center justify-center rounded-full border border-line bg-surface-muted text-brand-text">
             <UserIcon className="h-4 w-4" strokeWidth={1.75} />
           </div>
           <div className="hidden text-right sm:block">

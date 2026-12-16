@@ -5,15 +5,15 @@ import {
   User,
   AlertCircle,
   Trash2,
-  CheckCircle2,
   AlertTriangle,
   Palette,
   FileText,
   Repeat,
 } from 'lucide-react';
-import type { AppointmentScope, AppointmentStatus } from '../../types/appointment';
-import { APPOINTMENT_STATUS_CONFIG, APPOINTMENT_COLOR_PRESETS } from '../../types/appointment';
+import type { AppointmentScope } from '../../types/appointment';
+import { APPOINTMENT_COLOR_PRESETS } from '../../types/appointment';
 import { useAppointmentModal, type AppointmentModalProps, type RecurrenceOption } from './useAppointmentModal';
+import AppointmentStatusBadge from './AppointmentStatusBadge';
 
 const RECURRENCE_OPTIONS: Array<{ value: RecurrenceOption; label: string }> = [
   { value: 'none', label: 'No se repite' },
@@ -57,42 +57,6 @@ const DELETE_SCOPE_OPTIONS: Array<{ value: AppointmentScope; label: string; desc
     description: 'Elimina todas las citas no completadas de esta serie.',
   },
 ];
-
-const CLINICAL_STATUS_STYLES: Record<
-  AppointmentStatus,
-  { bg: string; border: string; text: string; accent: string }
-> = {
-  pending: {
-    bg: 'bg-warning-tint',
-    border: 'border-warning-border',
-    text: 'text-warning-text',
-    accent: 'border-l-[#C9A84C]',
-  },
-  confirmed: {
-    bg: 'bg-success-tint',
-    border: 'border-success-border',
-    text: 'text-brand-text',
-    accent: 'border-l-[#3F5E4D]',
-  },
-  completed: {
-    bg: 'bg-surface-elevated',
-    border: 'border-line-emphasis',
-    text: 'text-ink-soft',
-    accent: 'border-l-ink-ghost',
-  },
-  cancelled: {
-    bg: 'bg-danger-tint',
-    border: 'border-danger-border',
-    text: 'text-danger-text',
-    accent: 'border-l-[#8E3B33]',
-  },
-  no_show: {
-    bg: 'bg-surface-raised',
-    border: 'border-line-emphasis',
-    text: 'text-ink-muted',
-    accent: 'border-l-line-emphasis',
-  },
-};
 
 const TITLE_SUGGESTIONS = [
   'Entrevista inicial',
@@ -458,28 +422,12 @@ export default function AppointmentModal(props: AppointmentModalProps) {
             <label className="block text-[10px] font-semibold uppercase tracking-[0.14em] text-ink-muted mb-2">
               Estado de la Cita
             </label>
-            <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
-              {(Object.keys(APPOINTMENT_STATUS_CONFIG) as AppointmentStatus[]).map((st) => {
-                const conf = APPOINTMENT_STATUS_CONFIG[st];
-                const clinical = CLINICAL_STATUS_STYLES[st];
-                const isSelected = status === st;
-                return (
-                  <button
-                    type="button"
-                    key={st}
-                    onClick={() => handleQuickStatusChange(st)}
-
-                    className={`flex items-center justify-center gap-2 px-3 py-1 rounded-lg text-xs font-medium border border-l-[3px] ${clinical.accent} transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30 ${
-                      isSelected
-                        ? `${clinical.bg} ${clinical.border} ${clinical.text} ring-2 ring-brand-ring/25 font-semibold`
-                        : 'bg-surface border-line text-ink-muted hover:bg-surface-raised hover:border-line-emphasis hover:text-ink'
-                    }`}
-                  >
-                    <span>{conf.label}</span>
-                  </button>
-                );
-              })}
-            </div>
+            <AppointmentStatusBadge
+              status={status}
+              size="md"
+              align="left"
+              onChange={handleQuickStatusChange}
+            />
           </div>
 
           <div>
@@ -704,8 +652,7 @@ export default function AppointmentModal(props: AppointmentModalProps) {
                 </>
               ) : (
                 <>
-                  <CheckCircle2 className="h-4 w-4" />
-                  <span>{isEditing ? 'Guardar Cambios' : 'Agendar Cita'}</span>
+                  <span>{isEditing ? 'Guardar cambios' : 'Agendar cita'}</span>
                 </>
               )}
             </button>

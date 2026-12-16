@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { patientService } from '../services/patient.service';
 import { sessionService } from '../services/session.service';
+import { appointmentService } from '../services/appointment.service';
 import type {
   Patient,
   PatientAppointment,
@@ -8,7 +9,7 @@ import type {
   QuickNote,
 } from '../types/patient';
 import type { SessionItem } from '../types/session';
-import type { Appointment } from '../types/appointment';
+import type { Appointment, AppointmentStatus } from '../types/appointment';
 
 export type TabType = 'expediente' | 'citas' | 'archivos' | 'notas' | 'objetivos' | 'historial';
 
@@ -29,6 +30,7 @@ export function usePatientDetail(patientId: number) {
   const [appointments, setAppointments] = useState<PatientAppointment[]>([]);
   const [loadingAppointments, setLoadingAppointments] = useState(false);
   const [isAppointmentModalOpen, setIsAppointmentModalOpen] = useState(false);
+  const [appointmentToEdit, setAppointmentToEdit] = useState<Appointment | null>(null);
 
   const [files, setFiles] = useState<PatientFile[]>([]);
   const [loadingFiles, setLoadingFiles] = useState(false);
@@ -118,9 +120,10 @@ export function usePatientDetail(patientId: number) {
     }
   };
 
-  // Preload notes & files for tab counts and margin drawer
+  // Preload appointments, notes, and files for tab counts and margin drawer
   useEffect(() => {
     if (patientId && !isNaN(patientId)) {
+      loadAppointments();
       loadFiles();
       loadQuickNotes();
     }
@@ -157,8 +160,23 @@ export function usePatientDetail(patientId: number) {
     );
   };
 
-  const handleAppointmentSaved = (saved: Appointment) => {
+  const handleOpenNewAppointment = () => {
+    setAppointmentToEdit(null);
+    setIsAppointmentModalOpen(true);
+  };
+
+  const handleEditAppointment = (appointment: PatientAppointment) => {
+    setAppointmentToEdit(appointment);
+    setIsAppointmentModalOpen(true);
+  };
+
+  const handleCloseAppointmentModal = () => {
     setIsAppointmentModalOpen(false);
+    setAppointmentToEdit(null);
+  };
+
+  const handleAppointmentSaved = (saved: Appointment) => {
+    const wasEditing = Boolean(appointmentToEdit);
     const appt: PatientAppointment = {
       id: saved.id,
       patient_id: saved.patient_id,
@@ -169,17 +187,38 @@ export function usePatientDetail(patientId: number) {
       status: saved.status,
       type_color: saved.type_color,
       notes: saved.notes,
+      series_id: saved.series_id ?? null,
+      occurrence_index: saved.occurrence_index ?? null,
+      is_exception: saved.is_exception ?? 0,
       created_at: saved.created_at,
     };
     setAppointments((prev) => {
       const exists = prev.some((a) => a.id === appt.id);
       return exists ? prev.map((a) => (a.id === appt.id ? appt : a)) : [appt, ...prev];
     });
-    showToast('Cita agendada exitosamente.');
+    showToast(wasEditing ? 'Cita actualizada correctamente.' : 'Cita agendada exitosamente.');
+  };
+
+  const handleAppointmentDeleted = (appointmentId: number) => {
+    setAppointments((prev) => prev.filter((a) => a.id !== appointmentId));
+    showToast('Cita eliminada de la agenda.');
+  };
+
+  const handleAppointmentStatusChange = async (appointmentId: number, status: AppointmentStatus) => {
+    try {
+      const updated = await appointmentService.updateStatus(appointmentId, status);
+      setAppointments((prev) =>
+        prev.map((a) => (a.id === appointmentId ? { ...a, status: updated.status } : a))
+      );
+      showToast('Estado de la cita actualizado.');
+    } catch (err: any) {
+      showToast(err?.message || 'No se pudo actualizar el estado de la cita.');
+    }
   };
 
   const handleSeriesChanged = () => {
     setIsAppointmentModalOpen(false);
+    setAppointmentToEdit(null);
     loadAppointments();
     showToast('Serie de citas programada exitosamente.');
   };
@@ -209,8 +248,10 @@ export function usePatientDetail(patientId: number) {
     deletingSession,
     handleOpenNewSession, handleEditSession, handleSessionSaved, handleDeleteSession,
     appointments, loadingAppointments,
-    isAppointmentModalOpen, setIsAppointmentModalOpen,
-    handleAppointmentSaved, handleSeriesChanged,
+    isAppointmentModalOpen, setIsAppointmentModalOpen, appointmentToEdit,
+    handleOpenNewAppointment, handleEditAppointment, handleCloseAppointmentModal,
+    handleAppointmentSaved, handleAppointmentDeleted, handleAppointmentStatusChange,
+    handleSeriesChanged,
     files, loadingFiles, handleFileUploaded, handleFileDeleted,
     quickNotes, loadingNotes, handleNoteCreated, handleNoteUpdated, handleNoteDeleted,
     isMarginDrawerOpen, setIsMarginDrawerOpen,

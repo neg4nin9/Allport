@@ -1,11 +1,10 @@
 import { withApi } from '../../../lib/http';
 import { getDatabase } from '../../../lib/db';
-import { notFound, validationError } from '../../../lib/errors';
+import { notFound } from '../../../lib/errors';
 import { requireAuth } from '../../../lib/auth';
 import { requirePatientAccess } from '../../../lib/patients';
 import {
   APPOINTMENT_STATUSES,
-  canTransitionStatus,
   findAppointmentById,
 } from '../../../lib/appointments';
 import {
@@ -33,15 +32,6 @@ export const onRequestPatch: PagesFunction<Env> = withApi<Env>(async (context) =
   await requirePatientAccess(db, actor, appointment.patient_id);
 
   const body = await parseBody(context.request, statusSchema);
-
-  if (!canTransitionStatus(appointment.status, body.status)) {
-    throw validationError([
-      {
-        path: 'status',
-        message: `No se puede pasar de "${appointment.status}" a "${body.status}".`,
-      },
-    ]);
-  }
 
   await db.run(
     `UPDATE appointments SET status = ?, updated_at = ? WHERE id = ?`,

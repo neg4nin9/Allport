@@ -48,7 +48,7 @@ export default function UserCard({ user, onEdit, onChangePassword, onDelete }: P
       <div>
         <div className="flex items-start justify-between gap-3">
           <div className="flex min-w-0 items-center gap-3">
-            <div className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-md border border-line bg-surface-muted text-sm font-semibold tracking-wide text-brand-text">
+            <div className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full border border-line bg-surface-muted text-sm font-semibold tracking-wide text-brand-text">
               {initials}
             </div>
             <div className="min-w-0">

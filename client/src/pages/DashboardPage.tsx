@@ -9,6 +9,7 @@ import {
   AlertCircle,
   X,
   ArrowRight,
+  ClockAlert,
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import {
@@ -21,6 +22,9 @@ import { usePageMeta } from '../hooks/usePageMeta';
 import WorkloadPanel from '../components/dashboard/WorkloadPanel';
 import { formatDate, formatTime } from '../utils/dateFormat';
 import EmptyState from '../components/EmptyState';
+import { appointmentService } from '../services/appointment.service';
+import type { Appointment, AppointmentStatus } from '../types/appointment';
+import AppointmentStatusBadge from '../components/calendar/AppointmentStatusBadge';
 
 function QuickLink({
   to,
@@ -38,7 +42,7 @@ function QuickLink({
       to={to}
       className="group flex items-center gap-3.5 rounded-lg border border-line bg-surface p-4 transition-colors hover:border-brand-border/50 hover:bg-surface-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 active:bg-surface-muted"
     >
-      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-line bg-surface-raised text-brand-text transition-colors group-hover:border-brand-border/30 group-hover:bg-success-tint">
+      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-line bg-surface-raised text-brand-text transition-colors group-hover:border-brand-border/30 group-hover:bg-success-tint">
         <Icon className="h-4 w-4" strokeWidth={1.75} />
       </div>
       <div className="min-w-0">
@@ -68,7 +72,7 @@ function QuickAction({
       onClick={onClick}
       className="group flex w-full items-center gap-3.5 rounded-lg border border-line bg-surface p-4 text-left transition-colors hover:border-brand-border/50 hover:bg-surface-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 active:bg-surface-muted"
     >
-      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-line bg-surface-raised text-brand-text transition-colors group-hover:border-brand-border/30 group-hover:bg-success-tint">
+      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-line bg-surface-raised text-brand-text transition-colors group-hover:border-brand-border/30 group-hover:bg-success-tint">
         <Icon className="h-4 w-4" strokeWidth={1.75} />
       </div>
       <div className="min-w-0">
@@ -79,32 +83,6 @@ function QuickAction({
   );
 }
 
-function StatusBadge({ status }: { status: string }) {
-  const styles: Record<string, string> = {
-    confirmed: 'border-success-border bg-success-tint text-brand-deeper-text',
-    pending: 'border-warning-border bg-warning-tint text-warning-accent-text',
-    cancelled: 'border-danger-border bg-danger-tint text-danger-text',
-    completed: 'border-info-border bg-info-tint text-info-text',
-  };
-
-  const labels: Record<string, string> = {
-    confirmed: 'Confirmada',
-    pending: 'Pendiente',
-    cancelled: 'Cancelada',
-    completed: 'Completada',
-  };
-
-  return (
-    <span
-      className={`inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-medium ${
-        styles[status] || 'border-line bg-surface-muted text-ink-soft'
-      }`}
-    >
-      {labels[status] || status}
-    </span>
-  );
-}
-
 export default function DashboardPage() {
   const { user } = useAuth();
   usePageMeta(
@@ -112,10 +90,12 @@ export default function DashboardPage() {
     'Resumen de la actividad clínica del día, citas próximas y accesos rápidos de Allport.'
   );
   const [todayAppts, setTodayAppts] = useState<TodayAppointment[]>([]);
+  const [pendingAppts, setPendingAppts] = useState<Appointment[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [isReminderModalOpen, setIsReminderModalOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [showOverduePending, setShowOverduePending] = useState(false);
 
   useEffect(() => {
     if (!toastMessage) return;
@@ -128,9 +108,13 @@ export default function DashboardPage() {
 
     async function fetchDashboard() {
       try {
-        const apptsData = await dashboardService.getTodayAppointments();
+        const [apptsData, pendingData] = await Promise.all([
+          dashboardService.getTodayAppointments(),
+          appointmentService.getAll({ status: 'pending', limit: 100 }),
+        ]);
         if (!cancelled) {
           setTodayAppts(apptsData.appointments);
+          setPendingAppts(pendingData);
         }
       } catch (err) {
         if (!cancelled) {
@@ -151,6 +135,41 @@ export default function DashboardPage() {
     (a, b) =>
       new Date(a.start_datetime).getTime() - new Date(b.start_datetime).getTime()
   );
+
+  const now = Date.now();
+  const sortedPendingAppts = [...pendingAppts].sort(
+    (a, b) =>
+      new Date(a.start_datetime).getTime() - new Date(b.start_datetime).getTime() ||
+      a.id - b.id
+  );
+  const overduePendingAppts = sortedPendingAppts.filter(
+    (appt) => new Date(appt.start_datetime).getTime() < now
+  );
+  const upcomingPendingAppts = sortedPendingAppts
+    .filter((appt) => new Date(appt.start_datetime).getTime() >= now)
+    .slice(0, 5);
+  const visiblePendingAppts = showOverduePending ? overduePendingAppts : upcomingPendingAppts;
+
+  const handleStatusChange = async (appointmentId: number, status: AppointmentStatus) => {
+    try {
+      const updated = await appointmentService.updateStatus(appointmentId, status);
+      setTodayAppts((prev) =>
+        prev.map((appt) => (appt.id === appointmentId ? { ...appt, status: updated.status } : appt))
+      );
+      setPendingAppts((prev) => {
+        const without = prev.filter((appt) => appt.id !== appointmentId);
+        if (updated.status !== 'pending') return without;
+        return [...without, updated].sort(
+          (a, b) =>
+            new Date(a.start_datetime).getTime() - new Date(b.start_datetime).getTime() ||
+            a.id - b.id
+        );
+      });
+      setToastMessage('Estado de la cita actualizado.');
+    } catch (err: any) {
+      setToastMessage(err?.message || 'No se pudo actualizar el estado de la cita.');
+    }
+  };
 
   if (loading) {
     return (
@@ -233,13 +252,17 @@ export default function DashboardPage() {
                 const endTime = formatTime(appt.end_datetime);
 
                 return (
-                  <li key={appt.id}>
+                  <li
+                    key={appt.id}
+                    className="relative transition-colors hover:z-20 hover:bg-surface-raised focus-within:z-20 focus-within:bg-surface-raised"
+                  >
                     <Link
                       to={`/pacientes/${appt.patient_id}`}
                       aria-label={`Abrir expediente de ${appt.patient_name}`}
-                      className="flex flex-col items-start justify-between gap-3 px-5 py-3.5 transition-colors hover:bg-surface-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-ring/40 sm:flex-row sm:items-center sm:px-6"
-                    >
-                      <div className="flex min-w-0 items-center gap-3.5">
+                      className="absolute inset-0 z-0 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-ring/40"
+                    />
+                    <div className="pointer-events-none relative flex flex-col items-start justify-between gap-3 px-5 py-3.5 sm:flex-row sm:items-center sm:px-6">
+                      <div className="flex w-full min-w-0 flex-1 items-center gap-3.5 sm:w-auto">
                         <div
                           className="h-8 w-1 shrink-0 rounded-full"
                           style={{ backgroundColor: appt.type_color || '#3F5E4D' }}
@@ -251,14 +274,18 @@ export default function DashboardPage() {
                           <p className="truncate text-xs text-ink-muted">{appt.title}</p>
                         </div>
                       </div>
-                      <div className="flex w-full shrink-0 items-center justify-between gap-3 pl-4.5 sm:w-auto sm:justify-end sm:pl-0 sm:gap-4">
+                      <div className="flex w-full shrink-0 items-center justify-between gap-3 sm:w-auto sm:justify-end sm:gap-4">
                         <span className="font-mono text-xs text-ink-muted tabular-nums">
                           {startTime} – {endTime}
                         </span>
-                        <StatusBadge status={appt.status} />
+                        <AppointmentStatusBadge
+                          status={appt.status as AppointmentStatus}
+                          onChange={(nextStatus) => handleStatusChange(appt.id, nextStatus)}
+                          className="pointer-events-auto z-10"
+                        />
                         <ArrowRight className="hidden h-4 w-4 text-ink-ghost sm:block" strokeWidth={1.75} />
                       </div>
-                    </Link>
+                    </div>
                   </li>
                 );
               })}
@@ -290,6 +317,74 @@ export default function DashboardPage() {
               onClick={() => setIsReminderModalOpen(true)}
             />
           </div>
+
+          <section className="overflow-hidden rounded-lg border border-line bg-surface">
+            <div className="border-b border-line px-4 py-3.5">
+              <div className="flex items-center justify-between gap-3">
+                <h3 className="text-sm font-semibold text-ink">
+                  {showOverduePending
+                    ? 'Citas pasadas sin confirmar'
+                    : 'Próximas citas por confirmar'}
+                </h3>
+                <button
+                  type="button"
+                  onClick={() => setShowOverduePending((prev) => !prev)}
+                  aria-pressed={showOverduePending}
+                  aria-label={
+                    showOverduePending
+                      ? 'Ver próximas citas pendientes'
+                      : 'Ver citas pendientes atrasadas'
+                  }
+                  title={
+                    showOverduePending
+                      ? 'Ver próximas citas pendientes'
+                      : 'Ver citas pendientes atrasadas'
+                  }
+                  className={`inline-flex shrink-0 items-center gap-1.5 rounded-md border px-2 py-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 ${
+                    showOverduePending
+                      ? 'border-warning-border bg-warning-tint text-warning-deep-text'
+                      : 'border-line text-ink-muted hover:border-line-strong hover:bg-surface-raised hover:text-ink'
+                  }`}
+                >
+                  <ClockAlert className="h-3.5 w-3.5" strokeWidth={1.75} />
+                  <span className="tabular-nums">{overduePendingAppts.length}</span>
+                </button>
+              </div>
+            </div>
+            {visiblePendingAppts.length === 0 ? (
+              <p className="px-4 py-4 text-xs text-ink-muted">
+                {showOverduePending
+                  ? 'No hay citas pendientes con la hora ya pasada.'
+                  : 'No hay citas pendientes de confirmación.'}
+              </p>
+            ) : (
+              <ul className="divide-y divide-line-soft">
+                {visiblePendingAppts.map((appt) => {
+                  const contact = appt.patient_phone || appt.patient_email;
+                  return (
+                    <li key={appt.id}>
+                      <Link
+                        to={`/pacientes/${appt.patient_id}?tab=citas`}
+                        className="flex min-w-0 items-center gap-2 px-4 py-2.5 transition-colors hover:bg-surface-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-ring/40"
+                      >
+                        <span className="min-w-0 flex-1 truncate text-sm font-medium text-ink">
+                          {appt.patient_first_name} {appt.patient_last_name}
+                        </span>
+                        {contact && (
+                          <span className="max-w-[42%] shrink-0 truncate text-xs text-ink-muted" title={contact}>
+                            {contact}
+                          </span>
+                        )}
+                        <span className="shrink-0 text-xs tabular-nums text-ink-soft">
+                          {formatDate(appt.start_datetime, { day: 'numeric', month: 'short' })} · {formatTime(appt.start_datetime)}
+                        </span>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </section>
         </div>
       </div>
 

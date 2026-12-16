@@ -13,16 +13,13 @@ export default function PatientsSkeleton() {
           className="animate-pulse space-y-4 rounded-lg border border-line bg-surface p-5"
           aria-hidden="true"
         >
-          <div className="flex items-center gap-3">
+          <div className="flex items-start gap-3">
             <div className="h-11 w-11 rounded-md bg-surface-hover" />
             <div className="flex-1 space-y-2">
               <div className="h-4 w-3/4 rounded bg-surface-hover" />
               <div className="h-3 w-1/2 rounded bg-surface-muted" />
             </div>
-          </div>
-          <div className="space-y-2 border-t border-line-soft pt-3">
-            <div className="h-3 w-full rounded bg-surface-muted" />
-            <div className="h-3 w-2/3 rounded bg-surface-muted" />
+            <div className="h-6 w-12 rounded bg-surface-muted" />
           </div>
         </div>
       ))}

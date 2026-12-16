@@ -1,30 +1,18 @@
-import { CalendarDays, Clock, Plus, ChevronDown, ChevronUp } from 'lucide-react';
+import { CalendarDays, Clock, Plus, ChevronDown, ChevronUp, Edit2 } from 'lucide-react';
 import { useState } from 'react';
 import type { PatientAppointment, AppointmentStatus } from '../../types/patient';
 import { formatDate, formatTime } from '../../utils/dateFormat';
 import EmptyState from '../EmptyState';
+import AppointmentStatusBadge from '../calendar/AppointmentStatusBadge';
 
-const STATUS_CONFIG: Record<
-  AppointmentStatus,
-  { label: string; bg: string; border: string; text: string; accent: string }
-> = {
-  pending:   { label: 'Pendiente',  bg: 'bg-warning-tint',       border: 'border-warning-border', text: 'text-warning-text', accent: 'border-l-warning-border' },
-  confirmed: { label: 'Confirmada', bg: 'bg-success-tint',       border: 'border-success-border', text: 'text-success-text', accent: 'border-l-success-border' },
-  completed: { label: 'Completada', bg: 'bg-surface-elevated',   border: 'border-line-emphasis',   text: 'text-ink-soft',    accent: 'border-l-line-emphasis' },
-  cancelled: { label: 'Cancelada',  bg: 'bg-danger-tint',        border: 'border-danger-border',  text: 'text-danger-text',  accent: 'border-l-danger-border' },
-  no_show:   { label: 'No Asistió', bg: 'bg-surface-raised',     border: 'border-line-emphasis',   text: 'text-ink-muted',   accent: 'border-l-line-emphasis' },
-};
-
-function StatusBadge({ status }: { status: AppointmentStatus }) {
-  const c = STATUS_CONFIG[status] ?? STATUS_CONFIG.completed;
-  return (
-    <span className={`inline-flex items-center gap-1.5 rounded border border-l-[3px] px-2 py-0.5 text-[11px] font-semibold tracking-[0.04em] ${c.accent} ${c.bg} ${c.border} ${c.text}`}>
-      {c.label}
-    </span>
-  );
+interface TimelineItemProps {
+  appt: PatientAppointment;
+  isPast: boolean;
+  onUpdateStatus?: (appointmentId: number, status: AppointmentStatus) => void | Promise<void>;
+  onEditAppointment?: (appointment: PatientAppointment) => void;
 }
 
-function TimelineItem({ appt, isPast }: { appt: PatientAppointment; isPast: boolean }) {
+function TimelineItem({ appt, isPast, onUpdateStatus, onEditAppointment }: TimelineItemProps) {
   const dateLabel = formatDate(appt.start_datetime, {
     weekday: 'short', day: '2-digit', month: 'short', year: 'numeric',
   });
@@ -51,7 +39,23 @@ function TimelineItem({ appt, isPast }: { appt: PatientAppointment; isPast: bool
           <h4 className="text-sm font-semibold text-ink leading-snug">
             {appt.title || 'Consulta'}
           </h4>
-          <StatusBadge status={appt.status} />
+          <div className="flex shrink-0 items-center gap-1.5">
+            <AppointmentStatusBadge
+              status={appt.status}
+              onChange={onUpdateStatus ? (nextStatus) => onUpdateStatus(appt.id, nextStatus) : undefined}
+            />
+            {onEditAppointment && (
+              <button
+                type="button"
+                onClick={() => onEditAppointment(appt)}
+                aria-label="Editar cita"
+                title="Editar cita"
+                className="p-1.5 rounded text-ink-muted hover:text-brand-text hover:bg-success-tint transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30"
+              >
+                <Edit2 className="h-3.5 w-3.5" strokeWidth={1.75} />
+              </button>
+            )}
+          </div>
         </div>
         <div className="px-4 py-3 space-y-2">
           <div className="flex items-center gap-1.5 text-[11px] text-ink-muted">
@@ -77,9 +81,17 @@ interface AppointmentsTabProps {
   appointments: PatientAppointment[];
   loading: boolean;
   onNewAppointment: () => void;
+  onUpdateStatus?: (appointmentId: number, status: AppointmentStatus) => void | Promise<void>;
+  onEditAppointment?: (appointment: PatientAppointment) => void;
 }
 
-export function AppointmentsTab({ appointments, loading, onNewAppointment }: AppointmentsTabProps) {
+export function AppointmentsTab({
+  appointments,
+  loading,
+  onNewAppointment,
+  onUpdateStatus,
+  onEditAppointment,
+}: AppointmentsTabProps) {
   const [showPast, setShowPast] = useState(false);
   const now = new Date();
   const upcoming: PatientAppointment[] = [];
@@ -161,7 +173,13 @@ export function AppointmentsTab({ appointments, loading, onNewAppointment }: App
               </p>
               <div>
                 {upcoming.map((appt) => (
-                  <TimelineItem key={appt.id} appt={appt} isPast={false} />
+                  <TimelineItem
+                    key={appt.id}
+                    appt={appt}
+                    isPast={false}
+                    onUpdateStatus={onUpdateStatus}
+                    onEditAppointment={onEditAppointment}
+                  />
                 ))}
               </div>
             </div>
@@ -180,7 +198,13 @@ export function AppointmentsTab({ appointments, loading, onNewAppointment }: App
               {showPast && (
                 <div>
                   {past.map((appt) => (
-                    <TimelineItem key={appt.id} appt={appt} isPast={true} />
+                    <TimelineItem
+                      key={appt.id}
+                      appt={appt}
+                      isPast={true}
+                      onUpdateStatus={onUpdateStatus}
+                      onEditAppointment={onEditAppointment}
+                    />
                   ))}
                 </div>
               )}

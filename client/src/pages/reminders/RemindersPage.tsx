@@ -460,10 +460,10 @@ export default function RemindersPage() {
                 }`}
               >
                 <div className="flex items-start gap-2 sm:gap-3">
-                  <button type="button" onClick={() => void toggleExpanded(reminder)} aria-expanded={expandedIds.has(reminder.id)} aria-label={`${expandedIds.has(reminder.id) ? 'Contraer' : 'Abrir'} notificación: ${reminder.title}${isUnread && scope === 'received' ? ', sin leer' : ''}`} className="group flex min-w-0 flex-1 items-start gap-2.5 rounded-md text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 sm:gap-3 p-4">
+                  <button type="button" onClick={() => void toggleExpanded(reminder)} aria-expanded={expandedIds.has(reminder.id)} aria-label={`${expandedIds.has(reminder.id) ? 'Contraer' : 'Abrir'} notificación: ${reminder.title}${isUnread && scope === 'received' ? ', sin leer' : ''}`} className="group flex min-w-0 flex-1 items-center gap-2.5 rounded-md text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 sm:gap-3 p-4">
                     {scope === 'received' ? (
-                      <div className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-line bg-surface-muted text-ink-muted" title={isUnread ? 'Sin leer' : 'Leída'}>
-                        {isUnread && <span className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full border-2 border-surface bg-[#3F5E4D]" aria-label="Sin leer" />}
+                      <div className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-line bg-surface-muted text-ink-muted" title={isUnread ? 'Sin leer' : 'Leída'}>
+                        {isUnread && <span className="absolute -right-1 -top-1 h-2.5 w-2.5 border-2 border-surface bg-[#3F5E4D]" aria-label="Sin leer" />}
                         <BellRing className="h-4 w-4" strokeWidth={1.75} />
                       </div>
                     ) : (

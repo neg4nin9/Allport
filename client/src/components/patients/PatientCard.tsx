@@ -1,5 +1,5 @@
-import { Link } from 'react-router-dom';
-import { Eye, Edit2, Trash2, Archive, RotateCcw, AlertTriangle, Phone } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { Edit2, Trash2, Archive, RotateCcw, AlertTriangle, Phone } from 'lucide-react';
 import type { Patient } from '../../types/patient';
 
 interface Props {
@@ -21,70 +21,81 @@ export default function PatientCard({
   onPurge,
   restoring = false,
 }: Props) {
+  const navigate = useNavigate();
   const initials = `${patient.first_name[0] || ''}${patient.last_name[0] || ''}`.toUpperCase();
   const archived = variant === 'archived' || patient.status === 'archived';
+  const profilePath = `/pacientes/${patient.id}`;
+
+  const openProfile = () => navigate(profilePath);
 
   return (
-    <div className="group relative flex flex-col gap-4 rounded-lg border border-line bg-surface p-4 transition-colors hover:border-brand-border/40">
-      <div className="flex min-w-0 items-center gap-3">
-        <div className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-md border border-line bg-surface-muted text-sm font-semibold tracking-wide text-brand-text">
-          {initials}
-        </div>
-        <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2">
-            <Link
-              to={`/pacientes/${patient.id}`}
-              className="line-clamp-1 text-base font-semibold text-ink decoration-brand-border/40 underline-offset-2 transition-colors hover:text-brand-deep-text hover:underline focus-visible:rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40"
-            >
-              {patient.first_name} {patient.last_name}
-            </Link>
-            {archived && (
-              <span className="inline-flex items-center gap-1 rounded border border-warning-border bg-warning-tint px-1.5 py-0.5 text-xs text-warning-text">
-                <Archive className="h-3 w-3" strokeWidth={2} />
-                Archivado
-              </span>
-            )}
+    <div
+      role="link"
+      tabIndex={0}
+      onClick={openProfile}
+      onKeyDown={(event) => {
+        if (event.target !== event.currentTarget) return;
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          openProfile();
+        }
+      }}
+      aria-label={`Ver expediente de ${patient.first_name} ${patient.last_name}`}
+      className="group relative flex cursor-pointer flex-col gap-4 rounded-lg border border-line bg-surface p-4 transition-colors hover:border-brand-border/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40"
+    >
+      <div className="flex min-w-0 items-start justify-between gap-3">
+        <div className="flex min-w-0 items-center gap-3">
+          <div className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full border border-line bg-surface-muted text-sm font-semibold tracking-wide text-brand-text">
+            {initials}
           </div>
-          <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-ink-muted">
-            {patient.phone ? (
-              <a
-                href={`tel:${patient.phone}`}
-                className="inline-flex items-center gap-1 tabular-nums text-ink-soft hover:text-brand-deep-text hover:underline focus-visible:rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40"
-              >
-                <Phone className="h-3 w-3" strokeWidth={2} />
-                {patient.phone}
-              </a>
-            ) : (
-              <span className="italic text-ink-faint">Teléfono no registrado</span>
-            )}
-            {!archived && patient.overdue_session && (
-              <span
-                title="La última sesión supera la frecuencia configurada"
-                className="inline-flex items-center gap-1 rounded border border-warning-border bg-warning-tint px-2 py-0.5 text-xs text-warning-text"
-              >
-                <AlertTriangle className="h-3 w-3" strokeWidth={2} />
-                Seguimiento requerido
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="line-clamp-1 text-base font-semibold text-ink transition-colors group-hover:text-brand-deep-text">
+                {patient.first_name} {patient.last_name}
               </span>
-            )}
+              {archived && (
+                <span className="inline-flex items-center gap-1 rounded border border-warning-border bg-warning-tint px-1.5 py-0.5 text-xs text-warning-text">
+                  <Archive className="h-3 w-3" strokeWidth={2} />
+                  Archivado
+                </span>
+              )}
+            </div>
+            <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-ink-muted">
+              {patient.phone ? (
+                <a
+                  href={`tel:${patient.phone}`}
+                  onClick={(event) => event.stopPropagation()}
+                  className="inline-flex items-center gap-1 tabular-nums text-ink-soft hover:text-brand-deep-text hover:underline focus-visible:rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40"
+                >
+                  <Phone className="h-3 w-3" strokeWidth={2} />
+                  {patient.phone}
+                </a>
+              ) : (
+                <span className="italic text-ink-faint">Teléfono no registrado</span>
+              )}
+              {!archived && patient.overdue_session && (
+                <span
+                  title="La última sesión supera la frecuencia configurada"
+                  className="inline-flex items-center gap-1 rounded border border-warning-border bg-warning-tint px-2 py-0.5 text-xs text-warning-text"
+                >
+                  <AlertTriangle className="h-3 w-3" strokeWidth={2} />
+                  Seguimiento requerido
+                </span>
+              )}
+            </div>
           </div>
         </div>
-      </div>
 
-      <div className="mt-auto flex items-center justify-between gap-2 border-t border-line-soft pt-3">
-        <Link
-          to={`/pacientes/${patient.id}`}
-          className="inline-flex items-center gap-1.5 rounded-md border border-line bg-surface px-3 py-1.5 text-xs font-medium text-brand-deep-text transition-colors hover:border-brand-border/40 hover:bg-success-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 active:bg-surface-muted"
-        >
-          <Eye className="h-3.5 w-3.5" strokeWidth={1.75} />
-          Ver Perfil
-        </Link>
-        <div className="flex items-center gap-1">
+        <div className="-mr-1 -mt-1 flex flex-shrink-0 items-center gap-1">
           {archived ? (
             <>
               {onRestore && (
                 <button
                   type="button"
-                  onClick={() => onRestore(patient)}
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    onRestore(patient);
+                  }}
                   disabled={restoring}
                   title="Restaurar paciente"
                   aria-label={`Restaurar paciente ${patient.first_name} ${patient.last_name}`}
@@ -101,7 +112,10 @@ export default function PatientCard({
               {onPurge && (
                 <button
                   type="button"
-                  onClick={() => onPurge(patient)}
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    onPurge(patient);
+                  }}
                   title="Eliminar definitivamente"
                   aria-label={`Eliminar definitivamente a ${patient.first_name} ${patient.last_name}`}
                   className="rounded-md p-1.5 text-ink-ghost transition-colors hover:bg-danger-tint hover:text-danger-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger-text/40 active:bg-danger-tint-strong"
@@ -115,7 +129,10 @@ export default function PatientCard({
               {onEdit && (
                 <button
                   type="button"
-                  onClick={() => onEdit(patient)}
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    onEdit(patient);
+                  }}
                   title="Editar paciente"
                   aria-label={`Editar paciente ${patient.first_name} ${patient.last_name}`}
                   className="rounded-md p-1.5 text-ink-ghost transition-colors hover:bg-surface-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 active:bg-surface-chip"
@@ -126,7 +143,10 @@ export default function PatientCard({
               {onArchive && (
                 <button
                   type="button"
-                  onClick={() => onArchive(patient)}
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    onArchive(patient);
+                  }}
                   title="Archivar paciente"
                   aria-label={`Archivar paciente ${patient.first_name} ${patient.last_name}`}
                   className="rounded-md p-1.5 text-ink-ghost transition-colors hover:bg-danger-tint hover:text-danger-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger-text/40 active:bg-danger-tint-strong"

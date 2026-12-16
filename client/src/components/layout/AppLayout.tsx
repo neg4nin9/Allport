@@ -40,7 +40,7 @@ export default function AppLayout() {
           onOpenMobileMenu={() => setMobileMenuOpen(true)}
           onOpenGlobalSearch={() => setGlobalSearchOpen(true)}
         />
-        <main className="px-4 py-6 sm:px-6 sm:py-7 lg:px-10 lg:py-8 flex-1 max-w-7xl w-full mx-auto">
+        <main className="px-4 py-2 sm:px-2 sm:py-3 lg:px-6 lg:py-4 flex-1 max-w-7xl w-full mx-auto">
           {isDashboard && <WelcomeBanner />}
           <div key={pathname}>
             <Outlet />

@@ -340,16 +340,16 @@ export function canManageAppointment(
   return patient.therapist_id === user.id;
 }
 
-/** Transiciones permitidas de estado (contrato, sección 7.6). */
+/** Transiciones permitidas de estado: cualquiera a cualquiera. */
 export const APPOINTMENT_STATUS_TRANSITIONS: Record<
   AppointmentStatus,
   readonly AppointmentStatus[]
 > = {
-  pending: ['confirmed', 'cancelled', 'no_show'],
-  confirmed: ['completed', 'cancelled', 'no_show'],
-  completed: [],
-  cancelled: ['pending'],
-  no_show: ['pending'],
+  pending: ['pending', 'confirmed', 'completed', 'cancelled', 'no_show'],
+  confirmed: ['pending', 'confirmed', 'completed', 'cancelled', 'no_show'],
+  completed: ['pending', 'confirmed', 'completed', 'cancelled', 'no_show'],
+  cancelled: ['pending', 'confirmed', 'completed', 'cancelled', 'no_show'],
+  no_show: ['pending', 'confirmed', 'completed', 'cancelled', 'no_show'],
 };
 
 export function canTransitionStatus(

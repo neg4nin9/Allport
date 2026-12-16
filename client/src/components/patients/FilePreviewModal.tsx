@@ -159,16 +159,8 @@ export default function FilePreviewModal({
               </h3>
               <p className="text-xs font-mono tabular-nums text-ink-muted flex items-center gap-2">
                 <span>{formatFileSize(file.size)}</span>
-                <span>•</span>
+                <span>-</span>
                 <span>Subido el {formatDate(file.created_at)}</span>
-                {file.mime_type && (
-                  <>
-                    <span>•</span>
-                    <span className="font-mono text-[11px] text-ink-faint">
-                      {file.mime_type}
-                    </span>
-                  </>
-                )}
               </p>
             </div>
           </div>

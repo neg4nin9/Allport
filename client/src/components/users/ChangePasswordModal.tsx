@@ -137,9 +137,6 @@ export default function ChangePasswordModal({
               <KeyRound className="h-4 w-4" strokeWidth={1.75} />
             </div>
             <div className="min-w-0">
-              <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-ink-faint">
-                {isAdminReset ? 'Administración de cuentas' : 'Seguridad de la cuenta'}
-              </p>
               <h3
                 id="change-password-modal-title"
                 className="mt-1 font-serif text-xl leading-snug tracking-tight text-ink"

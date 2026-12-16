@@ -1,4 +1,4 @@
-import { useEffect, useState, useMemo } from 'react';
+import { useMemo } from 'react';
 import type { Appointment, AppointmentStatus } from '../../types/appointment';
 import {
   formatDateKey,
@@ -9,7 +9,6 @@ import {
   DEFAULT_END_HOUR,
 } from './calendarUtils';
 import CalendarHeader from './CalendarHeader';
-import CalendarFilters from './CalendarFilters';
 import MonthView from './MonthView';
 import WeekView from './WeekView';
 import DayView from './DayView';
@@ -41,36 +40,11 @@ export default function CalendarView({
   loading = false,
 }: CalendarViewProps) {
   const today = useMemo(() => new Date(), []);
-  const [selectedStatusFilter, setSelectedStatusFilter] = useState<AppointmentStatus | 'all'>('all');
-  const [searchQuery, setSearchQuery] = useState('');
-  const [isNarrowScreen, setIsNarrowScreen] = useState(() =>
-    typeof window !== 'undefined' ? window.matchMedia('(max-width: 767px)').matches : false
-  );
-  const effectiveViewMode: CalendarViewMode = isNarrowScreen ? 'day' : viewMode;
-
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const mediaQuery = window.matchMedia('(max-width: 767px)');
-    const handleChange = (event: MediaQueryListEvent) => setIsNarrowScreen(event.matches);
-    mediaQuery.addEventListener('change', handleChange);
-    return () => mediaQuery.removeEventListener('change', handleChange);
-  }, []);
-
-  const filteredAppointments = useMemo(() => {
-    return appointments.filter((appt) => {
-      if (selectedStatusFilter !== 'all' && appt.status !== selectedStatusFilter) return false;
-      if (searchQuery.trim()) {
-        const term = searchQuery.toLowerCase();
-        const name = `${appt.patient_first_name || ''} ${appt.patient_last_name || ''}`.toLowerCase();
-        return (appt.title || '').toLowerCase().includes(term) || name.includes(term);
-      }
-      return true;
-    });
-  }, [appointments, selectedStatusFilter, searchQuery]);
+  const effectiveViewMode = viewMode;
 
   const appointmentsByDate = useMemo(() => {
     const map: Record<string, Appointment[]> = {};
-    for (const appt of filteredAppointments) {
+    for (const appt of appointments) {
       const d = new Date(appt.start_datetime);
       if (!isNaN(d.getTime())) {
         const key = formatDateKey(d);
@@ -82,7 +56,7 @@ export default function CalendarView({
       map[key].sort((a, b) => new Date(a.start_datetime).getTime() - new Date(b.start_datetime).getTime());
     }
     return map;
-  }, [filteredAppointments]);
+  }, [appointments]);
 
   const shiftDate = (direction: -1 | 1) => {
     const next = new Date(currentDate);
@@ -143,8 +117,6 @@ export default function CalendarView({
         currentDate={currentDate}
         viewMode={effectiveViewMode}
         headerTitle={headerTitle}
-        searchQuery={searchQuery}
-        onSearchChange={setSearchQuery}
         onPrev={() => shiftDate(-1)}
         onNext={() => shiftDate(1)}
         onToday={() => onDateChange(new Date())}
@@ -152,13 +124,7 @@ export default function CalendarView({
         onCreateAppointment={onCreateAppointment}
       />
 
-      <CalendarFilters
-        appointments={appointments}
-        selectedStatusFilter={selectedStatusFilter}
-        onFilterChange={setSelectedStatusFilter}
-      />
-
-      <div className="relative min-h-[550px] overflow-auto">
+      <div className={`relative overflow-auto ${effectiveViewMode === 'day' ? 'min-h-[550px]' : 'min-h-0'}`}>
         {loading && (
           <div className="absolute inset-0 bg-surface/70 backdrop-blur-xs flex items-center justify-center z-20">
             <div className="flex items-center gap-2 bg-surface px-4 py-2 rounded-lg border border-line text-sm text-ink-soft">
@@ -174,7 +140,6 @@ export default function CalendarView({
             monthCells={monthCells}
             appointmentsByDate={appointmentsByDate}
             onDateChange={onDateChange}
-            onViewModeChange={onViewModeChange}
             onCreateAppointment={onCreateAppointment}
             onSelectAppointment={onSelectAppointment}
           />
@@ -185,6 +150,7 @@ export default function CalendarView({
             weekDays={weekDays}
             displayHours={displayHours}
             appointmentsByDate={appointmentsByDate}
+            onDateSelect={(date) => onDateChange(date)}
             onCreateAppointment={onCreateAppointment}
             onSelectAppointment={onSelectAppointment}
           />

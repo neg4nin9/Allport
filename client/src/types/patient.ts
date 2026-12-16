@@ -142,6 +142,9 @@ export interface PatientAppointment {
   status: AppointmentStatus;
   type_color: string | null;
   notes: string | null;
+  series_id?: number | null;
+  occurrence_index?: number | null;
+  is_exception?: number;
   created_at: string;
 }
 

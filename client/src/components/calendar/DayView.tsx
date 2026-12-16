@@ -1,18 +1,18 @@
-import { Clock, User, Phone, Plus } from 'lucide-react';
+import { Clock, User, Phone } from 'lucide-react';
 import type { Appointment, AppointmentStatus } from '../../types/appointment';
 import { APPOINTMENT_STATUS_CONFIG } from '../../types/appointment';
 import { pad2, formatDateKey, formatTime } from './calendarUtils';
-import { formatDate } from '../../utils/dateFormat';
+import AppointmentStatusBadge from './AppointmentStatusBadge';
 
 const CLINICAL_STATUS_STYLES: Record<
   AppointmentStatus,
-  { bg: string; border: string; text: string; accent: string }
+  { bg: string; border: string }
 > = {
-  pending: { bg: 'bg-warning-tint', border: 'border-warning-border', text: 'text-warning-text', accent: 'border-l-warning-border' },
-  confirmed: { bg: 'bg-success-tint', border: 'border-success-border', text: 'text-success-text', accent: 'border-l-success-border' },
-  completed: { bg: 'bg-surface-elevated', border: 'border-line-emphasis', text: 'text-ink-soft', accent: 'border-l-line-emphasis' },
-  cancelled: { bg: 'bg-danger-tint', border: 'border-danger-border', text: 'text-danger-text', accent: 'border-l-danger-border' },
-  no_show: { bg: 'bg-surface-raised', border: 'border-line-emphasis', text: 'text-ink-muted', accent: 'border-l-line-emphasis' },
+  pending: { bg: 'bg-warning-tint', border: 'border-warning-border' },
+  confirmed: { bg: 'bg-success-tint', border: 'border-success-border' },
+  completed: { bg: 'bg-surface-elevated', border: 'border-line-emphasis' },
+  cancelled: { bg: 'bg-danger-tint', border: 'border-danger-border' },
+  no_show: { bg: 'bg-surface-raised', border: 'border-line-emphasis' },
 };
 
 interface DayViewProps {
@@ -37,16 +37,11 @@ export default function DayView({
 
   return (
     <div className="w-full bg-surface">
-      <div className="bg-surface-raised px-4 py-3.5 lg:px-6 border-b border-line flex flex-wrap items-center justify-between gap-2">
+      <div className="bg-surface-raised px-3 py-2.5 sm:px-4 sm:py-3.5 lg:px-6 border-b border-line flex flex-wrap items-center justify-between gap-2">
         <div>
           <p className="text-[10px] uppercase font-semibold tracking-[0.14em] text-ink-muted">Agenda del Día</p>
-          <h3 className="font-serif text-base lg:text-lg font-semibold text-ink capitalize mt-0.5">
-            {formatDate(currentDate, {
-              weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
-            })}
-          </h3>
         </div>
-        <div className="text-xs font-mono tabular-nums text-ink-soft bg-surface border border-line-strong px-2.5 py-1 rounded">
+        <div className="text-[11px] font-mono tabular-nums text-ink-soft bg-surface border border-line-strong px-2 py-1 rounded">
           {totalAppointments} cita(s) programada(s)
         </div>
       </div>
@@ -61,25 +56,16 @@ export default function DayView({
           return (
             <div
               key={hour}
-              className="flex flex-col sm:flex-row sm:items-stretch hover:bg-surface-raised/60 transition-colors group"
+              onClick={() => onCreateAppointment(dayKey, hourTimeStr)}
+              className="flex flex-col sm:flex-row sm:items-stretch hover:bg-surface-raised/60 transition-colors group cursor-pointer"
             >
               <div className="w-full sm:w-28 px-3 py-2.5 text-left sm:text-right border-b sm:border-b-0 sm:border-r border-line bg-surface-raised/50 flex sm:flex-col items-center sm:items-end justify-between sm:justify-start">
                 <span className="text-xs font-mono tabular-nums font-semibold text-ink">{hourTimeStr}</span>
-                <button
-                  type="button"
-                  onClick={() => onCreateAppointment(dayKey, hourTimeStr)}
-                  className="opacity-0 group-hover:opacity-100 focus-visible:opacity-100 text-[11px] font-medium text-brand-text hover:text-brand-deep-text hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30 rounded flex items-center gap-0.5 sm:mt-1 transition-opacity"
-                >
-                  <Plus className="h-3 w-3" /> Agendar
-                </button>
               </div>
 
               <div className="flex-1 p-2.5 sm:pl-4 space-y-2">
                 {hourAppointments.length === 0 ? (
-                  <div
-                    onClick={() => onCreateAppointment(dayKey, hourTimeStr)}
-                    className="min-h-[36px] flex items-center text-xs text-ink-faint italic cursor-pointer hover:text-brand-text transition-colors"
-                  >
+                  <div className="flex items-center text-xs text-ink-faint italic group-hover:text-brand-text transition-colors">
                     Espacio disponible — clic para programar cita
                   </div>
                 ) : (
@@ -90,7 +76,7 @@ export default function DayView({
                       <div
                         key={appt.id}
                         id={`appt-${appt.id}`}
-                        onClick={() => onSelectAppointment(appt)}
+                        onClick={(e) => { e.stopPropagation(); onSelectAppointment(appt); }}
                         role="button"
                         tabIndex={0}
                         onKeyDown={(e) => {
@@ -125,10 +111,12 @@ export default function DayView({
                             </div>
                           </div>
 
-                          <div className="flex items-center gap-2">
-                            <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded text-xs font-semibold border border-l-[3px] ${statusStyle.accent} ${statusStyle.bg} ${statusStyle.text} ${statusStyle.border}`}>
-                              {statusConfig.label}
-                            </span>
+                          <div className="flex flex-wrap items-center gap-2">
+                            <AppointmentStatusBadge
+                              status={appt.status}
+                              size="md"
+                              onChange={onUpdateStatus ? (newStatus) => onUpdateStatus(appt.id, newStatus) : undefined}
+                            />
                             <div className="text-xs font-mono tabular-nums font-medium text-ink bg-surface px-2.5 py-1 rounded border border-line-strong">
                               {formatTime(appt.start_datetime)} - {formatTime(appt.end_datetime)}
                             </div>
@@ -138,43 +126,6 @@ export default function DayView({
                         {appt.notes && (
                           <div className="mt-3 text-xs text-ink-soft bg-surface/85 p-2.5 rounded-md border border-line leading-relaxed">
                             <p className="line-clamp-2">{appt.notes}</p>
-                          </div>
-                        )}
-
-                        {onUpdateStatus && (
-                          <div className="mt-3 pt-2.5 border-t border-line/80 flex flex-wrap items-center justify-between gap-2">
-                            <div className="text-[10px] uppercase tracking-[0.14em] font-semibold text-ink-muted">
-                              Cambiar estado rápido:
-                            </div>
-                            <div className="flex items-center gap-1.5">
-                              {appt.status !== 'confirmed' && (
-                                <button
-                                  type="button"
-                                  onClick={(e) => { e.stopPropagation(); onUpdateStatus(appt.id, 'confirmed'); }}
-                                  className="px-2.5 py-1 rounded text-[11px] font-semibold bg-success-tint text-brand-text border border-success-border hover:bg-success-tint-strong active:bg-success-tint-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30 transition-colors"
-                                >
-                                  Confirmar
-                                </button>
-                              )}
-                              {appt.status !== 'completed' && (
-                                <button
-                                  type="button"
-                                  onClick={(e) => { e.stopPropagation(); onUpdateStatus(appt.id, 'completed'); }}
-                                  className="px-2.5 py-1 rounded text-[11px] font-semibold bg-surface-elevated text-ink-soft border border-line-emphasis hover:bg-surface-chip active:bg-surface-chip focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30 transition-colors"
-                                >
-                                  Completar
-                                </button>
-                              )}
-                              {appt.status !== 'cancelled' && (
-                                <button
-                                  type="button"
-                                  onClick={(e) => { e.stopPropagation(); onUpdateStatus(appt.id, 'cancelled'); }}
-                                  className="px-2.5 py-1 rounded text-[11px] font-semibold bg-danger-tint text-danger-text border border-danger-border hover:bg-danger-tint-strong active:bg-danger-tint-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger-text/30 transition-colors"
-                                >
-                                  Cancelar
-                                </button>
-                              )}
-                            </div>
                           </div>
                         )}
                       </div>

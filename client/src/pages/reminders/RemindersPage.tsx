@@ -24,7 +24,6 @@ import type { Notification } from '../../types/notification';
 import { formatDateTime } from '../../utils/dateFormat';
 
 type ReminderTab = 'received' | 'sent';
-type ReminderFilter = 'active' | 'inactive';
 type ReminderGroupKey = 'overdue' | 'today' | 'tomorrow' | 'week' | 'later' | 'invalid';
 
 function readableError(err: unknown, fallback: string): string {
@@ -143,7 +142,6 @@ export default function RemindersPage() {
   );
 
   const [scope, setScope] = useState<ReminderTab>('received');
-  const [reminderFilter, setReminderFilter] = useState<ReminderFilter>('active');
   const [items, setItems] = useState<Notification[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -197,17 +195,10 @@ export default function RemindersPage() {
   );
 
   const visibleItems = scope === 'received' ? received : sent;
-  const filteredItems = useMemo(() => {
-    return visibleItems.filter((item) =>
-      reminderFilter === 'active'
-        ? isReminderUpcoming(item.remind_at)
-        : !isReminderUpcoming(item.remind_at),
-    );
-  }, [reminderFilter, visibleItems]);
 
   const reminderGroups = useMemo(() => {
     const buckets = new Map<ReminderGroupKey, Notification[]>();
-    for (const reminder of filteredItems) {
+    for (const reminder of visibleItems) {
       const date = new Date(reminder.remind_at);
       let key: ReminderGroupKey = 'invalid';
       if (!Number.isNaN(date.getTime())) {
@@ -252,7 +243,7 @@ export default function RemindersPage() {
           return aTime - bTime;
         }),
       }));
-  }, [filteredItems]);
+  }, [visibleItems]);
 
   const handleOpenCreate = () => {
     setReminderToEdit(null);
@@ -362,7 +353,7 @@ export default function RemindersPage() {
         </button>
       </div>
 
-      <div className="flex flex-wrap items-center gap-2 border-b border-line pb-3" aria-label="Filtros de notificaciones">
+      <div className="flex flex-wrap items-center gap-2 border-b border-line pb-3" aria-label="Bandejas de notificaciones">
       <div className="inline-flex min-h-11 items-center rounded-lg border border-line bg-surface-muted p-1" role="tablist" aria-label="Bandejas de notificaciones">
         <button
           type="button"
@@ -396,27 +387,6 @@ export default function RemindersPage() {
         </button>
       </div>
 
-      <span aria-hidden="true" className="mx-1 hidden h-6 border-l border-line-emphasis sm:block" />
-
-      <div className="inline-flex min-h-11 items-center rounded-lg border border-line bg-surface-muted p-1" role="group" aria-label="Estado de notificaciones">
-        {([
-          ['active', 'Activas'],
-          ['inactive', 'Inactivas'],
-        ] as const).map(([value, label]) => {
-          const active = reminderFilter === value;
-          return (
-            <button
-              key={value}
-              type="button"
-              aria-pressed={active}
-              onClick={() => setReminderFilter(value)}
-              className={tabClass(active)}
-            >
-              {label}
-            </button>
-          );
-        })}
-      </div>
       </div>
 
       {isLoading ? (
@@ -434,7 +404,7 @@ export default function RemindersPage() {
             Reintentar
           </button>
         </div>
-      ) : filteredItems.length === 0 ? (
+      ) : visibleItems.length === 0 ? (
         <div className="rounded-lg border border-dashed border-line-emphasis bg-surface p-12 text-center">
           <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-md border border-line bg-surface-muted text-brand-text">
             {scope === 'received' ? (
@@ -444,11 +414,9 @@ export default function RemindersPage() {
             )}
           </div>
           <h3 className="text-base font-semibold text-ink">
-            {reminderFilter === 'inactive'
-              ? 'No tienes notificaciones inactivas'
-              : scope === 'received'
-                ? 'No tienes notificaciones recibidas'
-                : 'Aún no has enviado notificaciones'}
+            {scope === 'received'
+              ? 'No tienes notificaciones recibidas'
+              : 'Aún no has enviado notificaciones'}
           </h3>
           <p className="mx-auto mt-1 max-w-sm text-sm text-ink-muted">
             {scope === 'received'

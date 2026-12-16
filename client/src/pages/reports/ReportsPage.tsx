@@ -123,11 +123,11 @@ export default function ReportsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex sm:items-center justify-between gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-2.5">
           <h1 className="page-title">Reportes y analítica</h1>
         </div>
-        <div className="flex gap-2"><button onClick={exportCsv} className="inline-flex items-center gap-2 rounded-md border border-line bg-surface px-3 py-2 text-sm font-medium text-ink hover:bg-surface-raised"><Download className="h-4 w-4" />CSV</button><button onClick={exportPdf} disabled={!overview} className="inline-flex items-center gap-2 rounded-md border border-line bg-surface px-3 py-2 text-sm font-medium text-ink hover:bg-surface-raised disabled:opacity-50"><Download className="h-4 w-4" />PDF ejecutivo</button></div>
+        <div className="flex gap-2"><button onClick={exportCsv} className="inline-flex items-center gap-2 rounded-md border border-line bg-surface px-3 py-2 text-sm font-medium text-ink hover:bg-surface-raised"><Download className="h-4 w-4" />CSV</button><button onClick={exportPdf} disabled={!overview} className="inline-flex items-center gap-2 rounded-md border border-line bg-surface px-3 py-2 text-sm font-medium text-ink hover:bg-surface-raised disabled:opacity-50"><Download className="h-4 w-4" />PDF</button></div>
       </div>
 
       <section className="flex flex-wrap items-end gap-3 rounded-lg border border-line bg-surface p-4">

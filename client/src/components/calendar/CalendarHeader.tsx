@@ -26,7 +26,7 @@ export default function CalendarHeader({
 }: CalendarHeaderProps) {
   return (
     <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 px-4 py-3.5 lg:px-6 lg:py-4 border-b border-line bg-surface-raised">
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3">
         <div className="flex items-center gap-0.5 bg-surface border border-line-strong rounded-lg p-0.5">
           <button
             type="button"
@@ -54,7 +54,7 @@ export default function CalendarHeader({
             <ChevronRight className="h-5 w-5" />
           </button>
         </div>
-        <h2 className="font-serif text-lg lg:text-xl font-semibold text-ink capitalize tracking-tight">
+        <h2 className="min-w-0 flex-1 font-serif text-base font-semibold leading-tight text-ink capitalize tracking-tight sm:text-lg lg:text-xl">
           {headerTitle}
         </h2>
       </div>
@@ -67,11 +67,11 @@ export default function CalendarHeader({
             placeholder="Buscar cita o paciente..."
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
-            className="w-44 sm:w-56 pl-8 pr-3 py-1.5 rounded-lg border border-line-strong bg-surface text-xs text-ink placeholder-ink-faint hover:border-line-emphasis focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30 focus:border-brand-border transition-colors"
+            className="w-full min-w-0 rounded-lg border border-line-strong bg-surface py-1.5 pl-8 pr-3 text-xs text-ink placeholder-ink-faint transition-colors hover:border-line-emphasis focus:border-brand-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30 sm:w-56"
           />
         </div>
 
-        <div className="flex items-center gap-0.5 rounded-lg border border-line-strong bg-surface-muted p-0.5">
+        <div className="hidden items-center gap-0.5 rounded-lg border border-line-strong bg-surface-muted p-0.5 md:flex">
           {(['month', 'week', 'day'] as CalendarViewMode[]).map((mode) => (
             <button
               type="button"

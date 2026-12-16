@@ -10,9 +10,9 @@ interface DeleteSessionDialogProps {
 
 export function DeleteSessionDialog({ session, deleting, onConfirm, onCancel }: DeleteSessionDialogProps) {
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#2C2824]/40 p-4 backdrop-blur-[2px]">
-      <div className="w-full max-w-md rounded-lg bg-surface p-6 border border-line-strong border-t-2 border-t-danger-solid-border">
-        <h3 className="text-base font-serif font-semibold text-ink mb-2">¿Eliminar sesión clínica?</h3>
+    <div className="modal-backdrop-enter fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#2C2824]/40 p-4 backdrop-blur-[2px]">
+      <div role="alertdialog" aria-modal="true" aria-labelledby="delete-session-title" className="modal-panel-enter w-full max-w-md rounded-lg bg-surface p-6 border border-line-strong border-t-2 border-t-danger-solid-border">
+        <h3 id="delete-session-title" className="text-base font-serif font-semibold text-ink mb-2">¿Eliminar sesión clínica?</h3>
         <p className="text-sm text-ink-soft leading-relaxed">
           ¿Seguro que deseas eliminar la sesión del{' '}
           <strong className="font-mono tabular-nums font-semibold text-ink">{formatDate(session.session_date)}</strong>{' '}

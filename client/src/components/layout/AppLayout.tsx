@@ -42,7 +42,9 @@ export default function AppLayout() {
         />
         <main className="px-4 py-6 sm:px-6 sm:py-7 lg:px-10 lg:py-8 flex-1 max-w-7xl w-full mx-auto">
           {isDashboard && <WelcomeBanner />}
-          <Outlet />
+          <div key={pathname}>
+            <Outlet />
+          </div>
         </main>
         <footer className="border-t border-line bg-surface">
           <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-5 text-xs text-ink-muted sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-10">

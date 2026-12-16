@@ -220,22 +220,22 @@ export default function CalendarPage() {
   return (
     <div className="space-y-6">
       {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 flex items-center gap-2.5 rounded-lg bg-[#2C2824] text-[#FDFCFA] border border-brand-border/40 px-4 py-3 text-sm animate-in fade-in slide-in-from-bottom-4 duration-200">
+        <div className="fixed inset-x-4 bottom-4 z-50 flex items-center gap-2.5 rounded-lg border border-brand-border/40 bg-[#2C2824] px-4 py-3 text-sm text-[#FDFCFA] animate-in fade-in slide-in-from-bottom-4 duration-200 sm:inset-x-auto sm:bottom-6 sm:right-6">
           <CheckCircle2 className="h-4 w-4 text-[#C9D9CB] shrink-0" />
           <span>{toastMessage}</span>
         </div>
       )}
 
-      <div className="flex sm:items-center justify-between gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-2.5">
             <h1 className="page-title">
               Calendario y Agenda
             </h1>
           </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2.5">
           {isAdmin && therapists.length > 0 && (
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <label htmlFor="therapist-filter" className="text-sm text-ink-muted">Terapeuta:</label>
               <select
                 id="therapist-filter"
@@ -270,10 +270,10 @@ export default function CalendarPage() {
           <button
             type="button"
             onClick={() => handleOpenCreateModal()}
-            className="primary-action"
+            className="primary-action hidden sm:inline-flex"
           >
             <Plus className="h-4 w-4" />
-            <span>Nueva Cita</span>
+            <span>Nueva cita</span>
           </button>
         </div>
       </div>
@@ -309,6 +309,15 @@ export default function CalendarPage() {
         initialDate={initialSlotDate}
         initialTime={initialSlotTime}
       />
+      <button
+        type="button"
+        onClick={() => handleOpenCreateModal()}
+        aria-label="Nueva cita"
+        title="Nueva cita"
+        className="fixed bottom-5 right-5 z-40 flex h-14 w-14 items-center justify-center rounded-full border border-brand-border bg-[#3F5E4D] text-white shadow-lg transition-colors hover:bg-[#35503F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/50 sm:hidden"
+      >
+        <Plus className="h-6 w-6" />
+      </button>
     </div>
   );
 }

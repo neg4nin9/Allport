@@ -106,13 +106,15 @@ const TITLE_SUGGESTIONS = [
 export default function AppointmentModal(props: AppointmentModalProps) {
   const {
     isEditing, patients, loadingPatients, patientSearch, setPatientSearch, setPatientId,
-    title, setTitle, startDate, startTime, endDate, setEndDate,
-    endTime, setEndTime, status, typeColor, setTypeColor, notes, setNotes,
+    title, setTitle, startDate, startTime,
+    durationMinutes, calculatedEndTimeLabel,
+    status, typeColor, setTypeColor, notes, setNotes,
     saving, deleting, error, showDeleteConfirm, setShowDeleteConfirm,
     recurrence, setRecurrence, endMode, setEndMode, untilDate, setUntilDate,
     maxOccurrences, setMaxOccurrences, seriesConflicts,
     showEditScopeModal, setShowEditScopeModal, editScope, setEditScope, deleteScope, setDeleteScope,
-    handleStartTimeChange, handleStartDateChange, submitCreateSeries, executeUpdate, handleSubmit, handleDelete,
+    handleStartTimeChange, handleStartDateChange, handleDurationChange,
+    submitCreateSeries, executeUpdate, handleSubmit, handleDelete,
     handleQuickStatusChange, filteredPatients, showPatientResults, selectedPatientName,
     formatConflictLabel, setSeriesConflicts,
   } = useAppointmentModal(props);
@@ -277,67 +279,67 @@ export default function AppointmentModal(props: AppointmentModalProps) {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <div className="text-xs font-semibold text-ink flex items-center gap-1.5">
+          <div className="space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-ink-muted flex items-center gap-1.5">
                 <Clock className="h-3.5 w-3.5 text-brand-text" />
-                Inicio de la Cita
+                Fecha, Hora y Duración
               </div>
-              <div className="grid grid-cols-2 gap-2">
-                <div>
-                  <label className="block text-[11px] text-ink-muted mb-0.5">Fecha</label>
-                  <input
-                    type="date"
-                    required
-                    value={startDate}
-                    onChange={(e) => handleStartDateChange(e.target.value)}
-                    className="w-full rounded-lg border border-line-strong bg-surface px-2.5 py-1.5 text-xs font-mono tabular-nums text-ink hover:border-line-emphasis focus:border-brand-border focus:outline-none focus:ring-2 focus:ring-brand-ring/20 transition-colors"
-                  />
-                </div>
-                <div>
-                  <label className="block text-[11px] text-ink-muted mb-0.5">Hora</label>
-                  <input
-                    type="time"
-                    required
-                    value={startTime}
-                    onChange={(e) => handleStartTimeChange(e.target.value)}
-                    className="w-full rounded-lg border border-line-strong bg-surface px-2.5 py-1.5 text-xs font-mono tabular-nums text-ink hover:border-line-emphasis focus:border-brand-border focus:outline-none focus:ring-2 focus:ring-brand-ring/20 transition-colors"
-                  />
-                </div>
-              </div>
+              {calculatedEndTimeLabel && (
+                <span className="text-[11px] font-mono tabular-nums text-ink-muted">
+                  Finaliza: {calculatedEndTimeLabel}
+                </span>
+              )}
             </div>
 
-            <div className="space-y-2">
-              <div className="text-xs font-semibold text-ink flex items-center gap-1.5">
-                <Clock className="h-3.5 w-3.5 text-ink-ghost" />
-                Fin de la Cita
+            <div className="flex gap-3">
+              <div className="">
+                <label htmlFor="appointment-date" className="block text-[11px] text-ink-muted mb-0.5">
+                  Fecha <span aria-hidden="true" className="text-danger-bright-text font-semibold">*</span>
+                </label>
+                <input
+                  id="appointment-date"
+                  type="date"
+                  required
+                  value={startDate}
+                  onChange={(e) => handleStartDateChange(e.target.value)}
+                  className="w-full rounded-lg border border-line-strong bg-surface px-2.5 py-1.5 text-xs font-mono tabular-nums text-ink hover:border-line-emphasis focus:border-brand-border focus:outline-none focus:ring-2 focus:ring-brand-ring/20 transition-colors"
+                />
               </div>
-              <div className="grid grid-cols-2 gap-2">
-                <div>
-                  <label className="block text-[11px] text-ink-muted mb-0.5">Fecha</label>
+
+              <div className="">
+                <label htmlFor="appointment-time" className="block text-[11px] text-ink-muted mb-0.5">
+                  Hora <span aria-hidden="true" className="text-danger-bright-text font-semibold">*</span>
+                </label>
+                <input
+                  id="appointment-time"
+                  type="time"
+                  required
+                  value={startTime}
+                  onChange={(e) => handleStartTimeChange(e.target.value)}
+                  className="w-full rounded-lg border border-line-strong bg-surface px-2.5 py-1.5 text-xs font-mono tabular-nums text-ink hover:border-line-emphasis focus:border-brand-border focus:outline-none focus:ring-2 focus:ring-brand-ring/20 transition-colors"
+                />
+              </div>
+
+              <div className="">
+                <label htmlFor="appointment-duration" className="block text-[11px] text-ink-muted mb-0.5">
+                  Duración (min) <span aria-hidden="true" className="text-danger-bright-text font-semibold">*</span>
+                </label>
+                <div className="relative">
                   <input
-                    type="date"
+                    id="appointment-duration"
+                    type="number"
+                    min={0}
+                    max={720}
+                    step={10}
                     required
-                    value={endDate}
-                    onChange={(e) => {
-                      setEndDate(e.target.value);
-                      setSeriesConflicts([]);
-                    }}
-                    className="w-full rounded-lg border border-line-strong bg-surface px-2.5 py-1.5 text-xs font-mono tabular-nums text-ink hover:border-line-emphasis focus:border-brand-border focus:outline-none focus:ring-2 focus:ring-brand-ring/20 transition-colors"
+                    value={durationMinutes}
+                    onChange={(e) => handleDurationChange(e.target.value)}
+                    className="w-full rounded-lg border border-line-strong bg-surface pl-5 pr-9 py-1.5 text-center text-xs font-mono tabular-nums text-ink hover:border-line-emphasis focus:border-brand-border focus:outline-none focus:ring-2 focus:ring-brand-ring/20 transition-colors"
                   />
-                </div>
-                <div>
-                  <label className="block text-[11px] text-ink-muted mb-0.5">Hora</label>
-                  <input
-                    type="time"
-                    required
-                    value={endTime}
-                    onChange={(e) => {
-                      setEndTime(e.target.value);
-                      setSeriesConflicts([]);
-                    }}
-                    className="w-full rounded-lg border border-line-strong bg-surface px-2.5 py-1.5 text-xs font-mono tabular-nums text-ink hover:border-line-emphasis focus:border-brand-border focus:outline-none focus:ring-2 focus:ring-brand-ring/20 transition-colors"
-                  />
+                  <span className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] text-ink-faint">
+                    min
+                  </span>
                 </div>
               </div>
             </div>

@@ -95,7 +95,7 @@ export default function AuditPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex sm:items-center justify-between gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-2.5">
           <h1 className="page-title">Auditoría de actividad</h1>
         </div>

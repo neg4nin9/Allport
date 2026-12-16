@@ -205,7 +205,7 @@ export default function UsersPage() {
       {toastMessage && (
         <div
           role="status"
-          className="fixed bottom-6 right-6 z-50 flex items-center gap-3 rounded-lg border border-brand-border/30 bg-[#2C2824] px-4 py-3 text-[#F7F4EE] shadow-lg"
+          className="fixed inset-x-4 bottom-4 z-50 flex items-center gap-3 rounded-lg border border-brand-border/30 bg-[#2C2824] px-4 py-3 text-[#F7F4EE] shadow-lg sm:inset-x-auto sm:bottom-6 sm:right-6"
         >
           <span className="text-sm">{toastMessage}</span>
           <button
@@ -219,14 +219,14 @@ export default function UsersPage() {
         </div>
       )}
 
-      <div className="flex sm:items-center justify-between gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-2.5">
           <h1 className="page-title flex items-center gap-2.5">Equipo</h1>
         </div>
         <button
           type="button"
           onClick={handleOpenCreateModal}
-          className="primary-action"
+          className="primary-action hidden sm:inline-flex"
         >
           <UserPlus className="h-4 w-4" strokeWidth={1.75} />
           Nuevo usuario
@@ -297,6 +297,15 @@ export default function UsersPage() {
         onSaved={handleUserSaved}
         userToEdit={userToEdit}
       />
+      <button
+        type="button"
+        onClick={handleOpenCreateModal}
+        aria-label="Nuevo usuario"
+        title="Nuevo usuario"
+        className="fixed bottom-5 right-5 z-40 flex h-14 w-14 items-center justify-center rounded-full border border-brand-border bg-[#3F5E4D] text-white shadow-lg transition-colors hover:bg-[#35503F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/50 sm:hidden"
+      >
+        <UserPlus className="h-6 w-6" strokeWidth={1.75} />
+      </button>
 
       {selectedUserId !== null && (
         <ChangePasswordModal

@@ -14,7 +14,7 @@ export default function PatientsPage() {
   const {
     patients, filteredPatients, loading, error, fetchPatients,
     viewMode, setViewMode,
-    searchQuery, setSearchQuery, sortBy, setSortBy, filterMode, setFilterMode,
+    searchQuery, setSearchQuery, sortBy, setSortBy,
     isModalOpen, setIsModalOpen, patientToEdit, handleOpenCreateModal,
     handleOpenEditModal, handlePatientSaved,
     patientToArchive, setPatientToArchive, archiving, handleArchive,
@@ -25,7 +25,7 @@ export default function PatientsPage() {
 
   const isAdmin = user?.role === 'admin';
   const isArchivedView = viewMode === 'archived';
-  const hasActiveFilters = Boolean(searchQuery) || (!isArchivedView && filterMode !== 'all');
+  const hasActiveFilters = Boolean(searchQuery);
 
   usePageMeta(
     isArchivedView ? 'Archivo de Pacientes' : 'Pacientes',
@@ -42,7 +42,7 @@ export default function PatientsPage() {
       {toastMessage && (
         <div
           role="status"
-          className="fixed bottom-6 right-6 z-50 flex items-center gap-3 rounded-lg border border-brand-border/30 bg-[#2C2824] px-4 py-3 text-[#F7F4EE] shadow-lg"
+          className="fixed inset-x-4 bottom-4 z-50 flex items-center gap-3 rounded-lg border border-brand-border/30 bg-[#2C2824] px-4 py-3 text-[#F7F4EE] shadow-lg sm:inset-x-auto sm:bottom-6 sm:right-6"
         >
           <span className="text-sm">{toastMessage}</span>
           <button
@@ -56,63 +56,45 @@ export default function PatientsPage() {
         </div>
       )}
 
-      <div className="flex sm:items-center justify-between gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-2.5">
           <h1 className="page-title">
             {isArchivedView ? 'Archivo' : 'Directorio'}
           </h1>
         </div>
-        {!isArchivedView && (
+        <div className="flex items-center gap-2.5">
+          
+          {!isArchivedView && (
+            <button
+              type="button"
+              onClick={handleOpenCreateModal}
+              className="primary-action hidden sm:inline-flex"
+            >
+              <UserPlus className="h-4 w-4" strokeWidth={1.75} />
+              Nuevo paciente
+            </button>
+          )}
           <button
             type="button"
-            onClick={handleOpenCreateModal}
-            className="primary-action"
+            onClick={() => setViewMode(isArchivedView ? 'active' : 'archived')}
+            className="inline-flex min-h-10 items-center justify-center gap-2 rounded-md border border-line bg-surface px-3 text-sm font-medium text-ink hover:bg-surface-raised"
           >
-            <UserPlus className="h-4 w-4" strokeWidth={1.75} />
-            Nuevo Paciente
+            {isArchivedView ? (
+              <>
+                <Users className="h-4 w-4" strokeWidth={1.75} />
+              </>
+            ) : (
+              <>
+                <ArchiveRestore className="h-4 w-4" strokeWidth={1.75} />
+              </>
+            )}
           </button>
-        )}
-      </div>
-
-      <div
-        role="tablist"
-        aria-label="Vistas de pacientes"
-        className="flex w-fit items-center gap-1 rounded-lg border border-line bg-surface p-1"
-      >
-        <button
-          type="button"
-          role="tab"
-          aria-selected={!isArchivedView}
-          onClick={() => setViewMode('active')}
-          className={`inline-flex items-center gap-2 rounded-md px-3.5 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 ${
-            !isArchivedView
-              ? 'bg-success-tint text-brand-deep-text'
-              : 'text-ink-muted hover:bg-surface-muted hover:text-ink'
-          }`}
-        >
-          <Users className="h-3.5 w-3.5" strokeWidth={1.75} />
-          Directorio
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={isArchivedView}
-          onClick={() => setViewMode('archived')}
-          className={`inline-flex items-center gap-2 rounded-md px-3.5 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 ${
-            isArchivedView
-              ? 'bg-warning-tint text-warning-text'
-              : 'text-ink-muted hover:bg-surface-muted hover:text-ink'
-          }`}
-        >
-          <ArchiveRestore className="h-3.5 w-3.5" strokeWidth={1.75} />
-          Archivados
-        </button>
+        </div>
       </div>
 
       <PatientsToolbar
         searchQuery={searchQuery} setSearchQuery={setSearchQuery}
         sortBy={sortBy} setSortBy={setSortBy}
-        filterMode={filterMode} setFilterMode={setFilterMode}
         totalCount={patients.length} filteredCount={filteredPatients.length}
         archived={isArchivedView}
       />
@@ -158,7 +140,7 @@ export default function PatientsPage() {
           {hasActiveFilters ? (
             <button
               type="button"
-              onClick={() => { setSearchQuery(''); setFilterMode('all'); }}
+              onClick={() => setSearchQuery('')}
               className="mt-4 inline-flex items-center gap-2 rounded-md border border-line bg-surface px-4 py-2 text-sm font-medium text-ink-soft transition-colors hover:border-brand-border/40 hover:bg-surface-raised hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 active:bg-surface-muted"
             >
               Limpiar filtros
@@ -170,12 +152,12 @@ export default function PatientsPage() {
               className="primary-action mt-4"
             >
               <UserPlus className="h-4 w-4" strokeWidth={1.75} />
-              Registrar Paciente
+              Registrar paciente
             </button>
           )}
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+        <div className="patient-list-enter grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
           {filteredPatients.map((patient) => (
             isArchivedView ? (
               <PatientCard
@@ -204,6 +186,17 @@ export default function PatientsPage() {
         onSaved={handlePatientSaved}
         patientToEdit={patientToEdit}
       />
+      {!isArchivedView && (
+        <button
+          type="button"
+          onClick={handleOpenCreateModal}
+          aria-label="Nuevo paciente"
+          title="Nuevo paciente"
+          className="fixed bottom-5 right-5 z-40 flex h-14 w-14 items-center justify-center rounded-full border border-brand-border bg-[#3F5E4D] text-white shadow-lg transition-colors hover:bg-[#35503F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/50 sm:hidden"
+        >
+          <UserPlus className="h-6 w-6" strokeWidth={1.75} />
+        </button>
+      )}
       {patientToArchive && (
         <DeleteConfirmDialog
           patient={patientToArchive}

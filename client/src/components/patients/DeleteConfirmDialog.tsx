@@ -20,8 +20,8 @@ export default function DeleteConfirmDialog({
   const isPurge = mode === 'purge';
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#2C2824]/40 p-4 backdrop-blur-[2px]">
-      <div className="w-full max-w-md rounded-lg bg-surface p-6 border border-line-strong border-t-2 border-t-danger-solid-border">
+    <div className="modal-backdrop-enter fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#2C2824]/40 p-4 backdrop-blur-[2px]">
+      <div className="modal-panel-enter w-full max-w-md rounded-lg bg-surface p-6 border border-line-strong border-t-2 border-t-danger-solid-border">
         <div className="flex items-center gap-3 mb-3">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-danger-tint border border-danger-border text-danger-text">
             {isPurge ? <AlertTriangle className="h-5 w-5" /> : <Archive className="h-5 w-5" />}

@@ -1,8 +1,6 @@
 # Base de datos D1 — Allport
 
-Documento de la Fase 2. El contrato HTTP sigue siendo la fuente normativa para
-campos y comportamiento (`docs/api-contract.md`). Este documento explica el
-esquema persistente, las reglas de borrado y el flujo local.
+El contrato HTTP define campos y comportamiento (`docs/api-contract.md`). Esta guía resume el esquema D1, las relaciones y los flujos locales.
 
 ## 1. Migraciones
 
@@ -10,12 +8,13 @@ Las migraciones viven en `functions/db/migrations/` y se aplican en orden:
 
 | Migración | Contenido |
 |---|---|
-| `0001_initial_schema.sql` | Tablas, claves foráneas, `CHECK` y reglas de borrado |
-| `0002_indexes.sql` | Índices de relaciones, filtros y orden |
-| `0003_constraints_and_triggers.sql` | Reglas que no caben en un `CHECK`: tutor terapeuta, accesos compartidos válidos y `updated_at` automático |
-| `0004_auth_sessions.sql` | Sesiones de autenticación con hash del token, expiración y revocación |
-| `0005_file_cleanup_queue.sql` | Cola de objetos R2 huérfanos para reconciliación (Fase 9) |
-| `0006_patient_status.sql` | `patients.status` (`active`/`archived`) e índice para la papelera |
+| `0001`–`0003` | Esquema inicial, índices, restricciones y triggers. |
+| `0004` | Sesiones de autenticación. |
+| `0005`–`0006` | Cola de limpieza R2 y archivado de pacientes. |
+| `0007`–`0009` | Auditoría de pacientes, objetivos terapéuticos y frecuencia de sesiones. |
+| `0010`–`0011` | Plantillas de sesión y notas de traspaso. |
+| `0012`–`0013` | Series de citas recurrentes e índices analíticos. |
+| `0014` | Bitácora global de actividad. |
 
 Comandos:
 
@@ -27,14 +26,12 @@ npm run db:migrate:production
 ```
 
 Las migraciones son acumulativas: una migración ya aplicada no se edita. Los
-cambios posteriores se añaden como un archivo nuevo con el siguiente número
-(`0004_...sql`), de modo que local, staging y producción puedan aplicar los
-mismos pasos. `0001` a `0005` son la base inicial; cualquier despliegue nuevo
-se reconstruye con `db:migrate:*` desde cero.
+cambios posteriores se añaden en un archivo nuevo con el número
+consecutivo al último aplicado. Así, todos los entornos reciben los mismos
+pasos en orden. El esquema actual requiere todas las migraciones disponibles.
 
-D1 ejecuta cada archivo con claves foráneas activas. No se importan datos de
-ningún backend anterior: los datos de desarrollo son sintéticos y los de
-producción se crean desde el producto.
+Las migraciones se aplican en orden sobre D1. En desarrollo, el seed genera
+datos sintéticos.
 
 ## 2. Modelo de tablas
 
@@ -49,13 +46,20 @@ producción se crean desde el producto.
 | `appointments` | Citas y estados | `patient_id → patients.id`, `therapist_id → users.id` |
 | `quick_notes` | Notas rápidas por paciente | `patient_id → patients.id`, `created_by_id → users.id` |
 | `patient_files` | Metadatos de archivos clínicos | `patient_id → patients.id`, `uploaded_by_id → users.id` |
+| `patient_audit_log` | Cambios del expediente por paciente | `patient_id → patients.id`, `user_id → users.id` |
+| `therapeutic_goals` | Objetivos terapéuticos | `patient_id → patients.id`, `created_by_id → users.id` |
+| `session_templates` | Plantillas SOAP por usuario | `user_id → users.id` |
+| `appointment_series` | Reglas de citas recurrentes | `patient_id → patients.id`, `therapist_id → users.id` |
 | `file_cleanup_queue` | Claves R2 huérfanas pendientes de borrado | Sin FK: el objeto puede no existir en D1 |
 | `notifications` | Recordatorios y avisos | `sender_id`, `recipient_id → users.id` |
+| `activity_audit_log` | Bitácora global de acciones | `actor_id → users.id`; referencias a entidades sin FK |
 
 Campos de control:
 
 - `created_at` y `updated_at` son ISO 8601 UTC (`YYYY-MM-DDTHH:MM:SS.sssZ`).
-- `updated_at` se actualiza mediante triggers si una escritura no lo cambia.
+- Los triggers actualizan `updated_at` en usuarios, pacientes, sesiones, citas,
+  notas rápidas, archivos, notificaciones, objetivos y series de citas. Otras
+  tablas no tienen ese campo o trigger.
 - Los IDs son enteros positivos con `AUTOINCREMENT`.
 - Los correos de usuario son únicos sin distinguir mayúsculas (`COLLATE NOCASE`).
 - `auth_sessions` guarda solo el hash SHA-256 del token de sesión, nunca el token
@@ -68,8 +72,8 @@ Restricciones destacadas:
 - `users.role` solo admite `admin`, `therapist` o `assistant`.
 - Solo un asistente puede tener `tutor_id`.
 - Un usuario no puede ser su propio tutor.
-- Los triggers exigen que el tutor y los destinatarios de un acceso compartido
-  sean terapeutas activos.
+- Al asignar un tutor o conceder un acceso compartido, los triggers validan que
+  el destino sea un terapeuta activo.
 - El terapeuta responsable no puede tener un acceso compartido consigo mismo.
 - `patients.status` está limitado a `active` o `archived`; el borrado directo
   se sustituye por el archivado y la purga explícita desde la papelera.
@@ -85,7 +89,7 @@ Restricciones destacadas:
 | Al eliminar | Efecto |
 |---|---|
 | Usuario tutor | Los asistentes quedan con `tutor_id = NULL`. Un asistente sin tutor no accede a datos clínicos. |
-| Paciente | Se eliminan en cascada sus sesiones, citas, notas, metadatos de archivos, accesos compartidos y auditoría. Los objetos R2 se eliminan antes de confirmar el borrado D1 en la fase 9. |
+| Paciente | Se eliminan en cascada sus sesiones, citas, notas, metadatos, accesos, `patient_audit_log` y `patient_transfers`. `activity_audit_log` no tiene FK al paciente y conserva sus registros. Los objetos R2 se eliminan antes de confirmar el borrado D1. |
 | Terapeuta responsable | Bloqueado (`RESTRICT`): primero hay que transferir sus pacientes. |
 | Terapeuta con acceso compartido | Su fila en `patient_shares` se elimina en cascada; la auditoría histórica se conserva con referencias `NULL` si el usuario ya no existe. |
 | Autor/emisor de un registro | Las referencias históricas (`therapist_id`, `uploaded_by_id`, `granted_by`, actores de auditoría) pasan a `NULL` para conservar el dato clínico. |
@@ -98,8 +102,9 @@ Consecuencias:
   inválidas.
 - Borrar un paciente es la única operación que arrastra datos clínicos; está
   reservada a `admin` en el contrato.
-- La auditoría de un paciente se elimina con el paciente, tal como define la
-  sección 5.5 del contrato. La retención legal se revisará antes de producción.
+- `patient_audit_log` y `patient_transfers` se eliminan con el paciente.
+  `activity_audit_log` se conserva porque no tiene FK al paciente. La política
+  de retención de auditoría debe definirse antes de producción.
 
 ## 4. Acceso a D1 desde Pages Functions
 
@@ -136,25 +141,26 @@ npm run db:verify:local
 `db:seed:local`:
 
 1. aplica las migraciones locales;
-2. vacía y reconstruye los módulos con datos sintéticos;
+2. reemplaza los datos de desarrollo de las tablas principales. No vacía
+   `activity_audit_log`;
 3. crea usuarios `admin`, `therapist`, `assistant` con tutor y `assistant` sin
    tutor;
 4. crea pacientes propios, compartidos y transferidos, sesiones, citas, notas,
    metadatos de archivos, auditoría y notificaciones;
-5. genera una contraseña aleatoria por usuario y la muestra **solo en esa
-   ejecución**. No se guardan contraseñas ni hashes reutilizables en el
-   repositorio;
+5. por defecto genera una contraseña aleatoria por usuario y la muestra solo
+   en esa ejecución. En pruebas puede usarse `ALLPORT_SEED_PASSWORD`. No
+   guarda contraseñas ni hashes en el repositorio;
 6. ejecuta `PRAGMA foreign_key_check` y muestra los conteos.
 
 El seed se niega a ejecutarse con `--remote` o `--env`: nunca toca staging ni
 producción.
 
-`db:verify:local` comprueba `foreign_key_check` y los conteos de todas las
-tablas. También admite `--remote --env staging` para una comprobación explícita
-del entorno.
+`db:verify:local` comprueba `foreign_key_check` y muestra conteos de tablas
+seleccionadas; úsalo localmente. La opción remota no coincide con staging en
+Wrangler: sus recursos están bajo `preview`, pero el script deriva el nombre
+de la base del valor `--env`. No uses esa combinación en staging hasta
+alinearla.
 
-Para reconstruir la base local desde cero, elimina `.wrangler/state/v3/d1` (es
-estado generado, no está en git) y ejecuta el seed de nuevo.
 
 ## 6. Alta segura del primer administrador
 
@@ -163,7 +169,6 @@ No existe contraseña por defecto ni credenciales en el repositorio.
 ```bash
 npm run db:create-admin
 npm run db:create-admin -- --remote
-npm run db:create-admin -- --env staging --remote
 npm run db:create-admin -- --env production --remote
 ```
 
@@ -175,6 +180,10 @@ npm run db:create-admin -- --env production --remote
 - Se niega a crear otro administrador si ya existe uno activo, salvo `--force`
   para una cuenta de emergencia.
 - En remoto exige confirmar el nombre del entorno.
+- **Staging:** hay una discrepancia que debe resolverse antes de usar el
+  script. `wrangler.jsonc` define la D1 `allport-db-staging` bajo `preview`,
+  mientras el script forma el nombre de la base con `--env`. No ejecutes
+  `--env staging` hasta alinear ambas configuraciones.
 - Para automatización admite `ALLPORT_ADMIN_EMAIL`, `ALLPORT_ADMIN_NAME` y
   `ALLPORT_ADMIN_PASSWORD`; la contraseña no se imprime ni se escribe en SQL
   más allá del archivo temporal que se elimina al terminar.

@@ -75,8 +75,7 @@ export function useAppointmentModal({
   const [title, setTitle] = useState('Sesión de Psicoterapia');
   const [startDate, setStartDate] = useState('');
   const [startTime, setStartTime] = useState('10:00');
-  const [endDate, setEndDate] = useState('');
-  const [endTime, setEndTime] = useState('11:00');
+  const [durationMinutes, setDurationMinutes] = useState<number | ''>(60);
   const [status, setStatus] = useState<AppointmentStatus>('confirmed');
   const [typeColor, setTypeColor] = useState('#3B82F6');
   const [notes, setNotes] = useState('');
@@ -168,9 +167,11 @@ export function useAppointmentModal({
         setStartDate(formatDateToInput(start));
         setStartTime(formatTimeToInput(start));
       }
-      if (!isNaN(end.getTime())) {
-        setEndDate(formatDateToInput(end));
-        setEndTime(formatTimeToInput(end));
+      if (!isNaN(start.getTime()) && !isNaN(end.getTime())) {
+        const diffMinutes = Math.round((end.getTime() - start.getTime()) / 60_000);
+        setDurationMinutes(diffMinutes > 0 ? diffMinutes : 60);
+      } else {
+        setDurationMinutes(60);
       }
     } else {
       const baseDate = initialDate ? new Date(initialDate) : new Date();
@@ -179,17 +180,8 @@ export function useAppointmentModal({
       setPatientId(initialPatientId || '');
       setTitle('Sesión de Psicoterapia');
       setStartDate(defaultDateStr);
-      setEndDate(defaultDateStr);
-
-      if (initialTime) {
-        setStartTime(initialTime);
-        const [h, m] = initialTime.split(':').map(Number);
-        const endHour = (h + 1) % 24;
-        setEndTime(`${pad2(endHour)}:${pad2(m || 0)}`);
-      } else {
-        setStartTime('10:00');
-        setEndTime('11:00');
-      }
+      setStartTime(initialTime || '10:00');
+      setDurationMinutes(60);
 
       setStatus('confirmed');
       setTypeColor('#3B82F6');
@@ -212,23 +204,25 @@ export function useAppointmentModal({
   const handleStartTimeChange = (newStartTime: string) => {
     setStartTime(newStartTime);
     setSeriesConflicts([]);
-    if (newStartTime && (!endTime || startDate === endDate)) {
-      const [h, m] = newStartTime.split(':').map(Number);
-      if (!isNaN(h)) {
-        const nextH = (h + 1) % 24;
-        setEndTime(`${pad2(nextH)}:${pad2(m || 0)}`);
-      }
-    }
   };
 
   const handleStartDateChange = (newStartDate: string) => {
     setStartDate(newStartDate);
     setSeriesConflicts([]);
-    if (!endDate || endDate < newStartDate) {
-      setEndDate(newStartDate);
-    }
     if (untilDate && untilDate < newStartDate) {
       setUntilDate(newStartDate);
+    }
+  };
+
+  const handleDurationChange = (value: string) => {
+    setSeriesConflicts([]);
+    if (value === '') {
+      setDurationMinutes('');
+      return;
+    }
+    const parsed = parseInt(value, 10);
+    if (!Number.isNaN(parsed)) {
+      setDurationMinutes(parsed);
     }
   };
 
@@ -243,22 +237,27 @@ export function useAppointmentModal({
       return null;
     }
 
-    if (!startDate || !startTime || !endDate || !endTime) {
-      setError('Debes especificar fecha y hora de inicio y fin');
+    if (!startDate || !startTime) {
+      setError('Debes especificar fecha y hora de inicio');
       return null;
     }
 
-    const startIso = new Date(`${startDate}T${startTime}:00`).toISOString();
-    const endIso = new Date(`${endDate}T${endTime}:00`).toISOString();
-    const diffMs = new Date(endIso).getTime() - new Date(startIso).getTime();
-
-    if (diffMs <= 0) {
-      setError('La fecha y hora de fin debe ser posterior a la de inicio');
+    const parsedDuration = typeof durationMinutes === 'number' ? durationMinutes : Number.NaN;
+    if (!Number.isInteger(parsedDuration) || parsedDuration < 1 || parsedDuration > 720) {
+      setError('La duración debe estar entre 1 y 720 minutos');
       return null;
     }
 
-    const durationMinutes = Math.round(diffMs / 60_000);
-    return { startIso, endIso, durationMinutes };
+    const startObj = new Date(`${startDate}T${startTime}:00`);
+    if (Number.isNaN(startObj.getTime())) {
+      setError('La fecha u hora de inicio no es válida');
+      return null;
+    }
+
+    const startIso = startObj.toISOString();
+    const endIso = new Date(startObj.getTime() + parsedDuration * 60_000).toISOString();
+
+    return { startIso, endIso, durationMinutes: parsedDuration };
   };
 
   const submitCreateSeries = async (skipConflicts: boolean) => {
@@ -453,16 +452,31 @@ export function useAppointmentModal({
     return fullName.includes(term) || (p.phone && p.phone.includes(term));
   });
 
+  const numericDuration =
+    typeof durationMinutes === 'number' && !Number.isNaN(durationMinutes) ? durationMinutes : 0;
+
+  const calculatedEndTimeLabel = (() => {
+    if (!startDate || !startTime || numericDuration < 1) return null;
+    const startObj = new Date(`${startDate}T${startTime}:00`);
+    if (Number.isNaN(startObj.getTime())) return null;
+    const endObj = new Date(startObj.getTime() + numericDuration * 60_000);
+    const endTimeStr = formatTimeToInput(endObj);
+    const endDateStr = formatDateToInput(endObj);
+    return endDateStr !== startDate ? `${endTimeStr} (+1d)` : endTimeStr;
+  })();
+
   return {
     isEditing,
     patients, loadingPatients, patientSearch, setPatientSearch, patientId, setPatientId,
-    title, setTitle, startDate, setStartDate, startTime, setStartTime, endDate, setEndDate,
-    endTime, setEndTime, status, setStatus, typeColor, setTypeColor, notes, setNotes,
+    title, setTitle, startDate, setStartDate, startTime, setStartTime,
+    durationMinutes, calculatedEndTimeLabel,
+    status, setStatus, typeColor, setTypeColor, notes, setNotes,
     saving, deleting, error, showDeleteConfirm, setShowDeleteConfirm,
     recurrence, setRecurrence, endMode, setEndMode, untilDate, setUntilDate,
     maxOccurrences, setMaxOccurrences, seriesConflicts,
     showEditScopeModal, setShowEditScopeModal, editScope, setEditScope, deleteScope, setDeleteScope,
-    handleStartTimeChange, handleStartDateChange, submitCreateSeries, executeUpdate, handleSubmit, handleDelete,
+    handleStartTimeChange, handleStartDateChange, handleDurationChange,
+    submitCreateSeries, executeUpdate, handleSubmit, handleDelete,
     handleQuickStatusChange, filteredPatients, showPatientResults, selectedPatientName,
     formatConflictLabel, setSeriesConflicts,
   };

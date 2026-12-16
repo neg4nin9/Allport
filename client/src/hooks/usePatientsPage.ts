@@ -3,7 +3,6 @@ import { patientService } from '../services/patient.service';
 import type { Patient } from '../types/patient';
 
 export type SortBy = 'last_consultation' | 'nearest_appointment' | 'name_asc' | 'name_desc' | 'recent';
-export type FilterMode = 'all' | 'with_follow_up';
 export type PatientView = 'active' | 'archived';
 
 export function usePatientsPage() {
@@ -15,7 +14,6 @@ export function usePatientsPage() {
 
   const [searchQuery, setSearchQuery] = useState('');
   const [sortBy, setSortBy] = useState<SortBy>('last_consultation');
-  const [filterMode, setFilterMode] = useState<FilterMode>('all');
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [patientToEdit, setPatientToEdit] = useState<Patient | null>(null);
@@ -114,10 +112,7 @@ export function usePatientsPage() {
         const matchesSearch =
           !normalizedSearchQuery ||
           `${p.first_name} ${p.last_name}`.toLowerCase().includes(normalizedSearchQuery);
-        if (!matchesSearch) return false;
-        // Los filtros clínicos del directorio no se aplican a la papelera.
-        if (viewMode === 'active' && filterMode === 'with_follow_up') return Boolean(p.overdue_session);
-        return true;
+        return matchesSearch;
       })
       .sort((a, b) => {
         if (sortBy === 'last_consultation') {
@@ -135,7 +130,7 @@ export function usePatientsPage() {
         if (sortBy === 'recent') return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
         return 0;
       });
-  }, [patients, normalizedSearchQuery, sortBy, filterMode, viewMode]);
+  }, [patients, normalizedSearchQuery, sortBy]);
 
   return {
     patients,
@@ -149,8 +144,6 @@ export function usePatientsPage() {
     setSearchQuery,
     sortBy,
     setSortBy,
-    filterMode,
-    setFilterMode,
     isModalOpen,
     setIsModalOpen,
     patientToEdit,

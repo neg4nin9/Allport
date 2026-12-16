@@ -154,12 +154,12 @@ export default function PatientModal({
     'font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-ink-muted';
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#2C2824]/40 p-4 backdrop-blur-[2px]">
+    <div className="modal-backdrop-enter fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#2C2824]/40 p-4 backdrop-blur-[2px]">
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="patient-modal-title"
-        className="relative flex max-h-[calc(100vh-2rem)] w-full max-w-2xl flex-col overflow-hidden rounded-lg border border-line bg-surface shadow-[0_18px_44px_-28px_rgba(44,40,36,0.5)]"
+        className="modal-panel-enter relative flex max-h-[calc(100vh-2rem)] w-full max-w-2xl flex-col overflow-hidden rounded-lg border border-line bg-surface shadow-[0_18px_44px_-28px_rgba(44,40,36,0.5)]"
         onClick={(e) => e.stopPropagation()}
       >
         <div aria-hidden="true" className="absolute inset-x-0 top-0 h-[2px] bg-[#3F5E4D]/70" />
@@ -174,7 +174,7 @@ export default function PatientModal({
                 id="patient-modal-title"
                 className="font-serif text-xl leading-snug tracking-tight text-ink"
               >
-                {isEditing ? 'Editar Información del Paciente' : 'Nuevo Paciente'}
+                {isEditing ? 'Editar Información del Paciente' : 'Nuevo paciente'}
               </h3>
             </div>
           </div>
@@ -420,7 +420,7 @@ export default function PatientModal({
                 {loading && (
                   <div className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-[#FDFCFA]/70 border-t-transparent" />
                 )}
-                {isEditing ? 'Guardar Cambios' : 'Registrar Paciente'}
+                {isEditing ? 'Guardar cambios' : 'Registrar paciente'}
               </button>
             </div>
           </div>

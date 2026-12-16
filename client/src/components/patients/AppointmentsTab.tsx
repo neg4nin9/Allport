@@ -112,7 +112,7 @@ export function AppointmentsTab({ appointments, loading, onNewAppointment }: App
           className="primary-action self-start flex-shrink-0 sm:self-auto"
         >
           <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-          Nueva Cita
+          Nueva cita
         </button>
       </div>
 

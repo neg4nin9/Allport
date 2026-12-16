@@ -176,7 +176,7 @@ export default function DashboardPage() {
         <h1 className="page-title">
           {greeting}, {user?.full_name?.split(' ')[0]}
         </h1>
-        <p className="mt-1 text-sm text-ink-muted">
+        <p className="mt-1 text-sm text-ink-muted sm:visible hidden">
           Resumen de tu actividad clínica de hoy,{' '}
           {formatDate(new Date(), {
             weekday: 'long',
@@ -273,7 +273,7 @@ export default function DashboardPage() {
           <div className="space-y-3">
             <QuickLink
               to="/pacientes"
-              label="Nuevo Paciente"
+              label="Nuevo paciente"
               description="Registrar un nuevo paciente"
               icon={UserPlus}
             />
@@ -320,7 +320,7 @@ export default function DashboardPage() {
       {toastMessage && (
         <div
           role="status"
-          className="fixed bottom-6 right-6 z-50 flex items-center gap-3 rounded-lg border border-brand-border/30 bg-[#2C2824] px-4 py-3 text-[#F7F4EE] shadow-lg"
+          className="fixed inset-x-4 bottom-4 z-50 flex items-center gap-3 rounded-lg border border-brand-border/30 bg-[#2C2824] px-4 py-3 text-[#F7F4EE] shadow-lg sm:inset-x-auto sm:bottom-6 sm:right-6"
         >
           <span className="text-sm">{toastMessage}</span>
           <button

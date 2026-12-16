@@ -467,7 +467,7 @@ export default function RemindersPage() {
                         <BellRing className="h-4 w-4" strokeWidth={1.75} />
                       </div>
                     ) : (
-                      <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-line bg-surface-muted text-ink-muted">
+                      <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-line bg-surface-muted text-ink-muted">
                         <Send className="h-4 w-4" strokeWidth={1.75} />
                       </div>
                     )}

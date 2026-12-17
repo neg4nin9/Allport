@@ -16,6 +16,7 @@ import {
   Sun,
   Trash2,
   LayoutTemplate,
+  Pencil,
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useTheme, type ThemeMode } from '../../contexts/ThemeContext';
@@ -25,6 +26,8 @@ import DeleteAccountModal from '../../components/settings/DeleteAccountModal';
 import SessionTemplatesManager from '../../components/settings/SessionTemplatesManager';
 import { usePageMeta } from '../../hooks/usePageMeta';
 import { formatDate } from '../../utils/dateFormat';
+import UserModal from '../../components/users/UserModal';
+import type { User } from '../../types/user';
 
 const ROLE_LABELS: Record<UserRole, string> = {
   admin: 'Administrador',
@@ -45,6 +48,7 @@ interface SettingsSectionProps {
   title: string;
   icon: LucideIcon;
   children: ReactNode;
+  action?: ReactNode;
 }
 
 function SettingsSection({
@@ -52,6 +56,7 @@ function SettingsSection({
   title,
   icon: Icon,
   children,
+  action,
 }: SettingsSectionProps) {
   return (
     <section
@@ -59,19 +64,18 @@ function SettingsSection({
       aria-labelledby={`${id}-title`}
       className="scroll-mt-24 rounded-lg border border-line border-t-2 border-t-brand-border/70 bg-surface"
     >
-      <div className="flex items-center gap-3 border-b border-line-soft px-5 py-4 sm:px-6">
-        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-line bg-surface-muted text-brand-text">
-          <Icon className="h-4 w-4" strokeWidth={1.75} />
+      <div className="flex items-center justify-between gap-3 border-b border-line-soft px-5 py-4 sm:px-6">
+        <div className="flex min-w-0 items-center gap-3">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-line bg-surface-muted text-brand-text">
+            <Icon className="h-4 w-4" strokeWidth={1.75} />
+          </div>
+          <div className="min-w-0">
+            <h2 id={`${id}-title`} className="section-title">
+              {title}
+            </h2>
+          </div>
         </div>
-        <div className="min-w-0">
-          
-          <h2
-            id={`${id}-title`}
-            className="section-title"
-          >
-            {title}
-          </h2>
-        </div>
+        {action}
       </div>
       <div className="px-5 py-5 sm:px-6">{children}</div>
     </section>
@@ -203,6 +207,7 @@ export default function SettingsPage() {
   const [isPasswordModalOpen, setIsPasswordModalOpen] = useState(false);
   const [passwordSaved, setPasswordSaved] = useState(false);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+  const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
 
   const openPasswordModal = () => {
     setPasswordSaved(false);
@@ -222,6 +227,10 @@ export default function SettingsPage() {
   const memberSince = user?.created_at
     ? formatDate(user.created_at)
     : '—';
+  const handleProfileSaved = () => {
+    // The auth context is refreshed on the next session check; modal saves remain auditable via API.
+    setIsProfileModalOpen(false);
+  };
 
   return (
     <>
@@ -265,6 +274,13 @@ export default function SettingsPage() {
               id="cuenta"
               title="Cuenta"
               icon={UserRound}
+              action={(
+                <button type="button" onClick={() => setIsProfileModalOpen(true)} disabled={!user}
+                  aria-label="Editar cuenta" title="Editar cuenta"
+                  className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-line bg-surface text-ink-soft transition-colors hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 disabled:opacity-50">
+                  <Pencil className="h-4 w-4" aria-hidden="true" />
+                </button>
+              )}
             >
               <dl className="divide-y divide-line-soft">
                 <DetailRow icon={UserRound} label="Nombre" value={user?.full_name || '—'} />
@@ -375,6 +391,7 @@ export default function SettingsPage() {
           </div>
         </div>
       </div>
+      {user && <UserModal isOpen={isProfileModalOpen} onClose={() => setIsProfileModalOpen(false)} onSaved={handleProfileSaved} userToEdit={user as User} profileMode />}
 
       {user && (
         <>

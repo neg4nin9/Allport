@@ -225,9 +225,40 @@ export function useAppointmentModal({
     }
   };
 
+  const handlePatientSearchChange = (value: string) => {
+    setPatientSearch(value);
+    setPatientId('');
+  };
+
+  const handleSelectPatient = (id: number) => {
+    setPatientId(id);
+    setPatientSearch('');
+  };
+
+  const handleRecurrenceChange = (value: RecurrenceOption) => {
+    setRecurrence(value);
+    setSeriesConflicts([]);
+  };
+
+  const handleEndModeChange = (mode: SeriesEndMode) => {
+    setEndMode(mode);
+    setSeriesConflicts([]);
+  };
+
+  const handleUntilDateChange = (value: string) => {
+    setUntilDate(value);
+    setSeriesConflicts([]);
+  };
+
+  const handleMaxOccurrencesChange = (value: string) => {
+    const parsed = parseInt(value, 10);
+    setMaxOccurrences(Number.isNaN(parsed) ? 1 : parsed);
+    setSeriesConflicts([]);
+  };
+
   const validateBaseFields = (): { startIso: string; endIso: string; durationMinutes: number } | null => {
     if (!patientId) {
-      setError('Por favor selecciona un paciente');
+      setError('Por favor selecciona un paciente válido.');
       return null;
     }
 
@@ -465,18 +496,29 @@ export function useAppointmentModal({
   })();
 
   return {
-    isEditing,
-    patients, loadingPatients, patientSearch, setPatientSearch, patientId, setPatientId,
-    title, setTitle, startDate, setStartDate, startTime, setStartTime,
-    durationMinutes, calculatedEndTimeLabel,
-    status, setStatus, typeColor, setTypeColor, notes, setNotes,
-    saving, deleting, error, showDeleteConfirm, setShowDeleteConfirm,
-    recurrence, setRecurrence, endMode, setEndMode, untilDate, setUntilDate,
-    maxOccurrences, setMaxOccurrences, seriesConflicts,
-    showEditScopeModal, setShowEditScopeModal, editScope, setEditScope, deleteScope, setDeleteScope,
-    handleStartTimeChange, handleStartDateChange, handleDurationChange,
-    submitCreateSeries, executeUpdate, handleSubmit, handleDelete,
-    handleQuickStatusChange, filteredPatients, showPatientResults, selectedPatientName,
-    formatConflictLabel, setSeriesConflicts,
+    patient: {
+      patients, loadingPatients, patientSearch, filteredPatients, showPatientResults, selectedPatientName,
+      handlePatientSearchChange, handleSelectPatient,
+    },
+    form: {
+      isEditing,
+      title, setTitle, startDate, startTime, durationMinutes, calculatedEndTimeLabel,
+      status, typeColor, setTypeColor, notes, setNotes,
+      handleStartTimeChange, handleStartDateChange, handleDurationChange,
+      handleQuickStatusChange,
+    },
+    recurrence: {
+      recurrence, endMode, untilDate, maxOccurrences, seriesConflicts,
+      handleRecurrenceChange, handleEndModeChange, handleUntilDateChange, handleMaxOccurrencesChange,
+      formatConflictLabel,
+    },
+    scopes: {
+      showEditScopeModal, setShowEditScopeModal, editScope, setEditScope, deleteScope, setDeleteScope,
+      executeUpdate,
+    },
+    actions: {
+      saving, deleting, error, showDeleteConfirm, setShowDeleteConfirm,
+      submitCreateSeries, handleSubmit, handleDelete,
+    },
   };
 }

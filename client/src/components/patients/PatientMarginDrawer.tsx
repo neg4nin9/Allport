@@ -7,6 +7,7 @@ import {
 import type { PatientFile, QuickNote } from '../../types/patient';
 import QuickNotesManager from './QuickNotesManager';
 import AttachmentsManager from './AttachmentsManager';
+import { createPortal } from 'react-dom';
 
 interface PatientMarginDrawerProps {
   isOpen: boolean;
@@ -56,7 +57,7 @@ export default function PatientMarginDrawer({
 
   if (!isOpen) return null;
 
-  return (
+  return createPortal((
     <div className="fixed inset-0 z-50 overflow-hidden">
       <div
         onClick={onClose}
@@ -171,5 +172,5 @@ export default function PatientMarginDrawer({
         </div>
       </div>
     </div>
-  );
+  ), document.body);
 }

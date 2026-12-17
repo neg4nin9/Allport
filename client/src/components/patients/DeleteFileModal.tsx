@@ -1,5 +1,6 @@
 import { Trash2, Loader2 } from 'lucide-react';
 import type { PatientFile } from '../../types/patient';
+import { createPortal } from 'react-dom';
 
 interface DeleteFileModalProps {
   file: PatientFile;
@@ -9,7 +10,7 @@ interface DeleteFileModalProps {
 }
 
 export default function DeleteFileModal({ file, isDeleting, onConfirm, onCancel }: DeleteFileModalProps) {
-  return (
+  return createPortal((
     <div className="modal-backdrop-enter fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#2C2824]/40 p-4 backdrop-blur-[2px]">
       <div role="alertdialog" aria-modal="true" aria-labelledby="delete-file-title" className="modal-panel-enter w-full max-w-md rounded-lg border border-line bg-surface p-6 shadow-[0_18px_44px_-28px_rgba(44,40,36,0.5)]">
         <div aria-hidden="true" className="-mx-6 -mt-6 mb-5 h-[2px] bg-[#8E3B33]" />
@@ -53,5 +54,5 @@ export default function DeleteFileModal({ file, isDeleting, onConfirm, onCancel 
         </div>
       </div>
     </div>
-  );
+  ), document.body);
 }

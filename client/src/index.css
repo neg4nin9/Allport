@@ -666,6 +666,22 @@ body {
   .secondary-action {
     @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-md border border-line-strong bg-surface px-3.5 text-sm font-medium text-ink transition-colors hover:border-line-emphasis hover:bg-surface-raised active:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40;
   }
+
+  .danger-action {
+    @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-danger-solid-border bg-[#8E3B33] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#7A312A] active:bg-[#692923] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger-text/30 disabled:cursor-not-allowed disabled:border-line-soft disabled:bg-surface-hover disabled:text-ink-faint;
+  }
+
+  .form-input {
+    @apply w-full rounded-lg border border-line-strong bg-surface px-3 py-2 text-sm text-ink placeholder-ink-faint transition-colors hover:border-line-emphasis focus:border-brand-border focus:outline-none focus:ring-2 focus:ring-brand-ring/20;
+  }
+
+  .field-label {
+    @apply flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-ink-muted;
+  }
+
+  .required-mark {
+    @apply text-xs font-semibold leading-none text-danger-bright-text;
+  }
 }
 
 /* UI copy uses one legible sans-serif family. Serif remains available only

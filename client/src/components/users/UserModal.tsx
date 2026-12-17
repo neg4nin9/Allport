@@ -1,14 +1,17 @@
 import React, { useState, useEffect } from 'react';
 import { X, User, Mail, Lock, ShieldCheck, AlertCircle, UserRound } from 'lucide-react';
 import { userService } from '../../services/user.service';
+import { useAuth } from '../../contexts/AuthContext';
 import type { User as AppUser } from '../../types/user';
 import type { UserRole } from '../../types/auth';
+import { createPortal } from 'react-dom';
 
 interface UserModalProps {
   isOpen: boolean;
   onClose: () => void;
   onSaved: (user: AppUser) => void;
   userToEdit?: AppUser | null;
+  profileMode?: boolean;
 }
 
 const EMPTY_FORM = {
@@ -30,8 +33,12 @@ export default function UserModal({
   onClose,
   onSaved,
   userToEdit,
+  profileMode = false,
 }: UserModalProps) {
   const isEditing = Boolean(userToEdit);
+  const { user: currentUser } = useAuth();
+  const canManagePermissions = currentUser?.role === 'admin';
+  const showRoleSection = !profileMode || canManagePermissions;
 
   const [formData, setFormData] = useState(EMPTY_FORM);
 
@@ -154,8 +161,8 @@ export default function UserModal({
         savedUser = await userService.update(userToEdit.id, {
           full_name: formData.full_name.trim(),
           email: formData.email.trim(),
-          role: formData.role,
-          ...(formData.role === 'assistant'
+          ...(showRoleSection ? { role: formData.role } : {}),
+          ...(showRoleSection && formData.role === 'assistant'
             ? { tutor_id: formData.tutor_id ? Number(formData.tutor_id) : null }
             : {}),
         });
@@ -164,11 +171,11 @@ export default function UserModal({
           full_name: formData.full_name.trim(),
           email: formData.email.trim(),
           password: formData.password,
-          role: formData.role,
+          role: showRoleSection ? formData.role : 'therapist',
           tutor_id:
-            formData.role === 'assistant' && formData.tutor_id
+            showRoleSection && formData.role === 'assistant' && formData.tutor_id
               ? Number(formData.tutor_id)
-              : null,
+            : null,
         });
       }
 
@@ -192,7 +199,7 @@ export default function UserModal({
   const sectionLabel =
     'font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-ink-muted';
 
-  return (
+  return createPortal((
     <div className="modal-backdrop-enter fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#2C2824]/40 p-4 backdrop-blur-[2px]">
       <div
         role="dialog"
@@ -213,7 +220,7 @@ export default function UserModal({
                 id="user-modal-title"
                 className="font-serif text-xl leading-snug tracking-tight text-ink"
               >
-                {isEditing ? 'Editar Usuario' : 'Nuevo Usuario'}
+                {isEditing ? 'Editar usuario' : 'Nuevo usuario'}
               </h3>
             </div>
           </div>
@@ -239,7 +246,7 @@ export default function UserModal({
               </div>
             )}
 
-            <section>
+            {showRoleSection && <section>
               <div className={sectionRule}>
                 <h4 className={sectionLabel}>Identidad</h4>
               </div>
@@ -261,7 +268,7 @@ export default function UserModal({
                   />
                 </div>
               </div>
-            </section>
+            </section>}
 
             <section>
               <div className={sectionRule}>
@@ -418,5 +425,5 @@ export default function UserModal({
         </form>
       </div>
     </div>
-  );
+  ), document.body);
 }

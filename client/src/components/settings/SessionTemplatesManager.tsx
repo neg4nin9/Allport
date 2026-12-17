@@ -3,6 +3,7 @@ import { Plus, Pencil, Trash2, X, Save, AlertCircle, LayoutTemplate } from 'luci
 import { sessionTemplateService } from '../../services/session-template.service';
 import type { SessionTemplate, CreateSessionTemplateData } from '../../types/session-template';
 import EmptyState from '../EmptyState';
+import { createPortal } from 'react-dom';
 
 const MAX_FIELD = 20_000;
 
@@ -86,7 +87,7 @@ function TemplateModal({ template, onClose, onSaved }: TemplateModalProps) {
     { key: 'notes', label: 'Notas libres', placeholder: 'Anotaciones adicionales...' },
   ];
 
-  return (
+  return createPortal((
     <div className="modal-backdrop-enter fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#2C2824]/40 p-4 backdrop-blur-[2px]">
       <div
         role="dialog"
@@ -178,7 +179,7 @@ function TemplateModal({ template, onClose, onSaved }: TemplateModalProps) {
         </form>
       </div>
     </div>
-  );
+  ), document.body);
 }
 
 export default function SessionTemplatesManager() {

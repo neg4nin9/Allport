@@ -94,10 +94,14 @@ por git.
 ```env
 # .dev.vars (ejemplo, no versionado)
 CLINIC_TIMEZONE=America/Mexico_City
+OWNER_ADMIN_EMAIL=admin@example.com
 MAILERSEND_API_KEY=tu_clave_de_api
 MAILERSEND_FROM_EMAIL=noreply@test-vz9dlemz1k74kj50.mlsender.net
 MAILERSEND_FROM_NAME=Allport
 ```
+
+En Cloudflare Pages, configura `OWNER_ADMIN_EMAIL` como variable de entorno
+para cada entorno donde quieras proteger la cuenta principal.
 
 ## API
 

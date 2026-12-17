@@ -81,6 +81,13 @@ export const onRequestPut: PagesFunction<Env> = withApi<Env>(async (context) => 
   const existing = await findUserById(db, id);
   if (!existing) throw notFound('El usuario solicitado no existe.');
 
+  const ownerAdminEmail = context.env.OWNER_ADMIN_EMAIL?.trim().toLowerCase();
+  const isOwnerAdmin = ownerAdminEmail !== undefined &&
+    existing.email.toLowerCase() === ownerAdminEmail;
+  if (isOwnerAdmin && body.role !== undefined && body.role !== 'admin') {
+    throw conflict('No se puede cambiar el rol de la cuenta de administración principal.');
+  }
+
   if (Object.keys(body).length === 0) {
     throw badRequest('Debes enviar al menos un campo para actualizar.');
   }
@@ -163,6 +170,11 @@ export const onRequestDelete: PagesFunction<Env> = withApi<Env>(async (context) 
   const db = getDatabase(context.env);
   const target = await findUserWithAuthById(db, id);
   if (!target) throw notFound('El usuario solicitado no existe.');
+
+  const ownerAdminEmail = context.env.OWNER_ADMIN_EMAIL?.trim().toLowerCase();
+  if (ownerAdminEmail && target.email.toLowerCase() === ownerAdminEmail) {
+    throw conflict('No se puede eliminar la cuenta de administración principal desde la aplicación.');
+  }
 
   if (isSelf) {
     const contentType = context.request.headers.get('Content-Type') ?? '';

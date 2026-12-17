@@ -1,5 +1,6 @@
 import type { SessionItem } from '../../types/session';
 import { formatDate } from '../../utils/dateFormat';
+import { createPortal } from 'react-dom';
 
 interface DeleteSessionDialogProps {
   session: SessionItem;
@@ -9,7 +10,7 @@ interface DeleteSessionDialogProps {
 }
 
 export function DeleteSessionDialog({ session, deleting, onConfirm, onCancel }: DeleteSessionDialogProps) {
-  return (
+  return createPortal((
     <div className="modal-backdrop-enter fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#2C2824]/40 p-4 backdrop-blur-[2px]">
       <div role="alertdialog" aria-modal="true" aria-labelledby="delete-session-title" className="modal-panel-enter w-full max-w-md rounded-lg bg-surface p-6 border border-line-strong border-t-2 border-t-danger-solid-border">
         <h3 id="delete-session-title" className="text-base font-serif font-semibold text-ink mb-2">¿Eliminar sesión clínica?</h3>
@@ -38,5 +39,5 @@ export function DeleteSessionDialog({ session, deleting, onConfirm, onCancel }: 
         </div>
       </div>
     </div>
-  );
+  ), document.body);
 }

@@ -256,7 +256,6 @@ export default function CalendarPage() {
               )}
             </div>
           )}
-
           <button
             type="button"
             onClick={() => loadAppointments()}

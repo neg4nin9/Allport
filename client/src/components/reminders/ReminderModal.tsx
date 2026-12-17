@@ -10,6 +10,7 @@ import {
   UserRound,
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
+import { createPortal } from 'react-dom';
 import { notificationService } from '../../services/notification.service';
 import { notifyRemindersChanged } from '../../hooks/useReminders';
 import type { Notification, ReminderRecipient } from '../../types/notification';
@@ -222,7 +223,7 @@ export default function ReminderModal({
     (recipient) => String(recipient.id) === formData.recipient_id,
   );
 
-  return (
+  return createPortal((
     <div
       className="modal-backdrop-enter fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#2C2824]/40 p-4 backdrop-blur-[2px]"
       onClick={() => {
@@ -428,5 +429,5 @@ export default function ReminderModal({
         </form>
       </div>
     </div>
-  );
+  ), document.body);
 }

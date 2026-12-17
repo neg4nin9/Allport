@@ -6,6 +6,7 @@ import {
 import { patientService } from '../../services/patient.service';
 import type { Patient, PatientSharingInfo } from '../../types/patient';
 import { formatDate } from '../../utils/dateFormat';
+import { createPortal } from 'react-dom';
 
 interface Props {
   isOpen: boolean;
@@ -161,7 +162,7 @@ export default function PatientSharingModal({
   const sectionLabel =
     'font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-ink-muted';
 
-  return (
+  return createPortal((
     <div
       className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#2C2824]/40 p-4 backdrop-blur-[2px]"
       onClick={() => { if (!busy) onClose(); }}
@@ -556,5 +557,5 @@ export default function PatientSharingModal({
         </div>
       </div>
     </div>
-  );
+  ), document.body);
 }

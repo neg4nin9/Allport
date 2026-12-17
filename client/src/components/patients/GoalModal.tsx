@@ -7,6 +7,7 @@ import type {
   CreateTherapeuticGoalInput,
   UpdateTherapeuticGoalInput,
 } from '../../types/patient';
+import { createPortal } from 'react-dom';
 
 interface GoalModalProps {
   isOpen: boolean;
@@ -138,7 +139,7 @@ export default function GoalModal({
   const iconClass =
     'pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-faint transition-colors group-focus-within:text-brand-text';
 
-  return (
+  return createPortal((
     <div
       className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#2C2824]/40 p-4 backdrop-blur-[2px]"
       onClick={() => {
@@ -305,5 +306,5 @@ export default function GoalModal({
         </form>
       </div>
     </div>
-  );
+  ), document.body);
 }

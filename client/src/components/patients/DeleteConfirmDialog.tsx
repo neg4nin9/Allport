@@ -1,5 +1,6 @@
 import { AlertTriangle, Archive } from 'lucide-react';
 import type { Patient } from '../../types/patient';
+import { createPortal } from 'react-dom';
 
 interface Props {
   patient: Patient;
@@ -19,7 +20,7 @@ export default function DeleteConfirmDialog({
 }: Props) {
   const isPurge = mode === 'purge';
 
-  return (
+  return createPortal((
     <div className="modal-backdrop-enter fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#2C2824]/40 p-4 backdrop-blur-[2px]">
       <div className="modal-panel-enter w-full max-w-md rounded-lg bg-surface p-6 border border-line-strong border-t-2 border-t-danger-solid-border">
         <div className="flex items-center gap-3 mb-3">
@@ -68,5 +69,5 @@ export default function DeleteConfirmDialog({
         </div>
       </div>
     </div>
-  );
+  ), document.body);
 }

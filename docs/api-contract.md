@@ -365,6 +365,9 @@ Nunca incluye `password_hash` ni datos de sesión.
   cookie; no se puede eliminar al último `admin` activo; no se puede eliminar
   un usuario que sea responsable de pacientes (primero debe transferirlos); si
   es tutor de asistentes, esos asistentes quedan sin tutor (`tutor_id = NULL`).
+- Si `OWNER_ADMIN_EMAIL` está configurado, esa cuenta no se puede eliminar ni
+  cambiar a un rol distinto de `admin` desde la API. Para eliminarla, debe
+  hacerse directamente en la base de datos desde la consola.
 - **Respuesta 200:** `{ "message": "Usuario eliminado correctamente", "id": 12 }`
   (o `"Tu cuenta se eliminó correctamente"` en la autoeliminación).
 - **Errores:** `400` contraseña actual ausente o incorrecta; `404`; `409` último

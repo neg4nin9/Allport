@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { X, User, Phone, Mail, Calendar, AlertCircle, FileText, HeartPulse, Clock } from 'lucide-react';
 import { patientService } from '../../services/patient.service';
 import type { Patient, CreatePatientInput, UpdatePatientInput } from '../../types/patient';
+import { createPortal } from 'react-dom';
 
 interface PatientModalProps {
   isOpen: boolean;
@@ -153,7 +154,7 @@ export default function PatientModal({
   const sectionLabel =
     'font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-ink-muted';
 
-  return (
+  return createPortal((
     <div className="modal-backdrop-enter fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#2C2824]/40 p-4 backdrop-blur-[2px]">
       <div
         role="dialog"
@@ -427,5 +428,5 @@ export default function PatientModal({
         </form>
       </div>
     </div>
-  );
+  ), document.body);
 }

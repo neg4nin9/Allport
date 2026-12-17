@@ -22,6 +22,7 @@ import ReminderModal from '../../components/reminders/ReminderModal';
 import { usePageMeta } from '../../hooks/usePageMeta';
 import type { Notification } from '../../types/notification';
 import { formatDateTime } from '../../utils/dateFormat';
+import { createPortal } from 'react-dom';
 
 type ReminderTab = 'received' | 'sent';
 type ReminderGroupKey = 'overdue' | 'today' | 'tomorrow' | 'week' | 'later' | 'invalid';
@@ -79,7 +80,7 @@ function DeleteReminderDialog({
   onConfirm,
   onCancel,
 }: DeleteReminderDialogProps) {
-  return (
+  return createPortal((
     <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#2C2824]/40 p-4 backdrop-blur-[2px]">
       <div className="w-full max-w-md rounded-lg border border-line-strong border-t-2 border-t-danger-solid-border bg-surface p-6">
         <div className="mb-3 flex items-center gap-3">
@@ -131,7 +132,7 @@ function DeleteReminderDialog({
         </div>
       </div>
     </div>
-  );
+  ), document.body);
 }
 
 export default function RemindersPage() {
@@ -463,7 +464,7 @@ export default function RemindersPage() {
                   <button type="button" onClick={() => void toggleExpanded(reminder)} aria-expanded={expandedIds.has(reminder.id)} aria-label={`${expandedIds.has(reminder.id) ? 'Contraer' : 'Abrir'} notificación: ${reminder.title}${isUnread && scope === 'received' ? ', sin leer' : ''}`} className="group flex min-w-0 flex-1 items-center gap-2.5 rounded-md text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 sm:gap-3 p-4">
                     {scope === 'received' ? (
                       <div className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-line bg-surface-muted text-ink-muted" title={isUnread ? 'Sin leer' : 'Leída'}>
-                        {isUnread && <span className="absolute -right-1 -top-1 h-2.5 w-2.5 border-2 border-surface bg-[#3F5E4D]" aria-label="Sin leer" />}
+                        {isUnread && <span className="absolute -right-1 -top-1 h-2.5 w-2.5 border-2 border-surface bg-[#3F5E4D] rounded-full" aria-label="Sin leer" />}
                         <BellRing className="h-4 w-4" strokeWidth={1.75} />
                       </div>
                     ) : (

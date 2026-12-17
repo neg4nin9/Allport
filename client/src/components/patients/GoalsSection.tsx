@@ -16,6 +16,7 @@ import { patientService } from '../../services/patient.service';
 import type { TherapeuticGoal, TherapeuticGoalStatus } from '../../types/patient';
 import GoalModal from './GoalModal';
 import { formatDate } from '../../utils/dateFormat';
+import { createPortal } from 'react-dom';
 
 type GoalFilter = 'all' | TherapeuticGoalStatus;
 
@@ -443,7 +444,7 @@ export default function GoalsSection({
       />
 
       {goalToDelete && (
-        <div
+        createPortal(<div
           className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#2C2824]/40 p-4 backdrop-blur-[2px]"
           onClick={() => {
             if (!deletingGoal) setGoalToDelete(null);
@@ -500,7 +501,7 @@ export default function GoalsSection({
               </button>
             </div>
           </div>
-        </div>
+        </div>, document.body)
       )}
     </div>
   );

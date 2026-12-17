@@ -19,6 +19,7 @@ import { formatDate } from '../../utils/dateFormat';
 import { patientService } from '../../services/patient.service';
 import { formatFileSize } from './tagUtils';
 import { isImageFile, isPdfFile, isSpreadsheetFile } from './fileUtils';
+import { createPortal } from 'react-dom';
 
 interface FilePreviewModalProps {
   file: PatientFile | null;
@@ -136,7 +137,7 @@ export default function FilePreviewModal({
     return <File className="h-5 w-5 text-ink-muted" />;
   };
 
-  return (
+  return createPortal((
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-[#2C2824]/55 backdrop-blur-sm animate-fadeIn">
       <div
         role="dialog"
@@ -350,5 +351,5 @@ export default function FilePreviewModal({
         </div>
       </div>
     </div>
-  );
+  ), document.body);
 }

@@ -67,7 +67,7 @@ export default function UserModal({
   }, [userToEdit, isOpen]);
 
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen || !showRoleSection) return;
 
     let cancelled = false;
     setTherapistsLoading(true);
@@ -92,7 +92,7 @@ export default function UserModal({
     return () => {
       cancelled = true;
     };
-  }, [isOpen, userToEdit]);
+  }, [isOpen, userToEdit, showRoleSection]);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -246,7 +246,7 @@ export default function UserModal({
               </div>
             )}
 
-            {showRoleSection && <section>
+            <section>
               <div className={sectionRule}>
                 <h4 className={sectionLabel}>Identidad</h4>
               </div>
@@ -268,7 +268,7 @@ export default function UserModal({
                   />
                 </div>
               </div>
-            </section>}
+            </section>
 
             <section>
               <div className={sectionRule}>
@@ -322,6 +322,7 @@ export default function UserModal({
               </div>
             </section>
 
+            {showRoleSection && (
             <section>
               <div className={sectionRule}>
                 <h4 className={`${sectionLabel} flex items-center gap-1.5`}>
@@ -395,6 +396,7 @@ export default function UserModal({
                 </div>
               )}
             </section>
+            )}
           </div>
 
           <div className="flex shrink-0 flex-col gap-3 border-t border-line bg-surface-raised/60 px-6 py-4 sm:flex-row sm:items-center sm:justify-between">

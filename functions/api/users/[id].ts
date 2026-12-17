@@ -3,6 +3,7 @@ import { getDatabase } from '../../lib/db';
 import {
   badRequest,
   conflict,
+  forbidden,
   notFound,
   validationError,
   type ValidationIssue,
@@ -73,10 +74,19 @@ export const onRequestGet: PagesFunction<Env> = withApi<Env>(async (context) => 
 
 export const onRequestPut: PagesFunction<Env> = withApi<Env>(async (context) => {
   const actor = await requireAuth(context);
-  requireAdmin(actor);
 
   const { id } = parseParams(context.params, idSchema);
+  const isSelf = actor.id === id;
+  const isAdmin = actor.role === 'admin';
+  if (!isAdmin && !isSelf) {
+    throw forbidden('No tienes permiso para realizar esta operación.');
+  }
+
   const body = await parseBody(context.request, updateUserSchema);
+  if (!isAdmin && (body.role !== undefined || body.tutor_id !== undefined)) {
+    throw forbidden('No tienes permiso para cambiar el rol o el tutor.');
+  }
+
   const db = getDatabase(context.env);
   const existing = await findUserById(db, id);
   if (!existing) throw notFound('El usuario solicitado no existe.');

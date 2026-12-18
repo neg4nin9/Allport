@@ -45,7 +45,6 @@ export function usePatientsPage() {
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
-    setTimeout(() => setToastMessage(null), 4000);
   };
 
   const handleOpenCreateModal = () => { setPatientToEdit(null); setIsModalOpen(true); };

@@ -77,7 +77,20 @@ export async function attendanceTimeline(
     if (row.status === 'no_show') bucket.no_show++;
     buckets.set(period, bucket);
   }
-  return [...buckets.values()];
+
+  const cursor = new Date(`${filters.from}T00:00:00Z`);
+  const rangeEnd = new Date(`${filters.to}T00:00:00Z`);
+  if (groupBy === 'month') cursor.setUTCDate(1);
+  else cursor.setUTCDate(cursor.getUTCDate() - ((cursor.getUTCDay() + 6) % 7));
+  while (cursor <= rangeEnd) {
+    const period = groupBy === 'month' ? cursor.toISOString().slice(0, 7) : cursor.toISOString().slice(0, 10);
+    if (!buckets.has(period)) {
+      buckets.set(period, { period, scheduled: 0, completed: 0, cancelled: 0, no_show: 0 });
+    }
+    if (groupBy === 'month') cursor.setUTCMonth(cursor.getUTCMonth() + 1);
+    else cursor.setUTCDate(cursor.getUTCDate() + 7);
+  }
+  return [...buckets.values()].sort((left, right) => left.period.localeCompare(right.period));
 }
 
 export async function goalsSummary(db: Database, scope: ClinicalScope, therapistId?: number) {
@@ -118,6 +131,8 @@ export async function adherencePatients(
 }
 
 export async function therapistWorkload(db: Database, filters: ReportFilters) {
+  const rangeStart = startOfRangeIso(filters.from, filters.timeZone ?? 'UTC');
+  const rangeEnd = endOfRangeIso(filters.to, filters.timeZone ?? 'UTC');
   return db.all<{
     therapist_id: number; therapist_name: string; completed_appointments: number;
     soap_sessions: number; active_patients: number;
@@ -127,10 +142,13 @@ export async function therapistWorkload(db: Database, filters: ReportFilters) {
         WHERE p.therapist_id = u.id AND a.status = 'completed'
           AND a.start_datetime >= ? AND a.start_datetime <= ?) AS completed_appointments,
        (SELECT COUNT(*) FROM sessions s JOIN patients p ON p.id = s.patient_id
-        WHERE p.therapist_id = u.id AND s.session_date >= ? AND s.session_date <= ?) AS soap_sessions,
+        WHERE p.therapist_id = u.id AND (
+          (s.session_date >= ? AND s.session_date <= ?)
+          OR (length(s.session_date) = 10 AND s.session_date >= ? AND s.session_date <= ?)
+        )) AS soap_sessions,
        (SELECT COUNT(*) FROM patients p WHERE p.therapist_id = u.id AND p.status = 'active') AS active_patients
      FROM users u WHERE u.role = 'therapist' AND u.is_active = 1 ORDER BY u.full_name`,
-    [filters.from, filters.to, filters.from, filters.to],
+    [rangeStart, rangeEnd, rangeStart, rangeEnd, filters.from, filters.to],
   );
 }
 

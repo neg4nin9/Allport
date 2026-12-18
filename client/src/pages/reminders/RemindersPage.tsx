@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
   BellRing,
   BellPlus,
@@ -8,17 +8,17 @@ import {
   Trash2,
   AlertCircle,
   AlertTriangle,
-  X,
   MoreVertical,
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { notificationService } from '../../services/notification.service';
-import { notifyRemindersChanged } from '../../hooks/useReminders';
+import { notifyRemindersChanged, useReminders } from '../../hooks/useReminders';
 import {
   isReminderUpcoming,
   reminderDayOffset,
 } from '../../utils/reminders';
 import ReminderModal from '../../components/reminders/ReminderModal';
+import Toast from '../../components/ui/Toast';
 import { usePageMeta } from '../../hooks/usePageMeta';
 import type { Notification } from '../../types/notification';
 import { formatDateTime } from '../../utils/dateFormat';
@@ -137,15 +137,20 @@ function DeleteReminderDialog({
 
 export default function RemindersPage() {
   const { user } = useAuth();
+  const {
+    reminders: items,
+    isLoading,
+    error,
+    refresh: loadReminders,
+    markAsRead: markReminderAsRead,
+    removeReminder,
+  } = useReminders({ type: 'reminder', scope: 'all', limit: 200 });
   usePageMeta(
     'Notificaciones',
     'Programa avisos para ti o para el equipo y consulta los que has enviado.'
   );
 
   const [scope, setScope] = useState<ReminderTab>('received');
-  const [items, setItems] = useState<Notification[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [reminderToEdit, setReminderToEdit] = useState<Notification | null>(null);
@@ -158,33 +163,7 @@ export default function RemindersPage() {
   const [markingIds, setMarkingIds] = useState<Set<number>>(() => new Set());
   const [openMenuId, setOpenMenuId] = useState<number | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
-
-  const loadReminders = useCallback(async () => {
-    setIsLoading(true);
-    setError(null);
-    try {
-      const data = await notificationService.getAll({
-        type: 'reminder',
-        scope: 'all',
-        limit: 200,
-      });
-      setItems(data);
-    } catch (err) {
-      setError(readableError(err, 'No se pudieron cargar las notificaciones.'));
-    } finally {
-      setIsLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    loadReminders();
-  }, [loadReminders]);
-
-  useEffect(() => {
-    if (!toastMessage) return;
-    const timeout = window.setTimeout(() => setToastMessage(null), 4000);
-    return () => window.clearTimeout(timeout);
-  }, [toastMessage]);
+  const [toastVariant, setToastVariant] = useState<'success' | 'error' | 'info'>('info');
 
   const received = useMemo(
     () => items.filter((item) => user && item.recipient_id === user.id),
@@ -262,8 +241,8 @@ export default function RemindersPage() {
   };
 
   const handleSaved = (message: string) => {
+    setToastVariant('success');
     setToastMessage(message);
-    loadReminders();
   };
 
   const toggleExpanded = async (reminder: Notification) => {
@@ -277,14 +256,11 @@ export default function RemindersPage() {
     });
 
     if (!opening || scope !== 'received' || reminder.is_read !== 0 || markingIds.has(id)) return;
-    setItems((prev) => prev.map((item) => item.id === id ? { ...item, is_read: 1 } : item));
     setMarkingIds((prev) => new Set(prev).add(id));
     try {
-      const updated = await notificationService.markAsRead(id);
-      setItems((prev) => prev.map((item) => item.id === id ? updated : item));
-      notifyRemindersChanged();
+      await markReminderAsRead(id);
     } catch (err) {
-      setItems((prev) => prev.map((item) => item.id === id ? { ...item, is_read: 0 } : item));
+      setToastVariant('error');
       setToastMessage(readableError(err, 'No se pudo marcar la notificación como leída.'));
     } finally {
       setMarkingIds((prev) => {
@@ -301,8 +277,9 @@ export default function RemindersPage() {
     setDeleteError(null);
     try {
       await notificationService.remove(reminderToDelete.id);
-      setItems((prev) => prev.filter((item) => item.id !== reminderToDelete.id));
+      removeReminder(reminderToDelete.id);
       setReminderToDelete(null);
+      setToastVariant('success');
       setToastMessage('Notificación eliminada correctamente.');
       notifyRemindersChanged();
     } catch (err) {
@@ -322,20 +299,11 @@ export default function RemindersPage() {
   return (
     <div className="space-y-6">
       {toastMessage && (
-        <div
-          role="status"
-          className="fixed inset-x-4 bottom-4 z-50 flex items-center gap-3 rounded-lg border border-brand-border/30 bg-[#2C2824] px-4 py-3 text-[#F7F4EE] shadow-lg sm:inset-x-auto sm:bottom-6 sm:right-6"
-        >
-          <span className="text-sm">{toastMessage}</span>
-          <button
-            type="button"
-            onClick={() => setToastMessage(null)}
-            aria-label="Cerrar notificación"
-            className="rounded p-0.5 text-[#C9C2B8] transition-colors hover:bg-[#3A352F] hover:text-[#F7F4EE] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8FB59C]/50"
-          >
-            <X className="h-4 w-4" />
-          </button>
-        </div>
+        <Toast
+          message={toastMessage}
+          variant={toastVariant}
+          onClose={() => setToastMessage(null)}
+        />
       )}
 
       <div className="flex flex-wrap items-center justify-between gap-4">
@@ -399,7 +367,7 @@ export default function RemindersPage() {
           <p className="mt-1 text-sm text-danger-text">{error}</p>
           <button
             type="button"
-            onClick={loadReminders}
+            onClick={() => void loadReminders()}
             className="mt-4 inline-flex items-center gap-2 rounded-md border border-danger-border bg-danger-tint px-4 py-2 text-xs font-medium text-danger-text transition-colors hover:border-danger-solid-border/40 hover:bg-danger-tint-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger-text/40 active:bg-danger-tint-strong"
           >
             Reintentar

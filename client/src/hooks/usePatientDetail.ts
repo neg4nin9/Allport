@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { patientService } from '../services/patient.service';
 import { sessionService } from '../services/session.service';
 import { appointmentService } from '../services/appointment.service';
@@ -42,15 +42,27 @@ export function usePatientDetail(patientId: number) {
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
 
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const loadedTabs = useRef(new Set<TabType>());
+  const tabRequests = useRef(new Map<string, Promise<unknown>>());
+  const [patientResponseId, setPatientResponseId] = useState<number | null>(null);
+  const patientIdRef = useRef(patientId);
+  const mountedRef = useRef(false);
+  patientIdRef.current = patientId;
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => { mountedRef.current = false; };
+  }, []);
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
-    setTimeout(() => setToastMessage(null), 3500);
   };
 
   useEffect(() => {
+    let current = true;
     if (isNaN(patientId) || patientId <= 0) {
       setPatientError('ID de paciente no válido.');
+      setPatientResponseId(patientId);
       setLoadingPatient(false);
       return;
     }
@@ -58,75 +70,93 @@ export function usePatientDetail(patientId: number) {
     setPatientError(null);
     patientService
       .getById(patientId)
-      .then(setPatient)
-      .catch((err: any) => setPatientError(err?.message || 'Error al cargar los datos del paciente.'))
-      .finally(() => setLoadingPatient(false));
+      .then((result) => {
+        if (!current) return;
+        setPatient(result);
+        setPatientResponseId(patientId);
+      })
+      .catch((err: unknown) => {
+        if (!current) return;
+        setPatientError(err instanceof Error ? err.message : 'Error al cargar los datos del paciente.');
+        setPatientResponseId(patientId);
+      })
+      .finally(() => { if (current) setLoadingPatient(false); });
+    return () => { current = false; };
   }, [patientId]);
 
+  function requestTabData<T>(requestPatientId: number, tab: TabType, load: () => Promise<T>): Promise<T> {
+    const key = `${requestPatientId}:${tab}`;
+    const pending = tabRequests.current.get(key) as Promise<T> | undefined;
+    if (pending) return pending;
+
+    const request = load();
+    tabRequests.current.set(key, request);
+    void request.then(
+      () => { if (tabRequests.current.get(key) === request) tabRequests.current.delete(key); },
+      () => { if (tabRequests.current.get(key) === request) tabRequests.current.delete(key); },
+    );
+    return request;
+  }
+
   useEffect(() => {
-    if (!patientId || isNaN(patientId)) return;
+    if (!patientId || isNaN(patientId) || patientId <= 0) return;
+
+    const loadOnce = <T,>(
+      tab: TabType,
+      load: () => Promise<T>,
+      setLoading: (loading: boolean) => void,
+      apply: (data: T) => void,
+      reportError: (err: unknown) => void,
+    ) => {
+      if (loadedTabs.current.has(tab)) return;
+      setLoading(true);
+      requestTabData(patientId, tab, load)
+        .then((data) => {
+          if (!mountedRef.current || patientIdRef.current !== patientId) return;
+          apply(data);
+          loadedTabs.current.add(tab);
+        })
+        .catch((err: unknown) => {
+          if (mountedRef.current && patientIdRef.current === patientId) reportError(err);
+        })
+        .finally(() => {
+          if (mountedRef.current && patientIdRef.current === patientId) setLoading(false);
+        });
+    };
+
     if (activeTab === 'expediente') {
-      setLoadingSessions(true);
-      patientService
-        .getSessions(patientId)
-        .then((res) => setSessions(res.data || []))
-        .catch((err) => console.error('Error fetching sessions:', String(err?.message ?? err).replace(/[\r\n\t\x00-\x1F\x7F[\]]/g, ' ')))
-        .finally(() => setLoadingSessions(false));
-    } else if (activeTab === 'citas') {
-      loadAppointments();
-    } else if (activeTab === 'archivos') {
-      loadFiles();
-    } else if (activeTab === 'notas') {
-      loadQuickNotes();
+      loadOnce(
+        'expediente',
+        () => patientService.getSessions(patientId),
+        setLoadingSessions,
+        (res) => setSessions(res.data),
+        (err) => console.error('Error fetching sessions:', String(err instanceof Error ? err.message : err).replace(/[\r\n\t\x00-\x1F\x7F[\]]/g, ' ')),
+      );
     }
+
+    loadOnce('citas', () => patientService.getAppointments(patientId), setLoadingAppointments, setAppointments,
+      (err) => console.error('Error fetching appointments:', err));
+    loadOnce('archivos', () => patientService.getFiles(patientId), setLoadingFiles, setFiles,
+      (err) => console.error('Error fetching files:', err));
+    loadOnce('notas', () => patientService.getQuickNotes(patientId), setLoadingNotes, setQuickNotes,
+      (err) => console.error('Error fetching quick notes:', err));
+
   }, [patientId, activeTab]);
 
-  const loadAppointments = async () => {
-    if (!patientId || isNaN(patientId)) return;
-    setLoadingAppointments(true);
-    try {
-      const res: any = await patientService.getAppointments(patientId);
-      setAppointments(res?.data ?? res ?? []);
-    } catch (err: any) {
-      console.error('Error fetching appointments:', String(err?.message ?? err).replace(/[\r\n\t\x00-\x1F\x7F[\]]/g, ' '));
-    } finally {
-      setLoadingAppointments(false);
-    }
-  };
-
-  const loadFiles = async () => {
-    if (!patientId || isNaN(patientId)) return;
-    setLoadingFiles(true);
-    try {
-      const res: any = await patientService.getFiles(patientId);
-      setFiles(res?.data ?? res ?? []);
-    } catch (err) {
-      console.error('Error fetching files:', err);
-    } finally {
-      setLoadingFiles(false);
-    }
-  };
-
-  const loadQuickNotes = async () => {
-    if (!patientId || isNaN(patientId)) return;
-    setLoadingNotes(true);
-    try {
-      const res: any = await patientService.getQuickNotes(patientId);
-      setQuickNotes(res?.data ?? res ?? []);
-    } catch (err) {
-      console.error('Error fetching quick notes:', err);
-    } finally {
-      setLoadingNotes(false);
-    }
-  };
-
-  // Preload appointments, notes, and files for tab counts and margin drawer
-  useEffect(() => {
-    if (patientId && !isNaN(patientId)) {
-      loadAppointments();
-      loadFiles();
-      loadQuickNotes();
-    }
+  useLayoutEffect(() => {
+    loadedTabs.current.clear();
+    setPatient(null);
+    setPatientError(null);
+    setLoadingPatient(true);
+    setSessions([]);
+    setAppointments([]);
+    setFiles([]);
+    setQuickNotes([]);
+    setLoadingSessions(false);
+    setLoadingAppointments(false);
+    setLoadingFiles(false);
+    setLoadingNotes(false);
+    setActiveTab('expediente');
   }, [patientId]);
 
   const handleFileUploaded = (file: PatientFile) => setFiles((prev) => [file, ...prev]);
@@ -211,15 +241,18 @@ export function usePatientDetail(patientId: number) {
         prev.map((a) => (a.id === appointmentId ? { ...a, status: updated.status } : a))
       );
       showToast('Estado de la cita actualizado.');
-    } catch (err: any) {
-      showToast(err?.message || 'No se pudo actualizar el estado de la cita.');
+    } catch (err: unknown) {
+      showToast(err instanceof Error && err.message ? err.message : 'No se pudo actualizar el estado de la cita.');
     }
   };
 
   const handleSeriesChanged = () => {
     setIsAppointmentModalOpen(false);
     setAppointmentToEdit(null);
-    loadAppointments();
+    const requestedPatientId = patientId;
+    patientService.getAppointments(requestedPatientId).then((result) => {
+      if (patientIdRef.current === requestedPatientId) setAppointments(result);
+    }).catch((err: unknown) => console.error('Error fetching appointments:', err));
     showToast('Serie de citas programada exitosamente.');
   };
 
@@ -231,15 +264,25 @@ export function usePatientDetail(patientId: number) {
       setSessions((prev) => prev.filter((s) => s.id !== sessionToDelete.id));
       showToast('Sesión clínica eliminada.');
       setSessionToDelete(null);
-    } catch (err: any) {
-      showToast(err?.message || 'Error al eliminar la sesión clínica.');
+    } catch (err: unknown) {
+      showToast(err instanceof Error && err.message ? err.message : 'Error al eliminar la sesión clínica.');
     } finally {
       setDeletingSession(false);
     }
   };
 
+  const hasCurrentPatient = Object.is(patientResponseId, patientId);
+  const setCurrentPatient = (updated: Patient) => {
+    if (updated.id !== patientId) return;
+    setPatient(updated);
+    setPatientResponseId(patientId);
+  };
+
   return {
-    patient, setPatient, loadingPatient, patientError,
+    patient: hasCurrentPatient ? patient : null,
+    setPatient: setCurrentPatient,
+    loadingPatient: !hasCurrentPatient || loadingPatient,
+    patientError: hasCurrentPatient ? patientError : null,
     activeTab, setActiveTab,
     sessions, loadingSessions,
     isSessionModalOpen, setIsSessionModalOpen,

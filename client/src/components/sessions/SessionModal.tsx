@@ -13,6 +13,7 @@ import { sessionTemplateService } from '../../services/session-template.service'
 import type { SessionItem, CreateSessionData, UpdateSessionData } from '../../types/session';
 import type { SessionTemplate } from '../../types/session-template';
 import { formatLocalDateKey } from '../../utils/dateFormat';
+import { modalPrimaryActionClass, modalSecondaryActionClass } from '../ui/modalFormStyles';
 
 interface SessionModalProps {
   isOpen: boolean;
@@ -396,14 +397,14 @@ export default function SessionModal({
                 type="button"
                 onClick={onClose}
                 disabled={loading}
-                className="rounded-md border border-line bg-surface px-4 py-2 text-sm font-medium text-ink-soft transition-colors hover:border-line-emphasis hover:bg-surface-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 active:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-60"
+                className={modalSecondaryActionClass}
               >
                 Cancelar
               </button>
               <button
                 type="submit"
                 disabled={loading}
-                className="primary-action disabled:border-line-soft disabled:bg-surface-hover disabled:text-ink-faint"
+                className={modalPrimaryActionClass}
               >
                 <Save className="h-4 w-4" />
                 <span>{loading ? 'Guardando...' : isEditing ? 'Actualizar Sesión' : 'Guardar Sesión'}</span>

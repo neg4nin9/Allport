@@ -1,7 +1,6 @@
 # Archivos clínicos — Allport
 
-Documento de la Fase 9. El contrato HTTP normativo sigue siendo
-[`api-contract.md`](api-contract.md), sección 9.
+Contrato HTTP: [`api-contract.md`](api-contract.md), sección 9.
 
 ## 1. Módulos
 
@@ -16,8 +15,9 @@ Documento de la Fase 9. El contrato HTTP normativo sigue siendo
 | `functions/api/patients/[patientId]/files.ts` | `GET` y `POST /api/patients/:patientId/files`. |
 | `functions/db/migrations/0005_file_cleanup_queue.sql` | Cola de objetos R2 huérfanos. |
 
-El binding R2 es `FILES` (`wrangler.jsonc`), un bucket privado sin dominio
-público. `patient_files.object_key` es la única referencia al binario.
+El binding R2 es `FILES` (`wrangler.jsonc`), configurado como bucket privado.
+`patient_files.object_key` apunta a los binarios registrados.
+`file_cleanup_queue` puede conservar claves de objetos huérfanos.
 
 ## 2. Forma pública
 
@@ -80,19 +80,17 @@ público. `patient_files.object_key` es la única referencia al binario.
 4. En descargas, un objeto ausente devuelve `404`.
 5. En borrado, primero R2 y después D1; un fallo de R2 devuelve `503` y no toca
    D1.
-6. **Reconciliación:** un trabajo programado o una revisión manual puede leer
-   `file_cleanup_queue`, reintentar `FILES.delete(object_key)` y, si tiene éxito,
-   eliminar la fila e incrementar `attempts`/`last_attempt_at`. La cola se
-   guarda en D1 para que la clave no aparezca en logs ni en URLs.
-7. El borrado de un paciente ya elimina los objetos R2 antes de confirmar el
-   borrado en cascada de D1 (`functions/api/patients/[id].ts`).
+6. **Limpieza pendiente:** el código registra claves huérfanas en
+   `file_cleanup_queue`, pero no incluye un proceso que las reintente o elimine.
+   La limpieza debe hacerse manualmente o mediante una tarea futura.
+7. Al purgar un paciente se borran sus objetos R2 antes de la fila D1. Si falla
+   un borrado, D1 conserva el paciente, pero objetos anteriores de la secuencia
+   podrían ya haberse eliminado; R2 y D1 no comparten una transacción.
 
 No se generan URLs públicas, firmadas ni de `r2.dev`: el bucket no tiene acceso
 público y los binarios solo salen por `/api/files/:id/download`.
 
 ## 5. Verificación
 
-Ver `docs/verification-phase-9.md` para el detalle de las comprobaciones
-ejecutadas en local con `wrangler pages dev`, D1 y R2.
-
-Pruebas permanentes de integración se añaden en la Fase 13.
+La cobertura automatizada vigente se ejecuta con `npm test`. Consulta el alcance
+en [`verification-phase-13.md`](verification-phase-13.md).

@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { useParams, useSearchParams } from 'react-router-dom';
 import {
   ArrowLeft, Phone, Mail, Calendar, HeartPulse, FileText,
-  AlertCircle, Edit2, X, Plus, Users, Archive, ArchiveRestore, AlertTriangle, Download, MoreHorizontal,
+  AlertCircle, Edit2, Plus, Users, Archive, ArchiveRestore, AlertTriangle, Download, MoreHorizontal,
 } from 'lucide-react';
 import { usePatientDetail } from '../../hooks/usePatientDetail';
 import { patientService } from '../../services/patient.service';
@@ -17,6 +17,7 @@ import {
 } from '../../components/patients';
 import { SessionModal, SessionTimeline } from '../../components/sessions';
 import { AppointmentModal } from '../../components/calendar';
+import Toast from '../../components/ui/Toast';
 import { usePageMeta } from '../../hooks/usePageMeta';
 import { formatDate } from '../../utils/dateFormat';
 
@@ -170,22 +171,7 @@ export default function PatientDetailPage() {
 
   return (
     <div className="space-y-6">
-      {toastMessage && (
-        <div
-          role="status"
-          className="fixed inset-x-4 bottom-4 z-50 flex items-center gap-3 rounded-lg border border-brand-border/30 bg-[#2C2824] px-4 py-3 text-[#F7F4EE] shadow-lg sm:inset-x-auto sm:bottom-6 sm:right-6"
-        >
-          <span className="text-sm">{toastMessage}</span>
-          <button
-            type="button"
-            onClick={() => setToastMessage(null)}
-            aria-label="Cerrar notificación"
-            className="rounded p-0.5 text-[#C9C2B8] transition-colors hover:bg-[#3A352F] hover:text-[#F7F4EE] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8FB59C]/50"
-          >
-            <X className="h-4 w-4" />
-          </button>
-        </div>
-      )}
+      {toastMessage && <Toast message={toastMessage} onClose={() => setToastMessage(null)} />}
 
       <div>
         <Link

@@ -5,7 +5,6 @@ import {
   AlertCircle,
   AlertTriangle,
   ShieldAlert,
-  X,
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useUsers } from '../../hooks/useUsers';
@@ -14,6 +13,7 @@ import UserCard from '../../components/users/UserCard';
 import ChangePasswordModal from '../../components/users/ChangePasswordModal';
 import { usePageMeta } from '../../hooks/usePageMeta';
 import type { User } from '../../types/user';
+import Toast from '../../components/ui/Toast';
 
 function UsersSkeleton() {
   return (
@@ -203,20 +203,11 @@ export default function UsersPage() {
   return (
     <div className="space-y-6">
       {toastMessage && (
-        <div
-          role="status"
-          className="fixed inset-x-4 bottom-4 z-50 flex items-center gap-3 rounded-lg border border-brand-border/30 bg-[#2C2824] px-4 py-3 text-[#F7F4EE] shadow-lg sm:inset-x-auto sm:bottom-6 sm:right-6"
-        >
-          <span className="text-sm">{toastMessage}</span>
-          <button
-            type="button"
-            onClick={() => setToastMessage(null)}
-            aria-label="Cerrar notificación"
-            className="rounded p-0.5 text-[#C9C2B8] transition-colors hover:bg-[#3A352F] hover:text-[#F7F4EE] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8FB59C]/50"
-          >
-            <X className="h-4 w-4" />
-          </button>
-        </div>
+        <Toast
+          message={toastMessage}
+          variant="success"
+          onClose={() => setToastMessage(null)}
+        />
       )}
 
       <div className="flex flex-wrap items-center justify-between gap-4">

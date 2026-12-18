@@ -2,7 +2,6 @@ import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
   Plus,
-  CheckCircle2,
   AlertCircle,
   RefreshCw,
 } from 'lucide-react';
@@ -13,6 +12,7 @@ import { CalendarView, type CalendarViewMode } from '../../components/calendar';
 import AppointmentModal from '../../components/calendar/AppointmentModal';
 import { usePageMeta } from '../../hooks/usePageMeta';
 import { useAuth } from '../../contexts/AuthContext';
+import Toast from '../../components/ui/Toast';
 
 const THERAPIST_COLORS = [
   '#3B82F6', '#10B981', '#8B5CF6', '#F59E0B',
@@ -87,9 +87,6 @@ export default function CalendarPage() {
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
-    setTimeout(() => {
-      setToastMessage(null);
-    }, 4000);
   };
 
   const fetchRange = useMemo(() => {
@@ -220,10 +217,11 @@ export default function CalendarPage() {
   return (
     <div className="space-y-6">
       {toastMessage && (
-        <div className="fixed inset-x-4 bottom-4 z-50 flex items-center gap-2.5 rounded-lg border border-brand-border/40 bg-[#2C2824] px-4 py-3 text-sm text-[#FDFCFA] animate-in fade-in slide-in-from-bottom-4 duration-200 sm:inset-x-auto sm:bottom-6 sm:right-6">
-          <CheckCircle2 className="h-4 w-4 text-[#C9D9CB] shrink-0" />
-          <span>{toastMessage}</span>
-        </div>
+        <Toast
+          message={toastMessage}
+          variant="success"
+          onClose={() => setToastMessage(null)}
+        />
       )}
 
       <div className="flex flex-wrap items-center justify-between gap-4">

@@ -1,3 +1,7 @@
+import type { AppointmentStatus } from './appointment';
+
+export type { AppointmentStatus } from './appointment';
+
 export type PatientStatus = 'active' | 'archived';
 
 export interface Patient {
@@ -129,8 +133,6 @@ export interface PatientSessionsResponse {
   limit: number;
   offset: number;
 }
-
-export type AppointmentStatus = 'pending' | 'confirmed' | 'completed' | 'cancelled' | 'no_show';
 
 export interface PatientAppointment {
   id: number;

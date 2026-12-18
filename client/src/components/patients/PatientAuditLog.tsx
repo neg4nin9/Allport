@@ -14,7 +14,7 @@ import type {
   PatientAuditEntry,
   PatientAuditFilterAction,
 } from '../../types/patient';
-import { formatDate, formatTime } from '../../utils/dateFormat';
+import { formatDateTime } from '../../utils/dateFormat';
 
 const PAGE_LIMIT = 20;
 
@@ -89,21 +89,6 @@ function ActionBadge({ action }: { action: string }) {
       {badge.label}
     </span>
   );
-}
-
-function formatDateTime(iso: string): { date: string; time: string } {
-  const parsed = new Date(iso);
-  if (Number.isNaN(parsed.getTime())) {
-    return { date: iso, time: '' };
-  }
-  return {
-    date: formatDate(parsed, {
-      day: '2-digit',
-      month: 'short',
-      year: 'numeric',
-    }),
-    time: formatTime(parsed),
-  };
 }
 
 function formatFieldLabel(field: string | null): string {
@@ -330,7 +315,12 @@ export function PatientAuditLog({ patientId }: PatientAuditLogProps) {
               </thead>
               <tbody className="divide-y divide-line-soft">
                 {entries.map((entry) => {
-                  const { date, time } = formatDateTime(entry.created_at);
+                  const formattedDateTime = formatDateTime(entry.created_at, {
+                    day: '2-digit',
+                    month: 'short',
+                    year: 'numeric',
+                  }) || entry.created_at;
+                  const [date, time = ''] = formattedDateTime.split(' · ');
                   const displayUser = entry.user_name || entry.user_email || 'Sistema';
 
                   return (

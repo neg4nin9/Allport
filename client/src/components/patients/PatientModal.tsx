@@ -3,6 +3,7 @@ import { X, User, Phone, Mail, Calendar, AlertCircle, FileText, HeartPulse, Cloc
 import { patientService } from '../../services/patient.service';
 import type { Patient, CreatePatientInput, UpdatePatientInput } from '../../types/patient';
 import { createPortal } from 'react-dom';
+import { modalPrimaryActionClass, modalSecondaryActionClass } from '../ui/modalFormStyles';
 
 interface PatientModalProps {
   isOpen: boolean;
@@ -409,14 +410,14 @@ export default function PatientModal({
                 type="button"
                 onClick={onClose}
                 disabled={loading}
-                className="rounded-md border border-line bg-surface px-4 py-2 text-sm font-medium text-ink-soft transition-colors hover:border-line-emphasis hover:bg-surface-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 active:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-60"
+                className={modalSecondaryActionClass}
               >
                 Cancelar
               </button>
               <button
                 type="submit"
                 disabled={loading}
-                className="primary-action disabled:border-line-soft disabled:bg-surface-hover disabled:text-ink-faint"
+                className={modalPrimaryActionClass}
               >
                 {loading && (
                   <div className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-[#FDFCFA]/70 border-t-transparent" />

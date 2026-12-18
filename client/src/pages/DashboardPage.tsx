@@ -7,7 +7,6 @@ import {
   BellPlus,
   Loader2,
   AlertCircle,
-  X,
   ArrowRight,
   ClockAlert,
 } from 'lucide-react';
@@ -25,6 +24,7 @@ import EmptyState from '../components/EmptyState';
 import { appointmentService } from '../services/appointment.service';
 import type { Appointment, AppointmentStatus } from '../types/appointment';
 import AppointmentStatusBadge from '../components/calendar/AppointmentStatusBadge';
+import Toast from '../components/ui/Toast';
 
 function QuickLink({
   to,
@@ -96,12 +96,6 @@ export default function DashboardPage() {
   const [isReminderModalOpen, setIsReminderModalOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [showOverduePending, setShowOverduePending] = useState(false);
-
-  useEffect(() => {
-    if (!toastMessage) return;
-    const timeout = window.setTimeout(() => setToastMessage(null), 4000);
-    return () => window.clearTimeout(timeout);
-  }, [toastMessage]);
 
   useEffect(() => {
     let cancelled = false;
@@ -412,22 +406,7 @@ export default function DashboardPage() {
         defaultRecipientId={user?.id ?? null}
       />
 
-      {toastMessage && (
-        <div
-          role="status"
-          className="fixed inset-x-4 bottom-4 z-50 flex items-center gap-3 rounded-lg border border-brand-border/30 bg-[#2C2824] px-4 py-3 text-[#F7F4EE] shadow-lg sm:inset-x-auto sm:bottom-6 sm:right-6"
-        >
-          <span className="text-sm">{toastMessage}</span>
-          <button
-            type="button"
-            onClick={() => setToastMessage(null)}
-            aria-label="Cerrar notificación"
-            className="rounded p-0.5 text-[#C9C2B8] transition-colors hover:bg-[#3A352F] hover:text-[#F7F4EE] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8FB59C]/50"
-          >
-            <X className="h-4 w-4" />
-          </button>
-        </div>
-      )}
+      {toastMessage && <Toast message={toastMessage} onClose={() => setToastMessage(null)} />}
     </div>
   );
 }

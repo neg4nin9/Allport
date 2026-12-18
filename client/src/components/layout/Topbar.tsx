@@ -165,7 +165,7 @@ export default function Topbar({ onOpenMobileMenu, onOpenGlobalSearch }: TopbarP
         >
           <Search className="h-4 w-4" strokeWidth={1.75} />
           <span className="hidden text-xs lg:inline">Buscar</span>
-          <kbd className="hidden rounded border border-line-soft bg-surface-muted px-1.5 py-0.5 font-mono text-[10px] text-ink-faint lg:inline">
+          <kbd className="hidden rounded-full border border-line-soft bg-surface-muted px-1.5 py-0.5 font-mono text-[10px] text-ink-faint lg:inline">
             {typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘K' : 'Ctrl K'}
           </kbd>
         </button>

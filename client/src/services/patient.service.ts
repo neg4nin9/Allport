@@ -1,4 +1,5 @@
 import { api } from './api';
+import type { Paginated } from './api';
 import type {
   Patient,
   CreatePatientInput,
@@ -150,7 +151,10 @@ export const patientService = {
   },
 
   async getQuickNotes(patientId: number): Promise<QuickNote[]> {
-    return api.get<QuickNote[]>(`/patients/${patientId}/quick-notes`);
+    const result = await api.get<Paginated<QuickNote>>(
+      `/patients/${patientId}/quick-notes`,
+    );
+    return result.data;
   },
 
   async createQuickNote(

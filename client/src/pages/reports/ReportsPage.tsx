@@ -406,26 +406,25 @@ export default function ReportsPage() {
     <div className="space-y-6 pb-8">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div className="max-w-2xl">
-          <p className="mb-1 text-xs font-semibold uppercase tracking-[0.12em] text-brand-text">Actividad clínica</p>
           <h1 className="page-title">Reportes clínicos</h1>
           <p className="mt-1 text-sm text-ink-muted">Asistencia, continuidad de atención y objetivos terapéuticos.</p>
         </div>
         <details className="group relative">
           <summary aria-label="Opciones de exportación" className="inline-flex min-h-10 cursor-pointer list-none items-center gap-2 rounded-md border border-line bg-surface px-3.5 text-sm font-medium text-ink transition-colors hover:bg-surface-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 [&::-webkit-details-marker]:hidden">
-            <Download className="h-4 w-4" />Exportar<ChevronDown className="h-4 w-4 text-ink-muted transition-transform group-open:rotate-180" />
+            <Download className="h-4 w-4" /><ChevronDown className="h-4 w-4 text-ink-muted transition-transform group-open:rotate-180" />
           </summary>
-          <div className="absolute right-0 z-20 mt-2 w-56 rounded-md border border-line bg-surface p-1.5 shadow-lg">
+          <div className="absolute right-0 z-20 mt-2 rounded-md border border-line bg-surface p-1.5 shadow-lg">
             <button type="button" onClick={(event) => { event.currentTarget.closest('details')?.removeAttribute('open'); exportPdf(); }} disabled={!reportReady || !timelineReady} className="flex w-full items-center gap-2 rounded px-3 py-2 text-left text-sm text-ink hover:bg-surface-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 disabled:cursor-not-allowed disabled:opacity-50">
-              <FileText className="h-4 w-4 text-ink-muted" />PDF · reporte completo
+              <FileText className="h-4 w-4 text-ink-muted" />PDF
             </button>
             <button type="button" onClick={(event) => { event.currentTarget.closest('details')?.removeAttribute('open'); exportCsv(); }} disabled={!reportReady} className="flex w-full items-center gap-2 rounded px-3 py-2 text-left text-sm text-ink hover:bg-surface-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 disabled:cursor-not-allowed disabled:opacity-50">
-              <Download className="h-4 w-4 text-ink-muted" />CSV · citas y seguimiento
+              <Download className="h-4 w-4 text-ink-muted" />CSV
             </button>
           </div>
         </details>
       </header>
 
-      <section aria-label="Filtros de reportes" className="flex flex-col gap-3 rounded-lg border border-line bg-surface p-4 sm:flex-row sm:flex-wrap sm:items-end">
+      <section aria-label="Filtros de reportes" className="flex flex-col gap-3 border-y border-line py-3 sm:flex-row sm:flex-wrap sm:items-end">
         <label className="min-w-0 text-xs font-medium text-ink-muted sm:w-48">
           Periodo
           <select value={preset} onChange={(event) => changePreset(event.target.value as RangePreset)} className="mt-1 block min-h-10 w-full rounded-md border border-line bg-surface px-3 py-2 text-sm text-ink focus:border-brand-border focus:outline-none focus:ring-2 focus:ring-brand-ring/20">
@@ -527,31 +526,31 @@ export default function ReportsPage() {
           </>}
         </section>
 
-        <section aria-labelledby="activity-summary-title" className="rounded-lg border border-line bg-surface p-4 sm:p-5">
+        <section aria-labelledby="activity-summary-title">
           <h2 id="activity-summary-title" className="sr-only">Resumen de actividad del periodo</h2>
-          <dl className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-            <div className="min-w-0 rounded-md bg-surface-raised p-3.5">
+          <dl className="grid gap-x-6 sm:grid-cols-2 xl:grid-cols-4">
+            <div className="min-w-0 border-t border-line py-3">
               <dt className="text-xs font-medium text-ink-muted">Citas completadas</dt>
               <dd className="mt-1 text-2xl font-semibold tabular-nums text-ink">{attendance.completed}</dd>
               <p className="mt-0.5 text-xs text-ink-muted">de {attendance.scheduled} citas registradas</p>
             </div>
-            <div className="min-w-0 rounded-md bg-surface-raised p-3.5">
+            <div className="min-w-0 border-t border-line py-3">
               <dt className="text-xs font-medium text-ink-muted">Tasa de asistencia</dt>
               <dd className="mt-1 text-2xl font-semibold tabular-nums text-ink">{resolvedCount ? `${(attendance.attendance_rate * 100).toFixed(1)}%` : '—'}</dd>
               <p className="mt-0.5 text-xs text-ink-muted">de {resolvedCount} citas con estado final</p>
             </div>
-            <div className="min-w-0 rounded-md bg-surface-raised p-3.5">
+            <div className="min-w-0 border-t border-line py-3">
               <dt className="text-xs font-medium text-ink-muted">Ausencias</dt>
               <dd className="mt-1 text-2xl font-semibold tabular-nums text-ink">{attendance.no_show}</dd>
               <p className="mt-0.5 text-xs text-ink-muted">{percentage(attendance.no_show, resolvedCount)} de estados finales</p>
             </div>
-            <div className="min-w-0 rounded-md bg-surface-raised p-3.5">
+            <div className="min-w-0 border-t border-line py-3">
               <dt className="text-xs font-medium text-ink-muted">Canceladas</dt>
               <dd className="mt-1 text-2xl font-semibold tabular-nums text-ink">{attendance.cancelled}</dd>
               <p className="mt-0.5 text-xs text-ink-muted">{percentage(attendance.cancelled, resolvedCount)} de estados finales</p>
             </div>
           </dl>
-          <p className="mt-3 border-t border-line pt-3 text-xs text-ink-muted">
+          <p className="border-t border-line pt-3 text-xs text-ink-muted">
             {notFinalized} citas pendientes o confirmadas; se excluyen del cálculo de asistencia.
           </p>
         </section>

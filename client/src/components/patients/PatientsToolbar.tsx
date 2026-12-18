@@ -27,7 +27,7 @@ export default function PatientsToolbar({
           />
           <input
             type="text"
-            placeholder="Buscar..."
+            placeholder="Nombre o apellidos"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             aria-label="Buscar pacientes por nombre o apellidos"

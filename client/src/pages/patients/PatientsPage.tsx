@@ -63,15 +63,17 @@ export default function PatientsPage() {
           <button
             type="button"
             onClick={() => setViewMode(isArchivedView ? 'active' : 'archived')}
-            className="inline-flex min-h-10 items-center justify-center gap-2 rounded-md border border-line bg-surface px-3 text-sm font-medium text-ink hover:bg-surface-raised"
+            className="inline-flex min-h-10 items-center justify-center gap-2 rounded-md border border-line bg-surface px-3 text-sm font-medium text-ink hover:bg-surface-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40"
           >
             {isArchivedView ? (
               <>
                 <Users className="h-4 w-4" strokeWidth={1.75} />
+                Volver al directorio
               </>
             ) : (
               <>
                 <ArchiveRestore className="h-4 w-4" strokeWidth={1.75} />
+                Ver archivo
               </>
             )}
           </button>
@@ -101,14 +103,12 @@ export default function PatientsPage() {
           </button>
         </div>
       ) : filteredPatients.length === 0 ? (
-        <div className="rounded-lg border border-dashed border-line-emphasis bg-surface p-12 text-center">
-          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-md border border-line bg-surface-muted text-brand-text">
-            {isArchivedView ? (
-              <ArchiveRestore className="h-6 w-6" strokeWidth={1.75} />
-            ) : (
-              <Users className="h-6 w-6" strokeWidth={1.75} />
-            )}
-          </div>
+        <div className="py-10 text-center">
+          {isArchivedView ? (
+            <ArchiveRestore className="mx-auto mb-3 h-5 w-5 text-ink-faint" strokeWidth={1.75} />
+          ) : (
+            <Users className="mx-auto mb-3 h-5 w-5 text-ink-faint" strokeWidth={1.75} />
+          )}
           <h3 className="text-base font-semibold text-ink">
             {hasActiveFilters
               ? 'No hay pacientes que coincidan con los filtros'

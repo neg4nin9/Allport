@@ -40,9 +40,9 @@ function QuickLink({
   return (
     <Link
       to={to}
-      className="group flex items-center gap-3.5 rounded-lg border border-line bg-surface p-4 transition-colors hover:border-brand-border/50 hover:bg-surface-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 active:bg-surface-muted"
+      className="group flex items-center gap-3 py-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-ring/40"
     >
-      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-line bg-surface-raised text-brand-text transition-colors group-hover:border-brand-border/30 group-hover:bg-success-tint">
+      <div className="flex h-8 w-8 shrink-0 items-center justify-center text-brand-text">
         <Icon className="h-4 w-4" strokeWidth={1.75} />
       </div>
       <div className="min-w-0">
@@ -70,9 +70,9 @@ function QuickAction({
     <button
       type="button"
       onClick={onClick}
-      className="group flex w-full items-center gap-3.5 rounded-lg border border-line bg-surface p-4 text-left transition-colors hover:border-brand-border/50 hover:bg-surface-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 active:bg-surface-muted"
+      className="group flex w-full items-center gap-3 py-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-ring/40"
     >
-      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-line bg-surface-raised text-brand-text transition-colors group-hover:border-brand-border/30 group-hover:bg-success-tint">
+      <div className="flex h-8 w-8 shrink-0 items-center justify-center text-brand-text">
         <Icon className="h-4 w-4" strokeWidth={1.75} />
       </div>
       <div className="min-w-0">
@@ -288,25 +288,23 @@ export default function DashboardPage() {
         </div>
 
         <div className="space-y-3.5">
-          <h2 className="section-title">
-            Accesos Rápidos
-          </h2>
-          <div className="space-y-3">
+          <h2 className="section-title">Accesos rápidos</h2>
+          <div className="divide-y divide-line-soft">
             <QuickLink
               to="/pacientes"
               label="Nuevo paciente"
-              description="Registrar un nuevo paciente"
+              description="Crear expediente"
               icon={UserPlus}
             />
             <QuickLink
               to="/calendario"
-              label="Agendar Cita"
-              description="Programar nueva cita"
+              label="Agendar cita"
+              description="Abrir agenda"
               icon={CalendarPlus}
             />
             <QuickAction
-              label="Nueva Notificación"
-              description="Aviso para ti o para el equipo"
+              label="Nueva notificación"
+              description="Para ti o alguien del equipo"
               icon={BellPlus}
               onClick={() => setIsReminderModalOpen(true)}
             />

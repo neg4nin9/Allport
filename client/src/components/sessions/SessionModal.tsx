@@ -1,9 +1,10 @@
+import { useFormDialogFocus } from '../ui/useFormDialogFocus';
+import { ErrorPopover, SubmitAction, handleFormInvalid } from '../ui/FormFeedback';
 import React, { useState, useEffect } from 'react';
 import {
   X,
   Calendar,
   Save,
-  AlertCircle,
   FileText,
   ClipboardList,
   LayoutTemplate,
@@ -106,6 +107,8 @@ export default function SessionModal({
       window.removeEventListener('keydown', handleKeyDown);
     };
   }, [isOpen, onClose]);
+
+  useFormDialogFocus(isOpen, 'session-modal-title');
 
   if (!isOpen) return null;
 
@@ -266,17 +269,12 @@ export default function SessionModal({
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col">
+        <form
+          onInvalidCapture={(event) => handleFormInvalid(event, setError)}
+          onChangeCapture={() => { if (error) setError(null); }}
+          onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col">
           <div className="min-h-0 flex-1 space-y-5 overflow-y-auto px-6 py-6">
-          {error && (
-            <div
-              role="alert"
-              className="flex items-center gap-2 rounded-lg bg-danger-tint border border-danger-border p-3 text-xs text-danger-text"
-            >
-              <AlertCircle className="h-4 w-4 flex-shrink-0" />
-              <span>{error}</span>
-            </div>
-          )}
+          <ErrorPopover message={error || ''} />
 
           {!isEditing && templates.length > 0 && (
             <div className="flex items-center gap-2">
@@ -390,7 +388,7 @@ export default function SessionModal({
           </div>
           <div className="flex shrink-0 flex-col gap-3 border-t border-line bg-surface-raised/60 px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
             <p className="order-2 text-[10px] uppercase tracking-[0.14em] text-ink-faint sm:order-1">
-              Los campos con <span className="text-xs font-semibold leading-none text-danger-bright-text">*</span> son obligatorios
+              Obligatorio <span className="text-xs font-semibold leading-none text-danger-bright-text">*</span>
             </p>
             <div className="order-1 flex items-center justify-end gap-2.5 sm:order-2">
               <button
@@ -401,14 +399,14 @@ export default function SessionModal({
               >
                 Cancelar
               </button>
-              <button
+              <SubmitAction reason={!formData.session_date ? 'Selecciona la fecha de la sesión.' : ''}
                 type="submit"
                 disabled={loading}
                 className={modalPrimaryActionClass}
               >
                 <Save className="h-4 w-4" />
                 <span>{loading ? 'Guardando...' : isEditing ? 'Actualizar Sesión' : 'Guardar Sesión'}</span>
-              </button>
+              </SubmitAction>
             </div>
           </div>
         </form>

@@ -1,3 +1,4 @@
+import { ErrorPopover } from '../ui/FormFeedback';
 import React, { useState, useRef } from 'react';
 import {
   Upload,
@@ -11,8 +12,6 @@ import {
   Search,
   LayoutGrid,
   List,
-  Loader2,
-  AlertTriangle,
   ArrowUpDown,
 } from 'lucide-react';
 import type { PatientFile } from '../../types/patient';
@@ -20,6 +19,7 @@ import { patientService } from '../../services/patient.service';
 import { formatDate } from '../../utils/dateFormat';
 import FilePreviewModal from './FilePreviewModal';
 import DeleteFileModal from './DeleteFileModal';
+import { LoadingSpinner, Skeleton } from '../ui/Loading';
 import { useFileFilters, type SortOption } from './useFileFilters';
 import { isImageFile, isPdfFile, isSpreadsheetFile } from './fileUtils';
 import { formatFileSize } from './tagUtils';
@@ -197,7 +197,7 @@ export default function AttachmentsManager({
             }`}
           >
             {isUploading ? (
-              <Loader2 className="h-6 w-6 animate-spin text-brand-text" />
+              <LoadingSpinner size="lg" className="text-brand-text" />
             ) : (
               <Upload className={`${compact ? 'h-5 w-5' : 'h-6 w-6'}`} />
             )}
@@ -236,17 +236,11 @@ export default function AttachmentsManager({
       </div>
 
       {uploadError && (
-        <div className="flex items-center gap-2 p-3 rounded-lg bg-danger-tint border border-danger-border text-danger-text text-xs">
-          <AlertTriangle className="h-4 w-4 shrink-0 text-danger-text" />
-          <span className="flex-1">{uploadError}</span>
-          <button
-            type="button"
-            onClick={() => setUploadError(null)}
-            className="text-danger-text hover:text-ink font-bold px-1 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger-text/30"
-          >
-            ×
+        <ErrorPopover message={uploadError}>
+          <button type="button" onClick={() => setUploadError(null)} className="mt-2 text-xs underline">
+            Cerrar aviso
           </button>
-        </div>
+        </ErrorPopover>
       )}
 
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-1">
@@ -378,13 +372,13 @@ export default function AttachmentsManager({
           {[1, 2, 3].map((i) => (
             <div
               key={i}
-              className="rounded-lg border border-line bg-surface p-4 animate-pulse space-y-2"
+              className="rounded-lg border border-line bg-surface p-4 space-y-2"
             >
               <div className="flex items-center gap-3">
-                <div className="h-10 w-10 rounded-lg bg-surface-hover" />
+                <Skeleton className="h-10 w-10 rounded-lg" />
                 <div className="space-y-1.5 flex-1">
-                  <div className="h-4 w-3/4 rounded bg-surface-hover" />
-                  <div className="h-3 w-1/2 rounded bg-surface-muted" />
+                  <Skeleton className="h-4 w-3/4" />
+                  <Skeleton tone="muted" className="h-3 w-1/2" />
                 </div>
               </div>
             </div>

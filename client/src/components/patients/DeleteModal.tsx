@@ -1,4 +1,5 @@
-import { Trash2, Loader2 } from 'lucide-react';
+import { Trash2 } from 'lucide-react';
+import { LoadingSpinner } from '../ui/Loading';
 import type { QuickNote } from '../../types/patient';
 import { createPortal } from 'react-dom';
 
@@ -43,7 +44,7 @@ export function DeleteModal({ note, isDeleting, onConfirm, onCancel }: DeleteMod
             className="inline-flex items-center justify-center gap-2 rounded-md border border-danger-solid-border bg-[#8E3B33] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[#7A312A] active:bg-[#692923] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger-text/40 disabled:cursor-not-allowed disabled:bg-surface-hover disabled:text-ink-faint"
           >
             {isDeleting ? (
-              <><Loader2 className="h-3.5 w-3.5 animate-spin" />Eliminando...</>
+              <><LoadingSpinner size="sm" className="text-current" />Eliminando...</>
             ) : (
               'Eliminar Nota'
             )}

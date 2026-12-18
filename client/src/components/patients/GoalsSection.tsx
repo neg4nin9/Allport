@@ -5,7 +5,6 @@ import {
   CheckCircle2,
   Clock,
   Edit2,
-  Loader2,
   Plus,
   RefreshCw,
   Target,
@@ -17,6 +16,7 @@ import type { TherapeuticGoal, TherapeuticGoalStatus } from '../../types/patient
 import GoalModal from './GoalModal';
 import { formatDate } from '../../utils/dateFormat';
 import { createPortal } from 'react-dom';
+import { LoadingSpinner, Skeleton } from '../ui/Loading';
 
 type GoalFilter = 'all' | TherapeuticGoalStatus;
 
@@ -249,15 +249,15 @@ export default function GoalsSection({
       {loading ? (
         <div className="space-y-3" role="status" aria-label="Cargando objetivos terapéuticos">
           {[1, 2, 3].map((i) => (
-            <div key={i} className="animate-pulse space-y-3 rounded-lg border border-line bg-surface p-4">
+            <div key={i} className="space-y-3 rounded-lg border border-line bg-surface p-4">
               <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2.5">
-                  <div className="h-5 w-24 rounded bg-surface-hover" />
-                  <div className="h-4 w-48 rounded bg-surface-hover" />
+                  <Skeleton className="h-5 w-24" />
+                  <Skeleton className="h-4 w-48" />
                 </div>
-                <div className="h-7 w-24 rounded bg-surface-muted" />
+                <Skeleton tone="muted" className="h-7 w-24" />
               </div>
-              <div className="h-3 w-3/4 rounded bg-surface-muted" />
+              <Skeleton tone="muted" className="h-3 w-3/4" />
             </div>
           ))}
         </div>
@@ -397,7 +397,7 @@ export default function GoalsSection({
                         className="inline-flex items-center gap-1.5 rounded-md border border-success-border bg-success-tint px-2.5 py-1.5 text-xs font-medium text-brand-deep-text transition-colors hover:bg-success-tint-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 disabled:cursor-not-allowed disabled:opacity-60"
                       >
                         {isUpdating ? (
-                          <Loader2 className="h-3.5 w-3.5 animate-spin" strokeWidth={1.75} />
+                          <LoadingSpinner size="sm" className="text-current" />
                         ) : (
                           <CheckCircle2 className="h-3.5 w-3.5" strokeWidth={1.75} />
                         )}
@@ -492,7 +492,7 @@ export default function GoalsSection({
               >
                 {deletingGoal ? (
                   <>
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    <LoadingSpinner size="sm" className="text-current" />
                     Eliminando...
                   </>
                 ) : (

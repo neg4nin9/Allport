@@ -1,4 +1,5 @@
-import { Trash2, Loader2 } from 'lucide-react';
+import { Trash2 } from 'lucide-react';
+import { LoadingSpinner } from '../ui/Loading';
 import type { PatientFile } from '../../types/patient';
 import { createPortal } from 'react-dom';
 
@@ -44,7 +45,7 @@ export default function DeleteFileModal({ file, isDeleting, onConfirm, onCancel 
           >
             {isDeleting ? (
               <>
-                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                <LoadingSpinner size="sm" className="text-current" />
                 Eliminando...
               </>
             ) : (

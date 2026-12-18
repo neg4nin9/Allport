@@ -1,19 +1,8 @@
 # Sesiones clínicas (SOAP) — Allport
 
-Documento de la Fase 6. El contrato HTTP normativo sigue siendo
-[`api-contract.md`](api-contract.md), secciones 1.2, 2 y 6.
+Contrato HTTP: [`api-contract.md`](api-contract.md), secciones 1.2, 2 y 6.
 
-## 1. Módulos
-
-| Archivo | Responsabilidad |
-|---|---|
-| `functions/lib/sessions.ts` | Consulta, listado con alcance clínico y autorización de edición/borrado. |
-| `functions/lib/time.ts` | Zona horaria de la clínica y conversión de fechas sin hora a instantes UTC. |
-| `functions/api/sessions/index.ts` | `GET /api/sessions` y `POST /api/sessions`. |
-| `functions/api/sessions/[id].ts` | `GET`, `PUT` y `DELETE /api/sessions/:id`. |
-| `functions/api/patients/[patientId]/sessions.ts` | `GET /api/patients/:patientId/sessions`. |
-
-## 2. Estructura clínica de la nota
+## 1. Estructura clínica de la nota
 
 Cada sesión queda vinculada a un paciente (`patient_id`, obligatorio) y a un
 usuario terapeuta (`therapist_id`). La nota se compone de las secciones SOAP y
@@ -36,7 +25,7 @@ Los valores públicos son los de la sección 6 del contrato (`SessionRow`):
 identificador, paciente, terapeuta, fecha, secciones SOAP, `created_at` y los
 nombres del paciente y del terapeuta. Nunca se exponen datos de autenticación.
 
-## 3. Reglas aplicadas
+## 2. Reglas aplicadas
 
 - **Alcance:** leer y crear exige acceso al paciente según `clinicalScope`
   (`functions/lib/patients.ts`). Un asistente sin tutor recibe `403` antes de
@@ -62,7 +51,7 @@ nombres del paciente y del terapeuta. Nunca se exponen datos de autenticación.
   alcance clínico en la consulta.
 - **Borrado:** elimina la fila; no hay binarios asociados a una sesión.
 
-## 4. Fechas y zona horaria
+## 3. Fechas y zona horaria
 
 `CLINIC_TIMEZONE` (por defecto `America/Mexico_City`) se resuelve en
 `functions/lib/time.ts`. Toda `session_date` se guarda como instante UTC:
@@ -76,33 +65,6 @@ nombres del paciente y del terapeuta. Nunca se exponen datos de autenticación.
 El desfase se calcula con `Intl.DateTimeFormat`, por lo que el horario de verano
 se aplica sin tablas propias ni dependencias externas.
 
-## 5. Verificación
+## 4. Verificación
 
-Se ejecutaron 72 comprobaciones HTTP con `wrangler pages dev` sobre D1 local y
-los datos sintéticos de la Fase 2:
-
-- listados por rol: admin (7), terapeuta (propias + compartidas), asistente con
-  tutor (5) y asistente sin tutor (`403`); sesión ausente (`401`);
-- filtros por paciente, terapeuta y rango de fechas (ISO y sin hora), rango
-  invertido y fechas inválidas; paginación y límites; filtro por paciente ajeno
-  (`403`) e inexistente (`404`);
-- creación SOAP completa, fecha sin hora convertida a la zona de la clínica,
-  autoría por el usuario de la sesión, fecha futura rechazada para no admin y
-  permitida para `admin`;
-- creación en paciente ajeno (`403`), inexistente (`404`), sin `patient_id`
-  (`400`), notas demasiado largas (`400`) y `session_date` inválida (`400`);
-- `therapist_id` solo para `admin`, con validación de terapeuta activo, rechazo
-  de asistentes y de `null`; en otros roles se ignora;
-- consulta individual por autor, admin, terapeuta sin acceso (`403`), asistente
-  sin tutor (`403`), inexistente (`404`) e id no entero (`400`);
-- edición por autor y admin, rechazo de edición por acceso compartido sin
-  autoría (`403`), cuerpo vacío (`400`), cambio de paciente/terapeuta (`400`) y
-  fecha futura (`400`);
-- rutas anidadas con el mismo total que el listado filtrado, filtros y
-  paginación, paciente ajeno (`403`) e inexistente (`404`);
-- borrado por autor y admin, rechazo por no autor/responsable (`403`), `404`
-  posterior y doble borrado (`404`).
-
-Al finalizar, `npm run db:verify:local` confirmó `foreign_key_check: OK` y los
-conteos originales del seed (7 sesiones). Las pruebas permanentes de integración
-se añaden en la Fase 13.
+La suite vigente se ejecuta con `npm test`; alcance en [`verification-phase-13.md`](verification-phase-13.md).

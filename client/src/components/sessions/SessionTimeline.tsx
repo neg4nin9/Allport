@@ -13,6 +13,7 @@ import {
 import type { SessionItem } from '../../types/session';
 import { formatDate, formatDateTime } from '../../utils/dateFormat';
 import EmptyState from '../EmptyState';
+import { Skeleton } from '../ui/Loading';
 
 interface SessionTimelineProps {
   sessions: SessionItem[];
@@ -51,13 +52,13 @@ export default function SessionTimeline({
         {[1, 2, 3].map((i) => (
           <div
             key={i}
-            className="flex gap-5 rounded-lg border border-line bg-surface p-5 animate-pulse"
+            className="flex gap-5 rounded-lg border border-line bg-surface p-5"
           >
-            <div className="h-9 w-9 rounded-lg bg-surface-hover flex-shrink-0" />
+            <Skeleton className="h-9 w-9 flex-shrink-0 rounded-lg" />
             <div className="flex-1 space-y-2.5">
-              <div className="h-3 w-1/3 rounded bg-surface-hover" />
-              <div className="h-16 w-full rounded bg-surface-muted" />
-              <div className="h-3 w-1/4 rounded bg-surface-hover" />
+              <Skeleton className="h-3 w-1/3" />
+              <Skeleton tone="muted" className="h-16 w-full" />
+              <Skeleton className="h-3 w-1/4" />
             </div>
           </div>
         ))}

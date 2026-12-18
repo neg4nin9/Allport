@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useReminders } from '../../hooks/useReminders';
+import { Skeleton } from '../ui/Loading';
 import {
   formatReminderDistance,
   groupReminders,
@@ -219,8 +220,8 @@ export default function Topbar({ onOpenMobileMenu, onOpenGlobalSearch }: TopbarP
                   <div role="status" aria-label="Cargando notificaciones" className="space-y-3 px-4 py-4">
                     {[0, 1, 2].map((row) => (
                       <div key={row} className="space-y-1.5">
-                        <div className="h-3 w-3/4 animate-pulse rounded bg-surface-hover" />
-                        <div className="h-2.5 w-1/2 animate-pulse rounded bg-surface-muted" />
+                        <Skeleton className="h-3 w-3/4" />
+                        <Skeleton tone="muted" className="h-2.5 w-1/2" />
                       </div>
                     ))}
                   </div>

@@ -1,12 +1,15 @@
+import { useFormDialogFocus } from '../ui/useFormDialogFocus';
+import { ErrorPopover, SubmitAction } from '../ui/FormFeedback';
 import { useCallback, useEffect, useState } from 'react';
 import {
   X, Users, Share2, ArrowRightLeft, AlertCircle, ShieldCheck,
-  Loader2, UserMinus, UserCheck,
+  UserMinus, UserCheck,
 } from 'lucide-react';
 import { patientService } from '../../services/patient.service';
 import type { Patient, PatientSharingInfo } from '../../types/patient';
 import { formatDate } from '../../utils/dateFormat';
 import { createPortal } from 'react-dom';
+import { LoadingSpinner, LoadingStatus } from '../ui/Loading';
 
 interface Props {
   isOpen: boolean;
@@ -85,6 +88,8 @@ export default function PatientSharingModal({
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen, busy, onClose]);
+
+  useFormDialogFocus(isOpen, 'patient-sharing-title');
 
   if (!isOpen) return null;
 
@@ -239,29 +244,16 @@ export default function PatientSharingModal({
         </div>
 
         <div className="min-h-0 flex-1 space-y-6 overflow-y-auto px-6 py-6">
-          {actionError && (
-            <div
-              role="alert"
-              className="flex items-start gap-2.5 rounded-md border border-danger-border bg-danger-tint px-3.5 py-3 text-[13px] leading-snug text-danger-text"
-            >
-              <AlertCircle className="mt-0.5 h-4 w-4 flex-shrink-0" strokeWidth={1.75} />
-              <span>{actionError}</span>
-            </div>
-          )}
+          <ErrorPopover message={actionError || ''} />
 
           {loadingInfo ? (
-            <div className="flex flex-col items-center gap-3 py-10" role="status" aria-live="polite">
-              <Loader2 className="h-6 w-6 animate-spin text-brand-text" strokeWidth={1.75} />
-              <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-ink-ghost">
-                Cargando accesos del expediente...
-              </p>
-            </div>
+            <LoadingStatus
+              label="Cargando accesos del expediente..."
+              spinnerSize="lg"
+              className="flex-col gap-3 py-10"
+            />
           ) : infoError ? (
-            <div
-              role="alert"
-              className="rounded-md border border-danger-border bg-danger-tint px-4 py-5 text-center"
-            >
-              <p className="text-sm text-danger-text">{infoError}</p>
+            <ErrorPopover message={infoError}>
               <button
                 type="button"
                 onClick={loadSharingInfo}
@@ -269,7 +261,7 @@ export default function PatientSharingModal({
               >
                 Reintentar
               </button>
-            </div>
+            </ErrorPopover>
           ) : (
             <div
               role="tabpanel"
@@ -328,19 +320,19 @@ export default function PatientSharingModal({
                       </option>
                     ))}
                   </select>
-                  <button
+                  <SubmitAction reason={!shareTherapistId ? 'Selecciona un terapeuta para compartir.' : ''}
                     type="button"
                     onClick={handleShare}
-                    disabled={busy !== null || !shareTherapistId}
+                    disabled={busy !== null}
                     className="primary-action flex-shrink-0 disabled:border-line-emphasis disabled:bg-surface-chip disabled:text-ink-ghost"
                   >
                     {busy === 'share' ? (
-                      <Loader2 className="h-4 w-4 animate-spin" strokeWidth={1.75} />
+                      <LoadingSpinner className="text-current" />
                     ) : (
                       <Share2 className="h-4 w-4" strokeWidth={1.75} />
                     )}
                     Compartir
-                  </button>
+                  </SubmitAction>
                 </div>
                 {availableForShare.length === 0 && (
                   <p className="mt-2 text-xs italic text-ink-ghost">
@@ -398,7 +390,7 @@ export default function PatientSharingModal({
                               className="inline-flex items-center gap-1.5 rounded-md border border-danger-solid-border bg-[#8E3B33] px-2.5 py-1.5 text-xs font-medium text-[#FDFCFA] transition-colors hover:bg-[#7A312A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger-text/40 active:bg-[#692923] disabled:cursor-not-allowed disabled:border-line-emphasis disabled:bg-surface-chip disabled:text-ink-ghost"
                             >
                               {busy === 'revoke' ? (
-                                <Loader2 className="h-3.5 w-3.5 animate-spin" strokeWidth={1.75} />
+                                <LoadingSpinner size="sm" className="text-current" />
                               ) : (
                                 <UserMinus className="h-3.5 w-3.5" strokeWidth={1.75} />
                               )}
@@ -504,7 +496,7 @@ export default function PatientSharingModal({
                         className="inline-flex items-center gap-2 rounded-md border border-danger-solid-border bg-[#8E3B33] px-3.5 py-2 text-xs font-medium text-[#FDFCFA] transition-colors hover:bg-[#7A312A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger-text/40 active:bg-[#692923] disabled:cursor-not-allowed disabled:border-line-emphasis disabled:bg-surface-chip disabled:text-ink-ghost"
                       >
                         {busy === 'transfer' ? (
-                          <Loader2 className="h-3.5 w-3.5 animate-spin" strokeWidth={1.75} />
+                          <LoadingSpinner size="sm" className="text-current" />
                         ) : (
                           <ArrowRightLeft className="h-3.5 w-3.5" strokeWidth={1.75} />
                         )}
@@ -521,7 +513,7 @@ export default function PatientSharingModal({
                     </div>
                   </div>
                 ) : (
-                  <button
+                  <SubmitAction reason={!transferTherapistId ? 'Selecciona el nuevo titular.' : ''}
                     type="button"
                     onClick={() => {
                       if (!transferTherapistId) {
@@ -531,12 +523,12 @@ export default function PatientSharingModal({
                       setActionError(null);
                       setConfirmingTransfer(true);
                     }}
-                    disabled={busy !== null || !transferTherapistId}
+                    disabled={busy !== null}
                     className="mt-3 inline-flex items-center gap-2 rounded-md border border-line-strong bg-surface px-4 py-2 text-sm font-medium text-danger-text transition-colors hover:border-danger-solid-border/40 hover:bg-danger-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger-text/40 active:bg-danger-tint-strong disabled:cursor-not-allowed disabled:border-line disabled:text-ink-faint disabled:hover:bg-surface"
                   >
                     <ArrowRightLeft className="h-4 w-4" strokeWidth={1.75} />
                     Transferir paciente
-                  </button>
+                  </SubmitAction>
                 )}
               </section>
                 </>

@@ -1,9 +1,12 @@
+import { useFormDialogFocus } from '../ui/useFormDialogFocus';
+import { ErrorPopover, SubmitAction, handleFormInvalid } from '../ui/FormFeedback';
 import React, { useEffect, useState } from 'react';
-import { Plus, Pencil, Trash2, X, Save, AlertCircle, LayoutTemplate } from 'lucide-react';
+import { Plus, Pencil, Trash2, X, Save, LayoutTemplate } from 'lucide-react';
 import { sessionTemplateService } from '../../services/session-template.service';
 import type { SessionTemplate, CreateSessionTemplateData } from '../../types/session-template';
 import EmptyState from '../EmptyState';
 import { createPortal } from 'react-dom';
+import { LoadingStatus } from '../ui/Loading';
 
 const MAX_FIELD = 20_000;
 
@@ -87,6 +90,8 @@ function TemplateModal({ template, onClose, onSaved }: TemplateModalProps) {
     { key: 'notes', label: 'Notas libres', placeholder: 'Anotaciones adicionales...' },
   ];
 
+  useFormDialogFocus(true, 'template-modal-title');
+
   return createPortal((
     <div className="modal-backdrop-enter fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#2C2824]/40 p-4 backdrop-blur-[2px]">
       <div
@@ -115,14 +120,12 @@ function TemplateModal({ template, onClose, onSaved }: TemplateModalProps) {
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col">
+        <form
+          onInvalidCapture={(event) => handleFormInvalid(event, setError)}
+          onChangeCapture={() => { if (error) setError(null); }}
+          onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col">
           <div className="min-h-0 flex-1 space-y-5 overflow-y-auto px-6 py-6">
-            {error && (
-              <div role="alert" className="flex items-start gap-2.5 rounded-md border border-danger-border bg-danger-tint px-3.5 py-3 text-[13px] leading-snug text-danger-text">
-                <AlertCircle className="mt-0.5 h-4 w-4 flex-shrink-0" />
-                <span>{error}</span>
-              </div>
-            )}
+            <ErrorPopover message={error || ''} />
 
             <div>
               <label htmlFor="tpl-name" className="mb-1.5 block text-[10px] font-medium uppercase tracking-[0.14em] text-ink-muted">
@@ -167,14 +170,14 @@ function TemplateModal({ template, onClose, onSaved }: TemplateModalProps) {
             >
               Cancelar
             </button>
-            <button
+            <SubmitAction reason={!form.name.trim() ? 'Completa el nombre de la plantilla.' : ''}
               type="submit"
               disabled={loading}
           className="primary-action disabled:bg-surface-hover disabled:text-ink-faint"
             >
               <Save className="h-4 w-4" />
               {loading ? 'Guardando...' : isEditing ? 'Actualizar' : 'Crear plantilla'}
-            </button>
+            </SubmitAction>
           </div>
         </form>
       </div>
@@ -241,15 +244,10 @@ export default function SessionTemplatesManager() {
         </button>
       </div>
 
-      {error && (
-        <div role="alert" className="flex items-center gap-2 rounded-lg bg-danger-tint border border-danger-border p-3 text-xs text-danger-text">
-          <AlertCircle className="h-4 w-4 flex-shrink-0" />
-          <span>{error}</span>
-        </div>
-      )}
+      <ErrorPopover message={error || ''} />
 
       {loading ? (
-        <p className="text-sm text-ink-muted py-4 text-center">Cargando plantillas…</p>
+        <LoadingStatus label="Cargando plantillas…" className="py-4" />
       ) : templates.length === 0 ? (
         <EmptyState
           compact

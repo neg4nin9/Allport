@@ -75,10 +75,7 @@ Envoltorio único:
 }
 ```
 
-- `error`: etiqueta estable en inglés (`Bad Request`, `Unauthorized`,
-  `Forbidden`, `Not Found`, `Conflict`, `Payload Too Large`,
-  `Unsupported Media Type`, `Too Many Requests`, `Internal Server Error`,
-  `Service Unavailable`).
+- `error`: etiqueta estable en inglés (ver §1.5).
 - `message`: mensaje legible en español, sin datos clínicos.
 - `details`: opcional; solo para errores de validación.
 - `request_id`: siempre presente; mismo valor que el encabezado
@@ -98,7 +95,7 @@ Envoltorio único:
 | 404 | Recurso inexistente o no visible para el solicitante (notificaciones de terceros) |
 | 409 | Conflicto: email duplicado, recurso ya compartido, cita solapada, usuario con pacientes, último administrador |
 | 413 | Cuerpo o archivo por encima del límite |
-| 415 | `Content-Type` o MIME/extension no permitidos |
+| 415 | `Content-Type` o MIME/extensión no permitidos |
 | 429 | Límite de peticiones o de intentos de acceso excedido |
 | 500 | Error interno no esperado |
 | 503 | Dependencia no disponible (D1/R2) o mantenimiento |
@@ -169,20 +166,16 @@ Las descargas de archivos añaden las cabeceras del apartado 9.6.
 2. **Un asistente sin tutor no accede a datos clínicos.** Recibe `403` en
    pacientes, sesiones, citas, notas, archivos y dashboard. Puede usar
    autenticación, su propio perfil y notificaciones.
-3. **Alcance de paciente:**
-   - `admin`: todos.
-   - `therapist`: `patients.therapist_id = user.id` **o** fila en
-     `patient_shares` para `user.id`.
-   - `assistant` con tutor: `patients.therapist_id = tutor_id` **o** fila en
-     `patient_shares` para `tutor_id`.
+3. **Alcance de paciente:** el de la matriz §2.3. La condición SQL se aplica
+   también al listado, por lo que `total` nunca incluye filas fuera de alcance.
 4. **Rutas anidadas** (`/patients/:patientId/...`) comprueban el permiso del
    paciente; no basta con que el ID exista. Si no hay acceso: `403`. Si el
    paciente no existe: `404`.
 5. **Propiedad del paciente:** solo el terapeuta responsable actual o un
    `admin` pueden compartir, revocar o transferir.
 6. **Operaciones administrativas:** crear, listar, editar y eliminar usuarios
-   requiere `admin`. El cambio de contraseña es la excepción: propio usuario o
-   `admin`.
+   requiere `admin`, salvo que el propio usuario edite su perfil, cambie su
+   contraseña o elimine su cuenta con `current_password`.
 7. **Notificaciones:** solo visibles para emisor y destinatario.
 8. **Datos sensibles:** nunca se devuelven `password_hash`, tokens, secretos ni
    metadatos internos de autenticación.
@@ -208,7 +201,7 @@ Las descargas de archivos añaden las cabeceras del apartado 9.6.
 | Notas rápidas | Sí | Con acceso | Con acceso | 403 |
 | Archivos | Sí | Con acceso | Con acceso | 403 |
 | Compartir/revocar/transferir | Sí | Solo si es responsable actual | No | No |
-| Usuarios (CRUD) | Sí | No | No | No |
+| Usuarios (CRUD) | Sí | Solo perfil y autoeliminación | Solo perfil y autoeliminación | Solo perfil y autoeliminación |
 | Cambiar contraseña | Propia o de cualquiera | Solo propia | Solo propia | Solo propia |
 | Notificaciones | Participante | Participante | Participante | Participante |
 | Dashboard | Global | Propio + compartido | Tutor + compartido con tutor | 403 |
@@ -333,7 +326,8 @@ Nunca incluye `password_hash` ni datos de sesión.
 
 ### 4.7 `PUT /api/users/:id`
 
-- **Acceso:** `admin`.
+- **Acceso:** `admin`; el propio usuario también puede editar su `email` y
+  `full_name`, pero no `role` ni `tutor_id`.
 - **Cuerpo:** cualquiera de `email`, `full_name`, `role`, `tutor_id`; al menos
   uno. Si cambia de `assistant` a otro rol, `tutor_id` se limpia
   automáticamente.
@@ -459,7 +453,7 @@ Nunca incluye `password_hash` ni datos de sesión.
   cascada sesiones, citas, notas rápidas, metadatos de archivos, accesos
   compartidos y auditoría asociada. Los objetos R2 se eliminan antes de
   confirmar; si R2 falla, la operación devuelve `503` y no se borra la fila D1
-  (ver 8.8).
+  (ver 9.11).
 - **Respuesta 200 (archivar):**
   `{ "message": "Paciente archivado correctamente", "id": 42, "patient": { ... } }`.
 - **Respuesta 200 (purga):**
@@ -686,7 +680,7 @@ Estados: `pending`, `confirmed`, `completed`, `cancelled`, `no_show`.
 | `status` | enum | Estado exacto |
 | `startDate` | string | Fecha (`YYYY-MM-DD`) u hora ISO; límite inferior inclusivo |
 | `endDate` | string | Fecha u hora ISO; si es fecha, incluye todo el día en `CLINIC_TIMEZONE` |
-| `limit` | integer | 1–200, def. 100 |
+| `limit` | integer | 1–500, def. 100 |
 | `offset` | integer | ≥0, def. 0 |
 
 - **Orden:** `start_datetime ASC, id ASC`.
@@ -725,7 +719,7 @@ Estados: `pending`, `confirmed`, `completed`, `cancelled`, `no_show`.
 ### 7.4 `PUT /api/appointments/:id` · `PATCH /api/appointments/:id`
 
 - **Acceso:** permiso sobre el paciente; solo `admin` puede reasignar `therapist_id`.
-- **Cuerpo:** cualquier subconjunto de los campos de creación, al menos uno. `PATCH` acepta cambios parciales; `PUT` reemplaza todos los campos enviados. La validación de rango, color y solapamiento se aplica con los valores resultantes.
+- **Cuerpo:** cualquier subconjunto de los campos de creación, al menos uno. `PUT` y `PATCH` comparten semántica de actualización parcial. La validación de rango, color y solapamiento se aplica con los valores resultantes. Acepta `?scope=single|following|series` (por defecto `single`) para citas recurrentes.
 - **Respuesta 200:** `Appointment`.
 - **Errores:** `400`; `403`; `404`; `409` solapamiento.
 
@@ -1125,103 +1119,30 @@ Content-Security-Policy: sandbox
 | Login | 5 intentos fallidos / 15 min por IP+email; `429` |
 | API general por sesión | 300 peticiones / minuto |
 | Subidas | 20 archivos / hora por usuario |
-| Búsquedas | Sin limitador específico identificado |
+| Búsquedas | Sin limitador específico |
 | Cuerpo JSON | 1 MiB |
 | Archivo | 25 MiB |
 
-El limitador actual vive en memoria por instancia; con varias instancias los contadores no se comparten. Los límites de login, API y subidas son protección básica, no cuotas globales. No se identificó límite específico para búsquedas.
+El limitador vive en memoria por instancia; con varias instancias los contadores no se comparten. Son protección básica, no cuotas globales. Configuración y limitaciones en [`operations.md`](operations.md) §3.
 
 ### 12.2 CORS
 
-- Por defecto no se emite `Access-Control-Allow-Origin`; cliente y API comparten
-  origen.
-- Si se separan, se configura una allowlist por entorno, sin comodines, con
-  `credentials: true`, métodos y cabeceras explícitos.
+Por defecto no se emite CORS (mismo origen). Si cliente y API se separan, se configura una allowlist por entorno sin comodines, con `credentials: true`, métodos y cabeceras explícitos (ver [`operations.md`](operations.md) §2).
 
-### 12.3 Logs (política documentada; configuración por confirmar)
+### 12.3 Logs
 
-- Se registra: `request_id`, método, ruta (sin query clínica), estado, duración,
-  ID de usuario, rol e identificador de error.
-- No se registran: cuerpos clínicos, contraseñas, tokens, cookies, nombres de
-  pacientes ni claves R2 completas.
-- Los errores 500 guardan traza solo en logs internos, nunca en la respuesta.
+Se registra `request_id`, método, ruta, estado, duración, ID de usuario, rol e identificador de error. Nunca se registran cuerpos clínicos, contraseñas, tokens, cookies, nombres de pacientes ni claves R2 completas. Los 500 guardan traza solo en logs internos. Detalle en [`operations.md`](operations.md) §5.
 
-### 12.4 Secretos (política documentada; verificar configuración por entorno)
+### 12.4 Secretos
 
-- Solo en configuración segura de Cloudflare por entorno.
-- El repositorio no contiene secretos ni valores por defecto utilizables en
-  producción.
-- El primer administrador se crea con `npm run db:create-admin`; no hay credenciales en el repositorio.
+Solo en configuración segura de Cloudflare por entorno; el repositorio no contiene secretos ni valores por defecto utilizables en producción. El primer administrador se crea con `npm run db:create-admin` (ver [`database.md`](database.md) §6 y [`operations.md`](operations.md) §4).
 
----
+## 13. Retención y eliminación
 
-## 13. Retención y eliminación: política por confirmar
+La política propuesta (plazos y acción al vencer) está en [`operations.md`](operations.md) §6; no se aplica automáticamente.
 
-| Dato | Retención indicada | Estado |
-|---|---|---|
-| Datos clínicos | 5 años desde la última actividad | Política documentada; no se verificó una tarea automática que la aplique |
-| Auditoría | 5 años | Política documentada; aplicación automática por confirmar |
-| Notificaciones | 1 año desde `remind_at` | Política documentada; aplicación automática por confirmar |
-| Sesiones | 24 h o hasta logout/revocación | La expiración y revocación se describen en autenticación |
-| Logs operativos | 30 días | Retención por confirmar en la configuración del proveedor |
-| Backups | 30 días | Retención por confirmar en la configuración del proveedor |
-
-- **Solicitud de supresión:** un `admin` puede eliminar un paciente; la
-  operación borra datos clínicos, archivos R2 y accesos, conservando solo la
-  auditoría mínima exigible.
-- **Archivos:** siguen la misma retención que el paciente; se eliminan de R2
-  antes de borrar metadatos.
-- **Backups:** una eliminación puede persistir en backups hasta 30 días; se
-  documenta esta ventana al paciente.
-- **Datos sintéticos** en desarrollo/staging; nunca datos reales.
-
----
-
-## 14. Ejemplos genéricos de errores
-
-### 401
-
-```json
-{
-  "error": "Unauthorized",
-  "message": "Debes iniciar sesión para acceder a este recurso.",
-  "request_id": "req_01J8Z3K4M5N6P7Q8R9S0T1"
-}
-```
-
-### 403 por asistente sin tutor
-
-```json
-{
-  "error": "Forbidden",
-  "message": "El asistente no tiene un terapeuta tutor asignado.",
-  "request_id": "req_01J8Z3K4M5N6P7Q8R9S0T1"
-}
-```
-
-### 400 de validación
-
-```json
-{
-  "error": "Bad Request",
-  "message": "La petición contiene campos inválidos.",
-  "details": [
-    { "path": "email", "message": "El formato del correo electrónico no es válido." },
-    { "path": "end_datetime", "message": "La fecha de fin debe ser posterior a la de inicio." }
-  ],
-  "request_id": "req_01J8Z3K4M5N6P7Q8R9S0T1"
-}
-```
-
-### 409 de solapamiento
-
-```json
-{
-  "error": "Conflict",
-  "message": "El terapeuta ya tiene una cita en ese horario.",
-  "details": [{ "conflict_id": 198 }],
-  "request_id": "req_01J8Z3K4M5N6P7Q8R9S0T1"
-}
-```
+- Un `admin` puede archivar un paciente y purgarlo desde la papelera; la purga borra datos clínicos, archivos R2 y accesos. Los archivos siguen la misma retención que el paciente y se eliminan de R2 antes que sus metadatos.
+- Una eliminación puede persistir en backups hasta 30 días; esa ventana se documenta al paciente.
+- En desarrollo y staging solo se usan datos sintéticos.
 
 

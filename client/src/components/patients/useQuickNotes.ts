@@ -33,6 +33,9 @@ export function useQuickNotes({
 
   const [copiedId, setCopiedId] = useState<number | null>(null);
 
+  const [createError, setCreateError] = useState('');
+  const [editError, setEditError] = useState('');
+
   const handleConfirmCustomTag = () => {
     const trimmed = customTagInput.trim();
     if (trimmed) setSelectedTag(trimmed);
@@ -48,6 +51,7 @@ export function useQuickNotes({
       ? customTagInput.trim()
       : selectedTag;
 
+    setCreateError('');
     setIsCreating(true);
     try {
       const created = await patientService.createQuickNote(patientId, {
@@ -62,19 +66,21 @@ export function useQuickNotes({
         setIsAddingCustomTag(false);
       }
     } catch (err: any) {
-      onNotify?.(err?.message || 'Error al guardar la nota.');
+      setCreateError(err?.message || 'Error al guardar la nota.');
     } finally {
       setIsCreating(false);
     }
   };
 
   const handleStartEdit = (note: QuickNote) => {
+    setEditError('');
     setEditingNoteId(note.id);
     setEditContent(note.content);
     setEditTag(note.category_tag || 'General');
   };
 
   const handleCancelEdit = () => {
+    setEditError('');
     setEditingNoteId(null);
     setEditContent('');
     setEditTag('General');
@@ -82,6 +88,7 @@ export function useQuickNotes({
 
   const handleSaveEdit = async (noteId: number) => {
     if (!editContent.trim() || isSavingEdit) return;
+    setEditError('');
     setIsSavingEdit(true);
     try {
       const updated = await patientService.updateQuickNote(noteId, {
@@ -92,7 +99,7 @@ export function useQuickNotes({
       onNotify?.('Nota actualizada.');
       setEditingNoteId(null);
     } catch (err: any) {
-      onNotify?.(err?.message || 'Error al actualizar la nota.');
+      setEditError(err?.message || 'Error al actualizar la nota.');
     } finally {
       setIsSavingEdit(false);
     }
@@ -138,6 +145,7 @@ export function useQuickNotes({
     customTagInput, setCustomTagInput,
     isAddingCustomTag, setIsAddingCustomTag,
     isCreating,
+    createError, editError,
     handleCreateNote,
     handleConfirmCustomTag,
     editingNoteId,

@@ -69,6 +69,8 @@ export function useAppointmentModal({
 
   const [patients, setPatients] = useState<Patient[]>([]);
   const [loadingPatients, setLoadingPatients] = useState(false);
+  const [patientsLoadError, setPatientsLoadError] = useState(false);
+  const [patientsLoadAttempt, setPatientsLoadAttempt] = useState(0);
   const [patientSearch, setPatientSearch] = useState('');
 
   const [patientId, setPatientId] = useState<number | ''>('');
@@ -76,7 +78,7 @@ export function useAppointmentModal({
   const [startDate, setStartDate] = useState('');
   const [startTime, setStartTime] = useState('10:00');
   const [durationMinutes, setDurationMinutes] = useState<number | ''>(60);
-  const [status, setStatus] = useState<AppointmentStatus>('confirmed');
+  const [status, setStatus] = useState<AppointmentStatus>('pending');
   const [typeColor, setTypeColor] = useState('#3B82F6');
   const [notes, setNotes] = useState('');
 
@@ -100,6 +102,7 @@ export function useAppointmentModal({
 
     let isMounted = true;
     setLoadingPatients(true);
+    setPatientsLoadError(false);
 
     patientService
       .getAll({ limit: 200 })
@@ -118,7 +121,10 @@ export function useAppointmentModal({
       })
       .catch((err) => {
         console.error('Error loading patients for calendar modal:', String(err?.message ?? err).replace(/[\r\n\t\x00-\x1F\x7F[\]]/g, ' '));
-        if (isMounted) setPatients([]);
+        if (isMounted) {
+          setPatients([]);
+          setPatientsLoadError(true);
+        }
       })
       .finally(() => {
         if (isMounted) setLoadingPatients(false);
@@ -127,7 +133,7 @@ export function useAppointmentModal({
     return () => {
       isMounted = false;
     };
-  }, [isOpen]);
+  }, [isOpen, patientsLoadAttempt]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -156,7 +162,7 @@ export function useAppointmentModal({
     if (appointmentToEdit) {
       setPatientId(appointmentToEdit.patient_id);
       setTitle(appointmentToEdit.title || 'Sesión de Psicoterapia');
-      setStatus(appointmentToEdit.status || 'confirmed');
+      setStatus(appointmentToEdit.status || 'pending');
       setTypeColor(appointmentToEdit.type_color || '#3B82F6');
       setNotes(appointmentToEdit.notes || '');
 
@@ -182,7 +188,7 @@ export function useAppointmentModal({
       setStartTime(initialTime || '10:00');
       setDurationMinutes(60);
 
-      setStatus('confirmed');
+      setStatus('pending');
       setTypeColor('#3B82F6');
       setNotes('');
     }
@@ -495,9 +501,20 @@ export function useAppointmentModal({
     return endDateStr !== startDate ? `${endTimeStr} (+1d)` : endTimeStr;
   })();
 
+  const submitReason =
+    loadingPatients ? 'Espera a que se carguen los pacientes.' :
+    patientsLoadError ? 'Vuelve a cargar los pacientes para continuar.' :
+    !patientId ? 'Selecciona un paciente de los resultados.' :
+    !title.trim() ? 'Completa el título de la cita.' :
+    !startDate || !startTime || Number.isNaN(new Date(`${startDate}T${startTime}:00`).getTime()) ? 'Selecciona una fecha y hora válidas.' :
+    !Number.isInteger(numericDuration) || numericDuration < 1 || numericDuration > 720 ? 'La duración debe estar entre 1 y 720 minutos.' :
+    !isEditing && recurrence !== 'none' && numericDuration < 5 ? 'Las citas recurrentes deben durar al menos 5 minutos.' :
+    !isEditing && recurrence !== 'none' && endMode === 'until_date' && (!untilDate || untilDate < startDate) ? 'Selecciona una fecha límite igual o posterior al inicio.' :
+    !isEditing && recurrence !== 'none' && endMode === 'max_occurrences' && (!Number.isInteger(maxOccurrences) || maxOccurrences < 1 || maxOccurrences > 52) ? 'Indica entre 1 y 52 sesiones.' : '';
+
   return {
     patient: {
-      patients, loadingPatients, patientSearch, filteredPatients, showPatientResults, selectedPatientName,
+      patients, loadingPatients, patientsLoadError, retryPatients: () => setPatientsLoadAttempt((n) => n + 1), patientSearch, filteredPatients, showPatientResults, selectedPatientName,
       handlePatientSearchChange, handleSelectPatient,
     },
     form: {
@@ -517,7 +534,7 @@ export function useAppointmentModal({
       executeUpdate,
     },
     actions: {
-      saving, deleting, error, showDeleteConfirm, setShowDeleteConfirm,
+      saving, deleting, error, submitReason, setError, clearError: () => setError(null), showDeleteConfirm, setShowDeleteConfirm,
       submitCreateSeries, handleSubmit, handleDelete,
     },
   };

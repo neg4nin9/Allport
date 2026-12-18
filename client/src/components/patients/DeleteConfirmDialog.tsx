@@ -1,6 +1,7 @@
 import { AlertTriangle, Archive } from 'lucide-react';
 import type { Patient } from '../../types/patient';
 import { createPortal } from 'react-dom';
+import { LoadingSpinner } from '../ui/Loading';
 
 interface Props {
   patient: Patient;
@@ -63,7 +64,7 @@ export default function DeleteConfirmDialog({
                 : 'bg-[#3F5E4D] hover:bg-[#35503F] active:bg-[#2E4739] focus-visible:ring-brand-ring/40 disabled:bg-surface-hover disabled:text-ink-faint'
             }`}
           >
-            {deleting && <div className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />}
+            {deleting && <LoadingSpinner className="text-current" />}
             {isPurge ? 'Sí, eliminar definitivamente' : 'Sí, archivar'}
           </button>
         </div>

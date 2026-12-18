@@ -57,9 +57,6 @@ export default function Sidebar({ mobileMenuOpen = false, onClose }: SidebarProp
             <span className="font-mono text-sm font-semibold tracking-[0.2em] text-[#EFF4F0]">
               ALLPORT
             </span>
-            <span className="mt-0.5 text-[10px] font-medium uppercase tracking-[0.12em] text-[#7FA88E]">
-              Clínica &amp; Terapia
-            </span>
           </div>
         </div>
         <button

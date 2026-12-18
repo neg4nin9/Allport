@@ -1,9 +1,12 @@
+import { useFormDialogFocus } from '../ui/useFormDialogFocus';
+import { ErrorPopover, SubmitAction, handleFormInvalid, focusFormField } from '../ui/FormFeedback';
 import React, { useState, useEffect } from 'react';
-import { X, User, Phone, Mail, Calendar, AlertCircle, FileText, HeartPulse, Clock } from 'lucide-react';
+import { X, User, Phone, Mail, Calendar, FileText, HeartPulse, Clock } from 'lucide-react';
 import { patientService } from '../../services/patient.service';
 import type { Patient, CreatePatientInput, UpdatePatientInput } from '../../types/patient';
 import { createPortal } from 'react-dom';
 import { modalPrimaryActionClass, modalSecondaryActionClass } from '../ui/modalFormStyles';
+import { LoadingSpinner } from '../ui/Loading';
 
 interface PatientModalProps {
   isOpen: boolean;
@@ -82,6 +85,8 @@ export default function PatientModal({
     };
   }, [isOpen, onClose]);
 
+  useFormDialogFocus(isOpen, 'patient-modal-title');
+
   if (!isOpen) return null;
 
   const handleChange = (
@@ -96,17 +101,17 @@ export default function PatientModal({
     setError(null);
 
     if (!formData.first_name.trim()) {
-      setError('El nombre es obligatorio.');
+      focusFormField('patient-first-name', 'El nombre es obligatorio.', setError);
       return;
     }
 
     if (!formData.last_name.trim()) {
-      setError('El apellido es obligatorio.');
+      focusFormField('patient-last-name', 'El apellido es obligatorio.', setError);
       return;
     }
 
     if (formData.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim())) {
-      setError('El formato del correo electrónico no es válido.');
+      focusFormField('patient-email', 'El formato del correo electrónico no es válido.', setError);
       return;
     }
 
@@ -190,17 +195,12 @@ export default function PatientModal({
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col">
+        <form
+          onInvalidCapture={(event) => handleFormInvalid(event, setError)}
+          onChangeCapture={() => { if (error) setError(null); }}
+          onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col">
           <div className="min-h-0 flex-1 space-y-6 overflow-y-auto px-6 py-6">
-            {error && (
-              <div
-                role="alert"
-                className="flex items-start gap-2.5 rounded-md border border-danger-border bg-danger-tint px-3.5 py-3 text-[13px] leading-snug text-danger-text"
-              >
-                <AlertCircle className="mt-0.5 h-4 w-4 flex-shrink-0" strokeWidth={1.75} />
-                <span>{error}</span>
-              </div>
-            )}
+            <ErrorPopover message={error || ''} />
 
             <section>
               <div className={sectionRule}>
@@ -403,7 +403,7 @@ export default function PatientModal({
 
           <div className="flex shrink-0 flex-col gap-3 border-t border-line bg-surface-raised/60 px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
             <p className="order-2 text-[10px] uppercase tracking-[0.14em] text-ink-faint sm:order-1">
-              Los campos con <span className="text-xs font-semibold leading-none text-danger-bright-text">*</span> son obligatorios
+              Obligatorio <span className="text-xs font-semibold leading-none text-danger-bright-text">*</span>
             </p>
             <div className="order-1 flex items-center justify-end gap-2.5 sm:order-2">
               <button
@@ -414,16 +414,21 @@ export default function PatientModal({
               >
                 Cancelar
               </button>
-              <button
+              <SubmitAction
+                reason={!formData.first_name.trim()
+                  ? 'Completa el nombre.'
+                  : !formData.last_name.trim()
+                  ? 'Completa el apellido.'
+                  : ''}
                 type="submit"
                 disabled={loading}
                 className={modalPrimaryActionClass}
               >
                 {loading && (
-                  <div className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-[#FDFCFA]/70 border-t-transparent" />
+                  <LoadingSpinner size="sm" className="text-white" />
                 )}
                 {isEditing ? 'Guardar cambios' : 'Registrar paciente'}
-              </button>
+              </SubmitAction>
             </div>
           </div>
         </form>

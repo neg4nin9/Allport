@@ -19,6 +19,7 @@ import { SessionModal, SessionTimeline } from '../../components/sessions';
 import { AppointmentModal } from '../../components/calendar';
 import Toast from '../../components/ui/Toast';
 import { usePageMeta } from '../../hooks/usePageMeta';
+import { LoadingSpinner, LoadingStatus } from '../../components/ui/Loading';
 import { formatDate } from '../../utils/dateFormat';
 
 export default function PatientDetailPage() {
@@ -68,10 +69,11 @@ export default function PatientDetailPage() {
     return (
       <div className="flex min-h-[400px] items-center justify-center" role="status" aria-live="polite">
         <div className="flex flex-col items-center gap-3">
-          <div className="h-8 w-8 animate-spin rounded-full border-2 border-line border-t-brand-border" />
-          <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-ink-ghost">
-            Cargando expediente del paciente...
-          </p>
+          <LoadingStatus
+            label="Cargando expediente del paciente..."
+            spinnerSize="xl"
+            className="flex-col gap-3"
+          />
         </div>
       </div>
     );
@@ -333,7 +335,7 @@ export default function PatientDetailPage() {
                     className="flex w-full items-center gap-2 rounded px-3 py-2 text-left text-sm text-ink-soft hover:bg-success-tint hover:text-brand-deep-text disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-ring/40"
                   >
                     {exporting ? (
-                      <div className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
+                      <LoadingSpinner className="text-current" />
                     ) : (
                       <Download className="h-4 w-4" strokeWidth={1.75} />
                     )}
@@ -348,7 +350,7 @@ export default function PatientDetailPage() {
                     className="flex w-full items-center gap-2 rounded px-3 py-2 text-left text-sm text-brand-deep-text hover:bg-success-tint disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-ring/40"
                   >
                     {restoring ? (
-                      <div className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
+                      <LoadingSpinner className="text-current" />
                     ) : (
                       <ArchiveRestore className="h-4 w-4" strokeWidth={1.75} />
                     )}

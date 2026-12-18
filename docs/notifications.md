@@ -2,17 +2,7 @@
 
 Contrato HTTP: [`api-contract.md`](api-contract.md), sección 10.
 
-## 1. Módulos
-
-| Archivo | Responsabilidad |
-|---|---|
-| `functions/lib/notifications.ts` | Consultas, visibilidad por participante, destinatarios y forma pública. |
-| `functions/api/notifications/index.ts` | `GET /api/notifications` y `POST /api/notifications`. |
-| `functions/api/notifications/recipients.ts` | `GET /api/notifications/recipients`. |
-| `functions/api/notifications/[id].ts` | `GET`, `PUT`, `PATCH` y `DELETE /api/notifications/:id`. |
-| `functions/api/notifications/[id]/read.ts` | `PATCH /api/notifications/:id/read`. |
-
-## 2. Forma pública
+## 1. Forma pública
 
 ```json
 {
@@ -33,7 +23,7 @@ Contrato HTTP: [`api-contract.md`](api-contract.md), sección 10.
 
 La respuesta incluye los IDs y nombres de emisor y destinatario. No expone sus correos, tutores ni otros metadatos internos.
 
-## 3. Reglas aplicadas
+## 2. Reglas aplicadas
 
 - **Visibilidad:** toda lectura, edición y borrado exige que el usuario sea
   emisor o destinatario. Para un tercero se responde `404`, igual que si la
@@ -62,8 +52,6 @@ La respuesta incluye los IDs y nombres de emisor y destinatario. No expone sus c
 - **Borrado:** pueden borrar emisor y destinatario. Respuesta
   `{ "message": "Notificación eliminada correctamente", "id": 500 }`.
 
-## 4. Verificación
+## 3. Verificación
 
-La cobertura automatizada se mantiene en `scripts/test-api.mjs` (integración HTTP)
-y `scripts/test-file-failures.mjs` (fallos parciales R2/D1). Ejecuta ambas con
-`npm test`; alcance y requisitos previos: [`verification-phase-13.md`](verification-phase-13.md).
+La suite vigente se ejecuta con `npm test`; alcance en [`verification-phase-13.md`](verification-phase-13.md).

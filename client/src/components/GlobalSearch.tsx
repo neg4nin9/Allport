@@ -9,6 +9,7 @@ import {
   type GlobalSearchResults,
 } from '../services/search.service';
 import { formatDate } from '../utils/dateFormat';
+import { LoadingStatus } from './ui/Loading';
 
 interface GlobalSearchProps {
   open: boolean;
@@ -165,7 +166,7 @@ export default function GlobalSearch({ open, onClose }: GlobalSearchProps) {
 
         <div className="max-h-[55vh] overflow-y-auto p-2">
           {isLoading ? (
-            <p className="px-3 py-8 text-center text-sm text-ink-muted">Buscando...</p>
+            <LoadingStatus label="Buscando..." className="px-3 py-8" />
           ) : error ? (
             <p role="alert" className="mx-2 my-3 rounded-md border border-danger-border bg-danger-tint px-3 py-2 text-sm text-danger-text">
               {error}

@@ -1,3 +1,5 @@
+import { Skeleton } from '../ui/Loading';
+
 const SKELETON_CARDS = Array.from({ length: 6 }, (_, index) => index);
 
 export default function PatientsSkeleton() {
@@ -10,16 +12,16 @@ export default function PatientsSkeleton() {
       {SKELETON_CARDS.map((i) => (
         <div
           key={i}
-          className="animate-pulse space-y-4 rounded-lg border border-line bg-surface p-5"
+          className="space-y-4 rounded-lg border border-line bg-surface p-5"
           aria-hidden="true"
         >
           <div className="flex items-start gap-3">
-            <div className="h-11 w-11 rounded-md bg-surface-hover" />
+            <Skeleton className="h-11 w-11 rounded-md" />
             <div className="flex-1 space-y-2">
-              <div className="h-4 w-3/4 rounded bg-surface-hover" />
-              <div className="h-3 w-1/2 rounded bg-surface-muted" />
+              <Skeleton className="h-4 w-3/4" />
+              <Skeleton tone="muted" className="h-3 w-1/2" />
             </div>
-            <div className="h-6 w-12 rounded bg-surface-muted" />
+            <Skeleton tone="muted" className="h-6 w-12" />
           </div>
         </div>
       ))}

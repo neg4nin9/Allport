@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
-import { Loader2, AlertCircle, Users, CalendarDays, AlertTriangle } from 'lucide-react';
+import { AlertCircle, Users, CalendarDays, AlertTriangle } from 'lucide-react';
 import { dashboardService, type TherapistWorkload } from '../../services/dashboard.service';
+import { LoadingStatus } from '../ui/Loading';
 
 export default function WorkloadPanel() {
   const [workload, setWorkload] = useState<TherapistWorkload[]>([]);
@@ -18,9 +19,7 @@ export default function WorkloadPanel() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center py-8">
-        <Loader2 className="h-5 w-5 animate-spin text-brand-text" />
-      </div>
+      <LoadingStatus label="Cargando carga de trabajo…" className="py-8" />
     );
   }
 

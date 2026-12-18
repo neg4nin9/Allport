@@ -1,9 +1,11 @@
+import { ErrorPopover, SubmitAction, handleFormInvalid } from '../components/ui/FormFeedback';
 import { useState, type FormEvent } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { usePageMeta } from '../hooks/usePageMeta';
 import LoginBackdrop from '../components/login/LoginBackdrop';
-import { Mail, Lock, Eye, EyeOff, Loader2, AlertCircle } from 'lucide-react';
+import { Mail, Lock, Eye, EyeOff } from 'lucide-react';
+import { LoadingSpinner } from '../components/ui/Loading';
 
 export default function LoginPage() {
   const { login } = useAuth();
@@ -45,19 +47,19 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen bg-surface-sunken text-ink antialiased selection:bg-success-tint-strong selection:text-brand-deep-text lg:flex">
-      <section className="relative hidden items-center justify-center overflow-hidden bg-[#284B3D] px-12 text-[#F5F2EA] lg:flex lg:w-[40%] xl:px-16">
+    <div className="bg-surface-sunken text-ink antialiased selection:bg-success-tint-strong selection:text-brand-deep-text lg:flex">
+      <section className="relative hidden items-center justify-center overflow-hidden bg-[#284B3D] px-12 text-[#F5F2EA] lg:flex lg:w-1/2 xl:w-3/5 xl:px-16">
         <LoginBackdrop />
         <div className="relative z-10 flex items-center gap-4">
           <img
             src="/brainstem-logo.svg"
             alt=""
             aria-hidden="true"
-            className="h-12 w-12 brightness-0 invert"
+            className="h-16 w-16 brightness-0 invert"
           />
           <div>
-            <p className="text-lg font-semibold tracking-[0.18em]">ALLPORT</p>
-            <p className="mt-1 text-sm text-[#D4DED5]">Clínica &amp; Terapia</p>
+            <p className="text-2xl font-semibold tracking-[0.18em]">ALLPORT</p>
+            <p className="mt-1 text-base text-[#D4DED5]">Clínica &amp; Terapia</p>
           </div>
         </div>
       </section>
@@ -79,7 +81,7 @@ export default function LoginPage() {
 
           <div>
             <div className="mb-8">
-              <h1 className="text-2xl font-semibold tracking-tight text-ink">
+              <h1 className="text-3xl font-semibold tracking-tight text-ink">
                 Iniciar sesión
               </h1>
               <p className="mt-2 text-sm leading-relaxed text-ink-muted">
@@ -88,18 +90,13 @@ export default function LoginPage() {
             </div>
 
             <div className="mt-6" aria-live="polite">
-              {error && (
-                <div
-                  role="alert"
-                  className="login-error-enter flex items-start gap-2.5 rounded-md border border-danger-border bg-danger-tint px-3.5 py-3 text-[13px] leading-snug text-danger-text"
-                >
-                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={1.75} />
-                  <span>{error}</span>
-                </div>
-              )}
+              <ErrorPopover message={error || ''} />
             </div>
 
-            <form onSubmit={handleSubmit} className="mt-6 space-y-5">
+            <form
+              onInvalidCapture={(event) => handleFormInvalid(event, setError)}
+              onChangeCapture={() => { if (error) setError(''); }}
+              onSubmit={handleSubmit} className="mt-6 space-y-5">
               <div>
                 <label
                   htmlFor="email"
@@ -185,7 +182,7 @@ export default function LoginPage() {
               </label>
 
               <div className="pt-2">
-                <button
+                <SubmitAction reason={!email.trim() || !password.trim() ? 'Introduce tu correo electrónico y contraseña.' : ''}
                   type="submit"
                   disabled={isSubmitting}
                   className="flex min-h-11 w-full items-center justify-center gap-2 rounded-md border border-brand-border bg-[#3F5E4D] px-4 py-2.5 text-sm font-medium text-[#FDFCFA]
@@ -195,13 +192,13 @@ export default function LoginPage() {
                 >
                   {isSubmitting ? (
                     <>
-                      <Loader2 className="h-4 w-4 animate-spin" strokeWidth={1.75} />
+                      <LoadingSpinner className="text-current" />
                       <span>Verificando credenciales…</span>
                     </>
                   ) : (
                     'Iniciar sesión'
                   )}
-                </button>
+                </SubmitAction>
               </div>
             </form>
           </div>

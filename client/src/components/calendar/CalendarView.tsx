@@ -10,6 +10,7 @@ import {
 } from './calendarUtils';
 import CalendarHeader from './CalendarHeader';
 import MonthView from './MonthView';
+import { LoadingStatus } from '../ui/Loading';
 import WeekView from './WeekView';
 import DayView from './DayView';
 import { formatDate } from '../../utils/dateFormat';
@@ -126,11 +127,11 @@ export default function CalendarView({
 
       <div className={`relative overflow-auto ${effectiveViewMode === 'day' ? 'min-h-[550px]' : 'min-h-0'}`}>
         {loading && (
-          <div className="absolute inset-0 bg-surface/70 backdrop-blur-xs flex items-center justify-center z-20">
-            <div className="flex items-center gap-2 bg-surface px-4 py-2 rounded-lg border border-line text-sm text-ink-soft">
-              <span className="h-4 w-4 border-2 border-brand-border border-t-transparent rounded-full animate-spin" />
-              <span>Cargando agenda...</span>
-            </div>
+          <div className="absolute inset-0 z-20 flex items-center justify-center bg-surface/70 backdrop-blur-xs">
+            <LoadingStatus
+              label="Cargando agenda..."
+              className="rounded-lg border border-line bg-surface px-4 py-2"
+            />
           </div>
         )}
 

@@ -1,9 +1,9 @@
+import { ErrorPopover, SubmitAction, handleFormInvalid } from '../ui/FormFeedback';
 import type { ReactNode } from 'react';
 import {
   Calendar,
   Clock,
   User,
-  AlertCircle,
   Trash2,
   Palette,
   FileText,
@@ -15,6 +15,7 @@ import AppointmentStatusBadge from './AppointmentStatusBadge';
 import DeleteAppointmentConfirm from './DeleteAppointmentConfirm';
 import EditScopeDialog from './EditScopeDialog';
 import Modal from '../ui/Modal';
+import { LoadingSpinner, LoadingStatus } from '../ui/Loading';
 
 const RECURRENCE_OPTIONS: Array<{ value: RecurrenceOption; label: string }> = [
   { value: 'none', label: 'No se repite' },
@@ -71,7 +72,7 @@ function FieldLabel({ htmlFor, icon, required, trailing, className = '', childre
 export default function AppointmentModal(props: AppointmentModalProps) {
   const {
     patient: {
-      patients, loadingPatients, patientSearch, filteredPatients, showPatientResults,
+      patients, loadingPatients, patientsLoadError, retryPatients, patientSearch, filteredPatients, showPatientResults,
       selectedPatientName, handlePatientSearchChange, handleSelectPatient,
     },
     form: {
@@ -89,7 +90,7 @@ export default function AppointmentModal(props: AppointmentModalProps) {
       executeUpdate,
     },
     actions: {
-      saving, deleting, error, showDeleteConfirm, setShowDeleteConfirm,
+      saving, deleting, error, submitReason, setError, clearError, showDeleteConfirm, setShowDeleteConfirm,
       submitCreateSeries, handleSubmit, handleDelete,
     },
   } = useAppointmentModal(props);
@@ -110,7 +111,7 @@ export default function AppointmentModal(props: AppointmentModalProps) {
         maxWidth="max-w-2xl"
         footer={
           <>
-            <div>
+            <div className="order-2 flex items-center gap-3 sm:order-1">
               {isEditing && (
                 <button
                   type="button"
@@ -121,9 +122,12 @@ export default function AppointmentModal(props: AppointmentModalProps) {
                   <span>Eliminar cita</span>
                 </button>
               )}
+              <p className="text-[10px] uppercase tracking-[0.14em] text-ink-faint">
+                Obligatorio <span className="text-xs font-semibold leading-none text-danger-bright-text">*</span>
+              </p>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="order-1 flex items-center justify-end gap-2 sm:order-2">
               <button
                 type="button"
                 onClick={onClose}
@@ -132,7 +136,7 @@ export default function AppointmentModal(props: AppointmentModalProps) {
               >
                 Cerrar
               </button>
-              <button
+              <SubmitAction reason={submitReason}
                 type="submit"
                 form="appointment-form"
                 disabled={saving || deleting}
@@ -140,24 +144,20 @@ export default function AppointmentModal(props: AppointmentModalProps) {
               >
                 {saving ? (
                   <>
-                    <span className="h-4 w-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                    <LoadingSpinner className="text-white" />
                     <span>Guardando...</span>
                   </>
                 ) : (
                   <span>{isEditing ? 'Guardar cambios' : 'Agendar cita'}</span>
                 )}
-              </button>
+              </SubmitAction>
             </div>
           </>
         }
       >
-        <form id="appointment-form" onSubmit={handleSubmit} className="space-y-5">
+        <form onInvalidCapture={(event) => handleFormInvalid(event, setError)} id="appointment-form" onChangeCapture={clearError} onSubmit={handleSubmit} className="space-y-5">
           {error && (
-            <div role="alert" className="rounded-lg bg-danger-tint p-3 text-sm text-danger-text border border-danger-border space-y-2.5">
-              <div className="flex items-start gap-2">
-                <AlertCircle className="h-4 w-4 flex-shrink-0 mt-0.5" />
-                <span>{error}</span>
-              </div>
+            <ErrorPopover message={error}>
 
               {seriesConflicts.length > 0 && (
                 <div className="border-t border-danger-border/60 pt-2.5 space-y-2">
@@ -184,7 +184,7 @@ export default function AppointmentModal(props: AppointmentModalProps) {
                   )}
                 </div>
               )}
-            </div>
+            </ErrorPopover>
           )}
 
           <div>
@@ -202,8 +202,12 @@ export default function AppointmentModal(props: AppointmentModalProps) {
               Paciente
             </FieldLabel>
 
-            {loadingPatients ? (
-              <div className="py-2 text-xs text-ink-faint">Cargando pacientes...</div>
+            {patientsLoadError ? (
+              <ErrorPopover message="No se pudieron cargar los pacientes. Intenta de nuevo.">
+                <button type="button" onClick={retryPatients} className="mt-2 text-xs underline">Reintentar</button>
+              </ErrorPopover>
+            ) : loadingPatients ? (
+              <LoadingStatus label="Cargando pacientes..." className="justify-start py-2" />
             ) : (
               <div className="relative z-20 space-y-1.5">
                 <input

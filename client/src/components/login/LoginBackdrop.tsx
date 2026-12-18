@@ -27,6 +27,12 @@ const motes = [
   { x: 86, y: 918, r: 1.5, o: 0.26, duration: 23, delay: -13, dx: 10, dy: -20 },
   { x: 508, y: 582, r: 1.1, o: 0.2, duration: 17, delay: -7, dx: -6, dy: -12 },
   { x: 356, y: 728, r: 1.3, o: 0.22, duration: 20, delay: -19, dx: 7, dy: -15 },
+  { x: -46, y: 284, r: 1.3, o: 0.24, duration: 19, delay: -6, dx: 8, dy: -14 },
+  { x: 684, y: 194, r: 1.6, o: 0.28, duration: 22, delay: -12, dx: -9, dy: -17 },
+  { x: -18, y: 672, r: 1.1, o: 0.22, duration: 16, delay: -10, dx: -7, dy: -11 },
+  { x: 706, y: 512, r: 1.8, o: 0.26, duration: 24, delay: -4, dx: 10, dy: -16 },
+  { x: -172, y: 840, r: 1.5, o: 0.2, duration: 21, delay: -15, dx: 12, dy: -18 },
+  { x: 812, y: 846, r: 1.2, o: 0.22, duration: 18, delay: -8, dx: -8, dy: -13 },
 ];
 
 // Destellos de cuatro puntas: aparecen de vez en cuando, como reflejos en el
@@ -45,6 +51,12 @@ const sparkles = [
   { x: 606, y: 690, scale: 0.95, duration: 17, delay: -7 },
   { x: 236, y: 884, scale: 1.1, duration: 20, delay: -14 },
   { x: 474, y: 926, scale: 0.8, duration: 15, delay: -1 },
+  { x: -42, y: 272, scale: 0.8, duration: 18, delay: -9 },
+  { x: 676, y: 78, scale: 0.75, duration: 22, delay: -6 },
+  { x: -12, y: 782, scale: 0.9, duration: 24, delay: -17 },
+  { x: 708, y: 490, scale: 1, duration: 19, delay: -11 },
+  { x: -158, y: 546, scale: 0.7, duration: 21, delay: -4 },
+  { x: 824, y: 856, scale: 0.8, duration: 17, delay: -13 },
 ];
 
 // Estrellas fugaces muy espaciadas: cruzan el panel en un par de segundos y
@@ -53,9 +65,9 @@ const sparkles = [
 // siempre en el mismo sitio.
 const streaks = [
   {
-    x1: 34,
+    x1: -48,
     y1: 96,
-    x2: 148,
+    x2: 66,
     y2: 210,
     duration: 27,
     delay: -6,
@@ -68,9 +80,9 @@ const streaks = [
     gradient: 'login-backdrop-streak',
   },
   {
-    x1: 596,
+    x1: 690,
     y1: 748,
-    x2: 512,
+    x2: 606,
     y2: 832,
     duration: 33,
     delay: -19,
@@ -135,7 +147,7 @@ export default function LoginBackdrop() {
     <svg
       aria-hidden="true"
       focusable="false"
-      viewBox="0 0 640 1000"
+      viewBox="-300 0 1240 1000"
       preserveAspectRatio="xMidYMid slice"
       className="login-backdrop pointer-events-none absolute inset-0 h-full w-full"
     >
@@ -212,12 +224,12 @@ export default function LoginBackdrop() {
           <stop offset="0.9" stopColor="#FFFFFF" />
         </radialGradient>
 
-        <mask id="login-backdrop-clear-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="640" height="1000">
-          <rect width="640" height="1000" fill="url(#login-backdrop-clear)" />
+        <mask id="login-backdrop-clear-mask" maskUnits="userSpaceOnUse" x="-300" y="0" width="1240" height="1000">
+          <rect x="-300" width="1240" height="1000" fill="url(#login-backdrop-clear)" />
         </mask>
       </defs>
 
-      <rect width="640" height="1000" fill="url(#login-backdrop-base)" />
+      <rect x="-300" width="1240" height="1000" fill="url(#login-backdrop-base)" />
 
       <g>
         <ellipse
@@ -332,7 +344,7 @@ export default function LoginBackdrop() {
         />
       </g>
 
-      <rect width="640" height="1000" fill="url(#login-backdrop-vignette)" />
+      <rect x="-300" width="1240" height="1000" fill="url(#login-backdrop-vignette)" />
 
       <g>
         {motes.map((mote, index) => (

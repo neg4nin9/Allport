@@ -60,7 +60,4 @@ de comprobar la existencia.
 
 ## 3. Verificación
 
-La cobertura automatizada está en `scripts/test-api.mjs` (integración HTTP) y
-`scripts/test-file-failures.mjs` (fallos parciales R2/D1). Ejecuta ambas suites
-con `npm test`; el alcance y los requisitos previos están en
-[`verification-phase-13.md`](verification-phase-13.md).
+La suite vigente se ejecuta con `npm test`; alcance en [`verification-phase-13.md`](verification-phase-13.md).

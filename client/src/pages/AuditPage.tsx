@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Download, Loader2, RefreshCw, X } from 'lucide-react';
+import { Download, RefreshCw, X } from 'lucide-react';
 import { api } from '../services/api';
 import { useAuth } from '../contexts/AuthContext';
+import { LoadingStatus } from '../components/ui/Loading';
 
 interface AuditRow {
   id: number;
@@ -124,7 +125,7 @@ export default function AuditPage() {
             <tbody>{rows.map((row) => <tr key={row.id} className="border-t border-line"><td className="whitespace-nowrap px-4 py-3 text-ink-muted">{row.created_at.replace('T', ' ').slice(0, 19)}</td><td className="px-4 py-3"><div className="font-medium text-ink">{row.actor_name ?? 'Sistema / eliminado'}</div><div className="text-xs text-ink-muted">{row.actor_role ?? ''}</div></td><td className="px-4 py-3 text-ink">{row.entity_type}{row.entity_id ? ` #${row.entity_id}` : ''}</td><td className="px-4 py-3"><span className="rounded-full border border-line bg-surface-raised px-2 py-1 text-xs text-ink">{actionLabels[row.action] ?? row.action}</span></td><td className="px-4 py-3 text-ink-muted">{row.patient_name ?? (row.patient_id ? `#${row.patient_id}` : '—')}</td><td className="px-4 py-3"><button onClick={() => setSelected(row)} className="text-sm font-medium text-brand-text hover:underline">Detalle</button></td></tr>)}</tbody>
           </table>
         </div>
-        {loading && rows.length === 0 && <div className="flex items-center gap-2 p-5 text-sm text-ink-muted"><Loader2 className="h-4 w-4 animate-spin" />Cargando actividad...</div>}
+        {loading && rows.length === 0 && <LoadingStatus label="Cargando actividad..." className="justify-start p-5" />}
         {!loading && rows.length === 0 && <p className="p-5 text-sm text-ink-muted">No hay eventos para los filtros seleccionados.</p>}
         {nextCursor && <div className="border-t border-line p-4"><button onClick={() => void load(nextCursor)} disabled={loading} className="rounded-md border border-line px-3 py-2 text-sm text-ink hover:bg-surface-raised disabled:opacity-50">Cargar más</button></div>}
       </section>

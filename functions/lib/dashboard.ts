@@ -164,10 +164,16 @@ export async function getWorkloadStats(
              AND s.session_date < ?`,
           [t.id, monthStartIso, monthEndIso],
         ),
-        db.all<{ id: number; session_frequency_weeks: number }>(
-          `SELECT id, session_frequency_weeks
-           FROM patients
-           WHERE therapist_id = ? AND status = 'active' AND session_frequency_weeks IS NOT NULL`,
+        db.all<{ session_frequency_weeks: number; last_session: string | null }>(
+          `SELECT p.session_frequency_weeks,
+                  (SELECT s.session_date
+                   FROM sessions s
+                   WHERE s.patient_id = p.id
+                   ORDER BY s.session_date DESC
+                   LIMIT 1) AS last_session
+           FROM patients p
+           WHERE p.therapist_id = ? AND p.status = 'active'
+             AND p.session_frequency_weeks IS NOT NULL`,
           [t.id],
         ),
       ]);
@@ -175,13 +181,9 @@ export async function getWorkloadStats(
       // Calcular pacientes con sesión vencida
       let overdueCount = 0;
       for (const p of overdueRows) {
-        const lastSession = await db.first<{ session_date: string }>(
-          `SELECT session_date FROM sessions WHERE patient_id = ? ORDER BY session_date DESC LIMIT 1`,
-          [p.id],
-        );
-        if (!lastSession) continue;
+        if (!p.last_session) continue;
         const thresholdMs = p.session_frequency_weeks * 7 * 24 * 60 * 60 * 1000;
-        if (Date.now() - new Date(lastSession.session_date).getTime() > thresholdMs) {
+        if (Date.now() - new Date(p.last_session).getTime() > thresholdMs) {
           overdueCount++;
         }
       }

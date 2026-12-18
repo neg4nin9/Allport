@@ -1,9 +1,10 @@
+import { useFormDialogFocus } from '../ui/useFormDialogFocus';
+import { ErrorPopover, SubmitAction, handleFormInvalid, focusFormField } from '../ui/FormFeedback';
 import { useEffect, useMemo, useState } from 'react';
 import type { ChangeEvent, FormEvent } from 'react';
 import {
   X,
   BellPlus,
-  AlertCircle,
   CalendarClock,
   AlignLeft,
   Users,
@@ -14,6 +15,7 @@ import { createPortal } from 'react-dom';
 import { notificationService } from '../../services/notification.service';
 import { notifyRemindersChanged } from '../../hooks/useReminders';
 import type { Notification, ReminderRecipient } from '../../types/notification';
+import { LoadingSpinner } from '../ui/Loading';
 
 interface ReminderModalProps {
   isOpen: boolean;
@@ -140,6 +142,8 @@ export default function ReminderModal({
     return list;
   }, [recipients, user]);
 
+  useFormDialogFocus(isOpen, 'reminder-modal-title');
+
   if (!isOpen) return null;
 
   const handleChange = (
@@ -156,23 +160,23 @@ export default function ReminderModal({
 
     const recipientId = Number(formData.recipient_id);
     if (!Number.isSafeInteger(recipientId) || recipientId <= 0) {
-      setError('Selecciona el destinatario de la notificación.');
+      focusFormField('reminder-recipient', 'Selecciona el destinatario de la notificación.', setError);
       return;
     }
 
     if (!formData.title.trim()) {
-      setError('El título de la notificación es obligatorio.');
+      focusFormField('reminder-title', 'El título de la notificación es obligatorio.', setError);
       return;
     }
 
     if (!formData.remind_at) {
-      setError('La fecha y hora de la notificación son obligatorias.');
+      focusFormField('reminder-remind-at', 'La fecha y hora de la notificación son obligatorias.', setError);
       return;
     }
 
     const remindDate = new Date(formData.remind_at);
     if (Number.isNaN(remindDate.getTime())) {
-      setError('La fecha y hora de la notificación no son válidas.');
+      focusFormField('reminder-remind-at', 'La fecha y hora de la notificación no son válidas.', setError);
       return;
     }
 
@@ -264,17 +268,12 @@ export default function ReminderModal({
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col">
+        <form
+          onInvalidCapture={(event) => handleFormInvalid(event, setError)}
+          onChangeCapture={() => { if (error) setError(null); }}
+          onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col">
           <div className="min-h-0 flex-1 space-y-6 overflow-y-auto px-6 py-6">
-            {error && (
-              <div
-                role="alert"
-                className="flex items-start gap-2.5 rounded-md border border-danger-border bg-danger-tint px-3.5 py-3 text-[13px] leading-snug text-danger-text"
-              >
-                <AlertCircle className="mt-0.5 h-4 w-4 flex-shrink-0" strokeWidth={1.75} />
-                <span>{error}</span>
-              </div>
-            )}
+            <ErrorPopover message={error || ''} />
 
             <section>
               <div className={sectionRule}>
@@ -403,7 +402,7 @@ export default function ReminderModal({
 
           <div className="flex shrink-0 flex-col gap-3 border-t border-line bg-surface-raised/60 px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
             <p className="order-2 text-[10px] uppercase tracking-[0.14em] text-ink-faint sm:order-1">
-              Los campos con <span className="text-xs font-semibold leading-none text-danger-bright-text">*</span> son obligatorios
+              Obligatorio <span className="text-xs font-semibold leading-none text-danger-bright-text">*</span>
             </p>
             <div className="order-1 flex items-center justify-end gap-2.5 sm:order-2">
               <button
@@ -414,16 +413,23 @@ export default function ReminderModal({
               >
                 Cancelar
               </button>
-              <button
+              <SubmitAction
+                reason={!formData.recipient_id
+                  ? 'Selecciona un destinatario.'
+                  : !formData.title.trim()
+                  ? 'Completa el título.'
+                  : !formData.remind_at
+                  ? 'Selecciona la fecha y hora.'
+                  : ''}
                 type="submit"
                 disabled={saving}
                 className="primary-action disabled:border-line-soft disabled:bg-surface-hover disabled:text-ink-faint"
               >
                 {saving && (
-                  <div className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-[#FDFCFA]/70 border-t-transparent" />
+                  <LoadingSpinner size="sm" className="text-white" />
                 )}
                 {isEditing ? 'Guardar Cambios' : 'Crear Notificación'}
-              </button>
+              </SubmitAction>
             </div>
           </div>
         </form>

@@ -6,6 +6,7 @@ import { useQuickNotes } from './useQuickNotes';
 import { NoteComposer } from './NoteComposer';
 import { NoteCard } from './NoteCard';
 import { DeleteModal } from './DeleteModal';
+import { Skeleton } from '../ui/Loading';
 
 interface QuickNotesManagerProps {
   patientId: number;
@@ -62,6 +63,7 @@ export default function QuickNotesManager({
   return (
     <div className="space-y-4">
       <NoteComposer
+        error={qn.createError}
         content={qn.content} setContent={qn.setContent}
         selectedTag={qn.selectedTag} setSelectedTag={qn.setSelectedTag}
         customTagInput={qn.customTagInput} setCustomTagInput={qn.setCustomTagInput}
@@ -129,12 +131,12 @@ export default function QuickNotesManager({
       {loading ? (
         <div className="space-y-3" role="status" aria-label="Cargando notas">
           {[1, 2, 3].map((i) => (
-            <div key={i} className="rounded-lg border border-line bg-surface p-4 animate-pulse space-y-2">
+            <div key={i} className="rounded-lg border border-line bg-surface p-4 space-y-2">
               <div className="flex items-center justify-between">
-                <div className="h-4 w-20 rounded bg-surface-hover" />
-                <div className="h-3 w-24 rounded bg-surface-muted" />
+                <Skeleton className="h-4 w-20" />
+                <Skeleton tone="muted" className="h-3 w-24" />
               </div>
-              <div className="h-10 w-full rounded bg-surface-hover" />
+              <Skeleton className="h-10 w-full" />
             </div>
           ))}
         </div>
@@ -156,6 +158,7 @@ export default function QuickNotesManager({
         <div className="space-y-3">
           {filteredNotes.map((note) => (
             <NoteCard
+                error={qn.editingNoteId === note.id ? qn.editError : undefined}
               key={note.id}
               note={note}
               compact={compact}

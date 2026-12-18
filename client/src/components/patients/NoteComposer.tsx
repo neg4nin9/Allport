@@ -1,8 +1,11 @@
+import { ErrorPopover, SubmitAction } from '../ui/FormFeedback';
 import React from 'react';
-import { StickyNote, Plus, Tag, Check, X, Loader2 } from 'lucide-react';
+import { StickyNote, Plus, Tag, Check, X } from 'lucide-react';
+import { LoadingSpinner } from '../ui/Loading';
 import { PRESET_NOTE_TAGS } from './tagUtils';
 
 interface NoteComposerProps {
+  error?: string;
   content: string;
   setContent: (v: string) => void;
   selectedTag: string;
@@ -18,7 +21,7 @@ interface NoteComposerProps {
 }
 
 export function NoteComposer({
-  content, setContent,
+  error, content, setContent,
   selectedTag, setSelectedTag,
   customTagInput, setCustomTagInput,
   isAddingCustomTag, setIsAddingCustomTag,
@@ -27,10 +30,12 @@ export function NoteComposer({
   onSubmit,
   onConfirmCustomTag,
 }: NoteComposerProps) {
+  const submitRef = React.useRef<HTMLDivElement>(null);
+
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
       e.preventDefault();
-      onSubmit();
+      submitRef.current?.querySelector('button')?.click();
     }
   };
 
@@ -41,6 +46,7 @@ export function NoteComposer({
 
   return (
     <div className="rounded-lg border border-line bg-surface p-4 space-y-3">
+      <ErrorPopover message={error || ''} />
       <div className="flex items-center justify-between">
         <label htmlFor="quick-note-textarea" className="flex items-center gap-2 text-[10px] tracking-[0.14em] uppercase font-medium text-ink-muted">
           <StickyNote className="h-3.5 w-3.5 text-ink-faint" />
@@ -131,18 +137,20 @@ export function NoteComposer({
           <span className="text-[11px] font-mono tabular-nums text-ink-faint">
             {content.length > 0 ? `${content.length} caracteres` : ''}
           </span>
-          <button
+          <div ref={submitRef}>
+          <SubmitAction reason={!content.trim() ? 'Escribe el contenido de la nota.' : ''}
             type="button"
             onClick={() => onSubmit()}
-            disabled={isCreating || !content.trim()}
+            disabled={isCreating}
             className="primary-action disabled:bg-surface-hover disabled:text-ink-faint"
           >
             {isCreating ? (
-              <><Loader2 className="h-3.5 w-3.5 animate-spin" />Guardando...</>
+              <><LoadingSpinner size="sm" className="text-current" />Guardando...</>
             ) : (
               <><Plus className="h-3.5 w-3.5" />Guardar Nota</>
             )}
-          </button>
+          </SubmitAction>
+          </div>
         </div>
       </div>
     </div>

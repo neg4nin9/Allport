@@ -675,6 +675,11 @@ body {
     @apply w-full rounded-lg border border-line-strong bg-surface px-3 py-2 text-sm text-ink placeholder-ink-faint transition-colors hover:border-line-emphasis focus:border-brand-border focus:outline-none focus:ring-2 focus:ring-brand-ring/20;
   }
 
+  [aria-invalid="true"], [data-submit-error="true"] {
+    @apply border-danger-solid-border ring-2 ring-danger-text/20;
+    border-color: rgb(var(--danger-text)) !important;
+  }
+
   .field-label {
     @apply flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-ink-muted;
   }

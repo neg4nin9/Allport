@@ -14,6 +14,7 @@ import ChangePasswordModal from '../../components/users/ChangePasswordModal';
 import { usePageMeta } from '../../hooks/usePageMeta';
 import type { User } from '../../types/user';
 import Toast from '../../components/ui/Toast';
+import { LoadingSpinner, Skeleton } from '../../components/ui/Loading';
 
 function UsersSkeleton() {
   return (
@@ -25,19 +26,19 @@ function UsersSkeleton() {
       {[1, 2, 3, 4, 5, 6].map((i) => (
         <div
           key={i}
-          className="animate-pulse space-y-4 rounded-lg border border-line bg-surface p-5"
+          className="space-y-4 rounded-lg border border-line bg-surface p-5"
           aria-hidden="true"
         >
           <div className="flex items-center gap-3">
-            <div className="h-11 w-11 rounded-md bg-surface-hover" />
+            <Skeleton className="h-11 w-11 rounded-md" />
             <div className="flex-1 space-y-2">
-              <div className="h-4 w-3/4 rounded bg-surface-hover" />
-              <div className="h-3 w-1/2 rounded bg-surface-muted" />
+              <Skeleton className="h-4 w-3/4" />
+              <Skeleton tone="muted" className="h-3 w-1/2" />
             </div>
           </div>
           <div className="space-y-2 border-t border-line-soft pt-3">
-            <div className="h-3 w-full rounded bg-surface-muted" />
-            <div className="h-3 w-2/3 rounded bg-surface-muted" />
+            <Skeleton tone="muted" className="h-3 w-full" />
+            <Skeleton tone="muted" className="h-3 w-2/3" />
           </div>
         </div>
       ))}
@@ -101,7 +102,7 @@ function DeleteUserDialog({
             className="flex items-center gap-2 rounded-lg bg-[#8E3B33] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#7A312A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger-text/30 active:bg-[#692923] disabled:cursor-not-allowed disabled:bg-surface-hover disabled:text-ink-faint"
           >
             {deleting && (
-              <div className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
+              <LoadingSpinner className="text-current" />
             )}
             Sí, eliminar usuario
           </button>

@@ -23,6 +23,7 @@ import { usePageMeta } from '../../hooks/usePageMeta';
 import type { Notification } from '../../types/notification';
 import { formatDateTime } from '../../utils/dateFormat';
 import { createPortal } from 'react-dom';
+import { LoadingSpinner, Skeleton } from '../../components/ui/Loading';
 
 type ReminderTab = 'received' | 'sent';
 type ReminderGroupKey = 'overdue' | 'today' | 'tomorrow' | 'week' | 'later' | 'invalid';
@@ -48,17 +49,17 @@ function RemindersSkeleton() {
       {[0, 1, 2, 3].map((row) => (
         <div
           key={row}
-          className="animate-pulse space-y-3 rounded-lg border border-line bg-surface p-5"
+          className="space-y-3 rounded-lg border border-line bg-surface p-5"
           aria-hidden="true"
         >
           <div className="flex items-center gap-3">
-            <div className="h-9 w-9 rounded-md bg-surface-hover" />
+            <Skeleton className="h-9 w-9 rounded-md" />
             <div className="flex-1 space-y-2">
-              <div className="h-4 w-2/3 rounded bg-surface-hover" />
-              <div className="h-3 w-1/3 rounded bg-surface-muted" />
+              <Skeleton className="h-4 w-2/3" />
+              <Skeleton tone="muted" className="h-3 w-1/3" />
             </div>
           </div>
-          <div className="h-3 w-full rounded bg-surface-muted" />
+          <Skeleton tone="muted" className="h-3 w-full" />
         </div>
       ))}
     </div>
@@ -125,7 +126,7 @@ function DeleteReminderDialog({
             className="flex items-center gap-2 rounded-lg bg-[#8E3B33] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#7A312A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger-text/30 active:bg-[#692923] disabled:cursor-not-allowed disabled:bg-surface-hover disabled:text-ink-faint"
           >
             {deleting && (
-              <div className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
+              <LoadingSpinner className="text-current" />
             )}
             Sí, eliminar notificación
           </button>

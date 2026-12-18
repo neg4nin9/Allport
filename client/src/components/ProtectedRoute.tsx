@@ -1,6 +1,6 @@
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
-import { Loader2 } from 'lucide-react';
+import { LoadingStatus } from './ui/Loading';
 
 export default function ProtectedRoute() {
   const { isAuthenticated, isLoading } = useAuth();
@@ -8,12 +8,11 @@ export default function ProtectedRoute() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-surface-sunken">
-        <div className="flex flex-col items-center gap-3">
-          <Loader2 className="w-8 h-8 text-brand-text animate-spin" />
-          <p className="text-sm text-ink-muted">Verificando sesión…</p>
-        </div>
-      </div>
+      <LoadingStatus
+        label="Verificando sesión…"
+        spinnerSize="xl"
+        className="min-h-screen flex-col bg-surface-sunken"
+      />
     );
   }
 

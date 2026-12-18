@@ -1,10 +1,13 @@
-import { Edit2, Trash2, Copy, Check, X, Loader2 } from 'lucide-react';
+import { ErrorPopover, SubmitAction } from '../ui/FormFeedback';
+import { Edit2, Trash2, Copy, Check, X } from 'lucide-react';
+import { LoadingSpinner } from '../ui/Loading';
 import type { QuickNote } from '../../types/patient';
 import { PRESET_NOTE_TAGS, getTagConfig } from './tagUtils';
 import { formatDateTime } from '../../utils/dateFormat';
 
 interface NoteCardProps {
   note: QuickNote;
+  error?: string;
   compact?: boolean;
   isEditing: boolean;
   editContent: string;
@@ -21,7 +24,7 @@ interface NoteCardProps {
 }
 
 export function NoteCard({
-  note, compact,
+  note, compact, error,
   isEditing, editContent, setEditContent, editTag, setEditTag, isSavingEdit,
   copiedId,
   onStartEdit, onCancelEdit, onSaveEdit, onCopy, onDelete,
@@ -46,6 +49,7 @@ export function NoteCard({
           </button>
         </div>
 
+        <ErrorPopover message={error || ''} />
         <textarea
           rows={compact ? 2 : 3}
           value={editContent}
@@ -81,14 +85,14 @@ export function NoteCard({
             >
               Cancelar
             </button>
-            <button
+            <SubmitAction reason={!editContent.trim() ? 'Escribe el contenido de la nota.' : ''}
               type="button"
               onClick={() => onSaveEdit(note.id)}
-              disabled={isSavingEdit || !editContent.trim()}
+              disabled={isSavingEdit}
               className="primary-action disabled:bg-surface-hover disabled:text-ink-faint"
             >
-              {isSavingEdit ? <><Loader2 className="h-3 w-3 animate-spin" />Guardando...</> : 'Guardar'}
-            </button>
+              {isSavingEdit ? <><LoadingSpinner size="sm" className="text-current" />Guardando...</> : 'Guardar'}
+            </SubmitAction>
           </div>
         </div>
       </div>

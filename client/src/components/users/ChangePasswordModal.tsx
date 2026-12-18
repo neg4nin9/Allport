@@ -1,7 +1,10 @@
+import { useFormDialogFocus } from '../ui/useFormDialogFocus';
+import { ErrorPopover, SubmitAction, handleFormInvalid, focusFormField } from '../ui/FormFeedback';
 import React, { useState, useEffect } from 'react';
-import { X, Lock, KeyRound, AlertCircle } from 'lucide-react';
+import { X, Lock, KeyRound } from 'lucide-react';
 import { userService } from '../../services/user.service';
 import { createPortal } from 'react-dom';
+import { LoadingSpinner } from '../ui/Loading';
 
 interface ChangePasswordModalProps {
   isOpen: boolean;
@@ -46,6 +49,8 @@ export default function ChangePasswordModal({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen, onClose]);
 
+  useFormDialogFocus(isOpen, 'change-password-modal-title');
+
   if (!isOpen) return null;
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -59,37 +64,37 @@ export default function ChangePasswordModal({
     setError(null);
 
     if (!isAdminReset && !formData.current_password) {
-      setError('La contraseña actual es obligatoria.');
+      focusFormField('change-password-current', 'La contraseña actual es obligatoria.', setError);
       return;
     }
 
     if (!formData.new_password) {
-      setError('La nueva contraseña es obligatoria.');
+      focusFormField('change-password-new', 'La nueva contraseña es obligatoria.', setError);
       return;
     }
 
     if (formData.new_password.length < 8) {
-      setError('La nueva contraseña debe tener al menos 8 caracteres.');
+      focusFormField('change-password-new', 'La nueva contraseña debe tener al menos 8 caracteres.', setError);
       return;
     }
 
     if (!/[A-Z]/.test(formData.new_password)) {
-      setError('La nueva contraseña debe contener al menos una letra mayúscula.');
+      focusFormField('change-password-new', 'La nueva contraseña debe contener al menos una letra mayúscula.', setError);
       return;
     }
 
     if (!/[0-9]/.test(formData.new_password)) {
-      setError('La nueva contraseña debe contener al menos un número.');
+      focusFormField('change-password-new', 'La nueva contraseña debe contener al menos un número.', setError);
       return;
     }
 
     if (!formData.confirm_password) {
-      setError('Confirma la nueva contraseña.');
+      focusFormField('change-password-confirm', 'Confirma la nueva contraseña.', setError);
       return;
     }
 
     if (formData.new_password !== formData.confirm_password) {
-      setError('Las contraseñas no coinciden.');
+      focusFormField('change-password-confirm', 'Las contraseñas no coinciden.', setError);
       return;
     }
 
@@ -161,17 +166,12 @@ export default function ChangePasswordModal({
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col">
+        <form
+          onInvalidCapture={(event) => handleFormInvalid(event, setError)}
+          onChangeCapture={() => { if (error) setError(null); }}
+          onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col">
           <div className="min-h-0 flex-1 space-y-6 overflow-y-auto px-6 py-6">
-            {error && (
-              <div
-                role="alert"
-                className="flex items-start gap-2.5 rounded-md border border-danger-border bg-danger-tint px-3.5 py-3 text-[13px] leading-snug text-danger-text"
-              >
-                <AlertCircle className="mt-0.5 h-4 w-4 flex-shrink-0" strokeWidth={1.75} />
-                <span>{error}</span>
-              </div>
-            )}
+            <ErrorPopover message={error || ''} />
 
             {!isAdminReset && (
               <section>
@@ -267,7 +267,7 @@ export default function ChangePasswordModal({
 
           <div className="flex shrink-0 flex-col gap-3 border-t border-line bg-surface-raised/60 px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
             <p className="order-2 text-[10px] uppercase tracking-[0.14em] text-ink-faint sm:order-1">
-              Los campos con <span className="text-xs font-semibold leading-none text-danger-bright-text">*</span> son obligatorios
+              Obligatorio <span className="text-xs font-semibold leading-none text-danger-bright-text">*</span>
             </p>
             <div className="order-1 flex items-center justify-end gap-2.5 sm:order-2">
               <button
@@ -278,16 +278,31 @@ export default function ChangePasswordModal({
               >
                 Cancelar
               </button>
-              <button
+              <SubmitAction
+                reason={!isAdminReset && !formData.current_password
+                  ? 'Introduce la contraseña actual.'
+                  : !formData.new_password
+                  ? 'Introduce la nueva contraseña.'
+                  : formData.new_password.length < 8
+                  ? 'Usa al menos 8 caracteres.'
+                  : !/[A-Z]/.test(formData.new_password)
+                  ? 'Incluye una letra mayúscula.'
+                  : !/[0-9]/.test(formData.new_password)
+                  ? 'Incluye un número.'
+                  : !formData.confirm_password
+                  ? 'Confirma la nueva contraseña.'
+                  : formData.new_password !== formData.confirm_password
+                  ? 'Las contraseñas no coinciden.'
+                  : ''}
                 type="submit"
                 disabled={loading}
                 className="primary-action disabled:border-line-soft disabled:bg-surface-hover disabled:text-ink-faint"
               >
                 {loading && (
-                  <div className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-[#FDFCFA]/70 border-t-transparent" />
+                  <LoadingSpinner size="sm" className="text-white" />
                 )}
                 {isAdminReset ? 'Restablecer Contraseña' : 'Guardar Contraseña'}
-              </button>
+              </SubmitAction>
             </div>
           </div>
         </form>

@@ -1,3 +1,4 @@
+import { useFormDialogFocus } from './useFormDialogFocus';
 import type { CSSProperties, ReactNode } from 'react';
 import { X } from 'lucide-react';
 import ModalPortal from '../ModalPortal';
@@ -43,6 +44,8 @@ export default function Modal({
   children,
   footer,
 }: ModalProps) {
+  useFormDialogFocus(open, titleId, () => { if (!closeDisabled) onClose(); });
+
   if (!open) return null;
 
   return (

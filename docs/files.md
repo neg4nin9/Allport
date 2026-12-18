@@ -2,24 +2,11 @@
 
 Contrato HTTP: [`api-contract.md`](api-contract.md), sección 9.
 
-## 1. Módulos
-
-| Archivo | Responsabilidad |
-|---|---|
-| `functions/lib/files.ts` | Allowlist, límites, saneado de nombres, clave R2, consultas, forma pública y consistencia R2/D1. |
-| `functions/api/files/index.ts` | `GET /api/files`. |
-| `functions/api/files/upload.ts` | `POST /api/files/upload`. |
-| `functions/api/files/[id].ts` | `GET` y `DELETE /api/files/:id`. |
-| `functions/api/files/[id]/download.ts` | `GET /api/files/:id/download`. |
-| `functions/api/files/patient/[patientId].ts` | `GET /api/files/patient/:patientId`. |
-| `functions/api/patients/[patientId]/files.ts` | `GET` y `POST /api/patients/:patientId/files`. |
-| `functions/db/migrations/0005_file_cleanup_queue.sql` | Cola de objetos R2 huérfanos. |
-
 El binding R2 es `FILES` (`wrangler.jsonc`), configurado como bucket privado.
-`patient_files.object_key` apunta a los binarios registrados.
-`file_cleanup_queue` puede conservar claves de objetos huérfanos.
+`patient_files.object_key` apunta a los binarios registrados y
+`file_cleanup_queue` conserva claves de objetos huérfanos.
 
-## 2. Forma pública
+## 1. Forma pública
 
 ```json
 {
@@ -37,7 +24,7 @@ El binding R2 es `FILES` (`wrangler.jsonc`), configurado como bucket privado.
 `admin`; para el resto de roles se omite. Nunca se expone `uploaded_by_id` ni
 `updated_at`.
 
-## 3. Reglas aplicadas
+## 2. Reglas aplicadas
 
 - **Alcance:** listar, consultar, descargar, subir y borrar exigen acceso al
   paciente mediante `requirePatientAccess` (`functions/lib/patients.ts`). Un
@@ -70,27 +57,22 @@ El binding R2 es `FILES` (`wrangler.jsonc`), configurado como bucket privado.
   `Content-Security-Policy: sandbox`. Si D1 tiene metadatos pero R2 no tiene el
   objeto, se devuelve `404` sin revelar la clave.
 
-## 4. Consistencia R2/D1 y reintentos
+## 3. Consistencia R2/D1
 
-1. Se valida el archivo y se sube a R2 con una clave nueva.
-2. Se insertan los metadatos en D1.
-3. Si D1 falla, se borra el objeto recién subido. Si ese borrado también falla,
-   la clave se registra en `file_cleanup_queue` (sin incluirla en logs) y la
-   respuesta es `503`.
-4. En descargas, un objeto ausente devuelve `404`.
-5. En borrado, primero R2 y después D1; un fallo de R2 devuelve `503` y no toca
-   D1.
-6. **Limpieza pendiente:** el código registra claves huérfanas en
-   `file_cleanup_queue`, pero no incluye un proceso que las reintente o elimine.
-   La limpieza debe hacerse manualmente o mediante una tarea futura.
-7. Al purgar un paciente se borran sus objetos R2 antes de la fila D1. Si falla
-   un borrado, D1 conserva el paciente, pero objetos anteriores de la secuencia
-   podrían ya haberse eliminado; R2 y D1 no comparten una transacción.
+El flujo y los códigos de error están definidos en el contrato §9.11. Puntos a
+tener en cuenta:
+
+- Si D1 falla y tampoco se puede borrar el objeto recién subido, la clave se
+  registra en `file_cleanup_queue` (sin incluirla en logs) y se devuelve `503`.
+- **Limpieza pendiente:** no hay un proceso que consuma `file_cleanup_queue`;
+  la limpieza debe hacerse manualmente o mediante una tarea futura.
+- Al purgar un paciente se borran sus objetos R2 antes de la fila D1. Si falla
+  un borrado, D1 conserva el paciente, pero los objetos ya eliminados de la
+  secuencia no se recuperan: R2 y D1 no comparten transacción.
 
 No se generan URLs públicas, firmadas ni de `r2.dev`: el bucket no tiene acceso
 público y los binarios solo salen por `/api/files/:id/download`.
 
-## 5. Verificación
+## 4. Verificación
 
-La cobertura automatizada vigente se ejecuta con `npm test`. Consulta el alcance
-en [`verification-phase-13.md`](verification-phase-13.md).
+La suite vigente se ejecuta con `npm test`; alcance en [`verification-phase-13.md`](verification-phase-13.md).

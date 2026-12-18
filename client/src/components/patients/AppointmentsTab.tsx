@@ -4,6 +4,7 @@ import type { PatientAppointment, AppointmentStatus } from '../../types/patient'
 import { formatDate, formatTime } from '../../utils/dateFormat';
 import EmptyState from '../EmptyState';
 import AppointmentStatusBadge from '../calendar/AppointmentStatusBadge';
+import { Skeleton } from '../ui/Loading';
 
 interface TimelineItemProps {
   appt: PatientAppointment;
@@ -131,17 +132,17 @@ export function AppointmentsTab({
       {loading ? (
         <div className="space-y-3" role="status" aria-label="Cargando citas">
           {[1, 2].map((i) => (
-            <div key={i} className="flex gap-4 animate-pulse">
+            <div key={i} className="flex gap-4">
               <div className="flex flex-col items-center mt-1">
-                <div className="h-3 w-3 rounded-full bg-surface-hover" />
-                <div className="w-px flex-1 bg-surface-hover mt-1" />
+                <Skeleton className="h-3 w-3 rounded-full" />
+                <Skeleton className="mt-1 w-px flex-1" />
               </div>
               <div className="flex-1 rounded-lg border border-line bg-surface mb-4">
                 <div className="flex items-center justify-between px-4 pt-3 pb-2.5 border-b border-line-soft bg-surface-raised rounded-t-lg gap-3">
-                  <div className="h-3.5 w-2/5 rounded bg-surface-hover" />
-                  <div className="h-5 w-16 rounded bg-surface-hover" />
+                  <Skeleton className="h-3.5 w-2/5" />
+                  <Skeleton className="h-5 w-16" />
                 </div>
-                <div className="px-4 py-3"><div className="h-3 w-1/2 rounded bg-surface-muted" /></div>
+                <div className="px-4 py-3"><Skeleton tone="muted" className="h-3 w-1/2" /></div>
               </div>
             </div>
           ))}

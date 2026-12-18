@@ -11,13 +11,13 @@ import {
   FileSpreadsheet,
   File,
   AlertCircle,
-  Loader2,
   RefreshCw,
 } from 'lucide-react';
 import type { PatientFile } from '../../types/patient';
 import { formatDate } from '../../utils/dateFormat';
 import { patientService } from '../../services/patient.service';
 import { formatFileSize } from './tagUtils';
+import { LoadingStatus } from '../ui/Loading';
 import { isImageFile, isPdfFile, isSpreadsheetFile } from './fileUtils';
 import { createPortal } from 'react-dom';
 
@@ -249,10 +249,11 @@ export default function FilePreviewModal({
 
         <div className="flex-1 bg-surface-muted relative overflow-hidden flex items-center justify-center p-2 sm:p-4">
           {loading && (
-            <div className="flex flex-col items-center gap-3 text-ink-soft">
-              <Loader2 className="h-8 w-8 animate-spin text-brand-text" />
-              <p className="text-sm font-medium">Cargando vista previa del documento...</p>
-            </div>
+            <LoadingStatus
+              label="Cargando vista previa del documento..."
+              spinnerSize="xl"
+              className="flex-col gap-3 text-ink-soft"
+            />
           )}
 
           {!loading && error && (

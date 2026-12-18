@@ -1,6 +1,7 @@
 import { useNavigate } from 'react-router-dom';
 import { Edit2, Trash2, Archive, RotateCcw, AlertTriangle, Phone } from 'lucide-react';
 import type { Patient } from '../../types/patient';
+import { LoadingSpinner } from '../ui/Loading';
 
 interface Props {
   patient: Patient;
@@ -102,7 +103,7 @@ export default function PatientCard({
                   className="inline-flex items-center gap-1.5 rounded-md border border-line bg-surface px-2.5 py-1.5 text-xs font-medium text-brand-deep-text transition-colors hover:border-brand-border/40 hover:bg-success-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 disabled:opacity-50"
                 >
                   {restoring ? (
-                    <div className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-current border-t-transparent" />
+                    <LoadingSpinner size="sm" className="text-current" />
                   ) : (
                     <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.75} />
                   )}

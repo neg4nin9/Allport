@@ -5,7 +5,6 @@ import {
   UserPlus,
   CalendarPlus,
   BellPlus,
-  Loader2,
   AlertCircle,
   ArrowRight,
   ClockAlert,
@@ -18,6 +17,7 @@ import {
 import ReminderModal from '../components/reminders/ReminderModal';
 import { notifyRemindersChanged } from '../hooks/useReminders';
 import { usePageMeta } from '../hooks/usePageMeta';
+import { LoadingStatus } from '../components/ui/Loading';
 import WorkloadPanel from '../components/dashboard/WorkloadPanel';
 import { formatDate, formatTime } from '../utils/dateFormat';
 import EmptyState from '../components/EmptyState';
@@ -167,9 +167,11 @@ export default function DashboardPage() {
 
   if (loading) {
     return (
-      <div className="flex h-[60vh] items-center justify-center">
-        <Loader2 className="h-7 w-7 animate-spin text-brand-text" />
-      </div>
+      <LoadingStatus
+        label="Cargando tu agenda…"
+        spinnerSize="lg"
+        className="h-[60vh]"
+      />
     );
   }
 

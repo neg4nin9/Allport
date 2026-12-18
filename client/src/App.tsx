@@ -4,6 +4,7 @@ import { AuthProvider } from './contexts/AuthContext';
 import ProtectedRoute from './components/ProtectedRoute';
 import AppLayout from './components/layout/AppLayout';
 import CookieBanner from './components/CookieBanner';
+import { LoadingStatus } from './components/ui/Loading';
 
 const LoginPage = lazy(() => import('./pages/LoginPage'));
 const DashboardPage = lazy(() => import('./pages/DashboardPage'));
@@ -24,7 +25,14 @@ function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
-        <Suspense fallback={<div className="p-6 text-ink-muted">Cargando...</div>}>
+        <Suspense
+          fallback={
+            <LoadingStatus
+              label="Cargando..."
+              className="min-h-screen bg-surface-sunken"
+            />
+          }
+        >
           <Routes>
             {/* La raíz redirige al dashboard; sin sesión, ProtectedRoute manda a /login */}
             <Route path="/" element={<Navigate to="/dashboard" replace />} />

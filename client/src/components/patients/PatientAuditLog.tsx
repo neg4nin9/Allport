@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import { ApiError } from '../../services/api';
 import { patientService } from '../../services/patient.service';
+import { LoadingStatus } from '../ui/Loading';
 import type {
   PatientAuditAction,
   PatientAuditEntry,
@@ -231,16 +232,11 @@ export function PatientAuditLog({ patientId }: PatientAuditLogProps) {
       </div>
 
       {loading && (
-        <div
-          role="status"
-          aria-live="polite"
-          className="flex min-h-[240px] flex-col items-center justify-center gap-3 rounded-lg border border-line bg-surface p-8"
-        >
-          <div className="h-7 w-7 animate-spin rounded-full border-2 border-line border-t-brand-border" />
-          <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-ink-ghost">
-            Cargando historial de cambios...
-          </p>
-        </div>
+        <LoadingStatus
+          label="Cargando historial de cambios..."
+          spinnerSize="lg"
+          className="min-h-[240px] flex-col gap-3 rounded-lg border border-line bg-surface p-8"
+        />
       )}
 
       {!loading && error && (

@@ -5,7 +5,6 @@ import {
   ChevronDown,
   Download,
   FileText,
-  Loader2,
   RefreshCw,
   Target,
   UsersRound,
@@ -15,6 +14,7 @@ import autoTable from 'jspdf-autotable';
 import { api } from '../../services/api';
 import { useAuth } from '../../contexts/AuthContext';
 import { usePageMeta } from '../../hooks/usePageMeta';
+import { LoadingStatus } from '../../components/ui/Loading';
 
 interface Overview {
   attendance: {
@@ -471,9 +471,7 @@ export default function ReportsPage() {
         <button type="button" onClick={() => setRetryKey((value) => value + 1)} className="rounded-md border border-danger-border px-3 py-1.5 font-medium hover:bg-danger-tint-strong">Reintentar</button>
       </div>}
 
-      {rangeIsValid && !reportReady && loadingSummary && <div className="flex min-h-48 items-center justify-center gap-2 text-sm text-ink-muted" role="status">
-        <Loader2 className="h-4 w-4 animate-spin text-brand-text" />Cargando actividad del periodo…
-      </div>}
+      {rangeIsValid && !reportReady && loadingSummary && <LoadingStatus label="Cargando actividad del periodo…" className="min-h-48" />}
 
       {reportReady && overview && attendance && <>
         <section aria-labelledby="follow-up-title" className="overflow-hidden rounded-lg border border-line bg-surface">
@@ -571,7 +569,7 @@ export default function ReportsPage() {
               </label>
             </div>
             {!timelineReady ? loadingTimeline
-              ? <div className="flex min-h-24 items-center gap-2 text-sm text-ink-muted" role="status"><Loader2 className="h-4 w-4 animate-spin text-brand-text" />Cargando tendencia…</div>
+              ? <LoadingStatus label="Cargando tendencia…" className="min-h-24 justify-start" />
               : <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-md bg-danger-tint p-4 text-sm text-danger-text"><span>{timelineError || 'No se pudo cargar la tendencia de citas.'}</span><button type="button" onClick={() => setRetryKey((value) => value + 1)} className="font-medium underline underline-offset-2">Reintentar</button></div>
               : timeline.length === 0 || timeline.every((row) => row.scheduled === 0) ? <p className="rounded-md bg-surface-raised p-4 text-sm text-ink-muted">No hay citas en este periodo.</p> : <>
               <ul className="max-h-80 space-y-3 overflow-y-auto pr-1" aria-label={`Citas agrupadas por ${groupBy === 'week' ? 'semana' : 'mes'}`}>

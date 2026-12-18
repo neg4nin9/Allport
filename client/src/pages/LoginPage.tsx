@@ -47,7 +47,7 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="bg-surface-sunken text-ink antialiased selection:bg-success-tint-strong selection:text-brand-deep-text lg:flex">
+    <div className="min-h-screen  bg-surface-sunken text-ink antialiased selection:bg-success-tint-strong selection:text-brand-deep-text lg:flex">
       <section className="relative hidden items-center justify-center overflow-hidden bg-[#284B3D] px-12 text-[#F5F2EA] lg:flex lg:w-1/2 xl:w-3/5 xl:px-16">
         <LoginBackdrop />
         <div className="relative z-10 flex items-center gap-4">

@@ -1,8 +1,10 @@
+import { useEffect, useState } from 'react';
 import { Plus } from 'lucide-react';
 import type { Appointment, AppointmentStatus } from '../../types/appointment';
 import { APPOINTMENT_STATUS_CONFIG } from '../../types/appointment';
-import { pad2, formatTime } from './calendarUtils';
+import { pad2, formatTime, formatDateKey } from './calendarUtils';
 import { formatDate } from '../../utils/dateFormat';
+import DayAgendaPanel from './DayAgendaPanel';
 
 const CLINICAL_STATUS_STYLES: Record<
   AppointmentStatus,
@@ -22,37 +24,52 @@ interface WeekDay {
 }
 
 interface WeekViewProps {
+  currentDate: Date;
   weekDays: WeekDay[];
   displayHours: number[];
   appointmentsByDate: Record<string, Appointment[]>;
-  onDateSelect: (date: Date) => void;
-  onCreateAppointment: (dateStr: string, timeStr: string) => void;
+  onCreateAppointment: (dateStr: string, timeStr?: string) => void;
   onSelectAppointment: (appt: Appointment) => void;
 }
 
 export default function WeekView({
+  currentDate,
   weekDays,
   displayHours,
   appointmentsByDate,
-  onDateSelect,
   onCreateAppointment,
   onSelectAppointment,
 }: WeekViewProps) {
+  const [selectedDate, setSelectedDate] = useState(currentDate);
   const appointmentCount = weekDays.reduce((count, day) => count + (appointmentsByDate[day.key] || []).length, 0);
+
+  useEffect(() => {
+    setSelectedDate(currentDate);
+  }, [currentDate]);
+
+  const selectedKey = formatDateKey(selectedDate);
   return (
     <>
     <div className="md:hidden bg-surface">
       <div className="grid grid-cols-7 border-b border-line">
         {weekDays.map((day) => {
           const count = (appointmentsByDate[day.key] || []).length;
-          return <button type="button" key={day.key} onClick={() => onDateSelect(day.date)} aria-label={`${formatDate(day.date, { weekday: 'long', day: 'numeric' })}, ${count} citas`} className={`min-w-0 px-0.5 py-2 text-center border-r border-line last:border-r-0 ${day.isToday ? 'bg-success-tint/60' : 'bg-surface'}`}>
+          const isSelected = day.key === selectedKey;
+          return <button type="button" key={day.key} onClick={() => setSelectedDate(day.date)} aria-label={`${formatDate(day.date, { weekday: 'long', day: 'numeric' })}, ${count} citas`} aria-pressed={isSelected} className={`relative min-w-0 px-0.5 py-2 text-center border-r border-line last:border-r-0 ${day.isToday ? 'bg-success-tint/60' : 'bg-surface'} ${isSelected ? 'z-10 ring-2 ring-inset ring-[#3F5E4D]' : ''}`}>
             <span className="block text-[10px] font-semibold uppercase text-ink-muted">{formatDate(day.date, { weekday: 'short' })}</span>
             <span className={`mx-auto mt-1 inline-flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold ${day.isToday ? 'bg-[#3F5E4D] text-white' : 'text-ink'}`}>{day.date.getDate()}</span>
             <span className={`mt-1 block text-[10px] font-semibold tabular-nums ${count ? 'text-brand-text' : 'text-ink-faint'}`}>{count || '·'}</span>
           </button>;
         })}
       </div>
-      <button type="button" onClick={() => onDateSelect(weekDays.find((day) => day.isToday)?.date || weekDays[0].date)} className="w-full px-3 py-2 text-left text-xs text-ink-soft hover:bg-surface-raised">{appointmentCount} citas esta semana · Toca un día para ver su agenda</button>
+      <button type="button" onClick={() => setSelectedDate(weekDays.find((day) => day.isToday)?.date || weekDays[0].date)} className="w-full px-3 py-2 text-left text-xs text-ink-soft hover:bg-surface-raised">{appointmentCount} citas esta semana · Toca un día para ver su agenda</button>
+      <DayAgendaPanel
+        key={selectedKey}
+        date={selectedDate}
+        appointmentsByDate={appointmentsByDate}
+        onCreateAppointment={onCreateAppointment}
+        onSelectAppointment={onSelectAppointment}
+      />
     </div>
     <div className="hidden md:block w-full min-w-[700px] bg-surface">
       <div className="grid grid-cols-8 border-b border-line bg-surface-raised sticky top-0 z-10">

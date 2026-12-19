@@ -140,7 +140,6 @@ export default function CalendarView({
             currentDate={currentDate}
             monthCells={monthCells}
             appointmentsByDate={appointmentsByDate}
-            onDateChange={onDateChange}
             onCreateAppointment={onCreateAppointment}
             onSelectAppointment={onSelectAppointment}
           />
@@ -148,10 +147,10 @@ export default function CalendarView({
 
         {effectiveViewMode === 'week' && (
           <WeekView
+            currentDate={currentDate}
             weekDays={weekDays}
             displayHours={displayHours}
             appointmentsByDate={appointmentsByDate}
-            onDateSelect={(date) => onDateChange(date)}
             onCreateAppointment={onCreateAppointment}
             onSelectAppointment={onSelectAppointment}
           />

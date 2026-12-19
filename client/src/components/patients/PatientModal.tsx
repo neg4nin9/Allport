@@ -6,6 +6,7 @@ import { patientService } from '../../services/patient.service';
 import type { Patient, CreatePatientInput, UpdatePatientInput } from '../../types/patient';
 import { createPortal } from 'react-dom';
 import { modalPrimaryActionClass, modalSecondaryActionClass } from '../ui/modalFormStyles';
+import RequiredMark from '../ui/RequiredMark';
 import { LoadingSpinner } from '../ui/Loading';
 
 interface PatientModalProps {
@@ -209,7 +210,7 @@ export default function PatientModal({
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                 <div>
                   <label htmlFor="patient-first-name" className={labelClass}>
-                    Nombre <span aria-hidden="true" className="text-xs font-semibold leading-none text-danger-bright-text">*</span>
+                    Nombre <RequiredMark />
                   </label>
                   <div className="group relative">
                     <User className={iconClass} strokeWidth={1.75} />
@@ -228,7 +229,7 @@ export default function PatientModal({
 
                 <div>
                   <label htmlFor="patient-last-name" className={labelClass}>
-                    Apellidos <span aria-hidden="true" className="text-xs font-semibold leading-none text-danger-bright-text">*</span>
+                    Apellidos <RequiredMark />
                   </label>
                   <div className="group relative">
                     <User className={iconClass} strokeWidth={1.75} />
@@ -401,11 +402,8 @@ export default function PatientModal({
             </section>
           </div>
 
-          <div className="flex shrink-0 flex-col gap-3 border-t border-line bg-surface-raised/60 px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
-            <p className="order-2 text-[10px] uppercase tracking-[0.14em] text-ink-faint sm:order-1">
-              Obligatorio <span className="text-xs font-semibold leading-none text-danger-bright-text">*</span>
-            </p>
-            <div className="order-1 flex items-center justify-end gap-2.5 sm:order-2">
+          <div className="flex shrink-0 flex-col gap-3 border-t border-line bg-surface-raised/60 px-6 py-4 sm:flex-row sm:items-center sm:justify-end">
+            <div className="flex items-center justify-end gap-2.5">
               <button
                 type="button"
                 onClick={onClose}

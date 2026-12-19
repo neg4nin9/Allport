@@ -15,6 +15,7 @@ import { createPortal } from 'react-dom';
 import { notificationService } from '../../services/notification.service';
 import { notifyRemindersChanged } from '../../hooks/useReminders';
 import type { Notification, ReminderRecipient } from '../../types/notification';
+import RequiredMark from '../ui/RequiredMark';
 import { LoadingSpinner } from '../ui/Loading';
 
 interface ReminderModalProps {
@@ -281,7 +282,7 @@ export default function ReminderModal({
               </div>
               <label htmlFor="reminder-recipient" className={labelClass}>
                 ¿Para quién es la notificación?{' '}
-                <span aria-hidden="true" className="text-xs font-semibold leading-none text-danger-bright-text">*</span>
+                <RequiredMark />
               </label>
               <div className="group relative">
                 <Users className={iconClass} strokeWidth={1.75} />
@@ -334,7 +335,7 @@ export default function ReminderModal({
               <div className="space-y-4">
                 <div>
                   <label htmlFor="reminder-title" className={labelClass}>
-                    Título <span aria-hidden="true" className="text-xs font-semibold leading-none text-danger-bright-text">*</span>
+                    Título <RequiredMark />
                   </label>
                   <div className="group relative">
                     <UserRound className={iconClass} strokeWidth={1.75} />
@@ -378,7 +379,7 @@ export default function ReminderModal({
               </div>
               <div>
                 <label htmlFor="reminder-remind-at" className={labelClass}>
-                  Fecha y hora <span aria-hidden="true" className="text-xs font-semibold leading-none text-danger-bright-text">*</span>
+                  Fecha y hora <RequiredMark />
                 </label>
                 <div className="group relative">
                   <CalendarClock className={iconClass} strokeWidth={1.75} />
@@ -400,11 +401,8 @@ export default function ReminderModal({
             </section>
           </div>
 
-          <div className="flex shrink-0 flex-col gap-3 border-t border-line bg-surface-raised/60 px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
-            <p className="order-2 text-[10px] uppercase tracking-[0.14em] text-ink-faint sm:order-1">
-              Obligatorio <span className="text-xs font-semibold leading-none text-danger-bright-text">*</span>
-            </p>
-            <div className="order-1 flex items-center justify-end gap-2.5 sm:order-2">
+          <div className="flex shrink-0 flex-col gap-3 border-t border-line bg-surface-raised/60 px-6 py-4 sm:flex-row sm:items-center sm:justify-end">
+            <div className="flex items-center justify-end gap-2.5">
               <button
                 type="button"
                 onClick={onClose}

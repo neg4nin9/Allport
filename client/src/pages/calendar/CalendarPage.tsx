@@ -41,7 +41,8 @@ export default function CalendarPage() {
   });
   const [viewMode, setViewMode] = useState<CalendarViewMode>(() => {
     const v = searchParams.get('view');
-    return (v === 'day' || v === 'week' || v === 'month') ? v : 'week';
+    if (v === 'day' || v === 'week' || v === 'month') return v;
+    return 'month';
   });
   const [appointments, setAppointments] = useState<Appointment[]>([]);
   const [loading, setLoading] = useState(false);
@@ -215,7 +216,7 @@ export default function CalendarPage() {
   );
 
   return (
-    <div className="space-y-6">
+    <div className="md:space-y-6 space-y-3">
       {toastMessage && (
         <Toast
           message={toastMessage}

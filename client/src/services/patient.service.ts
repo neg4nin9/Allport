@@ -105,7 +105,11 @@ export const patientService = {
   },
 
   async getAppointments(patientId: number): Promise<PatientAppointment[]> {
-    return api.get<PatientAppointment[]>(`/patients/${patientId}/appointments`);
+    const res = await api.get<PatientAppointment[] | Paginated<PatientAppointment>>(
+      `/patients/${patientId}/appointments`,
+    );
+    if (Array.isArray(res)) return res;
+    return Array.isArray(res?.data) ? res.data : [];
   },
 
   async getFiles(
@@ -113,9 +117,11 @@ export const patientService = {
     limit: number = 50,
     offset: number = 0,
   ): Promise<PatientFile[]> {
-    return api.get<PatientFile[]>(
+    const res = await api.get<PatientFile[] | Paginated<PatientFile>>(
       `/patients/${patientId}/files?limit=${limit}&offset=${offset}`,
     );
+    if (Array.isArray(res)) return res;
+    return Array.isArray(res?.data) ? res.data : [];
   },
 
   async uploadFile(patientId: number, file: File): Promise<PatientFile> {

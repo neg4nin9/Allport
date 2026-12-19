@@ -15,6 +15,7 @@ import type { SessionItem, CreateSessionData, UpdateSessionData } from '../../ty
 import type { SessionTemplate } from '../../types/session-template';
 import { formatLocalDateKey } from '../../utils/dateFormat';
 import { modalPrimaryActionClass, modalSecondaryActionClass } from '../ui/modalFormStyles';
+import RequiredMark from '../ui/RequiredMark';
 
 interface SessionModalProps {
   isOpen: boolean;
@@ -304,7 +305,7 @@ export default function SessionModal({
               >
                 <Calendar className="h-3.5 w-3.5 text-ink-faint" />
                 Fecha de la Consulta
-                <span aria-hidden="true" className="text-xs font-semibold leading-none text-danger-bright-text">*</span>
+                <RequiredMark />
               </label>
               <input
                 id="session-date"
@@ -387,9 +388,7 @@ export default function SessionModal({
 
           </div>
           <div className="flex shrink-0 flex-col gap-3 border-t border-line bg-surface-raised/60 px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
-            <p className="order-2 text-[10px] uppercase tracking-[0.14em] text-ink-faint sm:order-1">
-              Obligatorio <span className="text-xs font-semibold leading-none text-danger-bright-text">*</span>
-            </p>
+            
             <div className="order-1 flex items-center justify-end gap-2.5 sm:order-2">
               <button
                 type="button"

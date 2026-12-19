@@ -39,7 +39,7 @@ export default function PatientsPage() {
     isAdmin || (user?.role === 'therapist' && patient.therapist_id === user.id);
 
   return (
-    <div className="space-y-6">
+    <div className="md:space-y-6 space-y-3">
       {toastMessage && <Toast message={toastMessage} onClose={() => setToastMessage(null)} />}
 
       <div className="flex flex-wrap items-center justify-between gap-4">

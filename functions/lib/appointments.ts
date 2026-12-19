@@ -8,7 +8,8 @@
  *   - editar `therapist_id`: solo `admin` puede reasignarlo;
  *   - eliminar: responsable de la cita, responsable del paciente o `admin`;
  *   - solapamiento: para un mismo terapeuta, una cita activa no puede cruzar
- *     el intervalo `[start, end)` de otra cita activa.
+ *     el intervalo `[start, end)` de otra cita activa; solo bloquean las
+ *     citas cuyo paciente sigue en su agenda (responsable o compartido).
  *
  * El listado aplica la condición de acceso del paciente en SQL, de modo que
  * `total` ya viene filtrado y nunca se cuentan citas fuera de alcance.
@@ -265,6 +266,20 @@ export async function findAppointmentById(
 }
 
 /**
+ * Una cita solo bloquea la agenda de su terapeuta si el paciente sigue bajo
+ * su responsabilidad o compartido con él: la misma condición de alcance del
+ * listado, pero referida al terapeuta de la cita. Sin ella, las citas de
+ * pacientes transferidos o con acceso revocado bloquearían horarios que el
+ * terapeuta no puede ver en su calendario.
+ */
+const THERAPIST_AGENDA_SCOPE_SQL = `(
+  p.therapist_id = a.therapist_id OR EXISTS (
+    SELECT 1 FROM patient_shares s
+    WHERE s.patient_id = p.id AND s.therapist_id = a.therapist_id
+  )
+)`;
+
+/**
  * Primera cita activa del terapeuta que cruza el intervalo `[start, end)`.
  * La comparación `start < end_otra AND end > start_otra` implementa el
  * solapamiento semiabierto; las citas canceladas y las ausencias no bloquean.
@@ -283,22 +298,24 @@ export async function findOverlappingAppointment(
   if (!ACTIVE_APPOINTMENT_STATUSES.includes(input.status)) return null;
 
   const conditions = [
-    'therapist_id = ?',
-    "status NOT IN ('cancelled', 'no_show')",
-    'start_datetime < ?',
-    'end_datetime > ?',
+    'a.therapist_id = ?',
+    "a.status NOT IN ('cancelled', 'no_show')",
+    'a.start_datetime < ?',
+    'a.end_datetime > ?',
+    THERAPIST_AGENDA_SCOPE_SQL,
   ];
   const params: Array<string | number> = [input.therapistId, input.end, input.start];
 
   if (input.excludeId !== undefined) {
-    conditions.push('id <> ?');
+    conditions.push('a.id <> ?');
     params.push(input.excludeId);
   }
 
   return db.first<{ id: number }>(
-    `SELECT id FROM appointments
+    `SELECT a.id FROM appointments a
+     JOIN patients p ON p.id = a.patient_id
      WHERE ${conditions.join(' AND ')}
-     ORDER BY start_datetime ASC, id ASC
+     ORDER BY a.start_datetime ASC, a.id ASC
      LIMIT 1`,
     params,
   );
@@ -577,16 +594,17 @@ export async function findSeriesConflicts(
   const lastEnd = input.occurrences[input.occurrences.length - 1].end_datetime;
 
   const conditions = [
-    'therapist_id = ?',
-    "status IN ('pending', 'confirmed', 'completed')",
-    'start_datetime < ?',
-    'end_datetime > ?',
+    'a.therapist_id = ?',
+    "a.status IN ('pending', 'confirmed', 'completed')",
+    'a.start_datetime < ?',
+    'a.end_datetime > ?',
+    THERAPIST_AGENDA_SCOPE_SQL,
   ];
   const params: Array<string | number> = [input.therapistId, lastEnd, firstStart];
 
   if (input.excludeSeriesFuture) {
     conditions.push(
-      "(series_id IS NULL OR series_id <> ? OR start_datetime < ? OR status NOT IN ('pending', 'confirmed'))",
+      "(a.series_id IS NULL OR a.series_id <> ? OR a.start_datetime < ? OR a.status NOT IN ('pending', 'confirmed'))",
     );
     params.push(
       input.excludeSeriesFuture.seriesId,
@@ -595,10 +613,11 @@ export async function findSeriesConflicts(
   }
 
   const existingRows = await db.all<{ id: number; start_datetime: string; end_datetime: string }>(
-    `SELECT id, start_datetime, end_datetime
-     FROM appointments
+    `SELECT a.id, a.start_datetime, a.end_datetime
+     FROM appointments a
+     JOIN patients p ON p.id = a.patient_id
      WHERE ${conditions.join(' AND ')}
-     ORDER BY start_datetime ASC, id ASC`,
+     ORDER BY a.start_datetime ASC, a.id ASC`,
     params,
   );
 

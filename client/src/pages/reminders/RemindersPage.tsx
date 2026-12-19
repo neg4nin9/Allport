@@ -298,7 +298,7 @@ export default function RemindersPage() {
     }`;
 
   return (
-    <div className="space-y-6">
+    <div className="md:space-y-6 space-y-3">
       {toastMessage && (
         <Toast
           message={toastMessage}
@@ -403,7 +403,7 @@ export default function RemindersPage() {
           </button>
         </div>
       ) : (
-        <div className="space-y-6">
+        <div className="md:space-y-6 space-y-3">
           {reminderGroups.map((group) => (
             <section key={group.key} aria-labelledby={`reminder-group-${group.key}`}>
               <div className="mb-2 flex items-center justify-between">

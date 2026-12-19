@@ -403,11 +403,10 @@ export default function ReportsPage() {
   }
 
   return (
-    <div className="space-y-6 pb-8">
+    <div className="md:space-y-6 pb-8 space-y-3">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div className="max-w-2xl">
           <h1 className="page-title">Reportes clínicos</h1>
-          <p className="mt-1 text-sm text-ink-muted">Asistencia, continuidad de atención y objetivos terapéuticos.</p>
         </div>
         <details className="group relative">
           <summary aria-label="Opciones de exportación" className="inline-flex min-h-10 cursor-pointer list-none items-center gap-2 rounded-md border border-line bg-surface px-3.5 text-sm font-medium text-ink transition-colors hover:bg-surface-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 [&::-webkit-details-marker]:hidden">
@@ -477,7 +476,7 @@ export default function ReportsPage() {
         <section aria-labelledby="follow-up-title" className="overflow-hidden rounded-lg border border-line bg-surface">
           <div className="flex flex-wrap items-start justify-between gap-3 border-b border-line p-5">
             <div className="flex items-start gap-3">
-              <div className="mt-0.5 rounded-md border border-line bg-surface-raised p-2 text-brand-text"><UsersRound className="h-4 w-4" /></div>
+              <div className="mt-0.5 rounded-full border border-line bg-surface-raised p-2 text-brand-text"><UsersRound className="h-4 w-4" /></div>
               <div>
                 <h2 id="follow-up-title" className="font-semibold text-ink">Continuidad de atención</h2>
                 <p className="mt-1 text-xs text-ink-muted">Pacientes activos sin cita futura registrada · datos de hoy.</p>
@@ -605,7 +604,7 @@ export default function ReportsPage() {
 
           <section aria-labelledby="goals-title" className="rounded-lg border border-line bg-surface p-5">
             <div className="flex items-start gap-3">
-              <div className="mt-0.5 rounded-md border border-line bg-surface-raised p-2 text-brand-text"><Target className="h-4 w-4" /></div>
+              <div className="mt-0.5 rounded-full border border-line bg-surface-raised p-2 text-brand-text"><Target className="h-4 w-4" /></div>
               <div>
                 <h2 id="goals-title" className="font-semibold text-ink">Objetivos terapéuticos</h2>
                 <p className="mt-1 text-xs text-ink-muted">Estado actual · fuera del rango de fechas</p>
@@ -632,7 +631,7 @@ export default function ReportsPage() {
 
         {isAdmin && workload.length > 0 && <section aria-labelledby="workload-title" className="overflow-hidden rounded-lg border border-line bg-surface">
           <div className="flex items-start gap-3 border-b border-line p-5">
-            <div className="mt-0.5 rounded-md border border-line bg-surface-raised p-2 text-brand-text"><CalendarCheck2 className="h-4 w-4" /></div>
+            <div className="mt-0.5 rounded-full border border-line bg-surface-raised p-2 text-brand-text"><CalendarCheck2 className="h-4 w-4" /></div>
             <div>
               <h2 id="workload-title" className="font-semibold text-ink">Carga del equipo</h2>
               <p className="mt-1 text-xs text-ink-muted">Citas y sesiones realizadas en el periodo; pacientes activos actuales.</p>

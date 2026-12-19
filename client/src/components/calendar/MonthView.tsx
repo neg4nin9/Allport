@@ -4,6 +4,7 @@ import type { Appointment, AppointmentStatus } from '../../types/appointment';
 import { APPOINTMENT_STATUS_CONFIG } from '../../types/appointment';
 import { WEEK_DAYS, formatDateKey, formatTime } from './calendarUtils';
 import { formatDate } from '../../utils/dateFormat';
+import DayAgendaPanel from './DayAgendaPanel';
 
 const CLINICAL_STATUS_STYLES: Record<
   AppointmentStatus,
@@ -27,7 +28,6 @@ interface MonthViewProps {
   currentDate: Date;
   monthCells: MonthCell[];
   appointmentsByDate: Record<string, Appointment[]>;
-  onDateChange: (date: Date) => void;
   onCreateAppointment: (dateStr: string) => void;
   onSelectAppointment: (appt: Appointment) => void;
 }
@@ -36,12 +36,16 @@ export default function MonthView({
   currentDate,
   monthCells,
   appointmentsByDate,
-  onDateChange,
   onCreateAppointment,
   onSelectAppointment,
 }: MonthViewProps) {
   const [overflowDate, setOverflowDate] = useState<string | null>(null);
+  const [selectedDate, setSelectedDate] = useState(currentDate);
   const overflowAppointments = overflowDate ? appointmentsByDate[overflowDate] || [] : [];
+
+  useEffect(() => {
+    setSelectedDate(currentDate);
+  }, [currentDate]);
 
   useEffect(() => {
     if (!overflowDate) return;
@@ -52,8 +56,7 @@ export default function MonthView({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [overflowDate]);
 
-  const selectedKey = formatDateKey(currentDate);
-  const selectedAppointments = appointmentsByDate[selectedKey] || [];
+  const selectedKey = formatDateKey(selectedDate);
 
   return (
     <>
@@ -64,51 +67,20 @@ export default function MonthView({
         <div className="grid grid-cols-7 grid-rows-6 border-b border-line">
           {monthCells.map((cell) => {
             const count = (appointmentsByDate[cell.key] || []).length;
-            return <button key={cell.key} type="button" onClick={() => onDateChange(cell.date)} aria-label={`${formatDate(cell.date, { weekday: 'long', day: 'numeric', month: 'long' })}, ${count} citas`} className={`flex min-h-[54px] flex-col items-center justify-center gap-0.5 border-r border-b border-line py-1 ${cell.isCurrentMonth ? 'bg-surface' : 'bg-surface-muted/50 text-ink-faint'} ${cell.isToday ? 'bg-success-tint/50' : ''}`}>
+            const isSelected = cell.key === selectedKey;
+            return <button key={cell.key} type="button" onClick={() => setSelectedDate(cell.date)} aria-label={`${formatDate(cell.date, { weekday: 'long', day: 'numeric', month: 'long' })}, ${count} citas`} aria-pressed={isSelected} className={`relative flex min-h-[54px] flex-col items-center justify-center gap-0.5 border-r border-b border-line py-1 ${cell.isCurrentMonth ? 'bg-surface' : 'bg-surface-muted/50 text-ink-faint'} ${cell.isToday ? 'bg-success-tint/50' : ''} ${isSelected ? 'z-10 ring-2 ring-inset ring-[#3F5E4D]' : ''}`}>
               <span className={`inline-flex h-6 w-6 items-center justify-center rounded-full text-xs font-semibold ${cell.isToday ? 'bg-[#3F5E4D] text-white' : ''}`}>{cell.date.getDate()}</span>
               <span className={`text-[10px] leading-none font-semibold tabular-nums ${count ? 'text-brand-text' : 'text-transparent'}`}>{count || '0'}</span>
             </button>;
           })}
         </div>
-        <div className="flex items-center justify-between px-3 py-2 border-b border-line bg-surface-raised">
-          <p className="text-xs font-semibold text-ink capitalize">{formatDate(currentDate, { weekday: 'short', day: 'numeric', month: 'short' })} · {selectedAppointments.length} citas</p>
-          <button type="button" onClick={() => onCreateAppointment(selectedKey)} className="text-xs font-semibold text-brand-text">Agendar</button>
-        </div>
-        <div className="divide-y divide-line">
-          {selectedAppointments.length === 0 ? (
-            <div className="px-4 py-8 text-center">
-              <p className="text-sm font-medium text-ink">No hay citas para este día</p>
-              <button
-                type="button"
-                onClick={() => onCreateAppointment(selectedKey)}
-                className="primary-action mt-3"
-              >
-                Agendar cita
-              </button>
-            </div>
-          ) : selectedAppointments.map((appt) => {
-            const statusConfig = APPOINTMENT_STATUS_CONFIG[appt.status] || APPOINTMENT_STATUS_CONFIG.confirmed;
-            return (
-              <button
-                type="button"
-                key={appt.id}
-                onClick={() => onSelectAppointment(appt)}
-                className="w-full px-4 py-3 text-left hover:bg-surface-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-ring/30"
-              >
-                <span className="block text-xs font-mono tabular-nums font-semibold text-ink">
-                  {formatTime(appt.start_datetime)} - {formatTime(appt.end_datetime)}
-                </span>
-                <span className="mt-1 block text-sm font-semibold text-ink">
-                  {appt.patient_first_name} {appt.patient_last_name}
-                </span>
-                <span className="mt-0.5 block text-xs text-ink-soft">{appt.title}</span>
-                <span className="mt-1.5 inline-block rounded border border-line-strong bg-surface px-2 py-0.5 text-[11px] font-semibold text-ink-soft">
-                  {statusConfig.label}
-                </span>
-              </button>
-            );
-          })}
-        </div>
+        <DayAgendaPanel
+          key={selectedKey}
+          date={selectedDate}
+          appointmentsByDate={appointmentsByDate}
+          onCreateAppointment={onCreateAppointment}
+          onSelectAppointment={onSelectAppointment}
+        />
       </div>
 
       <div className="hidden md:block w-full overflow-x-auto bg-surface">
@@ -127,17 +99,18 @@ export default function MonthView({
         <div className="grid grid-cols-7 grid-rows-6 divide-x divide-y divide-line border-b border-line">
           {monthCells.map((cell) => {
             const dayAppointments = appointmentsByDate[cell.key] || [];
+            const isSelected = cell.key === selectedKey;
             return (
               <div
                 key={cell.key}
-                onClick={() => onDateChange(cell.date)}
+                onClick={() => setSelectedDate(cell.date)}
                 className={`min-h-[108px] p-1.5 flex flex-col justify-between transition-colors group cursor-pointer ${
                   cell.isCurrentMonth
                     ? cell.isToday
                       ? 'bg-success-tint/35 hover:bg-success-tint/60'
                       : 'bg-surface hover:bg-surface-raised'
                     : 'bg-surface-muted/60 text-ink-faint hover:bg-surface-muted/80'
-                }`}
+                } ${isSelected ? 'relative z-10 ring-2 ring-inset ring-[#3F5E4D]' : ''}`}
               >
                 <div className="flex items-center justify-between pointer-events-none">
                   <span

@@ -13,8 +13,15 @@ import type {
   SeriesFrequency,
   UpdateAppointmentInput,
 } from '../../types/appointment';
-export type RecurrenceOption = 'none' | SeriesFrequency;
-type SeriesEndMode = 'max_occurrences' | 'until_date';
+import {
+  clearAppointmentDraft,
+  loadAppointmentDraft,
+  saveAppointmentDraft,
+  type AppointmentDraftRecurrence,
+  type AppointmentDraftSeriesEndMode,
+} from './appointmentDraft';
+export type RecurrenceOption = AppointmentDraftRecurrence;
+type SeriesEndMode = AppointmentDraftSeriesEndMode;
 
 export interface AppointmentModalProps {
   isOpen: boolean;
@@ -72,6 +79,7 @@ export function useAppointmentModal({
   const [patientsLoadError, setPatientsLoadError] = useState(false);
   const [patientsLoadAttempt, setPatientsLoadAttempt] = useState(0);
   const [patientSearch, setPatientSearch] = useState('');
+  const [patientListOpen, setPatientListOpen] = useState(false);
 
   const [patientId, setPatientId] = useState<number | ''>('');
   const [title, setTitle] = useState('Sesión de Psicoterapia');
@@ -140,6 +148,7 @@ export function useAppointmentModal({
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
+        if (!isEditing) clearAppointmentDraft();
         onClose();
       }
     };
@@ -148,7 +157,7 @@ export function useAppointmentModal({
     return () => {
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [isOpen, onClose]);
+  }, [isOpen, isEditing, onClose]);
 
   useEffect(() => {
     if (!isOpen) {
@@ -159,8 +168,11 @@ export function useAppointmentModal({
       return;
     }
 
+    const draft = appointmentToEdit ? null : loadAppointmentDraft();
+
     if (appointmentToEdit) {
       setPatientId(appointmentToEdit.patient_id);
+      setPatientSearch('');
       setTitle(appointmentToEdit.title || 'Sesión de Psicoterapia');
       setStatus(appointmentToEdit.status || 'pending');
       setTypeColor(appointmentToEdit.type_color || '#3B82F6');
@@ -179,10 +191,21 @@ export function useAppointmentModal({
       } else {
         setDurationMinutes(60);
       }
+    } else if (draft) {
+      setPatientId(draft.patientId);
+      setPatientSearch(draft.patientSearch);
+      setTitle(draft.title);
+      setStartDate(draft.startDate);
+      setStartTime(draft.startTime);
+      setDurationMinutes(draft.durationMinutes);
+      setStatus(draft.status);
+      setTypeColor(draft.typeColor);
+      setNotes(draft.notes);
     } else {
       const defaultDateStr = initialDate || formatDateToInput(new Date());
 
       setPatientId(initialPatientId || '');
+      setPatientSearch('');
       setTitle('Sesión de Psicoterapia');
       setStartDate(defaultDateStr);
       setStartTime(initialTime || '10:00');
@@ -193,18 +216,29 @@ export function useAppointmentModal({
       setNotes('');
     }
 
-    setRecurrence('none');
-    setEndMode('max_occurrences');
-    setUntilDate('');
-    setMaxOccurrences(8);
+    setRecurrence(draft ? draft.recurrence : 'none');
+    setEndMode(draft ? draft.endMode : 'max_occurrences');
+    setUntilDate(draft ? draft.untilDate : '');
+    setMaxOccurrences(draft ? draft.maxOccurrences : 8);
     setSeriesConflicts([]);
     setShowEditScopeModal(false);
     setEditScope('single');
     setDeleteScope('single');
-    setPatientSearch('');
+    setPatientListOpen(false);
     setShowDeleteConfirm(false);
     setError(null);
   }, [isOpen, appointmentToEdit, initialDate, initialTime, initialPatientId]);
+
+  useEffect(() => {
+    if (!isOpen || isEditing) return;
+    saveAppointmentDraft({
+      patientId, patientSearch, title, startDate, startTime, durationMinutes,
+      status, typeColor, notes, recurrence, endMode, untilDate, maxOccurrences,
+    });
+  }, [
+    isOpen, isEditing, patientId, patientSearch, title, startDate, startTime,
+    durationMinutes, status, typeColor, notes, recurrence, endMode, untilDate, maxOccurrences,
+  ]);
 
   const handleStartTimeChange = (newStartTime: string) => {
     setStartTime(newStartTime);
@@ -234,11 +268,20 @@ export function useAppointmentModal({
   const handlePatientSearchChange = (value: string) => {
     setPatientSearch(value);
     setPatientId('');
+    if (value.trim()) setPatientListOpen(true);
   };
 
   const handleSelectPatient = (id: number) => {
     setPatientId(id);
     setPatientSearch('');
+    setPatientListOpen(false);
+  };
+
+  const togglePatientList = () => setPatientListOpen((open) => !open);
+
+  const handleClose = () => {
+    if (!isEditing) clearAppointmentDraft();
+    onClose();
   };
 
   const handleRecurrenceChange = (value: RecurrenceOption) => {
@@ -344,6 +387,7 @@ export function useAppointmentModal({
     try {
       const result = await appointmentService.createSeries(seriesData);
       setSeriesConflicts([]);
+      clearAppointmentDraft();
       if (onSeriesChanged) {
         onSeriesChanged();
       } else if (result.appointments[0]) {
@@ -436,6 +480,7 @@ export function useAppointmentModal({
       };
 
       const created = await appointmentService.create(createData);
+      clearAppointmentDraft();
       onSaved(created);
       onClose();
     } catch (err: any) {
@@ -480,13 +525,15 @@ export function useAppointmentModal({
   const selectedPatientName = selectedPatient
     ? `${selectedPatient.first_name} ${selectedPatient.last_name}`
     : '';
-  const showPatientResults = Boolean(patientSearch.trim());
-  const filteredPatients = (Array.isArray(patients) ? patients : []).filter((p) => {
-    if (!patientSearch.trim()) return false;
-    const term = patientSearch.toLowerCase();
-    const fullName = `${p.first_name} ${p.last_name}`.toLowerCase();
-    return fullName.includes(term) || (p.phone && p.phone.includes(term));
-  });
+  const patientTerm = patientSearch.trim().toLowerCase();
+  const showPatientResults = patientListOpen;
+  const filteredPatients = (Array.isArray(patients) ? patients : [])
+    .filter((p) => p.status !== 'archived')
+    .filter((p) => {
+      if (!patientTerm) return true;
+      const fullName = `${p.first_name} ${p.last_name}`.toLowerCase();
+      return fullName.includes(patientTerm) || (p.phone && p.phone.includes(patientTerm));
+    });
 
   const numericDuration =
     typeof durationMinutes === 'number' && !Number.isNaN(durationMinutes) ? durationMinutes : 0;
@@ -515,7 +562,7 @@ export function useAppointmentModal({
   return {
     patient: {
       patients, loadingPatients, patientsLoadError, retryPatients: () => setPatientsLoadAttempt((n) => n + 1), patientSearch, filteredPatients, showPatientResults, selectedPatientName,
-      handlePatientSearchChange, handleSelectPatient,
+      handlePatientSearchChange, handleSelectPatient, togglePatientList,
     },
     form: {
       isEditing,
@@ -535,7 +582,7 @@ export function useAppointmentModal({
     },
     actions: {
       saving, deleting, error, submitReason, setError, clearError: () => setError(null), showDeleteConfirm, setShowDeleteConfirm,
-      submitCreateSeries, handleSubmit, handleDelete,
+      submitCreateSeries, handleSubmit, handleDelete, handleClose,
     },
   };
 }

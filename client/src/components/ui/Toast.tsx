@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 
 type ToastProps = {
@@ -8,9 +9,9 @@ type ToastProps = {
 };
 
 const variantClasses = {
-  success: 'border-success-border/40',
-  error: 'border-danger-border/50',
-  info: 'border-brand-border/30',
+  success: 'border-[#6BA57F]/60',
+  error: 'border-[#D9A39C]/70',
+  info: 'border-[#8FBF9F]/50',
 };
 
 export default function Toast({ message, variant = 'info', onClose }: ToastProps) {
@@ -25,22 +26,25 @@ export default function Toast({ message, variant = 'info', onClose }: ToastProps
     return () => window.clearTimeout(timeout);
   }, [message]);
 
-  return (
+  // Se monta en un portal para no participar del layout del contenedor
+  // (evita saltos en utilidades como space-y-* al aparecer/desaparecer).
+  return createPortal(
     <div
       role={variant === 'error' ? 'alert' : 'status'}
       aria-live={variant === 'error' ? 'assertive' : 'polite'}
       aria-atomic="true"
-      className={`fixed inset-x-4 bottom-4 z-50 flex items-center gap-3 rounded-lg border bg-[#2C2824] px-4 py-3 text-[#F7F4EE] shadow-lg sm:inset-x-auto sm:bottom-6 sm:right-6 ${variantClasses[variant]}`}
+      className={`fixed inset-x-4 bottom-4 z-50 flex items-center gap-3 rounded-lg border bg-[#2F5A3F] px-4 py-3 text-[#F7F4EE] shadow-lg sm:inset-x-auto sm:bottom-6 sm:right-6 ${variantClasses[variant]}`}
     >
       <span className="text-sm">{message}</span>
       <button
         type="button"
         onClick={onClose}
         aria-label="Cerrar notificación"
-        className="rounded p-0.5 text-[#C9C2B8] transition-colors hover:bg-[#3A352F] hover:text-[#F7F4EE] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8FB59C]/50"
+        className="rounded p-0.5 text-[#D5E4D8] transition-colors hover:bg-[#3B6E4D] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B9D8C3]/60"
       >
         <X className="h-4 w-4" aria-hidden="true" />
       </button>
-    </div>
+    </div>,
+    document.body
   );
 }

@@ -172,7 +172,7 @@ export default function PatientDetailPage() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="md:space-y-6 space-y-3">
       {toastMessage && <Toast message={toastMessage} onClose={() => setToastMessage(null)} />}
 
       <div>
@@ -396,7 +396,7 @@ export default function PatientDetailPage() {
 
       <div>
         {activeTab === 'expediente' && (
-          <div className="space-y-6">
+          <div className="md:space-y-6 space-y-3">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
               <div>
                 <h3 className="text-base font-bold text-ink">Línea de Tiempo Clínica (Historial y Notas SOAP)</h3>

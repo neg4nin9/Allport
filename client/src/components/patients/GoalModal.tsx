@@ -10,6 +10,7 @@ import type {
   UpdateTherapeuticGoalInput,
 } from '../../types/patient';
 import { createPortal } from 'react-dom';
+import RequiredMark from '../ui/RequiredMark';
 import { LoadingSpinner } from '../ui/Loading';
 
 interface GoalModalProps {
@@ -195,9 +196,7 @@ export default function GoalModal({
             <div>
               <label htmlFor="goal-title" className={labelClass}>
                 Título del Objetivo{' '}
-                <span aria-hidden="true" className="text-xs font-semibold leading-none text-danger-bright-text">
-                  *
-                </span>
+                <RequiredMark />
               </label>
               <div className="group relative">
                 <Target className={iconClass} strokeWidth={1.75} />
@@ -277,10 +276,7 @@ export default function GoalModal({
           </div>
 
           <div className="flex shrink-0 flex-col gap-3 border-t border-line bg-surface-raised/60 px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
-            <p className="order-2 text-[10px] uppercase tracking-[0.14em] text-ink-faint sm:order-1">
-              Obligatorio {' '}
-              <span className="text-xs font-semibold leading-none text-danger-bright-text">*</span>{' '}
-            </p>
+            
             <div className="order-1 flex items-center justify-end gap-2.5 sm:order-2">
               <button
                 type="button"

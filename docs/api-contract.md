@@ -712,7 +712,9 @@ Estados: `pending`, `confirmed`, `completed`, `cancelled`, `no_show`.
 - **Regla de solapamiento:** para el mismo `therapist_id`, se rechaza una cita
   cuyo intervalo `[start, end)` se cruce con otra cita activa (estado distinto
   de `cancelled` y `no_show`). `409` con `details` que incluye `conflict_id`.
-  Citas de terapeutas distintos pueden coincidir.
+  Citas de terapeutas distintos pueden coincidir. Solo bloquean las citas cuyo
+  paciente sigue bajo la responsabilidad del terapeuta o compartido con él;
+  las de pacientes transferidos o con acceso revocado no bloquean.
 - **Respuesta 201:** `Appointment`.
 - **Errores:** `400`; `403`; `404` paciente; `409` solapamiento.
 

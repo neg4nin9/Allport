@@ -6,6 +6,7 @@ import { sessionTemplateService } from '../../services/session-template.service'
 import type { SessionTemplate, CreateSessionTemplateData } from '../../types/session-template';
 import EmptyState from '../EmptyState';
 import { createPortal } from 'react-dom';
+import RequiredMark from '../ui/RequiredMark';
 import { LoadingStatus } from '../ui/Loading';
 
 const MAX_FIELD = 20_000;
@@ -129,7 +130,7 @@ function TemplateModal({ template, onClose, onSaved }: TemplateModalProps) {
 
             <div>
               <label htmlFor="tpl-name" className="mb-1.5 block text-[10px] font-medium uppercase tracking-[0.14em] text-ink-muted">
-                Nombre <span className="text-danger-bright-text">*</span>
+                Nombre <RequiredMark />
               </label>
               <input
                 id="tpl-name"

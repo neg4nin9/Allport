@@ -234,7 +234,7 @@ export default function SettingsPage() {
 
   return (
     <>
-      <div className="space-y-6">
+      <div className="md:space-y-6 space-y-3">
         <div className="border-b border-line pb-5">
           <h1 className="page-title flex items-center gap-2.5">
             Ajustes

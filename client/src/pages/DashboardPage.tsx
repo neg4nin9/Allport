@@ -185,7 +185,7 @@ export default function DashboardPage() {
   }
 
   return (
-    <div className="space-y-8">
+    <div className="md:space-y-6 space-y-3">
       <div>
         <div className="border-b border-line pb-5">
         <h1 className="page-title">

@@ -202,7 +202,7 @@ export default function UsersPage() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="md:space-y-6 space-y-3">
       {toastMessage && (
         <Toast
           message={toastMessage}

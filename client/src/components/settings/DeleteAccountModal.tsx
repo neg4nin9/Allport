@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { AlertTriangle, Lock, Trash2, X } from 'lucide-react';
 import { userService } from '../../services/user.service';
 import { createPortal } from 'react-dom';
+import RequiredMark from '../ui/RequiredMark';
 import { LoadingSpinner } from '../ui/Loading';
 
 interface DeleteAccountModalProps {
@@ -128,9 +129,7 @@ export default function DeleteAccountModal({
             <div>
               <label htmlFor="delete-account-password" className={labelClass}>
                 Contraseña actual{' '}
-                <span aria-hidden="true" className="text-xs font-semibold leading-none text-danger-bright-text">
-                  *
-                </span>
+                <RequiredMark />
               </label>
               <div className="group relative">
                 <Lock className={iconClass} strokeWidth={1.75} />

@@ -76,6 +76,7 @@ export default function ReminderModal({
 
   const [recipients, setRecipients] = useState<ReminderRecipient[]>([]);
   const [recipientsLoading, setRecipientsLoading] = useState(false);
+  const [recipientsError, setRecipientsError] = useState(false);
   const [formData, setFormData] = useState(EMPTY_FORM);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -85,14 +86,28 @@ export default function ReminderModal({
 
     let cancelled = false;
     setRecipientsLoading(true);
+    setRecipientsError(false);
 
     notificationService
       .getRecipients()
       .then((data) => {
-        if (!cancelled) setRecipients(data);
+        if (!cancelled) {
+          setRecipients(data);
+          if (!reminderToEdit) {
+            setFormData((current) => ({
+              ...current,
+              recipient_id: data.some((item) => String(item.id) === current.recipient_id)
+                ? current.recipient_id
+                : data.some((item) => item.id === user?.id) ? String(user?.id) : '',
+            }));
+          }
+        }
       })
       .catch(() => {
-        if (!cancelled) setRecipients([]);
+        if (!cancelled) {
+          setRecipients([]);
+          setRecipientsError(true);
+        }
       })
       .finally(() => {
         if (!cancelled) setRecipientsLoading(false);
@@ -101,7 +116,7 @@ export default function ReminderModal({
     return () => {
       cancelled = true;
     };
-  }, [isOpen]);
+  }, [isOpen, reminderToEdit, user?.id]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -134,14 +149,13 @@ export default function ReminderModal({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen, saving, onClose]);
 
-  // Current user is always a valid recipient even if the directory failed.
   const recipientOptions = useMemo<ReminderRecipient[]>(() => {
     const list = [...recipients];
-    if (user && !list.some((recipient) => recipient.id === user.id)) {
-      list.unshift({ id: user.id, full_name: user.full_name, role: user.role });
+    if (reminderToEdit && !list.some((recipient) => recipient.id === reminderToEdit.recipient_id)) {
+      list.unshift({ id: reminderToEdit.recipient_id, full_name: reminderToEdit.recipient_name, role: '' });
     }
     return list;
-  }, [recipients, user]);
+  }, [recipients, reminderToEdit]);
 
   useFormDialogFocus(isOpen, 'reminder-modal-title');
 
@@ -162,6 +176,10 @@ export default function ReminderModal({
     const recipientId = Number(formData.recipient_id);
     if (!Number.isSafeInteger(recipientId) || recipientId <= 0) {
       focusFormField('reminder-recipient', 'Selecciona el destinatario de la notificación.', setError);
+      return;
+    }
+    if (!isEditing && !recipients.some((recipient) => recipient.id === recipientId)) {
+      focusFormField('reminder-recipient', 'El destinatario ya no está disponible.', setError);
       return;
     }
 
@@ -292,16 +310,15 @@ export default function ReminderModal({
                   required
                   value={formData.recipient_id}
                   onChange={handleChange}
-                  disabled={isEditing || recipientsLoading}
+                  disabled={isEditing || recipientsLoading || recipientsError}
                   className={`${fieldClass} cursor-pointer appearance-none pl-10 pr-9`}
                 >
                   <option value="">
-                    {recipientsLoading ? 'Cargando equipo…' : 'Seleccionar destinatario…'}
+                    {recipientsLoading ? 'Cargando destinatarios…' : 'Seleccionar destinatario…'}
                   </option>
                   {recipientOptions.map((recipient) => (
                     <option key={recipient.id} value={String(recipient.id)}>
-                      {recipient.full_name}
-                      {user && recipient.id === user.id ? ' (yo)' : ''}
+                      {user && recipient.id === user.id ? 'Yo' : recipient.full_name}
                       {recipient.role ? ` · ${ROLE_LABELS[recipient.role] ?? recipient.role}` : ''}
                     </option>
                   ))}
@@ -313,6 +330,11 @@ export default function ReminderModal({
                   ▾
                 </span>
               </div>
+              {recipientsError && !isEditing && (
+                <p role="alert" className="mt-1.5 text-xs text-ink-muted">
+                  No se pudieron cargar los destinatarios. Cierra y vuelve a abrir el formulario.
+                </p>
+              )}
               {isEditing ? (
                 <p className="mt-1.5 text-[11px] leading-relaxed text-ink-faint">
                   El destinatario no puede modificarse una vez creada la notificación.

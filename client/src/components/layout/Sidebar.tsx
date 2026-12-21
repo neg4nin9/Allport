@@ -1,4 +1,4 @@
-import { NavLink } from 'react-router-dom';
+import { Link, NavLink } from 'react-router-dom';
 import {
   type LucideIcon,
   LayoutDashboard,
@@ -49,7 +49,11 @@ export default function Sidebar({ mobileMenuOpen = false, onClose }: SidebarProp
       }`}
     >
       <div className="flex h-16 items-center justify-between border-b border-[#243D2F] px-5">
-        <div className="flex items-center gap-3">
+        <Link
+          to="/dashboard"
+          onClick={() => onClose?.()}
+          className="flex items-center gap-3 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C9D9CB]/40"
+        >
           <div className="flex shrink-0 items-center justify-center rounded-md text-[#C9D9CB]">
             <img src="/brainstem-logo.svg" alt="Logo" className="h-9 w-9 opacity-80 invert" />
           </div>
@@ -58,7 +62,7 @@ export default function Sidebar({ mobileMenuOpen = false, onClose }: SidebarProp
               ALLPORT
             </span>
           </div>
-        </div>
+        </Link>
         <button
           type="button"
           onClick={onClose}

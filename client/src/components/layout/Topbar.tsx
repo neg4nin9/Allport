@@ -7,6 +7,7 @@ import {
   LogOut,
   Menu,
   User as UserIcon,
+  ChevronDown,
   Search,
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
@@ -49,9 +50,12 @@ export default function Topbar({ onOpenMobileMenu, onOpenGlobalSearch }: TopbarP
   } = useReminders();
 
   const [isOpen, setIsOpen] = useState(false);
+  const [isUserOpen, setIsUserOpen] = useState(false);
   const [markingId, setMarkingId] = useState<number | null>(null);
   const [now, setNow] = useState(() => new Date());
   const popoverRef = useRef<HTMLDivElement | null>(null);
+  const userMenuRef = useRef<HTMLDivElement | null>(null);
+  const userButtonRef = useRef<HTMLButtonElement | null>(null);
 
   const pendingReminders = useMemo(
     () => reminders.filter((reminder) => isReminderUpcoming(reminder.remind_at, now)),
@@ -96,9 +100,29 @@ export default function Topbar({ onOpenMobileMenu, onOpenGlobalSearch }: TopbarP
 
   const handleToggle = () => {
     const next = !isOpen;
+    setIsUserOpen(false);
     setIsOpen(next);
     if (next) fetchReminders();
   };
+
+  useEffect(() => {
+    if (!isUserOpen) return;
+    const handlePointerDown = (event: PointerEvent) => {
+      if (!userMenuRef.current?.contains(event.target as Node)) setIsUserOpen(false);
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setIsUserOpen(false);
+        userButtonRef.current?.focus();
+      }
+    };
+    document.addEventListener('pointerdown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isUserOpen]);
 
   const handleMarkAsRead = async (reminder: Notification) => {
     if (markingId !== null) return;
@@ -341,32 +365,57 @@ export default function Topbar({ onOpenMobileMenu, onOpenGlobalSearch }: TopbarP
           )}
         </div>
 
-        <div className="flex items-center gap-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-full border border-line bg-surface-muted text-brand-text">
-            <UserIcon className="h-4 w-4" strokeWidth={1.75} />
-          </div>
-          <div className="hidden text-right sm:block">
-            <p className="text-[13px] font-medium leading-tight text-ink">
-              {user?.full_name}
-            </p>
-            <p className="mt-0.5 text-[10px] font-medium uppercase tracking-[0.12em] text-ink-ghost">
-              {user?.role ? roleLabels[user.role] || user.role : ''}
-            </p>
-          </div>
+        <div className="relative" ref={userMenuRef}>
+          <button
+            ref={userButtonRef}
+            type="button"
+            aria-label={`Menú de usuario de ${user?.full_name ?? ''}`}
+            aria-expanded={isUserOpen}
+            aria-controls="topbar-user-menu"
+            onClick={() => {
+              setIsOpen(false);
+              setIsUserOpen((open) => !open);
+            }}
+            className="flex min-h-10 items-center gap-2 rounded-md text-ink-muted transition-colors hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40"
+          >
+            <span className="flex h-9 w-9 items-center justify-center rounded-full border border-line bg-surface-muted text-brand-text">
+              <UserIcon className="h-4 w-4" strokeWidth={1.75} />
+            </span>
+            <span className="hidden text-right sm:block">
+              <span className="block text-[13px] font-medium leading-tight text-ink">
+                {user?.full_name}
+              </span>
+              <span className="mt-0.5 block text-[10px] font-medium uppercase tracking-[0.12em] text-ink-ghost">
+                {user?.role ? roleLabels[user.role] || user.role : ''}
+              </span>
+            </span>
+            <ChevronDown className={`h-4 w-4 ${isUserOpen ? 'rotate-180' : ''}`} />
+          </button>
+          {isUserOpen && (
+            <div
+              id="topbar-user-menu"
+              className="absolute right-0 top-full z-30 mt-2 w-48 rounded-lg border border-line bg-surface p-1 shadow-xl"
+            >
+              <Link
+                to="/perfil"
+                onClick={() => setIsUserOpen(false)}
+                className="flex min-h-11 items-center gap-2 rounded-md px-3 text-sm text-ink hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40"
+              >
+                <UserIcon className="h-4 w-4" /> Mi perfil
+              </Link>
+              <button
+                type="button"
+                onClick={() => {
+                  setIsUserOpen(false);
+                  void handleLogout();
+                }}
+                className="flex min-h-11 w-full items-center gap-2 rounded-md px-3 text-left text-sm text-ink hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40"
+              >
+                <LogOut className="h-4 w-4" /> Cerrar sesión
+              </button>
+            </div>
+          )}
         </div>
-
-        <div className="hidden h-5 w-px bg-surface-chip sm:block" aria-hidden="true" />
-
-        <button
-          type="button"
-          onClick={handleLogout}
-          title="Cerrar sesión"
-          aria-label="Cerrar sesión"
-          className="inline-flex items-center gap-1.5 rounded-md border border-line bg-surface px-2.5 py-1.5 text-xs font-medium text-ink-soft transition-colors hover:border-danger-border hover:bg-danger-tint hover:text-danger-text active:bg-danger-tint-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger-text/30"
-        >
-          <LogOut className="h-3.5 w-3.5" strokeWidth={1.75} />
-          <span className="hidden sm:inline">Salir</span>
-        </button>
       </div>
     </header>
   );

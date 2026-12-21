@@ -92,7 +92,7 @@ export default function PatientDetailPage() {
           className="mt-5 inline-flex items-center gap-2 rounded-md border border-brand-border/40 bg-surface px-4 py-2 text-sm font-medium text-brand-deep-text transition-colors hover:border-brand-border/60 hover:bg-success-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 active:bg-success-tint-strong"
         >
           <ArrowLeft className="h-4 w-4" strokeWidth={1.75} />
-          Volver al Directorio
+          Volver al listado de pacientes
         </Link>
       </div>
     );
@@ -181,7 +181,7 @@ export default function PatientDetailPage() {
           className="group inline-flex items-center gap-1.5 rounded-sm text-xs font-medium text-ink-muted transition-colors hover:text-brand-deep-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40"
         >
           <ArrowLeft className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-0.5" strokeWidth={1.75} />
-          Volver al directorio
+          Volver al listado de pacientes
         </Link>
       </div>
 

@@ -10,7 +10,7 @@ Contrato HTTP: [`api-contract.md`](api-contract.md), secciones 1.2, 2 y 7.
 - **Creación:** el terapeuta es el usuario autenticado para `therapist`, el tutor para `assistant` y, para `admin`, el `therapist_id` indicado (terapeuta activo), `null` explícito o el responsable actual si se omite. En otros roles, `therapist_id` se ignora.
 - **Edición (`PUT`/`PATCH`):** ambos verbos hacen actualización parcial con al menos un campo. Solo `admin` puede reasignar `therapist_id`; en otros roles el valor actual se acepta sin cambio y cualquier cambio devuelve `403`. Cambiar `patient_id` exige acceso al paciente nuevo.
 - **Validación:** en cada escritura se valida el intervalo resultante (`end_datetime` posterior a `start_datetime`), el color y el solapamiento.
-- **Solapamiento:** para el mismo `therapist_id`, una cita activa (`pending`, `confirmed` o `completed`) no puede cruzar el intervalo `[start, end)` de otra activa (`start < otro_fin AND end > otro_inicio`); citas contiguas sí pueden. `cancelled` y `no_show` no bloquean ni se comprueban. Solo bloquean las citas cuyo paciente sigue en la agenda del terapeuta (responsable actual o acceso compartido vigente), igual que en el listado; las citas de pacientes transferidos o con acceso revocado dejan de bloquear. Se devuelve `409` con `details: [{ "conflict_id": <id> }]`.
+- **Solapamiento:** para un mismo terapeuta, las citas `pending`, `confirmed` y `completed` no pueden superponerse. Una cita puede empezar cuando termina otra. Las citas canceladas o con estado no_show no bloquean horarios. Solo cuentan las citas de pacientes que siguen en la agenda del terapeuta. El conflicto devuelve 409 con el identificador de la cita.
 - **Borrado:** solo el responsable de la cita, el responsable actual del paciente o `admin`. Un asistente no borra citas de su tutor.
 - **Ruta anidada:** `GET /api/patients/:patientId/appointments` exige permiso sobre el paciente (`403`/`404`) y aplica además el alcance clínico en la consulta.
 
@@ -21,6 +21,10 @@ Contrato HTTP: [`api-contract.md`](api-contract.md), secciones 1.2, 2 y 7.
 - En filtros, `startDate` es el límite inferior inclusivo sobre `start_datetime`; `endDate` se compara sobre el mismo campo y, si es `YYYY-MM-DD`, se expande hasta el final del día en `CLINIC_TIMEZONE` (por defecto `America/Mexico_City`). Un rango invertido devuelve `400`.
 - La conversión usa `Intl.DateTimeFormat` en `functions/lib/time.ts`, incluido el horario de verano.
 
-## 3. Verificación
+## 3. Series recurrentes
+
+`POST /api/appointments/series` crea citas semanales, quincenales o mensuales en la zona clínica. Recibe fecha inicial, hora local, duración e intervalo. La serie admite hasta 52 ocurrencias. Si hay conflictos devuelve 409; con `skip_conflicts: true` omite las fechas en conflicto. Si todas tienen conflicto, no crea la serie.
+
+## 4. Verificación
 
 La suite vigente se ejecuta con `npm test`; alcance en [`verification-phase-13.md`](verification-phase-13.md).

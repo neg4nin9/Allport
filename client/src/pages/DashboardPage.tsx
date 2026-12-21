@@ -40,17 +40,21 @@ function QuickLink({
   return (
     <Link
       to={to}
-      className="group flex items-center gap-3 py-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-ring/40"
+      className="group -mx-3 flex items-center gap-3 rounded-lg border border-transparent px-3 py-2.5 text-left transition-colors duration-150 hover:border-line-soft hover:bg-surface-raised focus-visible:bg-surface-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-ring/40 active:bg-surface-muted"
     >
-      <div className="flex h-8 w-8 shrink-0 items-center justify-center text-brand-text">
+      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-brand-text transition-colors duration-150 group-hover:bg-brand-text/10 group-hover:text-brand-deep-text">
         <Icon className="h-4 w-4" strokeWidth={1.75} />
       </div>
-      <div className="min-w-0">
-        <p className="text-sm font-medium text-ink group-hover:text-brand-deep-text">
+      <div className="min-w-0 flex-1">
+        <p className="text-sm font-medium text-ink transition-colors duration-150 group-hover:text-brand-deep-text">
           {label}
         </p>
         <p className="truncate text-xs text-ink-muted">{description}</p>
       </div>
+      <ArrowRight
+        className="h-4 w-4 shrink-0 text-ink-ghost transition-[color,transform] duration-150 group-hover:translate-x-0.5 group-hover:text-brand-text"
+        strokeWidth={1.75}
+      />
     </Link>
   );
 }
@@ -70,15 +74,21 @@ function QuickAction({
     <button
       type="button"
       onClick={onClick}
-      className="group flex w-full items-center gap-3 py-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-ring/40"
+      className="group -mx-3 flex w-full items-center gap-3 rounded-lg border border-transparent px-3 py-2.5 text-left transition-colors duration-150 hover:border-line-soft hover:bg-surface-raised focus-visible:bg-surface-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-ring/40 active:bg-surface-muted"
     >
-      <div className="flex h-8 w-8 shrink-0 items-center justify-center text-brand-text">
+      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-brand-text transition-colors duration-150 group-hover:bg-brand-text/10 group-hover:text-brand-deep-text">
         <Icon className="h-4 w-4" strokeWidth={1.75} />
       </div>
-      <div className="min-w-0">
-        <p className="text-sm font-medium text-ink group-hover:text-brand-deep-text">{label}</p>
+      <div className="min-w-0 flex-1">
+        <p className="text-sm font-medium text-ink transition-colors duration-150 group-hover:text-brand-deep-text">
+          {label}
+        </p>
         <p className="truncate text-xs text-ink-muted">{description}</p>
       </div>
+      <ArrowRight
+        className="h-4 w-4 shrink-0 text-ink-ghost transition-[color,transform] duration-150 group-hover:translate-x-0.5 group-hover:text-brand-text"
+        strokeWidth={1.75}
+      />
     </button>
   );
 }
@@ -291,7 +301,7 @@ export default function DashboardPage() {
 
         <div className="space-y-3.5">
           <h2 className="section-title">Accesos rápidos</h2>
-          <div className="divide-y divide-line-soft">
+          <div className="space-y-1">
             <QuickLink
               to="/pacientes"
               label="Nuevo paciente"

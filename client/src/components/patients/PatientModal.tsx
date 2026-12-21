@@ -153,7 +153,7 @@ export default function PatientModal({
   const labelClass =
     'mb-1.5 block text-[10px] font-medium uppercase tracking-[0.14em] text-ink-muted';
   const fieldClass =
-    'w-full rounded-md border border-line-strong bg-surface py-2.5 text-sm text-ink placeholder:text-ink-faint transition-colors hover:border-line-emphasis focus:border-brand-border focus:outline-none focus:ring-2 focus:ring-brand-ring/20';
+    'h-11 w-full rounded-md border border-line-strong bg-surface px-3.5 text-sm text-ink placeholder:text-ink-faint transition-colors hover:border-line-emphasis focus:border-brand-border focus:outline-none focus:ring-2 focus:ring-brand-ring/20';
   const iconClass =
     'pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-faint transition-colors group-focus-within:text-brand-text';
   const sectionRule =
@@ -258,7 +258,7 @@ export default function PatientModal({
                       name="dob"
                       value={formData.dob}
                       onChange={handleChange}
-                      className={`${fieldClass} pl-10 pr-3.5`}
+                      className={`${fieldClass} pl-10 pr-3.5 tabular-nums`}
                     />
                   </div>
                 </div>
@@ -365,7 +365,7 @@ export default function PatientModal({
                 placeholder="Diagnósticos previos, alergias, medicación actual, antecedentes familiares relevantes..."
                 value={formData.medical_history}
                 onChange={handleChange}
-                className={`${fieldClass} resize-none px-3.5 leading-relaxed`}
+                className={`${fieldClass} h-auto resize-none py-2.5 leading-relaxed`}
               />
             </section>
 

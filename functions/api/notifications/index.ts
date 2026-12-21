@@ -60,10 +60,10 @@ export const onRequestPost: PagesFunction<Env> = withApi<Env>(async (context) =>
   const body = await parseBody(context.request, createNotificationSchema);
   const db = getDatabase(context.env);
 
-  const recipient = await findActiveRecipient(db, body.recipient_id);
+  const recipient = await findActiveRecipient(db, actor.id, body.recipient_id);
   if (!recipient) {
     throw validationError([
-      { path: 'recipient_id', message: 'El destinatario debe ser un miembro activo del equipo.' },
+      { path: 'recipient_id', message: 'El destinatario ya no está disponible.' },
     ]);
   }
 

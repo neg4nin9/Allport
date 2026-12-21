@@ -8,7 +8,7 @@ interface Props {
   setSortBy: (v: SortBy) => void;
   totalCount: number;
   filteredCount: number;
-  /** En la papelera no aplican los filtros clínicos del directorio. */
+  /** En la papelera no aplican los filtros clínicos del listado. */
   archived?: boolean;
 }
 

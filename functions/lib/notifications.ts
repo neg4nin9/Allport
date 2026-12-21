@@ -135,16 +135,21 @@ export function isNotificationParticipant(
 }
 
 /**
- * Destinatarios válidos: miembros activos del equipo. La respuesta solo
- * incluye campos de presentación, nunca correo ni tutor.
+ * Destinatarios activos del usuario, sus contactos y sus asistentes asignados.
  */
 export async function listNotificationRecipients(
   db: Database,
+  actorId: number,
 ): Promise<NotificationRecipientRow[]> {
   return db.all<NotificationRecipientRow>(
     `SELECT u.id, u.full_name, u.role
      FROM users u
-     WHERE u.is_active = 1
+     WHERE u.is_active = 1 AND (
+       u.id = ? OR
+       EXISTS (SELECT 1 FROM user_contacts c WHERE c.user_id = ? AND c.contact_id = u.id) OR
+       (u.role = 'assistant' AND u.tutor_id = ? AND
+        EXISTS (SELECT 1 FROM users tutor WHERE tutor.id = ? AND tutor.role = 'therapist'))
+     )
      ORDER BY CASE u.role
                 WHEN 'therapist' THEN 0
                 WHEN 'assistant' THEN 1
@@ -153,16 +158,16 @@ export async function listNotificationRecipients(
               END,
               u.full_name ASC,
               u.id ASC`,
+    [actorId, actorId, actorId, actorId],
   );
 }
 
 /** Destinatario existente y activo, o `null` si no es un miembro válido. */
 export async function findActiveRecipient(
   db: Database,
+  actorId: number,
   id: number,
 ): Promise<{ id: number } | null> {
-  return db.first<{ id: number }>(
-    'SELECT id FROM users WHERE id = ? AND is_active = 1',
-    [id],
-  );
+  const recipients = await listNotificationRecipients(db, actorId);
+  return recipients.find((recipient) => recipient.id === id) ?? null;
 }

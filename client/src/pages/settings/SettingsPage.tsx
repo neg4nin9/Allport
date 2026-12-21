@@ -15,7 +15,6 @@ import {
   Moon,
   Sun,
   Trash2,
-  LayoutTemplate,
   Pencil,
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
@@ -23,7 +22,6 @@ import { useTheme, type ThemeMode } from '../../contexts/ThemeContext';
 import type { UserRole } from '../../types/auth';
 import ChangePasswordModal from '../../components/users/ChangePasswordModal';
 import DeleteAccountModal from '../../components/settings/DeleteAccountModal';
-import SessionTemplatesManager from '../../components/settings/SessionTemplatesManager';
 import { usePageMeta } from '../../hooks/usePageMeta';
 import { formatDate } from '../../utils/dateFormat';
 import UserModal from '../../components/users/UserModal';
@@ -39,7 +37,6 @@ const SECTIONS: { id: string; label: string; icon: LucideIcon }[] = [
   { id: 'cuenta', label: 'Cuenta', icon: UserRound },
   { id: 'seguridad', label: 'Seguridad', icon: ShieldCheck },
   { id: 'apariencia', label: 'Apariencia', icon: Palette },
-  { id: 'plantillas', label: 'Plantillas SOAP', icon: LayoutTemplate },
   { id: 'peligro', label: 'Zona de peligro', icon: Trash2 },
 ];
 
@@ -198,7 +195,7 @@ function ThemeSelector() {
 }
 
 export default function SettingsPage() {
-  const { user, logout } = useAuth();
+  const { user, logout, updateUser } = useAuth();
   const navigate = useNavigate();
   usePageMeta(
     'Ajustes',
@@ -227,8 +224,8 @@ export default function SettingsPage() {
   const memberSince = user?.created_at
     ? formatDate(user.created_at)
     : '—';
-  const handleProfileSaved = () => {
-    // The auth context is refreshed on the next session check; modal saves remain auditable via API.
+  const handleProfileSaved = (updated: User) => {
+    updateUser(updated);
     setIsProfileModalOpen(false);
   };
 
@@ -338,14 +335,6 @@ export default function SettingsPage() {
               icon={Palette}
             >
               <ThemeSelector />
-            </SettingsSection>
-
-            <SettingsSection
-              id="plantillas"
-              title="Plantillas SOAP"
-              icon={LayoutTemplate}
-            >
-              <SessionTemplatesManager />
             </SettingsSection>
 
             <section

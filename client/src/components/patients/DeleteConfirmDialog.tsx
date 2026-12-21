@@ -43,7 +43,7 @@ export default function DeleteConfirmDialog({
             <>
               El expediente de{' '}
               <strong className="font-semibold text-ink">{patient.first_name} {patient.last_name}</strong> se moverá
-              a la papelera y dejará de aparecer en el directorio principal. Podrás restaurarlo cuando quieras.
+              a la papelera y dejará de aparecer en el listado principal. Podrás restaurarlo cuando quieras.
             </>
           )}
         </p>

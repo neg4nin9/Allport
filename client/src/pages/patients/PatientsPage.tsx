@@ -31,8 +31,8 @@ export default function PatientsPage() {
   usePageMeta(
     isArchivedView ? 'Archivo de Pacientes' : 'Pacientes',
     isArchivedView
-      ? 'Expedientes archivados de Allport. Restaura un paciente para devolverlo al directorio principal.'
-      : 'Directorio reducido para identificar pacientes y continuar a su expediente.'
+      ? 'Expedientes archivados de Allport. Restaura un paciente para devolverlo al listado principal.'
+      : 'Listado reducido para identificar pacientes y continuar a su expediente.'
   );
 
   const canManagePatient = (patient: Patient) =>
@@ -45,7 +45,7 @@ export default function PatientsPage() {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-2.5">
           <h1 className="page-title">
-            {isArchivedView ? 'Archivo' : 'Directorio'}
+            {isArchivedView ? 'Archivo' : 'Listado de pacientes'}
           </h1>
         </div>
         <div className="flex items-center gap-2.5">
@@ -68,7 +68,7 @@ export default function PatientsPage() {
             {isArchivedView ? (
               <>
                 <Users className="h-4 w-4" strokeWidth={1.75} />
-                Volver al directorio
+                Volver al listado de pacientes
               </>
             ) : (
               <>

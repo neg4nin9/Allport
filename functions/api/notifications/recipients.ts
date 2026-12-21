@@ -4,11 +4,9 @@ import { requireAuth } from '../../lib/auth';
 import { listNotificationRecipients } from '../../lib/notifications';
 
 export const onRequestGet: PagesFunction<Env> = withApi<Env>(async (context) => {
-  // Cualquier usuario autenticado puede consultar los destinatarios, incluido
-  // un asistente sin tutor.
-  await requireAuth(context);
+  const actor = await requireAuth(context);
   const db = getDatabase(context.env);
-  const recipients = await listNotificationRecipients(db);
+  const recipients = await listNotificationRecipients(db, actor.id);
 
   return context.ok(recipients);
 });

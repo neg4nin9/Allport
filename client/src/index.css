@@ -45,6 +45,29 @@
   overflow: hidden;
 }
 
+/* Variante para contenido cuya altura cambia mientras está abierto (p. ej.
+   una lista filtrada). La altura se controla desde React con un
+   ResizeObserver, así que transiciona tanto al abrir/cerrarse como al
+   cambiar el número de resultados. */
+.dynamic-collapsible {
+  overflow: hidden;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    height 260ms cubic-bezier(0.2, 0.75, 0.25, 1),
+    opacity 200ms ease,
+    visibility 0s linear 260ms;
+}
+
+.dynamic-collapsible[data-open="true"] {
+  opacity: 1;
+  visibility: visible;
+  transition:
+    height 260ms cubic-bezier(0.2, 0.75, 0.25, 1),
+    opacity 260ms ease,
+    visibility 0s;
+}
+
 /* Oculta los steppers nativos de los inputs numéricos: en Windows se
    superponen al valor y a la unidad ("min"). */
 .no-spinner {

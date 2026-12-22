@@ -13,16 +13,16 @@ import {
 import { useAuth } from '../../contexts/AuthContext';
 import { createPortal } from 'react-dom';
 import { notificationService } from '../../services/notification.service';
-import { notifyRemindersChanged } from '../../hooks/useReminders';
-import type { Notification, ReminderRecipient } from '../../types/notification';
+import { notifyNotificationsChanged } from '../../hooks/useNotifications';
+import type { Notification, NotificationRecipient } from '../../types/notification';
 import RequiredMark from '../ui/RequiredMark';
 import { LoadingSpinner } from '../ui/Loading';
 
-interface ReminderModalProps {
+interface NotificationModalProps {
   isOpen: boolean;
   onClose: () => void;
   onSaved?: (message: string) => void;
-  reminderToEdit?: Notification | null;
+  notificationToEdit?: Notification | null;
   defaultRecipientId?: number | null;
 }
 
@@ -36,7 +36,7 @@ const EMPTY_FORM = {
   recipient_id: '',
   title: '',
   message: '',
-  remind_at: '',
+  scheduled_at: '',
 };
 
 function pad(value: number): string {
@@ -52,7 +52,7 @@ function toDateTimeLocal(value: string | null | undefined): string {
   )}:${pad(date.getMinutes())}`;
 }
 
-function defaultRemindAt(): string {
+function defaultScheduledAt(): string {
   const date = new Date();
   date.setDate(date.getDate() + 1);
   date.setHours(9, 0, 0, 0);
@@ -64,17 +64,17 @@ function readableError(err: unknown, fallback: string): string {
   return message && message.trim() !== '' ? message : fallback;
 }
 
-export default function ReminderModal({
+export default function NotificationModal({
   isOpen,
   onClose,
   onSaved,
-  reminderToEdit,
+  notificationToEdit,
   defaultRecipientId,
-}: ReminderModalProps) {
+}: NotificationModalProps) {
   const { user } = useAuth();
-  const isEditing = Boolean(reminderToEdit);
+  const isEditing = Boolean(notificationToEdit);
 
-  const [recipients, setRecipients] = useState<ReminderRecipient[]>([]);
+  const [recipients, setRecipients] = useState<NotificationRecipient[]>([]);
   const [recipientsLoading, setRecipientsLoading] = useState(false);
   const [recipientsError, setRecipientsError] = useState(false);
   const [formData, setFormData] = useState(EMPTY_FORM);
@@ -93,7 +93,7 @@ export default function ReminderModal({
       .then((data) => {
         if (!cancelled) {
           setRecipients(data);
-          if (!reminderToEdit) {
+          if (!notificationToEdit) {
             setFormData((current) => ({
               ...current,
               recipient_id: data.some((item) => String(item.id) === current.recipient_id)
@@ -116,29 +116,29 @@ export default function ReminderModal({
     return () => {
       cancelled = true;
     };
-  }, [isOpen, reminderToEdit, user?.id]);
+  }, [isOpen, notificationToEdit, user?.id]);
 
   useEffect(() => {
     if (!isOpen) return;
 
-    if (reminderToEdit) {
+    if (notificationToEdit) {
       setFormData({
-        recipient_id: String(reminderToEdit.recipient_id),
-        title: reminderToEdit.title,
-        message: reminderToEdit.message ?? '',
-        remind_at: toDateTimeLocal(reminderToEdit.remind_at),
+        recipient_id: String(notificationToEdit.recipient_id),
+        title: notificationToEdit.title,
+        message: notificationToEdit.message ?? '',
+        scheduled_at: toDateTimeLocal(notificationToEdit.scheduled_at),
       });
     } else {
       const fallbackRecipient = defaultRecipientId ?? user?.id ?? null;
       setFormData({
         ...EMPTY_FORM,
         recipient_id: fallbackRecipient ? String(fallbackRecipient) : '',
-        remind_at: defaultRemindAt(),
+        scheduled_at: defaultScheduledAt(),
       });
     }
 
     setError(null);
-  }, [isOpen, reminderToEdit, defaultRecipientId, user?.id]);
+  }, [isOpen, notificationToEdit, defaultRecipientId, user?.id]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -149,15 +149,15 @@ export default function ReminderModal({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen, saving, onClose]);
 
-  const recipientOptions = useMemo<ReminderRecipient[]>(() => {
+  const recipientOptions = useMemo<NotificationRecipient[]>(() => {
     const list = [...recipients];
-    if (reminderToEdit && !list.some((recipient) => recipient.id === reminderToEdit.recipient_id)) {
-      list.unshift({ id: reminderToEdit.recipient_id, full_name: reminderToEdit.recipient_name, role: '' });
+    if (notificationToEdit && !list.some((recipient) => recipient.id === notificationToEdit.recipient_id)) {
+      list.unshift({ id: notificationToEdit.recipient_id, full_name: notificationToEdit.recipient_name, role: '' });
     }
     return list;
-  }, [recipients, reminderToEdit]);
+  }, [recipients, notificationToEdit]);
 
-  useFormDialogFocus(isOpen, 'reminder-modal-title');
+  useFormDialogFocus(isOpen, 'notification-modal-title');
 
   if (!isOpen) return null;
 
@@ -175,50 +175,50 @@ export default function ReminderModal({
 
     const recipientId = Number(formData.recipient_id);
     if (!Number.isSafeInteger(recipientId) || recipientId <= 0) {
-      focusFormField('reminder-recipient', 'Selecciona el destinatario de la notificación.', setError);
+      focusFormField('notification-recipient', 'Selecciona el destinatario de la notificación.', setError);
       return;
     }
     if (!isEditing && !recipients.some((recipient) => recipient.id === recipientId)) {
-      focusFormField('reminder-recipient', 'El destinatario ya no está disponible.', setError);
+      focusFormField('notification-recipient', 'El destinatario ya no está disponible.', setError);
       return;
     }
 
     if (!formData.title.trim()) {
-      focusFormField('reminder-title', 'El título de la notificación es obligatorio.', setError);
+      focusFormField('notification-title', 'El título de la notificación es obligatorio.', setError);
       return;
     }
 
-    if (!formData.remind_at) {
-      focusFormField('reminder-remind-at', 'La fecha y hora de la notificación son obligatorias.', setError);
+    if (!formData.scheduled_at) {
+      focusFormField('notification-scheduled-at', 'La fecha y hora de la notificación son obligatorias.', setError);
       return;
     }
 
-    const remindDate = new Date(formData.remind_at);
-    if (Number.isNaN(remindDate.getTime())) {
-      focusFormField('reminder-remind-at', 'La fecha y hora de la notificación no son válidas.', setError);
+    const scheduledDate = new Date(formData.scheduled_at);
+    if (Number.isNaN(scheduledDate.getTime())) {
+      focusFormField('notification-scheduled-at', 'La fecha y hora de la notificación no son válidas.', setError);
       return;
     }
 
     setSaving(true);
 
     try {
-      if (isEditing && reminderToEdit) {
-        await notificationService.update(reminderToEdit.id, {
+      if (isEditing && notificationToEdit) {
+        await notificationService.update(notificationToEdit.id, {
           title: formData.title.trim(),
           message: formData.message.trim() || null,
-          remind_at: remindDate.toISOString(),
+          scheduled_at: scheduledDate.toISOString(),
         });
       } else {
         await notificationService.create({
-          type: 'reminder',
+          type: 'notification',
           recipient_id: recipientId,
           title: formData.title.trim(),
           message: formData.message.trim() || null,
-          remind_at: remindDate.toISOString(),
+          scheduled_at: scheduledDate.toISOString(),
         });
       }
 
-      notifyRemindersChanged();
+      notifyNotificationsChanged();
       onSaved?.(
         isEditing
           ? 'Notificación actualizada correctamente.'
@@ -256,7 +256,7 @@ export default function ReminderModal({
       <div
         role="dialog"
         aria-modal="true"
-        aria-labelledby="reminder-modal-title"
+        aria-labelledby="notification-modal-title"
         className="modal-panel-enter relative flex max-h-[calc(100vh-2rem)] w-full max-w-xl flex-col overflow-hidden rounded-lg border border-line bg-surface shadow-[0_18px_44px_-28px_rgba(44,40,36,0.5)]"
         onClick={(event) => event.stopPropagation()}
       >
@@ -269,7 +269,7 @@ export default function ReminderModal({
             </div>
             <div className="min-w-0">
               <h3
-                id="reminder-modal-title"
+                id="notification-modal-title"
                 className="font-serif text-xl leading-snug tracking-tight text-ink"
               >
                 {isEditing ? 'Editar Notificación' : 'Nueva Notificación'}
@@ -298,14 +298,14 @@ export default function ReminderModal({
               <div className={sectionRule}>
                 <h4 className={sectionLabel}>Destinatario</h4>
               </div>
-              <label htmlFor="reminder-recipient" className={labelClass}>
+              <label htmlFor="notification-recipient" className={labelClass}>
                 ¿Para quién es la notificación?{' '}
                 <RequiredMark />
               </label>
               <div className="group relative">
                 <Users className={iconClass} strokeWidth={1.75} />
                 <select
-                  id="reminder-recipient"
+                  id="notification-recipient"
                   name="recipient_id"
                   required
                   value={formData.recipient_id}
@@ -356,13 +356,13 @@ export default function ReminderModal({
               </div>
               <div className="space-y-4">
                 <div>
-                  <label htmlFor="reminder-title" className={labelClass}>
+                  <label htmlFor="notification-title" className={labelClass}>
                     Título <RequiredMark />
                   </label>
                   <div className="group relative">
                     <UserRound className={iconClass} strokeWidth={1.75} />
                     <input
-                      id="reminder-title"
+                      id="notification-title"
                       type="text"
                       name="title"
                       required
@@ -375,13 +375,13 @@ export default function ReminderModal({
                   </div>
                 </div>
                 <div>
-                  <label htmlFor="reminder-message" className={labelClass}>
+                  <label htmlFor="notification-message" className={labelClass}>
                     Mensaje <span className="normal-case text-ink-faint">(opcional)</span>
                   </label>
                   <div className="group relative">
                     <AlignLeft className="pointer-events-none absolute left-3.5 top-3.5 h-4 w-4 text-ink-faint transition-colors group-focus-within:text-brand-text" strokeWidth={1.75} />
                     <textarea
-                      id="reminder-message"
+                      id="notification-message"
                       name="message"
                       rows={3}
                       maxLength={2000}
@@ -400,17 +400,17 @@ export default function ReminderModal({
                 <h4 className={sectionLabel}>Programación</h4>
               </div>
               <div>
-                <label htmlFor="reminder-remind-at" className={labelClass}>
+                <label htmlFor="notification-scheduled-at" className={labelClass}>
                   Fecha y hora <RequiredMark />
                 </label>
                 <div className="group relative">
                   <CalendarClock className={iconClass} strokeWidth={1.75} />
                   <input
-                    id="reminder-remind-at"
+                    id="notification-scheduled-at"
                     type="datetime-local"
-                    name="remind_at"
+                    name="scheduled_at"
                     required
-                    value={formData.remind_at}
+                    value={formData.scheduled_at}
                     onChange={handleChange}
                     className={`${fieldClass} pl-10 pr-3.5`}
                   />
@@ -438,7 +438,7 @@ export default function ReminderModal({
                   ? 'Selecciona un destinatario.'
                   : !formData.title.trim()
                   ? 'Completa el título.'
-                  : !formData.remind_at
+                  : !formData.scheduled_at
                   ? 'Selecciona la fecha y hora.'
                   : ''}
                 type="submit"

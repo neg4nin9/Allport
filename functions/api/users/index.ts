@@ -111,7 +111,7 @@ export const onRequestPost: PagesFunction<Env> = withApi<Env>(async (context) =>
       },
       {
         sql: `INSERT INTO notifications
-                (type, sender_id, recipient_id, title, message, remind_at)
+                (type, sender_id, recipient_id, title, message, scheduled_at)
               VALUES ('welcome', ?, last_insert_rowid(), ?, ?, ?)`,
         params: [actor.id, welcomeTitle, welcomeMessage, welcomeAt],
       },

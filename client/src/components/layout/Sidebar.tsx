@@ -24,7 +24,7 @@ const navItems: NavItem[] = [
   { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { to: '/pacientes', label: 'Pacientes', icon: Users },
   { to: '/calendario', label: 'Calendario', icon: CalendarDays },
-  { to: '/recordatorios', label: 'Notificaciones', icon: BellRing },
+  { to: '/notificaciones', label: 'Notificaciones', icon: BellRing },
   { to: '/reportes', label: 'Reportes', icon: FileBarChart },
   { to: '/equipo', label: 'Equipo', icon: UsersRound, adminOnly: true },
   { to: '/auditoria', label: 'Auditoría', icon: ShieldCheck, adminOnly: true },

@@ -62,7 +62,7 @@ Los logs se emiten con `console.log` / `console.error` y los captura Cloudflare 
 |---|---|---|
 | Pacientes y datos clínicos | 5 años desde la última actividad | Anonimización o borrado definitivo con auditoría |
 | Auditoría (`patient_transfers`) | 5 años | Borrado definitivo |
-| Notificaciones | 1 año desde `remind_at` | Propuesta; no hay tarea automática |
+| Notificaciones | 1 año desde `scheduled_at` | Propuesta; no hay tarea automática |
 | Sesiones de autenticación | 24 h o hasta logout | Limpieza oportunista en login |
 | Logs operativos | 30 días | Propuesta; confirmar con el proveedor |
 | Backups D1/R2 | 30 días | Objetivo recomendado; verificar configuración y cobertura |

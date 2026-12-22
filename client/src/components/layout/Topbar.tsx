@@ -11,13 +11,13 @@ import {
   Search,
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
-import { useReminders } from '../../hooks/useReminders';
+import { useNotifications } from '../../hooks/useNotifications';
 import { Skeleton } from '../ui/Loading';
 import {
-  formatReminderDistance,
-  groupReminders,
-  isReminderUpcoming,
-} from '../../utils/reminders';
+  formatNotificationDistance,
+  groupNotifications,
+  isNotificationUpcoming,
+} from '../../utils/notifications';
 import type { Notification } from '../../types/notification';
 import { formatDate, formatTime } from '../../utils/dateFormat';
 
@@ -26,7 +26,7 @@ interface TopbarProps {
   onOpenGlobalSearch?: () => void;
 }
 
-function formatReminderDate(value: string): string {
+function formatNotificationDate(value: string): string {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return '';
 
@@ -42,12 +42,12 @@ function formatReminderDate(value: string): string {
 export default function Topbar({ onOpenMobileMenu, onOpenGlobalSearch }: TopbarProps) {
   const { user, logout } = useAuth();
   const {
-    reminders,
+    notifications,
     isLoading,
     error,
-    fetchReminders,
+    fetchNotifications,
     markAsRead,
-  } = useReminders();
+  } = useNotifications();
 
   const [isOpen, setIsOpen] = useState(false);
   const [isUserOpen, setIsUserOpen] = useState(false);
@@ -57,25 +57,25 @@ export default function Topbar({ onOpenMobileMenu, onOpenGlobalSearch }: TopbarP
   const userMenuRef = useRef<HTMLDivElement | null>(null);
   const userButtonRef = useRef<HTMLButtonElement | null>(null);
 
-  const pendingReminders = useMemo(
-    () => reminders.filter((reminder) => isReminderUpcoming(reminder.remind_at, now)),
-    [reminders, now],
+  const pendingNotifications = useMemo(
+    () => notifications.filter((notification) => isNotificationUpcoming(notification.scheduled_at, now)),
+    [notifications, now],
   );
   const pendingUnreadCount = useMemo(
-    () => pendingReminders.filter((reminder) => reminder.is_read === 0).length,
-    [pendingReminders],
+    () => pendingNotifications.filter((notification) => notification.is_read === 0).length,
+    [pendingNotifications],
   );
-  const reminderGroups = useMemo(
-    () => groupReminders(pendingReminders, now),
-    [pendingReminders, now],
+  const notificationGroups = useMemo(
+    () => groupNotifications(pendingNotifications, now),
+    [pendingNotifications, now],
   );
 
   // Mantiene actualizadas las etiquetas "En 2 días" / "Hace 3 h" sin recargar.
   useEffect(() => {
-    if (pendingReminders.length === 0) return;
+    if (pendingNotifications.length === 0) return;
     const interval = window.setInterval(() => setNow(new Date()), 60_000);
     return () => window.clearInterval(interval);
-  }, [pendingReminders.length]);
+  }, [pendingNotifications.length]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -102,7 +102,7 @@ export default function Topbar({ onOpenMobileMenu, onOpenGlobalSearch }: TopbarP
     const next = !isOpen;
     setIsUserOpen(false);
     setIsOpen(next);
-    if (next) fetchReminders();
+    if (next) fetchNotifications();
   };
 
   useEffect(() => {
@@ -124,11 +124,11 @@ export default function Topbar({ onOpenMobileMenu, onOpenGlobalSearch }: TopbarP
     };
   }, [isUserOpen]);
 
-  const handleMarkAsRead = async (reminder: Notification) => {
+  const handleMarkAsRead = async (notification: Notification) => {
     if (markingId !== null) return;
-    setMarkingId(reminder.id);
+    setMarkingId(notification.id);
     try {
-      await markAsRead(reminder.id);
+      await markAsRead(notification.id);
     } catch {
       // Keep the item unread; a manual refresh will reconcile the state.
     } finally {
@@ -256,13 +256,13 @@ export default function Topbar({ onOpenMobileMenu, onOpenGlobalSearch }: TopbarP
                     </p>
                     <button
                       type="button"
-                      onClick={() => fetchReminders()}
+                      onClick={() => fetchNotifications()}
                       className="mt-2 text-[11px] font-medium text-brand-text underline-offset-2 hover:underline"
                     >
                       Reintentar
                     </button>
                   </div>
-                ) : pendingReminders.length === 0 ? (
+                ) : pendingNotifications.length === 0 ? (
                   <div className="px-4 py-6 text-center">
                     <p className="text-[12px] font-medium text-ink-soft">
                       Sin notificaciones pendientes
@@ -273,26 +273,26 @@ export default function Topbar({ onOpenMobileMenu, onOpenGlobalSearch }: TopbarP
                   </div>
                 ) : (
                   <div>
-                    {reminderGroups.map((group) => (
+                    {notificationGroups.map((group) => (
                       <section
                         key={group.key}
-                        aria-labelledby={`reminder-group-${group.key}`}
+                        aria-labelledby={`notification-group-${group.key}`}
                       >
                         <h3
-                          id={`reminder-group-${group.key}`}
+                          id={`notification-group-${group.key}`}
                           className="sticky top-0 z-10 flex items-center justify-between gap-2 border-b border-line-soft bg-surface-raised px-4 py-1.5 text-[10px] font-medium uppercase tracking-[0.16em] text-ink-ghost"
                         >
                           <span>{group.label}</span>
                           <span className="font-mono tabular-nums text-ink-faint">
-                            {group.reminders.length}
+                            {group.notifications.length}
                           </span>
                         </h3>
                         <ul className="divide-y divide-line-soft">
-                          {group.reminders.map((reminder) => {
-                            const isUnread = reminder.is_read === 0;
+                          {group.notifications.map((notification) => {
+                            const isUnread = notification.is_read === 0;
                             return (
                               <li
-                                key={reminder.id}
+                                key={notification.id}
                                 className={`flex gap-3 px-4 py-3 ${
                                   isUnread ? 'bg-surface' : 'bg-surface-sunken'
                                 }`}
@@ -312,32 +312,32 @@ export default function Topbar({ onOpenMobileMenu, onOpenGlobalSearch }: TopbarP
                                           : 'font-medium text-ink-soft'
                                       }`}
                                     >
-                                      {reminder.title}
+                                      {notification.title}
                                     </p>
                                     <time
-                                      dateTime={reminder.remind_at}
-                                      title={formatReminderDate(reminder.remind_at)}
+                                      dateTime={notification.scheduled_at}
+                                      title={formatNotificationDate(notification.scheduled_at)}
                                       className="shrink-0 font-mono text-[10px] tabular-nums text-ink-ghost"
                                     >
-                                      {formatReminderDistance(reminder.remind_at, now)}
+                                      {formatNotificationDistance(notification.scheduled_at, now)}
                                     </time>
                                   </div>
-                                  {reminder.message && (
+                                  {notification.message && (
                                     <p className="mt-0.5 line-clamp-2 text-[11.5px] leading-relaxed text-ink-muted">
-                                      {reminder.message}
+                                      {notification.message}
                                     </p>
                                   )}
                                   <p className="mt-1 text-[10px] font-medium uppercase tracking-[0.08em] text-ink-faint">
-                                    De {reminder.sender_name}
+                                    De {notification.sender_name}
                                   </p>
                                 </div>
                                 {isUnread && (
                                   <button
                                     type="button"
-                                    onClick={() => handleMarkAsRead(reminder)}
+                                    onClick={() => handleMarkAsRead(notification)}
                                     disabled={markingId !== null}
                                     title="Marcar como leído"
-                                    aria-label={`Marcar «${reminder.title}» como leído`}
+                                    aria-label={`Marcar «${notification.title}» como leído`}
                                     className="mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-success-border bg-success-tint text-brand-text transition-colors hover:border-brand-border hover:bg-[#3F5E4D] hover:text-white disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30"
                                   >
                                     <Check className="h-3.5 w-3.5" strokeWidth={2} />
@@ -354,7 +354,7 @@ export default function Topbar({ onOpenMobileMenu, onOpenGlobalSearch }: TopbarP
               </div>
 
               <Link
-                to="/recordatorios"
+                to="/notificaciones"
                 onClick={() => setIsOpen(false)}
                 className="flex items-center justify-between border-t border-line-soft bg-surface-raised px-4 py-3 text-[12px] font-medium text-brand-text transition-colors hover:bg-success-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-ring/30"
               >
@@ -396,6 +396,7 @@ export default function Topbar({ onOpenMobileMenu, onOpenGlobalSearch }: TopbarP
               id="topbar-user-menu"
               className="absolute right-0 top-full z-30 mt-2 w-48 rounded-lg border border-line bg-surface p-1 shadow-xl"
             >
+              {/* Oculto temporalmente: la página de perfil no se usa por ahora.
               <Link
                 to="/perfil"
                 onClick={() => setIsUserOpen(false)}
@@ -403,6 +404,7 @@ export default function Topbar({ onOpenMobileMenu, onOpenGlobalSearch }: TopbarP
               >
                 <UserIcon className="h-4 w-4" /> Mi perfil
               </Link>
+              */}
               <button
                 type="button"
                 onClick={() => {

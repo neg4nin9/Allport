@@ -4,6 +4,7 @@ import type { UserRole } from '../types/auth';
 export interface Contact {
   id: number;
   full_name: string;
+  email: string;
   role: UserRole;
 }
 

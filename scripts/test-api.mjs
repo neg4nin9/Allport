@@ -2153,7 +2153,7 @@ async function runSuite() {
     expectError(invalidLimit, 400, 'archivos por paciente limit inválido', 'Bad Request');
   });
 
-  startSection('8. Notificaciones y recordatorios');
+  startSection('8. Notificaciones');
 
   await test('GET /api/notifications/recipients: cualquier autenticado y campos públicos', async () => {
     const response = await api('GET', '/api/notifications/recipients', { as: 'bruno' });
@@ -2227,7 +2227,7 @@ async function runSuite() {
         recipient_id: 3,
         title: 'Aviso Fase 13',
         message: '',
-        remind_at: isoDaysFromNow(1),
+        scheduled_at: isoDaysFromNow(1),
       },
     });
     expectStatus(created, 201, 'crear notificación');
@@ -2237,14 +2237,14 @@ async function runSuite() {
 
     const brunoCreated = await api('POST', '/api/notifications', {
       as: 'bruno',
-      body: { recipient_id: 2, title: 'Aviso de asistente sin tutor', remind_at: isoDaysFromNow(2) },
+      body: { recipient_id: 2, title: 'Aviso de asistente sin tutor', scheduled_at: isoDaysFromNow(2) },
     });
     expectStatus(brunoCreated, 201, 'asistente sin tutor crea notificación');
     brunoNotificationId = brunoCreated.json.id;
 
     const invalidRecipient = await api('POST', '/api/notifications', {
       as: 'laura',
-      body: { recipient_id: 9999, title: 'Nadie', remind_at: isoDaysFromNow(1) },
+      body: { recipient_id: 9999, title: 'Nadie', scheduled_at: isoDaysFromNow(1) },
     });
     expectError(invalidRecipient, 400, 'notificación destinatario inválido', 'Bad Request');
 
@@ -2256,7 +2256,7 @@ async function runSuite() {
 
     const invalidDate = await api('POST', '/api/notifications', {
       as: 'laura',
-      body: { recipient_id: 3, title: 'Fecha', remind_at: 'no-es-fecha' },
+      body: { recipient_id: 3, title: 'Fecha', scheduled_at: 'no-es-fecha' },
     });
     expectError(invalidDate, 400, 'notificación fecha inválida', 'Bad Request');
   });
@@ -2301,7 +2301,7 @@ async function runSuite() {
   await test('PATCH /api/notifications/:id/read: destinatario, idempotencia y emisor 403', async () => {
     const created = await api('POST', '/api/notifications', {
       as: 'laura',
-      body: { recipient_id: 3, title: 'Para marcar leída', remind_at: isoDaysFromNow(3) },
+      body: { recipient_id: 3, title: 'Para marcar leída', scheduled_at: isoDaysFromNow(3) },
     });
     expectStatus(created, 201, 'crear aviso para lectura');
     readNotificationId = created.json.id;

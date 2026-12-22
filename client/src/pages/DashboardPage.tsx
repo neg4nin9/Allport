@@ -14,8 +14,8 @@ import {
   dashboardService,
   type TodayAppointment,
 } from '../services/dashboard.service';
-import ReminderModal from '../components/reminders/ReminderModal';
-import { notifyRemindersChanged } from '../hooks/useReminders';
+import NotificationModal from '../components/notifications/NotificationModal';
+import { notifyNotificationsChanged } from '../hooks/useNotifications';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { LoadingStatus } from '../components/ui/Loading';
 import WorkloadPanel from '../components/dashboard/WorkloadPanel';
@@ -103,7 +103,7 @@ export default function DashboardPage() {
   const [pendingAppts, setPendingAppts] = useState<Appointment[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [isReminderModalOpen, setIsReminderModalOpen] = useState(false);
+  const [isNotificationModalOpen, setIsNotificationModalOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [showOverduePending, setShowOverduePending] = useState(false);
 
@@ -318,7 +318,7 @@ export default function DashboardPage() {
               label="Nueva notificación"
               description="Para ti o alguien del equipo"
               icon={BellPlus}
-              onClick={() => setIsReminderModalOpen(true)}
+              onClick={() => setIsNotificationModalOpen(true)}
             />
           </div>
 
@@ -406,12 +406,12 @@ export default function DashboardPage() {
         </div>
       )}
 
-      <ReminderModal
-        isOpen={isReminderModalOpen}
-        onClose={() => setIsReminderModalOpen(false)}
+      <NotificationModal
+        isOpen={isNotificationModalOpen}
+        onClose={() => setIsNotificationModalOpen(false)}
         onSaved={(message) => {
           setToastMessage(message);
-          notifyRemindersChanged();
+          notifyNotificationsChanged();
         }}
         defaultRecipientId={user?.id ?? null}
       />

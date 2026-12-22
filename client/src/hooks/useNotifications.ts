@@ -2,34 +2,34 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { notificationService } from '../services/notification.service';
 import type { Notification, NotificationFilters } from '../types/notification';
 
-export const REMINDERS_CHANGED_EVENT = 'allport:reminders-changed';
+export const NOTIFICATIONS_CHANGED_EVENT = 'allport:notifications-changed';
 
 /**
- * Broadcasts a reminder mutation so any mounted reminder consumer (Topbar,
- * Dashboard, RemindersPage) can refresh its state without a shared store.
+ * Broadcasts a notification mutation so any mounted notification consumer (Topbar,
+ * Dashboard, NotificationsPage) can refresh its state without a shared store.
  */
-export function notifyRemindersChanged(): void {
+export function notifyNotificationsChanged(): void {
   try {
-    window.dispatchEvent(new Event(REMINDERS_CHANGED_EVENT));
+    window.dispatchEvent(new Event(NOTIFICATIONS_CHANGED_EVENT));
   } catch {
     // Non-browser environment – nothing to notify.
   }
 }
 
-export function useReminders(filters: NotificationFilters = {}) {
+export function useNotifications(filters: NotificationFilters = {}) {
   const {
-    type = 'reminder',
+    type = 'notification',
     scope = 'received',
     unreadOnly,
     limit = 50,
     offset,
   } = filters;
-  const [reminders, setReminders] = useState<Notification[]>([]);
+  const [notifications, setNotifications] = useState<Notification[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const requestId = useRef(0);
 
-  const fetchReminders = useCallback(async (background = false) => {
+  const fetchNotifications = useCallback(async (background = false) => {
     const currentRequest = ++requestId.current;
     if (!background) {
       setIsLoading(true);
@@ -44,13 +44,13 @@ export function useReminders(filters: NotificationFilters = {}) {
         offset,
       });
       if (currentRequest === requestId.current) {
-        setReminders(data);
+        setNotifications(data);
         setError(null);
       }
       return data;
     } catch (err: unknown) {
       const message =
-        err instanceof Error ? err.message : 'Error al cargar los recordatorios.';
+        err instanceof Error ? err.message : 'Error al cargar los notificaciones.';
       if (currentRequest === requestId.current) setError(message);
       return [];
     } finally {
@@ -59,54 +59,53 @@ export function useReminders(filters: NotificationFilters = {}) {
   }, [type, scope, unreadOnly, limit, offset]);
 
   useEffect(() => {
-    void fetchReminders();
+    void fetchNotifications();
     const handleChanged = () => {
-      void fetchReminders(true);
+      void fetchNotifications(true);
     };
-    window.addEventListener(REMINDERS_CHANGED_EVENT, handleChanged);
+    window.addEventListener(NOTIFICATIONS_CHANGED_EVENT, handleChanged);
     return () => {
-      window.removeEventListener(REMINDERS_CHANGED_EVENT, handleChanged);
+      window.removeEventListener(NOTIFICATIONS_CHANGED_EVENT, handleChanged);
       requestId.current += 1;
     };
-  }, [fetchReminders]);
+  }, [fetchNotifications]);
 
   const markAsRead = useCallback(async (id: number): Promise<Notification | null> => {
-    const previous = reminders.find((item) => item.id === id);
-    setReminders((prev) =>
+    const previous = notifications.find((item) => item.id === id);
+    setNotifications((prev) =>
       prev.map((item) => (item.id === id ? { ...item, is_read: 1 } : item)),
     );
     try {
       const updated = await notificationService.markAsRead(id);
-      setReminders((prev) => prev.map((item) => (item.id === updated.id ? updated : item)));
-      notifyRemindersChanged();
+      setNotifications((prev) => prev.map((item) => (item.id === updated.id ? updated : item)));
+      notifyNotificationsChanged();
       return updated;
     } catch (err) {
       if (previous) {
-        setReminders((prev) => prev.map((item) => (item.id === id ? previous : item)));
+        setNotifications((prev) => prev.map((item) => (item.id === id ? previous : item)));
       }
       throw err;
     }
-  }, [reminders]);
+  }, [notifications]);
 
-  const removeReminder = useCallback((id: number) => {
-    setReminders((prev) => prev.filter((item) => item.id !== id));
+  const removeNotification = useCallback((id: number) => {
+    setNotifications((prev) => prev.filter((item) => item.id !== id));
   }, []);
 
   const unreadCount = useMemo(
-    () => reminders.filter((item) => item.is_read === 0).length,
-    [reminders],
+    () => notifications.filter((item) => item.is_read === 0).length,
+    [notifications],
   );
 
   return {
-    reminders,
-    notifications: reminders,
+    notifications,
     unreadCount,
     isLoading,
     error,
-    fetchReminders,
-    refresh: fetchReminders,
-    invalidateCache: fetchReminders,
+    fetchNotifications,
+    refresh: fetchNotifications,
+    invalidateCache: fetchNotifications,
     markAsRead,
-    removeReminder,
+    removeNotification,
   };
 }

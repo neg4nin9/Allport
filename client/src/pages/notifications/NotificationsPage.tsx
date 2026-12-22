@@ -12,12 +12,13 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { notificationService } from '../../services/notification.service';
-import { notifyRemindersChanged, useReminders } from '../../hooks/useReminders';
+import { notifyNotificationsChanged, useNotifications } from '../../hooks/useNotifications';
 import {
-  isReminderUpcoming,
-  reminderDayOffset,
-} from '../../utils/reminders';
-import ReminderModal from '../../components/reminders/ReminderModal';
+  isNotificationUpcoming,
+  notificationDayOffset,
+} from '../../utils/notifications';
+import NotificationModal from '../../components/notifications/NotificationModal';
+import UserContactsPanel from '../../components/contacts/UserContactsPanel';
 import Toast from '../../components/ui/Toast';
 import { usePageMeta } from '../../hooks/usePageMeta';
 import type { Notification } from '../../types/notification';
@@ -25,15 +26,15 @@ import { formatDateTime } from '../../utils/dateFormat';
 import { createPortal } from 'react-dom';
 import { LoadingSpinner, Skeleton } from '../../components/ui/Loading';
 
-type ReminderTab = 'received' | 'sent';
-type ReminderGroupKey = 'overdue' | 'today' | 'tomorrow' | 'week' | 'later' | 'invalid';
+type NotificationTab = 'received' | 'sent';
+type NotificationGroupKey = 'overdue' | 'today' | 'tomorrow' | 'week' | 'later' | 'invalid';
 
 function readableError(err: unknown, fallback: string): string {
   const message = (err as { message?: string } | null)?.message;
   return message && message.trim() !== '' ? message : fallback;
 }
 
-function formatReminderDateTime(value: string): string {
+function formatNotificationDateTime(value: string): string {
   return formatDateTime(value, {
     day: 'numeric',
     month: 'short',
@@ -43,7 +44,7 @@ function formatReminderDateTime(value: string): string {
   }) || 'Fecha inválida';
 }
 
-function RemindersSkeleton() {
+function NotificationsSkeleton() {
   return (
     <div className="space-y-3" role="status" aria-label="Cargando notificaciones">
       {[0, 1, 2, 3].map((row) => (
@@ -66,21 +67,21 @@ function RemindersSkeleton() {
   );
 }
 
-interface DeleteReminderDialogProps {
-  reminder: Notification;
+interface DeleteNotificationDialogProps {
+  notification: Notification;
   deleting: boolean;
   error: string | null;
   onConfirm: () => void;
   onCancel: () => void;
 }
 
-function DeleteReminderDialog({
-  reminder,
+function DeleteNotificationDialog({
+  notification,
   deleting,
   error,
   onConfirm,
   onCancel,
-}: DeleteReminderDialogProps) {
+}: DeleteNotificationDialogProps) {
   return createPortal((
     <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#2C2824]/40 p-4 backdrop-blur-[2px]">
       <div className="w-full max-w-md rounded-lg border border-line-strong border-t-2 border-t-danger-solid-border bg-surface p-6">
@@ -94,12 +95,12 @@ function DeleteReminderDialog({
         </div>
         <p className="text-sm leading-relaxed text-ink-soft">
           Estás a punto de eliminar{' '}
-          <strong className="font-semibold text-ink">{reminder.title}</strong>. Esta acción
+          <strong className="font-semibold text-ink">{notification.title}</strong>. Esta acción
           no se puede deshacer y desaparecerá de la agenda de los participantes.
         </p>
         <div className="mt-3 rounded-md border-l-2 border-l-line-emphasis bg-surface-raised px-3 py-2">
           <p className="font-mono text-[11px] tabular-nums text-ink-muted">
-            {formatReminderDateTime(reminder.remind_at)}
+            {formatNotificationDateTime(notification.scheduled_at)}
           </p>
         </div>
         {error && (
@@ -136,27 +137,27 @@ function DeleteReminderDialog({
   ), document.body);
 }
 
-export default function RemindersPage() {
+export default function NotificationsPage() {
   const { user } = useAuth();
   const {
-    reminders: items,
+    notifications: items,
     isLoading,
     error,
-    refresh: loadReminders,
-    markAsRead: markReminderAsRead,
-    removeReminder,
-  } = useReminders({ type: 'reminder', scope: 'all', limit: 200 });
+    refresh: loadNotifications,
+    markAsRead: markNotificationAsRead,
+    removeNotification,
+  } = useNotifications({ type: 'notification', scope: 'all', limit: 200 });
   usePageMeta(
     'Notificaciones',
     'Programa avisos para ti o para el equipo y consulta los que has enviado.'
   );
 
-  const [scope, setScope] = useState<ReminderTab>('received');
+  const [scope, setScope] = useState<NotificationTab>('received');
 
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [reminderToEdit, setReminderToEdit] = useState<Notification | null>(null);
+  const [notificationToEdit, setNotificationToEdit] = useState<Notification | null>(null);
 
-  const [reminderToDelete, setReminderToDelete] = useState<Notification | null>(null);
+  const [notificationToDelete, setNotificationToDelete] = useState<Notification | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
 
@@ -177,15 +178,15 @@ export default function RemindersPage() {
 
   const visibleItems = scope === 'received' ? received : sent;
 
-  const reminderGroups = useMemo(() => {
-    const buckets = new Map<ReminderGroupKey, Notification[]>();
-    for (const reminder of visibleItems) {
-      const date = new Date(reminder.remind_at);
-      let key: ReminderGroupKey = 'invalid';
+  const notificationGroups = useMemo(() => {
+    const buckets = new Map<NotificationGroupKey, Notification[]>();
+    for (const notification of visibleItems) {
+      const date = new Date(notification.scheduled_at);
+      let key: NotificationGroupKey = 'invalid';
       if (!Number.isNaN(date.getTime())) {
-        if (!isReminderUpcoming(reminder.remind_at)) key = 'overdue';
+        if (!isNotificationUpcoming(notification.scheduled_at)) key = 'overdue';
         else {
-          const dayOffset = reminderDayOffset(reminder.remind_at) ?? 0;
+          const dayOffset = notificationDayOffset(notification.scheduled_at) ?? 0;
           if (dayOffset === 0) key = 'today';
           else if (dayOffset === 1) key = 'tomorrow';
           else if (dayOffset <= 7) key = 'week';
@@ -193,11 +194,11 @@ export default function RemindersPage() {
         }
       }
       const bucket = buckets.get(key);
-      if (bucket) bucket.push(reminder);
-      else buckets.set(key, [reminder]);
+      if (bucket) bucket.push(notification);
+      else buckets.set(key, [notification]);
     }
 
-    const labels: Record<ReminderGroupKey, string> = {
+    const labels: Record<NotificationGroupKey, string> = {
       overdue: 'Vencidas',
       today: 'Hoy',
       tomorrow: 'Mañana',
@@ -205,7 +206,7 @@ export default function RemindersPage() {
       later: 'Más adelante',
       invalid: 'Sin fecha válida',
     };
-    const order: ReminderGroupKey[] = [
+    const order: NotificationGroupKey[] = [
       'overdue',
       'today',
       'tomorrow',
@@ -218,27 +219,27 @@ export default function RemindersPage() {
       .map((key) => ({
         key,
         label: labels[key],
-        reminders: [...(buckets.get(key) ?? [])].sort((a, b) => {
-          const aTime = new Date(a.remind_at).getTime();
-          const bTime = new Date(b.remind_at).getTime();
+        notifications: [...(buckets.get(key) ?? [])].sort((a, b) => {
+          const aTime = new Date(a.scheduled_at).getTime();
+          const bTime = new Date(b.scheduled_at).getTime();
           return aTime - bTime;
         }),
       }));
   }, [visibleItems]);
 
   const handleOpenCreate = () => {
-    setReminderToEdit(null);
+    setNotificationToEdit(null);
     setIsModalOpen(true);
   };
 
-  const handleOpenEdit = (reminder: Notification) => {
-    setReminderToEdit(reminder);
+  const handleOpenEdit = (notification: Notification) => {
+    setNotificationToEdit(notification);
     setIsModalOpen(true);
   };
 
   const handleCloseModal = () => {
     setIsModalOpen(false);
-    setReminderToEdit(null);
+    setNotificationToEdit(null);
   };
 
   const handleSaved = (message: string) => {
@@ -246,8 +247,8 @@ export default function RemindersPage() {
     setToastMessage(message);
   };
 
-  const toggleExpanded = async (reminder: Notification) => {
-    const id = reminder.id;
+  const toggleExpanded = async (notification: Notification) => {
+    const id = notification.id;
     const opening = !expandedIds.has(id);
     setExpandedIds((prev) => {
       const next = new Set(prev);
@@ -256,10 +257,10 @@ export default function RemindersPage() {
       return next;
     });
 
-    if (!opening || scope !== 'received' || reminder.is_read !== 0 || markingIds.has(id)) return;
+    if (!opening || scope !== 'received' || notification.is_read !== 0 || markingIds.has(id)) return;
     setMarkingIds((prev) => new Set(prev).add(id));
     try {
-      await markReminderAsRead(id);
+      await markNotificationAsRead(id);
     } catch (err) {
       setToastVariant('error');
       setToastMessage(readableError(err, 'No se pudo marcar la notificación como leída.'));
@@ -273,16 +274,16 @@ export default function RemindersPage() {
   };
 
   const handleConfirmDelete = async () => {
-    if (!reminderToDelete) return;
+    if (!notificationToDelete) return;
     setDeleting(true);
     setDeleteError(null);
     try {
-      await notificationService.remove(reminderToDelete.id);
-      removeReminder(reminderToDelete.id);
-      setReminderToDelete(null);
+      await notificationService.remove(notificationToDelete.id);
+      removeNotification(notificationToDelete.id);
+      setNotificationToDelete(null);
       setToastVariant('success');
       setToastMessage('Notificación eliminada correctamente.');
-      notifyRemindersChanged();
+      notifyNotificationsChanged();
     } catch (err) {
       setDeleteError(readableError(err, 'No se pudo eliminar la notificación.'));
     } finally {
@@ -323,44 +324,45 @@ export default function RemindersPage() {
         </button>
       </div>
 
-      <div className="flex flex-wrap items-center gap-2 border-b border-line pb-3" aria-label="Bandejas de notificaciones">
-      <div className="inline-flex min-h-11 items-center rounded-lg border border-line bg-surface-muted p-1" role="tablist" aria-label="Bandejas de notificaciones">
-        <button
-          type="button"
-          role="tab"
-          aria-selected={scope === 'received'}
-          onClick={() => setScope('received')}
-          className={tabClass(scope === 'received')}
-        >
-          <Inbox className="h-4 w-4" strokeWidth={1.75} />
-          Recibidos
-          <span
-            className="text-xs font-normal tabular-nums text-ink-muted"
-          >
-            · {received.length}
-          </span>
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={scope === 'sent'}
-          onClick={() => setScope('sent')}
-          className={tabClass(scope === 'sent')}
-        >
-          <Send className="h-4 w-4" strokeWidth={1.75} />
-          Enviados
-          <span
-            className="text-xs font-normal tabular-nums text-ink-muted"
-          >
-            · {sent.length}
-          </span>
-        </button>
-      </div>
-
-      </div>
+      <div className="grid gap-3 md:gap-6 xl:grid-cols-[minmax(0,1fr)_20rem] xl:items-start">
+        <div className="min-w-0 space-y-3 md:space-y-6">
+          <div className="border-b border-line pb-3">
+            <div
+              className="inline-flex min-h-11 items-center rounded-lg border border-line bg-surface-muted p-1"
+              role="tablist"
+              aria-label="Bandejas de notificaciones"
+            >
+              <button
+                type="button"
+                role="tab"
+                aria-selected={scope === 'received'}
+                onClick={() => setScope('received')}
+                className={tabClass(scope === 'received')}
+              >
+                <Inbox className="h-4 w-4" strokeWidth={1.75} />
+                Recibidos
+                <span className="text-xs font-normal tabular-nums text-ink-muted">
+                  · {received.length}
+                </span>
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={scope === 'sent'}
+                onClick={() => setScope('sent')}
+                className={tabClass(scope === 'sent')}
+              >
+                <Send className="h-4 w-4" strokeWidth={1.75} />
+                Enviados
+                <span className="text-xs font-normal tabular-nums text-ink-muted">
+                  · {sent.length}
+                </span>
+              </button>
+            </div>
+          </div>
 
       {isLoading ? (
-        <RemindersSkeleton />
+        <NotificationsSkeleton />
       ) : error ? (
         <div className="rounded-lg border border-danger-border bg-surface p-8 text-center">
           <AlertCircle className="mx-auto mb-2 h-8 w-8 text-danger-text" strokeWidth={1.75} />
@@ -368,7 +370,7 @@ export default function RemindersPage() {
           <p className="mt-1 text-sm text-danger-text">{error}</p>
           <button
             type="button"
-            onClick={() => void loadReminders()}
+            onClick={() => void loadNotifications()}
             className="mt-4 inline-flex items-center gap-2 rounded-md border border-danger-border bg-danger-tint px-4 py-2 text-xs font-medium text-danger-text transition-colors hover:border-danger-solid-border/40 hover:bg-danger-tint-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger-text/40 active:bg-danger-tint-strong"
           >
             Reintentar
@@ -404,33 +406,33 @@ export default function RemindersPage() {
         </div>
       ) : (
         <div className="md:space-y-6 space-y-3">
-          {reminderGroups.map((group) => (
-            <section key={group.key} aria-labelledby={`reminder-group-${group.key}`}>
+          {notificationGroups.map((group) => (
+            <section key={group.key} aria-labelledby={`notification-group-${group.key}`}>
               <div className="mb-2 flex items-center justify-between">
                 <h2
-                  id={`reminder-group-${group.key}`}
+                  id={`notification-group-${group.key}`}
                   className="text-xs font-semibold text-ink-soft"
                 >
                   {group.label}
                 </h2>
               </div>
               <ul className="space-y-1.5">
-                {group.reminders.map((reminder) => {
-            const isUnread = reminder.is_read === 0;
-            const isOwnReminder = reminder.sender_id === user?.id;
-            const counterpart = `Para ${reminder.recipient_name}`;
+                {group.notifications.map((notification) => {
+            const isUnread = notification.is_read === 0;
+            const isOwnNotification = notification.sender_id === user?.id;
+            const counterpart = `Para ${notification.recipient_name}`;
 
             return (
               <li
-                key={reminder.id}
-                className={`rounded-lg border bg-surface transition-[box-shadow,border-color] duration-150 hover:border-line-emphasis hover:shadow-sm ${expandedIds.has(reminder.id) ? 'border-line-emphasis shadow-sm' : ''} ${
+                key={notification.id}
+                className={`rounded-lg border bg-surface transition-[box-shadow,border-color] duration-150 hover:border-line-emphasis hover:shadow-sm ${expandedIds.has(notification.id) ? 'border-line-emphasis shadow-sm' : ''} ${
                   isUnread && scope === 'received'
                     ? 'border-success-border'
                     : 'border-line'
                 }`}
               >
                 <div className="flex items-start gap-2 sm:gap-3">
-                  <button type="button" onClick={() => void toggleExpanded(reminder)} aria-expanded={expandedIds.has(reminder.id)} aria-label={`${expandedIds.has(reminder.id) ? 'Contraer' : 'Abrir'} notificación: ${reminder.title}${isUnread && scope === 'received' ? ', sin leer' : ''}`} className="group flex min-w-0 flex-1 items-center gap-2.5 rounded-md text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 sm:gap-3 p-4">
+                  <button type="button" onClick={() => void toggleExpanded(notification)} aria-expanded={expandedIds.has(notification.id)} aria-label={`${expandedIds.has(notification.id) ? 'Contraer' : 'Abrir'} notificación: ${notification.title}${isUnread && scope === 'received' ? ', sin leer' : ''}`} className="group flex min-w-0 flex-1 items-center gap-2.5 rounded-md text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 sm:gap-3 p-4">
                     {scope === 'received' ? (
                       <div className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-line bg-surface-muted text-ink-muted" title={isUnread ? 'Sin leer' : 'Leída'}>
                         {isUnread && <span className="absolute -right-1 -top-1 h-2.5 w-2.5 border-2 border-surface bg-[#3F5E4D] rounded-full" aria-label="Sin leer" />}
@@ -445,26 +447,26 @@ export default function RemindersPage() {
                     <div className="min-w-0 flex-1">
                       <div className="flex min-w-0 flex-col items-start gap-y-0.5 sm:flex-row sm:flex-wrap sm:items-baseline sm:gap-x-2 sm:my-auto">
                         <h2 className={`w-full truncate text-sm text-ink ${isUnread && scope === 'received' ? 'font-semibold' : 'font-normal'} sm:w-auto`}>
-                          {reminder.title}
+                          {notification.title}
                         </h2>
                         <span className="text-[11px] tabular-nums text-ink-muted">
-                          {formatReminderDateTime(reminder.remind_at)}
+                          {formatNotificationDateTime(notification.scheduled_at)}
                         </span>
                       </div>
                       {scope === 'sent' && <div className="mt-1 text-[11px] font-medium text-ink-muted">{counterpart}</div>}
-                      {expandedIds.has(reminder.id) && <div className="mt-2 border-t border-line-soft pt-2 text-sm">
-                        <p className="text-xs text-ink-muted">{scope === 'sent' ? `Para ${reminder.recipient_name}` : `De ${reminder.sender_name}`} <span aria-hidden="true">·</span> Enviado el {formatReminderDateTime(reminder.created_at)}</p>
-                        {reminder.message && <p className="mt-2 max-h-40 overflow-y-auto whitespace-pre-line leading-relaxed text-ink-soft">{reminder.message}</p>}
+                      {expandedIds.has(notification.id) && <div className="mt-2 border-t border-line-soft pt-2 text-sm">
+                        <p className="text-xs text-ink-muted">{scope === 'sent' ? `Para ${notification.recipient_name}` : `De ${notification.sender_name}`} <span aria-hidden="true">·</span> Enviado el {formatNotificationDateTime(notification.created_at)}</p>
+                        {notification.message && <p className="mt-2 max-h-40 overflow-y-auto whitespace-pre-line leading-relaxed text-ink-soft">{notification.message}</p>}
                       </div>}
                     </div>
                   </button>
                   <div className="relative shrink-0 m-4">
-                    <button type="button" aria-label="Acciones de notificación" aria-expanded={openMenuId === reminder.id} onClick={() => setOpenMenuId(openMenuId === reminder.id ? null : reminder.id)} className="flex h-9 w-9 items-center justify-center rounded-full text-ink-muted transition-colors hover:border hover:border-line-emphasis hover:bg-surface-raised hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 sm:h-8 sm:w-8">
+                    <button type="button" aria-label="Acciones de notificación" aria-expanded={openMenuId === notification.id} onClick={() => setOpenMenuId(openMenuId === notification.id ? null : notification.id)} className="flex h-9 w-9 items-center justify-center rounded-full text-ink-muted transition-colors hover:border hover:border-line-emphasis hover:bg-surface-raised hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 sm:h-8 sm:w-8">
                       <MoreVertical className="h-4 w-4" />
                     </button>
-                    {openMenuId === reminder.id && <div className="absolute right-0 top-full z-20 mt-1 min-w-36 rounded-md border border-line bg-surface p-1 shadow-lg">
-                      {isOwnReminder && <button type="button" onClick={() => { setOpenMenuId(null); handleOpenEdit(reminder); }} className="flex w-full items-center gap-2 rounded px-3 py-2 text-left text-xs text-ink-soft hover:bg-surface-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30"><Pencil className="h-3.5 w-3.5" />Editar</button>}
-                      <button type="button" onClick={() => { setOpenMenuId(null); setReminderToDelete(reminder); setDeleteError(null); }} className="mt-1 flex w-full items-center gap-2 rounded border-t border-line-soft px-3 py-2 text-left text-xs text-danger-text hover:bg-danger-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger-text/30"><Trash2 className="h-3.5 w-3.5" />Eliminar</button>
+                    {openMenuId === notification.id && <div className="absolute right-0 top-full z-20 mt-1 min-w-36 rounded-md border border-line bg-surface p-1 shadow-lg">
+                      {isOwnNotification && <button type="button" onClick={() => { setOpenMenuId(null); handleOpenEdit(notification); }} className="flex w-full items-center gap-2 rounded px-3 py-2 text-left text-xs text-ink-soft hover:bg-surface-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30"><Pencil className="h-3.5 w-3.5" />Editar</button>}
+                      <button type="button" onClick={() => { setOpenMenuId(null); setNotificationToDelete(notification); setDeleteError(null); }} className="mt-1 flex w-full items-center gap-2 rounded border-t border-line-soft px-3 py-2 text-left text-xs text-danger-text hover:bg-danger-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger-text/30"><Trash2 className="h-3.5 w-3.5" />Eliminar</button>
                     </div>}
                   </div>
                 </div>
@@ -476,12 +478,21 @@ export default function RemindersPage() {
           ))}
         </div>
       )}
+        </div>
 
-      <ReminderModal
+        <aside
+          aria-label="Contactos"
+          className="xl:sticky xl:top-20 xl:max-h-[calc(100vh-6rem)] xl:overflow-y-auto"
+        >
+          <UserContactsPanel />
+        </aside>
+      </div>
+
+      <NotificationModal
         isOpen={isModalOpen}
         onClose={handleCloseModal}
         onSaved={handleSaved}
-        reminderToEdit={reminderToEdit}
+        notificationToEdit={notificationToEdit}
         defaultRecipientId={user?.id ?? null}
       />
       <button
@@ -494,14 +505,14 @@ export default function RemindersPage() {
         <BellPlus className="h-6 w-6" strokeWidth={1.75} />
       </button>
 
-      {reminderToDelete && (
-        <DeleteReminderDialog
-          reminder={reminderToDelete}
+      {notificationToDelete && (
+        <DeleteNotificationDialog
+          notification={notificationToDelete}
           deleting={deleting}
           error={deleteError}
           onConfirm={handleConfirmDelete}
           onCancel={() => {
-            setReminderToDelete(null);
+            setNotificationToDelete(null);
             setDeleteError(null);
           }}
         />

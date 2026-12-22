@@ -42,6 +42,6 @@ export type {
   CreateNotificationPayload,
   UpdateNotificationPayload,
   NotificationFilters,
-  ReminderRecipient,
+  NotificationRecipient,
 } from './notification';
 

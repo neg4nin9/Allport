@@ -45,7 +45,7 @@ Las migraciones son acumulativas: no se editan las ya aplicadas y cada cambio nu
 | `session_templates` | Plantillas SOAP por usuario | `user_id → users.id` |
 | `appointment_series` | Reglas de citas recurrentes | `patient_id → patients.id`, `therapist_id → users.id` |
 | `file_cleanup_queue` | Claves R2 huérfanas pendientes de borrado | Sin FK: el objeto puede no existir en D1 |
-| `notifications` | Recordatorios y avisos | `sender_id`, `recipient_id → users.id` |
+| `notifications` | Notificaciones | `sender_id`, `recipient_id → users.id` |
 | `activity_audit_log` | Bitácora global de acciones | `actor_id → users.id`; referencias a entidades sin FK |
 
 Campos y restricciones destacadas:

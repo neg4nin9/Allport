@@ -157,16 +157,16 @@ INSERT INTO quick_notes (id, patient_id, created_by_id, content, category_tag, c
 
 statements.push(`
 INSERT INTO notifications
-  (id, type, sender_id, recipient_id, title, message, remind_at, lead_days, is_read, read_at,
+  (id, type, sender_id, recipient_id, title, message, scheduled_at, lead_days, is_read, read_at,
    created_at, updated_at)
 VALUES
-  (1, 'reminder', 2, 3, 'Revisar expediente compartido',
+  (1, 'notification', 2, 3, 'Revisar expediente compartido',
    'Antes de la sesión de seguimiento.', ${iso('+1 day')}, 1, 0, NULL, ${iso('-1 day')}, ${iso('-1 day')}),
-  (2, 'reminder', 3, 2, 'Confirmar sesión de Jorge',
+  (2, 'notification', 3, 2, 'Confirmar sesión de Jorge',
    'El paciente pidió confirmar la hora.', ${iso('-1 day')}, 2, 1, ${iso('-2 days')}, ${iso('-3 days')}, ${iso('-2 days')}),
   (3, 'note', 2, 5, 'Resumen de pacientes',
    'Revisa los pendientes de la semana.', ${iso('+2 days')}, 0, 0, NULL, ${iso('-1 day')}, ${iso('-1 day')}),
-  (4, 'reminder', 6, 1, 'Solicitud de tutor',
+  (4, 'notification', 6, 1, 'Solicitud de tutor',
    'Bruno necesita que se le asigne un terapeuta tutor.', ${iso('+3 days')}, 3, 0, NULL, ${iso('-1 day')}, ${iso('-1 day')}),
   (5, 'note', 1, 2, 'Actualización de proceso',
    'Ya está disponible el nuevo contrato de API.', ${iso('+5 days')}, 0, 0, NULL, ${iso('-1 day')}, ${iso('-1 day')});

@@ -12,7 +12,7 @@ const PatientsPage = lazy(() => import('./pages/patients/PatientsPage'));
 const PatientDetailPage = lazy(() => import('./pages/patients/PatientDetailPage'));
 const CalendarPage = lazy(() => import('./pages/calendar/CalendarPage'));
 const UsersPage = lazy(() => import('./pages/users/UsersPage'));
-const RemindersPage = lazy(() => import('./pages/reminders/RemindersPage'));
+const NotificationsPage = lazy(() => import('./pages/notifications/NotificationsPage'));
 const ReportsPage = lazy(() => import('./pages/reports/ReportsPage'));
 const ProfilePage = lazy(() => import('./pages/profile/ProfilePage'));
 const SettingsPage = lazy(() => import('./pages/settings/SettingsPage'));
@@ -52,7 +52,7 @@ function App() {
                 <Route path="/pacientes" element={<PatientsPage />} />
                 <Route path="/pacientes/:id" element={<PatientDetailPage />} />
                 <Route path="/calendario" element={<CalendarPage />} />
-                <Route path="/recordatorios" element={<RemindersPage />} />
+                <Route path="/notificaciones" element={<NotificationsPage />} />
                 <Route path="/reportes" element={<ReportsPage />} />
                 <Route path="/equipo" element={<UsersPage />} />
                 <Route path="/auditoria" element={<AuditPage />} />

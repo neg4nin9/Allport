@@ -23,7 +23,7 @@ Referencia del comportamiento implementado de la API. Las políticas operativas 
 ### 1.2 Fechas y zonas horarias
 
 - **Instantes** (`created_at`, `updated_at`, `start_datetime`, `end_datetime`,
-  `remind_at`, `read_at`): ISO 8601 en UTC con sufijo `Z`, por ejemplo
+  `scheduled_at`, `read_at`): ISO 8601 en UTC con sufijo `Z`, por ejemplo
   `2026-12-03T15:30:00.000Z`. Se almacenan normalizados en UTC.
 - **Fechas sin hora** (`session_date` cuando se envía `YYYY-MM-DD`, `dob`): se
   interpretan en la zona horaria de la clínica y se devuelven como
@@ -958,19 +958,19 @@ Content-Security-Policy: sandbox
 
 ---
 
-## 10. Notificaciones y recordatorios
+## 10. Notificaciones
 
 ### Forma pública
 
 ```json
 {
   "id": 500,
-  "type": "reminder",
+  "type": "notification",
   "sender_id": 7,
   "recipient_id": 8,
   "title": "Revisar expediente",
   "message": "Antes de la sesión de las 16:00.",
-  "remind_at": "2026-12-04T14:00:00.000Z",
+  "scheduled_at": "2026-12-04T14:00:00.000Z",
   "is_read": 0,
   "read_at": null,
   "created_at": "2026-12-03T11:00:00.000Z",
@@ -992,7 +992,7 @@ Content-Security-Policy: sandbox
 | `limit` | integer | 1–200, def. 100 |
 | `offset` | integer | ≥0, def. 0 |
 
-- **Orden:** `is_read ASC, remind_at ASC, id DESC`.
+- **Orden:** `is_read ASC, scheduled_at ASC, id DESC`.
 - **Respuesta 200:** envoltorio con `Notification[]`.
 - **Errores:** `400`; `401`.
 
@@ -1017,11 +1017,11 @@ Content-Security-Policy: sandbox
 
 | Campo | Tipo | Obligatorio | Reglas |
 |---|---|---|---|
-| `type` | string | No | 1–50; def. `reminder` |
+| `type` | string | No | 1–50; def. `notification` |
 | `recipient_id` | integer | Sí | Usuario existente |
 | `title` | string | Sí | 1–200 |
 | `message` | string/null | No | Máx. 2 000 |
-| `remind_at` | string | Sí | ISO 8601 válido; se normaliza a UTC |
+| `scheduled_at` | string | Sí | ISO 8601 válido; se normaliza a UTC |
 
 - El emisor es siempre el usuario autenticado; no se puede suplantar.
 - **Respuesta 201:** `Notification`.
@@ -1031,7 +1031,7 @@ Content-Security-Policy: sandbox
 
 - **Acceso:** participante.
 - **Reglas:**
-  - El **emisor** puede editar `title`, `message`, `remind_at`.
+  - El **emisor** puede editar `title`, `message`, `scheduled_at`.
   - El **destinatario** solo puede cambiar `is_read` (equivale a marcar leído);
     si intenta editar contenido: `403`.
   - Campos de contenido enviados por el destinatario se rechazan, no se

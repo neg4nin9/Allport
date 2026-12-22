@@ -4,7 +4,7 @@ import type {
   CreateNotificationPayload,
   UpdateNotificationPayload,
   NotificationFilters,
-  ReminderRecipient,
+  NotificationRecipient,
 } from '../types/notification';
 
 function buildQuery(filters?: NotificationFilters): string {
@@ -42,8 +42,8 @@ export const notificationService = {
     return api.get<Notification>(`/notifications/${id}`);
   },
 
-  async getRecipients(): Promise<ReminderRecipient[]> {
-    const res = await api.get<ReminderRecipient[] | { data?: ReminderRecipient[] }>(
+  async getRecipients(): Promise<NotificationRecipient[]> {
+    const res = await api.get<NotificationRecipient[] | { data?: NotificationRecipient[] }>(
       '/notifications/recipients',
     );
     if (Array.isArray(res)) return res;

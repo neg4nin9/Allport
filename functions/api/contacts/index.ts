@@ -12,13 +12,13 @@ export const onRequestGet: PagesFunction<Env> = withApi<Env>(async (context) => 
   }));
   const db = getDatabase(context.env);
   const available = query.mode === 'available';
-  const rows = await db.all<{ id: number; full_name: string; role: string }>(
-    `SELECT u.id, u.full_name, u.role FROM users u
+  const rows = await db.all<{ id: number; full_name: string; email: string; role: string }>(
+    `SELECT u.id, u.full_name, u.email, u.role FROM users u
        WHERE u.is_active = 1 AND u.id <> ?
          AND ${available ? 'NOT EXISTS' : 'EXISTS'} (
            SELECT 1 FROM user_contacts c WHERE c.user_id = ? AND c.contact_id = u.id
          )
-         AND instr(lower(u.full_name), lower(?)) > 0
+         AND instr(lower(u.email), lower(?)) > 0
        ORDER BY u.full_name COLLATE NOCASE, u.id`,
     [user.id, user.id, query.search ?? ''],
   );

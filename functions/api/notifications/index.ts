@@ -36,7 +36,7 @@ const createNotificationSchema = object({
   recipient_id: integer({ min: 1 }),
   title: string({ trim: true, min: 1, max: 200 }),
   message: nullable(optional(string({ trim: true, allowEmpty: true, max: 2_000 }))),
-  remind_at: isoDateTime(),
+  scheduled_at: isoDateTime(),
 });
 
 export const onRequestGet: PagesFunction<Env> = withApi<Env>(async (context) => {
@@ -72,7 +72,7 @@ export const onRequestPost: PagesFunction<Env> = withApi<Env>(async (context) =>
 
   const result = await db.run(
     `INSERT INTO notifications
-       (type, sender_id, recipient_id, title, message, remind_at)
+       (type, sender_id, recipient_id, title, message, scheduled_at)
      VALUES (?, ?, ?, ?, ?, ?)`,
     [
       body.type,
@@ -80,7 +80,7 @@ export const onRequestPost: PagesFunction<Env> = withApi<Env>(async (context) =>
       recipient.id,
       body.title,
       message,
-      body.remind_at,
+      body.scheduled_at,
     ],
   );
 

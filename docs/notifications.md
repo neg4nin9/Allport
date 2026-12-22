@@ -1,4 +1,4 @@
-# Notificaciones y recordatorios — Allport
+# Notificaciones — Allport
 
 Contrato HTTP: [`api-contract.md`](api-contract.md), sección 10.
 
@@ -7,12 +7,12 @@ Contrato HTTP: [`api-contract.md`](api-contract.md), sección 10.
 ```json
 {
   "id": 500,
-  "type": "reminder",
+  "type": "notification",
   "sender_id": 7,
   "recipient_id": 8,
-  "title": "Recordatorio de ejemplo",
+  "title": "Notificación de ejemplo",
   "message": "Mensaje de ejemplo.",
-  "remind_at": "2026-12-04T14:00:00.000Z",
+  "scheduled_at": "2026-12-04T14:00:00.000Z",
   "is_read": 0,
   "read_at": null,
   "created_at": "2026-12-03T11:00:00.000Z",
@@ -30,20 +30,20 @@ La respuesta incluye los IDs y nombres de emisor y destinatario. No expone sus c
   notificación no existiera, de modo que no se revela su existencia.
 - **Listado:** `scope` acepta `received` (por defecto), `sent` y `all`. Filtros
   `type` (1–50, exacto), `unreadOnly` (`true/false/1/0`) y paginación `limit`
-  1–200 (def. 100) / `offset`. Orden `is_read ASC, remind_at ASC, id DESC`.
+  1–200 (def. 100) / `offset`. Orden `is_read ASC, scheduled_at ASC, id DESC`.
 - **Presentación:** la cercanía se calcula al mostrar, sin ventanas de días.
   La campana solo muestra avisos cuya fecha aún no ha pasado y los agrupa en
   hoy, mañana, esta semana y más adelante, indicando cuánto falta para
-  `remind_at`. Las vencidas se omiten.
+  `scheduled_at`. Las vencidas se omiten.
 - **Destinatarios:** cualquier usuario autenticado (incluido un asistente sin
   tutor) obtiene los miembros activos del equipo con solo `id`, `full_name` y
   `role`, ordenados terapeutas, asistentes, administradores y luego nombre.
 - **Creación:** `recipient_id` debe ser un miembro activo; `title` es
   obligatorio (1–200); `message` opcional (máx. 2 000, vacío se guarda como
-  `null`); `remind_at` es un instante ISO 8601 normalizado a UTC. El emisor es
+  `null`); `scheduled_at` es un instante ISO 8601 normalizado a UTC. El emisor es
   siempre el usuario autenticado.
 - **Edición (`PUT` y `PATCH`):** el emisor puede cambiar `title`, `message` y
-  `remind_at`. El destinatario solo puede cambiar `is_read`; si envía cualquier
+  `scheduled_at`. El destinatario solo puede cambiar `is_read`; si envía cualquier
   campo de contenido se responde `403` (no se ignora). Un emisor que no sea
   destinatario tampoco puede cambiar `is_read`. El cuerpo vacío devuelve `400`.
 - **Marcar leído:** `PATCH /api/notifications/:id/read` solo lo permite el

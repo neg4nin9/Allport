@@ -1,5 +1,5 @@
 /**
- * Notificaciones y recordatorios (Fase 10).
+ * Notificaciones (Fase 10).
  *
  * Concentra el acceso a la tabla `notifications` y las reglas del contrato
  * (`docs/api-contract.md`, secciones 2.3 y 10):
@@ -16,7 +16,7 @@
 import type { Database } from './db';
 import type { UserRole } from './auth';
 
-export const DEFAULT_NOTIFICATION_TYPE = 'reminder';
+export const DEFAULT_NOTIFICATION_TYPE = 'notification';
 
 /** Forma pública de notificación (contrato, sección 10). */
 export interface NotificationRow {
@@ -26,7 +26,7 @@ export interface NotificationRow {
   recipient_id: number;
   title: string;
   message: string | null;
-  remind_at: string;
+  scheduled_at: string;
   is_read: number;
   read_at: string | null;
   created_at: string;
@@ -42,7 +42,7 @@ export interface NotificationRecipientRow {
 
 export const NOTIFICATION_SELECT = `
   SELECT n.id, n.type, n.sender_id, n.recipient_id, n.title, n.message,
-         n.remind_at, n.is_read, n.read_at, n.created_at,
+         n.scheduled_at, n.is_read, n.read_at, n.created_at,
          s.full_name AS sender_name,
          r.full_name AS recipient_name
   FROM notifications n
@@ -111,7 +111,7 @@ export async function listNotifications(
   const rows = await db.all<NotificationRow>(
     `${NOTIFICATION_SELECT}
      ${where}
-     ORDER BY n.is_read ASC, n.remind_at ASC, n.id DESC
+     ORDER BY n.is_read ASC, n.scheduled_at ASC, n.id DESC
      LIMIT ? OFFSET ?`,
     [...params, filters.limit, filters.offset],
   );

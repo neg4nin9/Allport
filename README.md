@@ -8,7 +8,7 @@ A clinical management web application for therapists and their teams. Allport he
 - **Sessions & appointments** — SOAP session notes and appointment calendar per patient
 - **Quick notes & file uploads** — attach notes and documents directly to patient profiles
 - **Team management** — role-based access for `admin`, `therapist`, and `assistant` users, with tutor assignment for assistants
-- **Reminders & notifications** — send and receive reminders with configurable lead days and a bell indicator in the topbar
+- **Notifications** — send and receive notifications with configurable lead days and a bell indicator in the topbar
 - **Role-based access control** — strict authorization so each user only sees the patients they are allowed to access
 
 ## Tech Stack
@@ -115,7 +115,7 @@ gestión de usuarios están descritas en [`docs/auth.md`](docs/auth.md). La
 autorización y los pacientes, en [`docs/patients.md`](docs/patients.md). Las
 sesiones clínicas (estructura SOAP, fechas y permisos), en
 [`docs/sessions.md`](docs/sessions.md). Los archivos clínicos con R2, en
-[`docs/files.md`](docs/files.md). Las notificaciones y recordatorios, en
+[`docs/files.md`](docs/files.md). Las notificaciones, en
 [`docs/notifications.md`](docs/notifications.md). Las cifras y citas del
 dashboard, en [`docs/dashboard.md`](docs/dashboard.md). La matriz de cobertura
 del contrato y el checklist manual de staging, en

@@ -1,16 +1,16 @@
 export type NotificationScope = 'received' | 'sent' | 'all';
 
 /**
- * Minimal team member shape used by the reminder recipient selector.
+ * Minimal team member shape used by the notification recipient selector.
  */
-export interface ReminderRecipient {
+export interface NotificationRecipient {
   id: number;
   full_name: string;
   role: string;
 }
 
 /**
- * Notification / reminder row joined with its sender and recipient names.
+ * Notification / notification row joined with its sender and recipient names.
  * Mirrors the server-side `NotificationWithUsers` shape.
  */
 export interface Notification {
@@ -20,7 +20,7 @@ export interface Notification {
   recipient_id: number;
   title: string;
   message: string | null;
-  remind_at: string;
+  scheduled_at: string;
   is_read: number;
   read_at: string | null;
   created_at: string;
@@ -33,13 +33,13 @@ export interface CreateNotificationPayload {
   recipient_id: number;
   title: string;
   message?: string | null;
-  remind_at: string;
+  scheduled_at: string;
 }
 
 export interface UpdateNotificationPayload {
   title?: string;
   message?: string | null;
-  remind_at?: string;
+  scheduled_at?: string;
   is_read?: boolean;
 }
 

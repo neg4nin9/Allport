@@ -4,15 +4,15 @@ const MINUTE_MS = 60_000;
 const HOUR_MS = 60 * MINUTE_MS;
 const DAY_MS = 24 * HOUR_MS;
 
-export type ReminderGroupKey = 'today' | 'tomorrow' | 'week' | 'later' | 'invalid';
+export type NotificationGroupKey = 'today' | 'tomorrow' | 'week' | 'later' | 'invalid';
 
-export interface ReminderGroup {
-  key: ReminderGroupKey;
+export interface NotificationGroup {
+  key: NotificationGroupKey;
   label: string;
-  reminders: Notification[];
+  notifications: Notification[];
 }
 
-const GROUP_LABELS: Record<ReminderGroupKey, string> = {
+const GROUP_LABELS: Record<NotificationGroupKey, string> = {
   today: 'Hoy',
   tomorrow: 'Mañana',
   week: 'Esta semana',
@@ -30,8 +30,8 @@ function startOfLocalDay(date: Date): number {
 }
 
 /** Diferencia en días de calendario local (0 = hoy, 1 = mañana, -1 = ayer). */
-export function reminderDayOffset(remindAt: string, now: Date = new Date()): number | null {
-  const date = parseDate(remindAt);
+export function notificationDayOffset(scheduledAt: string, now: Date = new Date()): number | null {
+  const date = parseDate(scheduledAt);
   if (!date) return null;
   return Math.round((startOfLocalDay(date) - startOfLocalDay(now)) / DAY_MS);
 }
@@ -41,16 +41,16 @@ function plural(value: number, singular: string, plural: string): string {
 }
 
 /**
- * Etiqueta legible de cuánto falta (o cuánto pasó) para la fecha del recordatorio.
+ * Etiqueta legible de cuánto falta (o cuánto pasó) para la fecha del notificación.
  * Prioriza unidades naturales: minutos, horas, días, semanas y meses.
  */
-export function formatReminderDistance(remindAt: string, now: Date = new Date()): string {
-  const date = parseDate(remindAt);
+export function formatNotificationDistance(scheduledAt: string, now: Date = new Date()): string {
+  const date = parseDate(scheduledAt);
   if (!date) return 'Fecha inválida';
 
   const diff = date.getTime() - now.getTime();
   const abs = Math.abs(diff);
-  const dayOffset = reminderDayOffset(remindAt, now) ?? 0;
+  const dayOffset = notificationDayOffset(scheduledAt, now) ?? 0;
 
   if (abs < MINUTE_MS) return 'Ahora';
 
@@ -74,21 +74,21 @@ export function formatReminderDistance(remindAt: string, now: Date = new Date())
   return `En ${plural(Math.round(dayOffset / 365), 'año', 'años')}`;
 }
 
-/** Un recordatorio sigue pendiente cuando su fecha aún no ha pasado. */
-export function isReminderUpcoming(remindAt: string, now: Date = new Date()): boolean {
-  const date = parseDate(remindAt);
+/** Un notificación sigue pendiente cuando su fecha aún no ha pasado. */
+export function isNotificationUpcoming(scheduledAt: string, now: Date = new Date()): boolean {
+  const date = parseDate(scheduledAt);
   return date !== null && date.getTime() >= now.getTime();
 }
 
-function groupKeyFor(remindAt: string, now: Date): ReminderGroupKey {
-  const dayOffset = reminderDayOffset(remindAt, now) ?? 0;
+function groupKeyFor(scheduledAt: string, now: Date): NotificationGroupKey {
+  const dayOffset = notificationDayOffset(scheduledAt, now) ?? 0;
   if (dayOffset <= 0) return 'today';
   if (dayOffset === 1) return 'tomorrow';
   if (dayOffset <= 7) return 'week';
   return 'later';
 }
 
-const GROUP_ORDER: ReminderGroupKey[] = [
+const GROUP_ORDER: NotificationGroupKey[] = [
   'today',
   'tomorrow',
   'week',
@@ -97,30 +97,30 @@ const GROUP_ORDER: ReminderGroupKey[] = [
 ];
 
 /**
- * Agrupa los recordatorios pendientes por cercanía a su fecha y los ordena
+ * Agrupa los notificaciones pendientes por cercanía a su fecha y los ordena
  * cronológicamente. Las vencidas se omiten y los grupos vacíos no se muestran.
  */
-export function groupReminders(
-  reminders: Notification[],
+export function groupNotifications(
+  notifications: Notification[],
   now: Date = new Date(),
-): ReminderGroup[] {
-  const buckets = new Map<ReminderGroupKey, Notification[]>();
+): NotificationGroup[] {
+  const buckets = new Map<NotificationGroupKey, Notification[]>();
 
-  for (const reminder of reminders) {
-    if (!isReminderUpcoming(reminder.remind_at, now)) continue;
-    const key = groupKeyFor(reminder.remind_at, now);
+  for (const notification of notifications) {
+    if (!isNotificationUpcoming(notification.scheduled_at, now)) continue;
+    const key = groupKeyFor(notification.scheduled_at, now);
     const bucket = buckets.get(key);
-    if (bucket) bucket.push(reminder);
-    else buckets.set(key, [reminder]);
+    if (bucket) bucket.push(notification);
+    else buckets.set(key, [notification]);
   }
 
   return GROUP_ORDER.filter((key) => buckets.has(key)).map((key) => {
     const items = [...(buckets.get(key) ?? [])];
     items.sort((a, b) => {
-      const aTime = parseDate(a.remind_at)?.getTime() ?? 0;
-      const bTime = parseDate(b.remind_at)?.getTime() ?? 0;
+      const aTime = parseDate(a.scheduled_at)?.getTime() ?? 0;
+      const bTime = parseDate(b.scheduled_at)?.getTime() ?? 0;
       return aTime - bTime;
     });
-    return { key, label: GROUP_LABELS[key], reminders: items };
+    return { key, label: GROUP_LABELS[key], notifications: items };
   });
 }

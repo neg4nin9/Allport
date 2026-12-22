@@ -24,11 +24,11 @@ const paramsSchema = object({ id: idParam() });
 const updateNotificationSchema = object({
   title: optional(string({ trim: true, min: 1, max: 200 })),
   message: nullable(optional(string({ trim: true, allowEmpty: true, max: 2_000 }))),
-  remind_at: optional(isoDateTime()),
+  scheduled_at: optional(isoDateTime()),
   is_read: optional(boolean({ coerce: true })),
 });
 
-const CONTENT_FIELDS = ['title', 'message', 'remind_at'] as const;
+const CONTENT_FIELDS = ['title', 'message', 'scheduled_at'] as const;
 
 function hasOwn(value: Record<string, unknown>, key: string): boolean {
   return Object.prototype.hasOwnProperty.call(value, key);
@@ -96,12 +96,12 @@ const updateNotification: PagesFunction<Env> = withApi<Env>(async (context) => {
 
   await db.run(
     `UPDATE notifications
-     SET title = ?, message = ?, remind_at = ?, is_read = ?, read_at = ?
+     SET title = ?, message = ?, scheduled_at = ?, is_read = ?, read_at = ?
      WHERE id = ?`,
     [
       body.title ?? notification.title,
       message,
-      body.remind_at ?? notification.remind_at,
+      body.scheduled_at ?? notification.scheduled_at,
       isRead,
       readAt,
       id,

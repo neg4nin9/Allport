@@ -5,7 +5,6 @@ import { usePageMeta } from '../../hooks/usePageMeta';
 import { formatDate } from '../../utils/dateFormat';
 import type { UserRole } from '../../types/auth';
 import UserModal from '../../components/users/UserModal';
-import UserContactsPanel from '../../components/contacts/UserContactsPanel';
 import SessionTemplatesManager from '../../components/settings/SessionTemplatesManager';
 
 const ROLE_LABELS: Record<UserRole, string> = {
@@ -30,7 +29,7 @@ export default function ProfilePage() {
   const { user, updateUser } = useAuth();
   const [editing, setEditing] = useState(false);
   const [saved, setSaved] = useState(false);
-  usePageMeta('Mi perfil', 'Consulta tu perfil, contactos y plantillas SOAP.');
+  usePageMeta('Mi perfil', 'Consulta tu perfil y plantillas SOAP.');
 
   if (!user) return null;
 
@@ -56,12 +55,6 @@ export default function ProfilePage() {
           </dl>
           {saved && <p role="status" className="mt-3 text-sm text-success-text">Perfil actualizado correctamente.</p>}
         </div>
-      </section>
-      <section aria-labelledby="contacts-title" className="rounded-lg border border-line bg-surface">
-        <div className="border-b border-line-soft px-5 py-4 sm:px-6">
-          <h2 id="contacts-title" className="section-title">Contactos</h2>
-        </div>
-        <div className="px-5 py-5 sm:px-6"><UserContactsPanel /></div>
       </section>
       <section aria-labelledby="templates-title" className="rounded-lg border border-line bg-surface">
         <div className="border-b border-line-soft px-5 py-4 sm:px-6">

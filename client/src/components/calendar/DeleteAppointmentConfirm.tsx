@@ -48,7 +48,7 @@ export default function DeleteAppointmentConfirm({
       title={isSeries ? '¿Eliminar cita recurrente?' : '¿Eliminar esta cita?'}
       role="alertdialog"
       accent="danger"
-      maxWidth="max-w-lg"
+      maxWidth="max-w-md"
       icon={<AlertTriangle className="h-4 w-4" />}
       iconClassName="border-danger-border bg-danger-tint text-danger-text"
       closeDisabled={deleting}
@@ -81,13 +81,18 @@ export default function DeleteAppointmentConfirm({
         </div>
 
         {isSeries && (
-          <ScopeRadioGroup
-            name="delete-series-scope"
-            options={DELETE_SCOPE_OPTIONS}
-            value={deleteScope}
-            onChange={onScopeChange}
-            tone="danger"
-          />
+          <section aria-labelledby="delete-series-scope-label" className="space-y-2">
+            <h4 id="delete-series-scope-label" className="field-label">
+              Alcance de la eliminación
+            </h4>
+            <ScopeRadioGroup
+              name="delete-series-scope"
+              options={DELETE_SCOPE_OPTIONS}
+              value={deleteScope}
+              onChange={onScopeChange}
+              tone="danger"
+            />
+          </section>
         )}
       </div>
     </Modal>

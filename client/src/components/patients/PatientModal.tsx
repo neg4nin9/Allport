@@ -153,11 +153,11 @@ export default function PatientModal({
   const labelClass =
     'mb-1.5 block text-[10px] font-medium uppercase tracking-[0.14em] text-ink-muted';
   const fieldClass =
-    'h-11 w-full rounded-md border border-line-strong bg-surface px-3.5 text-sm text-ink placeholder:text-ink-faint transition-colors hover:border-line-emphasis focus:border-brand-border focus:outline-none focus:ring-2 focus:ring-brand-ring/20';
+    'h-10 w-full rounded-lg border border-line-strong bg-surface px-3 text-sm text-ink placeholder:text-ink-faint transition-colors hover:border-line-emphasis focus:border-brand-border focus:outline-none focus:ring-2 focus:ring-brand-ring/20';
   const iconClass =
     'pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-faint transition-colors group-focus-within:text-brand-text';
   const sectionRule =
-    'mb-3 flex items-center gap-2 border-b border-line-soft pb-2';
+    'mb-2 flex items-center gap-2';
   const sectionLabel =
     'font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-ink-muted';
 
@@ -200,14 +200,14 @@ export default function PatientModal({
           onInvalidCapture={(event) => handleFormInvalid(event, setError)}
           onChangeCapture={() => { if (error) setError(null); }}
           onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col">
-          <div className="min-h-0 flex-1 space-y-6 overflow-y-auto px-6 py-6">
+      <div className="min-h-0 flex-1 space-y-5 overflow-y-auto px-5 py-5 sm:px-6">
             <ErrorPopover message={error || ''} />
 
             <section>
               <div className={sectionRule}>
                 <h4 className={sectionLabel}>Identificación</h4>
               </div>
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 <div>
                   <label htmlFor="patient-first-name" className={labelClass}>
                     Nombre <RequiredMark />
@@ -269,7 +269,7 @@ export default function PatientModal({
               <div className={sectionRule}>
                 <h4 className={sectionLabel}>Contacto</h4>
               </div>
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div>
                   <label htmlFor="patient-phone" className={labelClass}>
                     Teléfono
@@ -315,7 +315,7 @@ export default function PatientModal({
                   Contacto de Emergencia
                 </h4>
               </div>
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div>
                   <label htmlFor="patient-emergency-name" className={labelClass}>
                     Nombre del Contacto
@@ -402,7 +402,7 @@ export default function PatientModal({
             </section>
           </div>
 
-          <div className="flex shrink-0 flex-col gap-3 border-t border-line bg-surface-raised/60 px-6 py-4 sm:flex-row sm:items-center sm:justify-end">
+            <div className="flex shrink-0 flex-col gap-3 border-t border-line bg-surface-raised/60 px-5 py-4 sm:flex-row sm:items-center sm:justify-end sm:px-6">
             <div className="flex items-center justify-end gap-2.5">
               <button
                 type="button"

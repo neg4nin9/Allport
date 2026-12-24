@@ -141,7 +141,7 @@ export default function GoalModal({
   const labelClass =
     'mb-1.5 block text-[10px] font-medium uppercase tracking-[0.14em] text-ink-muted';
   const fieldClass =
-    'w-full rounded-md border border-line-strong bg-surface py-2.5 text-sm text-ink placeholder:text-ink-faint transition-colors hover:border-line-emphasis focus:border-brand-border focus:outline-none focus:ring-2 focus:ring-brand-ring/20';
+    'w-full rounded-lg border border-line-strong bg-surface py-2 text-sm text-ink placeholder:text-ink-faint transition-colors hover:border-line-emphasis focus:border-brand-border focus:outline-none focus:ring-2 focus:ring-brand-ring/20';
   const iconClass =
     'pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-faint transition-colors group-focus-within:text-brand-text';
 
@@ -161,7 +161,7 @@ export default function GoalModal({
       >
         <div aria-hidden="true" className="absolute inset-x-0 top-0 h-[2px] bg-[#3F5E4D]/70" />
 
-        <div className="flex shrink-0 items-start justify-between gap-4 border-b border-line px-6 pb-4 pt-5">
+        <div className="flex shrink-0 items-start justify-between gap-4 border-b border-line px-5 pb-3 pt-4 sm:px-6 sm:pb-4 sm:pt-5">
           <div className="flex min-w-0 items-center gap-3">
             <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-md border border-line bg-surface-muted text-brand-text">
               <Target className="h-4 w-4" strokeWidth={1.75} />
@@ -171,7 +171,7 @@ export default function GoalModal({
                 id="goal-modal-title"
                 className="font-serif text-xl leading-snug tracking-tight text-ink"
               >
-                {isEditing ? 'Editar Objetivo Terapéutico' : 'Nuevo Objetivo Terapéutico'}
+                {isEditing ? 'Editar objetivo' : 'Nuevo objetivo'}
               </h3>
             </div>
           </div>
@@ -180,7 +180,7 @@ export default function GoalModal({
             onClick={onClose}
             disabled={loading}
             aria-label="Cerrar modal"
-            className="rounded-md p-1.5 text-ink-ghost transition-colors hover:bg-surface-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 active:bg-surface-chip disabled:opacity-50"
+            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md text-ink-ghost transition-colors hover:bg-surface-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 active:bg-surface-chip disabled:cursor-not-allowed disabled:opacity-50 sm:h-auto sm:w-auto sm:p-1.5"
           >
             <X className="h-4 w-4" strokeWidth={1.75} />
           </button>
@@ -190,12 +190,12 @@ export default function GoalModal({
           onInvalidCapture={(event) => handleFormInvalid(event, setError)}
           onChangeCapture={() => { if (error) setError(null); }}
           onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col">
-          <div className="min-h-0 flex-1 space-y-5 overflow-y-auto px-6 py-6">
+          <div className="min-h-0 flex-1 space-y-5 overflow-y-auto px-5 py-5 sm:px-6 sm:py-6">
             <ErrorPopover message={error || ''} />
 
             <div>
               <label htmlFor="goal-title" className={labelClass}>
-                Título del Objetivo{' '}
+                Título del objetivo{' '}
                 <RequiredMark />
               </label>
               <div className="group relative">
@@ -220,7 +220,7 @@ export default function GoalModal({
                 className={`${labelClass} flex items-center gap-1.5`}
               >
                 <FileText className="h-3.5 w-3.5 text-brand-text" strokeWidth={1.75} />
-                Descripción y Criterios de Logro
+                Descripción y criterios de logro
               </label>
               <textarea
                 id="goal-description"
@@ -258,7 +258,7 @@ export default function GoalModal({
 
               <div>
                 <label htmlFor="goal-target-date" className={labelClass}>
-                  Fecha Objetivo
+                  Fecha objetivo
                 </label>
                 <div className="group relative">
                   <Calendar className={iconClass} strokeWidth={1.75} />
@@ -275,7 +275,7 @@ export default function GoalModal({
             </div>
           </div>
 
-          <div className="flex shrink-0 flex-col gap-3 border-t border-line bg-surface-raised/60 px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex shrink-0 flex-col gap-3 border-t border-line bg-surface-raised/60 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
             
             <div className="order-1 flex items-center justify-end gap-2.5 sm:order-2">
               <button

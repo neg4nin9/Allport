@@ -1,12 +1,11 @@
-import { useFormDialogFocus } from '../ui/useFormDialogFocus';
 import { ErrorPopover, SubmitAction, handleFormInvalid, focusFormField } from '../ui/FormFeedback';
 import React, { useState, useEffect } from 'react';
-import { X, User, Mail, Lock, ShieldCheck, UserRound } from 'lucide-react';
+import { User, Mail, Lock, ShieldCheck, UserRound } from 'lucide-react';
 import { userService } from '../../services/user.service';
 import { useAuth } from '../../contexts/AuthContext';
 import type { User as AppUser } from '../../types/user';
 import type { UserRole } from '../../types/auth';
-import { createPortal } from 'react-dom';
+import Modal from '../ui/Modal';
 import RequiredMark from '../ui/RequiredMark';
 import { LoadingSpinner } from '../ui/Loading';
 
@@ -114,8 +113,6 @@ export default function UserModal({
     };
   }, [isOpen, onClose]);
 
-  useFormDialogFocus(isOpen, 'user-modal-title');
-
   if (!isOpen) return null;
 
   const handleChange = (
@@ -205,46 +202,53 @@ export default function UserModal({
   const sectionLabel =
     'font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-ink-muted';
 
-  return createPortal((
-    <div className="modal-backdrop-enter fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#2C2824]/40 p-4 backdrop-blur-[2px]">
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="user-modal-title"
-        className="modal-panel-enter relative flex max-h-[calc(100vh-2rem)] w-full max-w-2xl flex-col overflow-hidden rounded-lg border border-line bg-surface shadow-[0_18px_44px_-28px_rgba(44,40,36,0.5)]"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div aria-hidden="true" className="absolute inset-x-0 top-0 h-[2px] bg-[#3F5E4D]/70" />
-
-        <div className="flex shrink-0 items-start justify-between gap-4 border-b border-line px-6 pb-4 pt-5">
-          <div className="flex min-w-0 items-start gap-3">
-            <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-md border border-line bg-surface-muted text-brand-text">
-              <User className="h-4 w-4" strokeWidth={1.75} />
-            </div>
-            <div className="min-w-0">
-              <h3
-                id="user-modal-title"
-                className="font-serif text-xl leading-snug tracking-tight text-ink"
-              >
-                {isEditing ? 'Editar usuario' : 'Nuevo usuario'}
-              </h3>
-            </div>
-          </div>
+  return (
+    <Modal
+      open={isOpen}
+      onClose={onClose}
+      titleId="user-modal-title"
+      title={isEditing ? 'Editar usuario' : 'Nuevo usuario'}
+      icon={<User className="h-4 w-4" />}
+      maxWidth="max-w-2xl"
+      closeDisabled={loading}
+      bodyClassName="min-h-0 flex-1 overflow-y-auto px-5 py-5 sm:px-6 sm:py-6"
+      footer={
+        <div className="flex w-full items-center justify-end gap-2">
           <button
             type="button"
             onClick={onClose}
-            aria-label="Cerrar modal"
-            className="rounded-md p-1.5 text-ink-ghost transition-colors hover:bg-surface-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 active:bg-surface-chip"
+            disabled={loading}
+            className="secondary-action disabled:cursor-not-allowed disabled:opacity-60"
           >
-            <X className="h-4 w-4" strokeWidth={1.75} />
+            Cancelar
           </button>
+          <SubmitAction
+            reason={!formData.full_name.trim()
+              ? 'Completa el nombre.'
+              : !formData.email.trim()
+              ? 'Completa el correo electrónico.'
+              : !isEditing && !formData.password
+              ? 'Introduce la contraseña.'
+              : !isEditing && formData.password.length < 8
+              ? 'La contraseña debe tener al menos 8 caracteres.'
+              : ''}
+            type="submit"
+            form="user-form"
+            disabled={loading}
+            className="primary-action disabled:border-line-soft disabled:bg-surface-hover disabled:text-ink-faint"
+          >
+            {loading && <LoadingSpinner size="sm" className="text-white" />}
+            {isEditing ? 'Guardar cambios' : 'Crear usuario'}
+          </SubmitAction>
         </div>
-
+      }
+    >
         <form
+          id="user-form"
           onInvalidCapture={(event) => handleFormInvalid(event, setError)}
           onChangeCapture={() => { if (error) setError(null); }}
-          onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col">
-          <div className="min-h-0 flex-1 space-y-6 overflow-y-auto px-6 py-6">
+          onSubmit={handleSubmit} className="space-y-5">
+          <div className="space-y-5">
             <ErrorPopover message={error || ''} />
 
             <section>
@@ -399,40 +403,7 @@ export default function UserModal({
             </section>
             )}
           </div>
-
-          <div className="flex shrink-0 flex-col gap-3 border-t border-line bg-surface-raised/60 px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
-            <div className="order-1 flex items-center justify-end gap-2.5 sm:order-2">
-              <button
-                type="button"
-                onClick={onClose}
-                disabled={loading}
-                className="rounded-md border border-line bg-surface px-4 py-2 text-sm font-medium text-ink-soft transition-colors hover:border-line-emphasis hover:bg-surface-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 active:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-60"
-              >
-                Cancelar
-              </button>
-              <SubmitAction
-                reason={!formData.full_name.trim()
-                  ? 'Completa el nombre.'
-                  : !formData.email.trim()
-                  ? 'Completa el correo electrónico.'
-                  : !isEditing && !formData.password
-                  ? 'Introduce la contraseña.'
-                  : !isEditing && formData.password.length < 8
-                  ? 'La contraseña debe tener al menos 8 caracteres.'
-                  : ''}
-                type="submit"
-                disabled={loading}
-                className="primary-action disabled:border-line-soft disabled:bg-surface-hover disabled:text-ink-faint"
-              >
-                {loading && (
-                  <LoadingSpinner size="sm" className="text-white" />
-                )}
-                {isEditing ? 'Guardar Cambios' : 'Crear Usuario'}
-              </SubmitAction>
-            </div>
-          </div>
         </form>
-      </div>
-    </div>
-  ), document.body);
+    </Modal>
+  );
 }

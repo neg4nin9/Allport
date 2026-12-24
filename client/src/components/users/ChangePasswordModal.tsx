@@ -1,11 +1,10 @@
-import { useFormDialogFocus } from '../ui/useFormDialogFocus';
 import { ErrorPopover, SubmitAction, handleFormInvalid, focusFormField } from '../ui/FormFeedback';
 import React, { useState, useEffect } from 'react';
-import { X, Lock, KeyRound } from 'lucide-react';
+import { Lock, KeyRound } from 'lucide-react';
 import { userService } from '../../services/user.service';
-import { createPortal } from 'react-dom';
 import RequiredMark from '../ui/RequiredMark';
 import { LoadingSpinner } from '../ui/Loading';
+import Modal from '../ui/Modal';
 
 interface ChangePasswordModalProps {
   isOpen: boolean;
@@ -49,8 +48,6 @@ export default function ChangePasswordModal({
     if (isOpen) window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen, onClose]);
-
-  useFormDialogFocus(isOpen, 'change-password-modal-title');
 
   if (!isOpen) return null;
 
@@ -127,51 +124,53 @@ export default function ChangePasswordModal({
   const sectionLabel =
     'font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-ink-muted';
 
-  return createPortal((
-    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#2C2824]/40 p-4 backdrop-blur-[2px]">
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="change-password-modal-title"
-        className="relative flex max-h-[calc(100vh-2rem)] w-full max-w-lg flex-col overflow-hidden rounded-lg border border-line bg-surface shadow-[0_18px_44px_-28px_rgba(44,40,36,0.5)]"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div aria-hidden="true" className="absolute inset-x-0 top-0 h-[2px] bg-[#3F5E4D]/70" />
-
-        <div className="flex shrink-0 items-start justify-between gap-4 border-b border-line px-6 pb-4 pt-5">
-          <div className="flex min-w-0 items-start gap-3">
-            <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-md border border-line bg-surface-muted text-brand-text">
-              <KeyRound className="h-4 w-4" strokeWidth={1.75} />
-            </div>
-            <div className="min-w-0">
-              <h3
-                id="change-password-modal-title"
-                className="mt-1 font-serif text-xl leading-snug tracking-tight text-ink"
-              >
-                {isAdminReset ? 'Restablecer Contraseña' : 'Cambiar Contraseña'}
-              </h3>
-              <p className="mt-1 text-[13px] leading-relaxed text-ink-muted">
-                {userName
-                  ? `Actualiza la contraseña de ${userName}`
-                  : 'Actualiza la contraseña del usuario'}
-              </p>
-            </div>
+  return (
+      <Modal
+        open={isOpen}
+        onClose={onClose}
+        titleId="change-password-modal-title"
+        title={isAdminReset ? 'Restablecer contraseña' : 'Cambiar contraseña'}
+        description={userName ? `Actualiza la contraseña de ${userName}` : 'Actualiza la contraseña del usuario'}
+        icon={<KeyRound className="h-4 w-4" />}
+        maxWidth="max-w-lg"
+        closeDisabled={loading}
+        footer={
+          <div className="flex w-full items-center justify-end gap-2">
+            <button type="button" onClick={onClose} disabled={loading} className="secondary-action disabled:cursor-not-allowed disabled:opacity-60">
+              Cancelar
+            </button>
+            <SubmitAction
+              reason={!isAdminReset && !formData.current_password
+                ? 'Introduce la contraseña actual.'
+                : !formData.new_password
+                ? 'Introduce la nueva contraseña.'
+                : formData.new_password.length < 8
+                ? 'Usa al menos 8 caracteres.'
+                : !/[A-Z]/.test(formData.new_password)
+                ? 'Incluye una letra mayúscula.'
+                : !/[0-9]/.test(formData.new_password)
+                ? 'Incluye un número.'
+                : !formData.confirm_password
+                ? 'Confirma la nueva contraseña.'
+                : formData.new_password !== formData.confirm_password
+                ? 'Las contraseñas no coinciden.'
+                : ''}
+              type="submit"
+              form="change-password-form"
+              disabled={loading}
+              className="primary-action disabled:border-line-soft disabled:bg-surface-hover disabled:text-ink-faint"
+            >
+              {loading && <LoadingSpinner size="sm" className="text-white" />}
+              {isAdminReset ? 'Restablecer contraseña' : 'Guardar contraseña'}
+            </SubmitAction>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Cerrar modal"
-            className="rounded-md p-1.5 text-ink-ghost transition-colors hover:bg-surface-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 active:bg-surface-chip"
-          >
-            <X className="h-4 w-4" strokeWidth={1.75} />
-          </button>
-        </div>
-
+        }
+      >
         <form
+          id="change-password-form"
           onInvalidCapture={(event) => handleFormInvalid(event, setError)}
           onChangeCapture={() => { if (error) setError(null); }}
-          onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col">
-          <div className="min-h-0 flex-1 space-y-6 overflow-y-auto px-6 py-6">
+          onSubmit={handleSubmit} className="space-y-5">
             <ErrorPopover message={error || ''} />
 
             {!isAdminReset && (
@@ -264,48 +263,7 @@ export default function ChangePasswordModal({
                 </div>
               </div>
             </section>
-          </div>
-
-          <div className="flex shrink-0 flex-col gap-3 border-t border-line bg-surface-raised/60 px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
-            
-            <div className="order-1 flex items-center justify-end gap-2.5 sm:order-2">
-              <button
-                type="button"
-                onClick={onClose}
-                disabled={loading}
-                className="rounded-md border border-line bg-surface px-4 py-2 text-sm font-medium text-ink-soft transition-colors hover:border-line-emphasis hover:bg-surface-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 active:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-60"
-              >
-                Cancelar
-              </button>
-              <SubmitAction
-                reason={!isAdminReset && !formData.current_password
-                  ? 'Introduce la contraseña actual.'
-                  : !formData.new_password
-                  ? 'Introduce la nueva contraseña.'
-                  : formData.new_password.length < 8
-                  ? 'Usa al menos 8 caracteres.'
-                  : !/[A-Z]/.test(formData.new_password)
-                  ? 'Incluye una letra mayúscula.'
-                  : !/[0-9]/.test(formData.new_password)
-                  ? 'Incluye un número.'
-                  : !formData.confirm_password
-                  ? 'Confirma la nueva contraseña.'
-                  : formData.new_password !== formData.confirm_password
-                  ? 'Las contraseñas no coinciden.'
-                  : ''}
-                type="submit"
-                disabled={loading}
-                className="primary-action disabled:border-line-soft disabled:bg-surface-hover disabled:text-ink-faint"
-              >
-                {loading && (
-                  <LoadingSpinner size="sm" className="text-white" />
-                )}
-                {isAdminReset ? 'Restablecer Contraseña' : 'Guardar Contraseña'}
-              </SubmitAction>
-            </div>
-          </div>
         </form>
-      </div>
-    </div>
-  ), document.body);
+      </Modal>
+  );
 }

@@ -1,8 +1,6 @@
-import { useFormDialogFocus } from '../ui/useFormDialogFocus';
 import { ErrorPopover, SubmitAction, handleFormInvalid } from '../ui/FormFeedback';
 import React, { useState, useEffect } from 'react';
 import {
-  X,
   Calendar,
   Save,
   FileText,
@@ -16,6 +14,7 @@ import type { SessionTemplate } from '../../types/session-template';
 import { formatLocalDateKey } from '../../utils/dateFormat';
 import { modalPrimaryActionClass, modalSecondaryActionClass } from '../ui/modalFormStyles';
 import RequiredMark from '../ui/RequiredMark';
+import Modal from '../ui/Modal';
 
 interface SessionModalProps {
   isOpen: boolean;
@@ -108,8 +107,6 @@ export default function SessionModal({
       window.removeEventListener('keydown', handleKeyDown);
     };
   }, [isOpen, onClose]);
-
-  useFormDialogFocus(isOpen, 'session-modal-title');
 
   if (!isOpen) return null;
 
@@ -236,51 +233,38 @@ export default function SessionModal({
   ];
 
   return (
-    <div className="modal-backdrop-enter fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#2C2824]/40 p-4 backdrop-blur-[2px] sm:p-6">
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="session-modal-title"
-        className="modal-panel-enter relative flex max-h-[calc(100vh-2rem)] w-full max-w-3xl flex-col overflow-hidden rounded-lg border border-line bg-surface shadow-[0_18px_44px_-28px_rgba(44,40,36,0.5)]"
-      >
-        <div aria-hidden="true" className="absolute inset-x-0 top-0 h-[2px] bg-[#3F5E4D]/70" />
-        <div className="flex shrink-0 items-start justify-between gap-4 border-b border-line px-6 pb-4 pt-5">
-          <div className="flex min-w-0 items-start gap-3">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-line bg-surface-muted text-brand-text">
-              <ClipboardList className="h-4 w-4" />
-            </div>
-            <div className="min-w-0">
-              <h3
-                id="session-modal-title"
-                className="font-serif text-xl leading-snug tracking-tight text-ink"
-              >
-                {isEditing
-                  ? `Editar Sesión Clínica #${sessionToEdit?.id}`
-                  : 'Nueva Sesión Clínica'}
-              </h3>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Cerrar modal"
-            className="rounded-md p-1.5 text-ink-ghost transition-colors hover:bg-surface-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 active:bg-surface-chip"
-          >
-            <X className="h-4 w-4" strokeWidth={1.75} />
+    <Modal
+      open={isOpen}
+      onClose={onClose}
+      titleId="session-modal-title"
+      title={isEditing ? `Editar sesión clínica #${sessionToEdit?.id}` : 'Nueva sesión clínica'}
+      icon={<ClipboardList className="h-4 w-4" />}
+      maxWidth="max-w-3xl"
+      closeDisabled={loading}
+      footer={
+        <div className="flex w-full items-center justify-end gap-2">
+          <button type="button" onClick={onClose} disabled={loading} className={modalSecondaryActionClass}>
+            Cancelar
           </button>
+          <SubmitAction reason={!formData.session_date ? 'Selecciona la fecha de la sesión.' : ''}
+            type="submit" form="session-form" disabled={loading} className={modalPrimaryActionClass}>
+            <Save className="h-4 w-4" />
+            <span>{loading ? 'Guardando...' : isEditing ? 'Actualizar sesión' : 'Guardar sesión'}</span>
+          </SubmitAction>
         </div>
-
+      }
+    >
         <form
+          id="session-form"
           onInvalidCapture={(event) => handleFormInvalid(event, setError)}
           onChangeCapture={() => { if (error) setError(null); }}
-          onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col">
-          <div className="min-h-0 flex-1 space-y-5 overflow-y-auto px-6 py-6">
+          onSubmit={handleSubmit} className="space-y-5">
           <ErrorPopover message={error || ''} />
 
           {!isEditing && templates.length > 0 && (
             <div className="flex items-center gap-2">
               <LayoutTemplate className="h-4 w-4 text-ink-faint flex-shrink-0" />
-              <label htmlFor="template-select" className="text-xs text-ink-muted whitespace-nowrap">
+              <label htmlFor="template-select" className="field-label mb-0 whitespace-nowrap">
                 Cargar plantilla
               </label>
               <select
@@ -299,10 +283,7 @@ export default function SessionModal({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label
-                htmlFor="session-date"
-                className="flex items-center gap-1.5 text-[10px] font-semibold tracking-[0.14em] uppercase text-ink-muted mb-2"
-              >
+              <label htmlFor="session-date" className="field-label mb-1.5">
                 <Calendar className="h-3.5 w-3.5 text-ink-faint" />
                 Fecha de la Consulta
                 <RequiredMark />
@@ -319,7 +300,7 @@ export default function SessionModal({
           </div>
 
           <div className="flex items-center gap-3 pt-1">
-            <span className="font-mono text-[10px] tracking-[0.16em] uppercase text-ink-ghost">
+            <span className="field-label mb-0">
               Estructura SOAP
             </span>
             <div className="flex-1 h-px bg-surface-hover" />
@@ -329,22 +310,22 @@ export default function SessionModal({
             {soapFields.map((f) => (
               <div
                 key={f.key}
-                className={`rounded-lg border ${f.sectionBorder} ${f.sectionBg} p-4 space-y-2.5`}
+                className="space-y-2 rounded-lg border border-line bg-surface p-3.5"
               >
                 <div className="flex items-start gap-2.5">
                   <span
-                    className={`flex h-5 w-5 items-center justify-center rounded ${f.letterBg} text-white font-bold text-[10px] font-mono flex-shrink-0 mt-0.5`}
+                    className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-md bg-success-tint font-mono text-[10px] font-bold text-brand-text"
                   >
                     {f.letter}
                   </span>
                   <div>
                     <label
                       htmlFor={f.id}
-                      className={`text-xs font-semibold ${f.titleColor} block`}
+                      className="field-label mb-0 block"
                     >
                       {f.title}
                     </label>
-                    <span className={`text-[11px] ${f.hintColor}`}>{f.hint}</span>
+                    <span className="text-[11px] text-ink-muted">{f.hint}</span>
                   </div>
                 </div>
                 <textarea
@@ -353,13 +334,13 @@ export default function SessionModal({
                   placeholder={f.placeholder}
                   value={formData[f.key]}
                   onChange={(e) => setFormData({ ...formData, [f.key]: e.target.value })}
-                  className={`w-full rounded-lg border ${f.fieldBorder} bg-surface px-3 py-2 text-sm text-ink placeholder-ink-ghost ${f.fieldFocusBorder} focus:outline-none focus:ring-2 ${f.fieldFocusRing} resize-none transition-colors leading-relaxed`}
+                  className="form-input resize-y leading-relaxed"
                 />
               </div>
             ))}
           </div>
 
-          <div className="rounded-lg border border-line bg-surface-raised p-4 space-y-2.5 border-l-2 border-l-line-emphasis">
+          <div className="space-y-2 rounded-lg border border-line bg-surface p-3.5">
             <div className="flex items-start gap-2.5">
               <div className="flex h-5 w-5 items-center justify-center rounded bg-surface-chip flex-shrink-0 mt-0.5">
                 <FileText className="h-3 w-3 text-ink-muted" />
@@ -367,7 +348,7 @@ export default function SessionModal({
               <div>
                 <label
                   htmlFor="session-general-notes"
-                  className="text-xs font-semibold text-ink block"
+                  className="field-label mb-0 block"
                 >
                   Notas Libres y Anotaciones Adicionales
                 </label>
@@ -382,34 +363,10 @@ export default function SessionModal({
               placeholder="Anotaciones complementarias o notas internas..."
               value={formData.general_notes}
               onChange={(e) => setFormData({ ...formData, general_notes: e.target.value })}
-              className="w-full rounded-lg border border-line-strong bg-surface px-3 py-2 text-sm text-ink placeholder-ink-ghost focus:border-brand-border focus:outline-none focus:ring-2 focus:ring-brand-ring/20 resize-none transition-colors leading-relaxed"
+              className="form-input resize-y leading-relaxed"
             />
           </div>
-
-          </div>
-          <div className="flex shrink-0 flex-col gap-3 border-t border-line bg-surface-raised/60 px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
-            
-            <div className="order-1 flex items-center justify-end gap-2.5 sm:order-2">
-              <button
-                type="button"
-                onClick={onClose}
-                disabled={loading}
-                className={modalSecondaryActionClass}
-              >
-                Cancelar
-              </button>
-              <SubmitAction reason={!formData.session_date ? 'Selecciona la fecha de la sesión.' : ''}
-                type="submit"
-                disabled={loading}
-                className={modalPrimaryActionClass}
-              >
-                <Save className="h-4 w-4" />
-                <span>{loading ? 'Guardando...' : isEditing ? 'Actualizar Sesión' : 'Guardar Sesión'}</span>
-              </SubmitAction>
-            </div>
-          </div>
         </form>
-      </div>
-    </div>
+    </Modal>
   );
 }

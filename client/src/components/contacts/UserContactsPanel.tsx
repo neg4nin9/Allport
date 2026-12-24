@@ -129,14 +129,15 @@ function AddContactModal({ onClose, onAdded }: AddContactModalProps) {
       icon={<UserPlus className="h-4 w-4" strokeWidth={1.75} />}
       maxWidth="max-w-md"
       closeDisabled={savingId !== null}
-      bodyClassName="min-h-0 flex-1 space-y-4 overflow-y-auto px-6 py-5"
+      mobileSheet
+      bodyClassName="min-h-0 flex-1 space-y-4 overflow-y-auto px-5 py-5 sm:px-6"
       footer={
         <div className="flex w-full items-center justify-end">
           <button
             type="button"
             onClick={onClose}
             disabled={savingId !== null}
-            className="secondary-action disabled:cursor-not-allowed disabled:opacity-60"
+            className="secondary-action min-h-11 w-full disabled:cursor-not-allowed disabled:opacity-60 sm:min-h-10 sm:w-auto"
           >
             Cerrar
           </button>
@@ -156,7 +157,7 @@ function AddContactModal({ onClose, onAdded }: AddContactModalProps) {
           placeholder="Buscar por correo"
           aria-label="Buscar por correo"
           autoComplete="off"
-          className="form-input min-h-10 pl-10 pr-10"
+          className="form-input min-h-10 pl-10 pr-10 text-base sm:text-sm"
         />
         {search && (
           <button
@@ -291,13 +292,14 @@ function DeleteContactDialog({
       iconClassName="text-danger-text"
       maxWidth="max-w-md"
       closeDisabled={deleting}
+      mobileSheet
       footer={
         <div className="flex w-full flex-col-reverse gap-2 sm:flex-row sm:justify-end">
           <button
             type="button"
             onClick={onCancel}
             disabled={deleting}
-            className="secondary-action disabled:cursor-not-allowed disabled:opacity-60"
+            className="secondary-action min-h-11 w-full disabled:cursor-not-allowed disabled:opacity-60 sm:min-h-10 sm:w-auto"
           >
             Cancelar
           </button>
@@ -305,7 +307,7 @@ function DeleteContactDialog({
             type="button"
             onClick={onConfirm}
             disabled={deleting}
-            className="danger-action disabled:cursor-not-allowed"
+            className="danger-action min-h-11 w-full disabled:cursor-not-allowed sm:min-h-10 sm:w-auto"
           >
             {deleting && <LoadingSpinner size="sm" className="text-current" />}
             Sí, eliminar contacto
@@ -337,6 +339,8 @@ function DeleteContactDialog({
 
 export default function UserContactsPanel() {
   const [contacts, setContacts] = useState<Contact[]>([]);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
   const [actionError, setActionError] = useState('');
@@ -390,6 +394,12 @@ export default function UserContactsPanel() {
     };
   }, [optionsId]);
 
+  const query = search.trim().toLocaleLowerCase();
+  const filteredContacts = query
+    ? contacts.filter((contact) => [contact.full_name, contact.email]
+        .some((value) => value.toLocaleLowerCase().includes(query)))
+    : contacts;
+
   const handleConfirmDelete = async () => {
     if (!contactToDelete) return;
     setDeleting(true);
@@ -412,15 +422,25 @@ export default function UserContactsPanel() {
       aria-labelledby="contacts-title"
       className="panel overflow-hidden"
     >
-      <div className="flex items-center gap-3 border-b border-line-soft bg-surface-raised/60 px-4 py-4 sm:px-5">
-        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-line bg-surface-muted text-brand-text">
-          <UsersRound className="h-4 w-4" strokeWidth={1.75} />
-        </div>
+      <div className="flex items-center gap-2 border-b border-line-soft bg-surface-raised/60 px-4 py-3 sm:gap-3 sm:px-5 sm:py-4">
         <div className="min-w-0 flex-1">
           <h2 id="contacts-title" className="section-title my-auto">
             Contactos
           </h2>
         </div>
+        <button
+          type="button"
+          aria-label={searchOpen ? 'Cerrar búsqueda de contactos' : 'Buscar contactos'}
+          aria-expanded={searchOpen}
+          title={searchOpen ? 'Cerrar búsqueda' : 'Buscar contactos'}
+          onClick={() => {
+            setSearchOpen(!searchOpen);
+            setSearch('');
+          }}
+          className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md text-ink-muted transition-colors hover:bg-surface-muted hover:text-brand-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 sm:h-9 sm:w-9"
+        >
+          {searchOpen ? <X aria-hidden="true" className="h-4 w-4" /> : <Search aria-hidden="true" className="h-4 w-4" />}
+        </button>
         <button
           type="button"
           disabled={loading}
@@ -431,13 +451,39 @@ export default function UserContactsPanel() {
           }}
           aria-label="Añadir contacto"
           title="Añadir contacto"
-          className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-ink-muted transition-colors hover:bg-surface-muted hover:text-brand-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 disabled:cursor-not-allowed disabled:opacity-60"
+          className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md text-ink-muted transition-colors hover:bg-surface-muted hover:text-brand-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 disabled:cursor-not-allowed disabled:opacity-60 sm:h-9 sm:w-9"
         >
           <Plus aria-hidden="true" className="h-4 w-4" strokeWidth={1.75} />
         </button>
       </div>
 
-      <div className="space-y-3 px-4 py-4 sm:px-5">
+      <div className="space-y-3 px-3 py-3 sm:px-5 sm:py-4">
+
+        {searchOpen && (
+          <div className="relative">
+            <Search aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" />
+            <input
+              autoFocus
+              type="search"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              placeholder="Buscar contactos"
+              aria-label="Buscar contactos"
+              className="form-input min-h-10 pl-9 pr-10 text-base [&::-webkit-search-cancel-button]:appearance-none sm:text-sm"
+            />
+            {search && (
+              <button
+                type="button"
+                onClick={() => setSearch('')}
+                aria-label="Limpiar búsqueda"
+                title="Limpiar búsqueda"
+                className="absolute right-1 top-1/2 inline-flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-md text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40"
+              >
+                <X aria-hidden="true" className="h-4 w-4" strokeWidth={1.75} />
+              </button>
+            )}
+          </div>
+        )}
 
         {message && (
           <div
@@ -506,15 +552,26 @@ export default function UserContactsPanel() {
               Añade compañeros del equipo para enviarles notificaciones.
             </p>
           </div>
+        ) : filteredContacts.length === 0 ? (
+          <div className="rounded-md border border-dashed border-line-emphasis bg-surface-raised px-4 py-6 text-center">
+            <p className="text-sm text-ink-muted">No se encontraron contactos.</p>
+            <button
+              type="button"
+              onClick={() => setSearch('')}
+              className="secondary-action mt-3 min-h-10"
+            >
+              Limpiar búsqueda
+            </button>
+          </div>
         ) : (
           <DynamicCollapsible open>
             <ul className="divide-y divide-line-soft overflow-hidden rounded-md border border-line">
-              {contacts.map((contact) => (
+              {filteredContacts.map((contact) => (
                 <li
                   key={contact.id}
                   className="group bg-surface transition-colors hover:bg-surface-raised focus-within:bg-surface-raised"
                 >
-                  <div className="flex items-center justify-between gap-2 px-3 py-2.5">
+                  <div className="flex items-center justify-between gap-2 px-3 py-2 sm:py-2.5">
                     <div className="flex min-w-0 items-center gap-2.5">
                       <ContactAvatar name={contact.full_name} />
                       <div className="min-w-0">
@@ -526,7 +583,7 @@ export default function UserContactsPanel() {
                         </p>
                       </div>
                     </div>
-                    <div className="flex shrink-0 items-center gap-1 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:opacity-100">
+                    <div className="flex shrink-0 items-center gap-0.5 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:opacity-100 sm:gap-1">
                       <button
                         type="button"
                         onClick={() => {
@@ -535,7 +592,7 @@ export default function UserContactsPanel() {
                         }}
                         aria-label={`Nueva notificación para ${contact.full_name}`}
                         title="Nueva notificación"
-                        className="inline-flex h-7 w-7 items-center justify-center rounded-md text-ink-muted transition-colors hover:bg-surface-muted hover:text-brand-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40"
+                        className="inline-flex h-10 w-10 items-center justify-center rounded-md text-ink-muted transition-colors hover:bg-surface-muted hover:text-brand-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 sm:h-7 sm:w-7"
                       >
                         <BellPlus
                           aria-hidden="true"
@@ -550,14 +607,14 @@ export default function UserContactsPanel() {
                           const rect = event.currentTarget.getBoundingClientRect();
                           setMenuPosition({
                             top: rect.bottom + 44 > window.innerHeight ? rect.top - 40 : rect.bottom + 4,
-                            right: window.innerWidth - rect.right,
+                            right: Math.max(8, window.innerWidth - rect.right),
                           });
                           setOptionsId((current) => current === contact.id ? null : contact.id);
                         }}
                         aria-label={`Opciones de ${contact.full_name}`}
                         aria-expanded={optionsId === contact.id}
                         title="Opciones"
-                        className="inline-flex h-7 w-7 items-center justify-center rounded-md text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40"
+                        className="inline-flex h-10 w-10 items-center justify-center rounded-md text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 sm:h-7 sm:w-7"
                       >
                         <MoreHorizontal aria-hidden="true" className="h-4 w-4" strokeWidth={1.75} />
                       </button>
@@ -576,7 +633,7 @@ export default function UserContactsPanel() {
                           setDeleteError('');
                           setContactToDelete(contact);
                         }}
-                        className="inline-flex w-full items-center gap-2 rounded-md px-3 py-2 text-xs text-danger-text transition-colors hover:bg-danger-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40"
+                        className="inline-flex min-h-11 w-full items-center gap-2 rounded-md px-3 py-2 text-xs text-danger-text transition-colors hover:bg-danger-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40"
                       >
                         <Trash2 aria-hidden="true" className="h-3.5 w-3.5" strokeWidth={1.75} />
                         Eliminar contacto

@@ -1,6 +1,7 @@
 import { Repeat } from 'lucide-react';
 import type { AppointmentScope } from '../../types/appointment';
 import Modal from '../ui/Modal';
+import { LoadingSpinner } from '../ui/Loading';
 import ScopeRadioGroup, { type ScopeOption } from './ScopeRadioGroup';
 
 const EDIT_SCOPE_OPTIONS: ScopeOption[] = [
@@ -63,9 +64,17 @@ export default function EditScopeDialog({
             type="button"
             disabled={saving}
             onClick={onConfirm}
+            aria-busy={saving}
             className="primary-action disabled:border-line-soft disabled:bg-surface-hover disabled:text-ink-faint"
           >
-            {saving ? 'Guardando...' : 'Aplicar cambios'}
+            {saving ? (
+              <>
+                <LoadingSpinner />
+                <span>Guardando...</span>
+              </>
+            ) : (
+              'Aplicar cambios'
+            )}
           </button>
         </div>
       }

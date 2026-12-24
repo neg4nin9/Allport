@@ -74,7 +74,7 @@ function QuickAction({
     <button
       type="button"
       onClick={onClick}
-      className="group -mx-3 flex w-full items-center gap-3 rounded-lg border border-transparent px-3 py-2.5 text-left transition-colors duration-150 hover:border-line-soft hover:bg-surface-raised focus-visible:bg-surface-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-ring/40 active:bg-surface-muted"
+      className="group -mx-3 flex w-[calc(100%+1.5rem)] items-center gap-3 rounded-lg border border-transparent px-3 py-2.5 text-left transition-colors duration-150 hover:border-line-soft hover:bg-surface-raised focus-visible:bg-surface-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-ring/40 active:bg-surface-muted"
     >
       <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-brand-text transition-colors duration-150 group-hover:bg-brand-text/10 group-hover:text-brand-deep-text">
         <Icon className="h-4 w-4" strokeWidth={1.75} />

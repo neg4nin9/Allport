@@ -1,11 +1,10 @@
-import { useFormDialogFocus } from '../ui/useFormDialogFocus';
 import { ErrorPopover, SubmitAction, handleFormInvalid, focusFormField } from '../ui/FormFeedback';
 import { useEffect, useState } from 'react';
-import { AlertTriangle, Lock, Trash2, X } from 'lucide-react';
+import { AlertTriangle, Lock, Trash2 } from 'lucide-react';
 import { userService } from '../../services/user.service';
-import { createPortal } from 'react-dom';
 import RequiredMark from '../ui/RequiredMark';
 import { LoadingSpinner } from '../ui/Loading';
+import Modal from '../ui/Modal';
 
 interface DeleteAccountModalProps {
   isOpen: boolean;
@@ -33,16 +32,6 @@ export default function DeleteAccountModal({
       setLoading(false);
     }
   }, [isOpen, userId]);
-
-  useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose();
-    };
-    if (isOpen) window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, onClose]);
-
-  useFormDialogFocus(isOpen, 'delete-account-modal-title');
 
   if (!isOpen) return null;
 
@@ -73,46 +62,47 @@ export default function DeleteAccountModal({
   const iconClass =
     'pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-faint transition-colors group-focus-within:text-brand-text';
 
-  return createPortal((
-    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#2C2824]/40 p-4 backdrop-blur-[2px]">
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="delete-account-modal-title"
-        className="relative flex max-h-[calc(100vh-2rem)] w-full max-w-lg flex-col overflow-hidden rounded-lg border border-line bg-surface shadow-[0_18px_44px_-28px_rgba(44,40,36,0.5)]"
-        onClick={(event) => event.stopPropagation()}
-      >
-        <div aria-hidden="true" className="absolute inset-x-0 top-0 h-[2px] bg-danger-border" />
-
-        <div className="flex shrink-0 items-start justify-between gap-4 border-b border-line px-6 pb-4 pt-5">
-          <div className="flex min-w-0 items-start gap-3">
-            <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-md border border-danger-border bg-danger-tint text-danger-text">
-              <Trash2 className="h-4 w-4" strokeWidth={1.75} />
-            </div>
-            <div className="min-w-0">
-              <h3
-                id="delete-account-modal-title"
-                className="mt-1 font-serif text-xl leading-snug tracking-tight text-ink"
-              >
-                Eliminar mi cuenta
-              </h3>
-            </div>
-          </div>
+  return (
+    <Modal
+      open={isOpen}
+      onClose={onClose}
+      titleId="delete-account-modal-title"
+      title="Eliminar mi cuenta"
+      icon={<Trash2 className="h-4 w-4" />}
+      iconClassName="text-danger-text border-danger-border bg-danger-tint"
+      accent="danger"
+      role="alertdialog"
+      maxWidth="max-w-lg"
+      bodyClassName="min-h-0 flex-1 overflow-y-auto px-5 py-5 sm:px-6 sm:py-6"
+      footer={
+        <div className="flex w-full items-center justify-end gap-2">
           <button
             type="button"
             onClick={onClose}
-            aria-label="Cerrar modal"
-            className="rounded-md p-1.5 text-ink-ghost transition-colors hover:bg-surface-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 active:bg-surface-chip"
+            disabled={loading}
+            className="secondary-action disabled:cursor-not-allowed disabled:opacity-60"
           >
-            <X className="h-4 w-4" strokeWidth={1.75} />
+            Cancelar
           </button>
+          <SubmitAction reason={!password ? 'Introduce tu contraseña actual.' : ''}
+            type="submit"
+            form="delete-account-form"
+            disabled={loading}
+            className="inline-flex items-center justify-center gap-2 rounded-md border border-danger-border bg-danger-text px-5 py-2 text-sm font-medium text-white transition-colors hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger-text/40 focus-visible:ring-offset-2 focus-visible:ring-offset-surface active:opacity-80 disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            {loading && <LoadingSpinner size="sm" className="text-white" />}
+            Eliminar mi cuenta
+          </SubmitAction>
         </div>
-
-        <form
-          onInvalidCapture={(event) => handleFormInvalid(event, setError)}
-          onChangeCapture={() => { if (error) setError(null); }}
-          onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col">
-          <div className="min-h-0 flex-1 space-y-5 overflow-y-auto px-6 py-6">
+      }
+    >
+      <form
+        id="delete-account-form"
+        onInvalidCapture={(event) => handleFormInvalid(event, setError)}
+        onChangeCapture={() => { if (error) setError(null); }}
+        onSubmit={handleSubmit}
+        className="space-y-5"
+      >
             <div
               role="alert"
               className="flex items-start gap-2.5 rounded-md border border-danger-border bg-danger-tint px-3.5 py-3 text-[13px] leading-snug text-danger-text"
@@ -152,30 +142,7 @@ export default function DeleteAccountModal({
                 Confirma con tu contraseña para verificar que eres el titular de la cuenta.
               </p>
             </div>
-          </div>
-
-          <div className="flex shrink-0 flex-col gap-3 border-t border-line bg-surface-raised/60 px-6 py-4 sm:flex-row sm:items-center sm:justify-end">
-            <button
-              type="button"
-              onClick={onClose}
-              disabled={loading}
-              className="rounded-md border border-line bg-surface px-4 py-2 text-sm font-medium text-ink-soft transition-colors hover:border-line-emphasis hover:bg-surface-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 active:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              Cancelar
-            </button>
-            <SubmitAction reason={!password ? 'Introduce tu contraseña actual.' : ''}
-              type="submit"
-              disabled={loading}
-              className="inline-flex items-center justify-center gap-2 rounded-md border border-danger-border bg-danger-text px-5 py-2 text-sm font-medium text-white transition-colors hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger-text/40 focus-visible:ring-offset-2 focus-visible:ring-offset-surface active:opacity-80 disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              {loading && (
-                <LoadingSpinner size="sm" className="text-white" />
-              )}
-              Eliminar mi cuenta
-            </SubmitAction>
-          </div>
-        </form>
-      </div>
-    </div>
-  ), document.body);
+      </form>
+    </Modal>
+  );
 }

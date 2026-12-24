@@ -176,20 +176,20 @@ export default function PatientSharingModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="patient-sharing-title"
-        className="relative flex max-h-[calc(100vh-2rem)] w-full max-w-xl flex-col overflow-hidden rounded-lg border border-line bg-surface shadow-[0_18px_44px_-28px_rgba(44,40,36,0.5)]"
+        className="relative flex max-h-[calc(100dvh-2rem)] w-full max-w-xl flex-col overflow-hidden rounded-lg border border-line bg-surface shadow-[0_18px_44px_-28px_rgba(44,40,36,0.5)]"
         onClick={(e) => e.stopPropagation()}
       >
         <div aria-hidden="true" className="absolute inset-x-0 top-0 h-[2px] bg-[#3F5E4D]/70" />
 
-        <div className="flex shrink-0 items-start justify-between gap-4 border-b border-line px-6 pb-4 pt-5">
-          <div className="flex min-w-0 items-start gap-3">
+        <div className="flex shrink-0 items-center justify-between gap-4 border-b border-line px-5 pb-3 pt-4 sm:px-6 sm:pb-4 sm:pt-5">
+          <div className="flex min-w-0 items-center gap-3">
             <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-md border border-line bg-surface-muted text-brand-text">
               <Users className="h-4 w-4" strokeWidth={1.75} />
             </div>
             <div className="min-w-0">
               <h3
                 id="patient-sharing-title"
-                className="mt-1 font-serif text-xl leading-snug tracking-tight text-ink"
+                className="font-serif text-xl leading-snug tracking-tight text-ink"
               >
                 Acceso y Titularidad
               </h3>
@@ -206,8 +206,8 @@ export default function PatientSharingModal({
           </button>
         </div>
 
-        <div className="shrink-0 border-b border-line px-6">
-          <div role="tablist" aria-label="Acceso y titularidad" className="flex gap-1">
+        <div className="shrink-0 border-b border-line px-5 sm:px-6">
+          <div role="tablist" aria-label="Acceso y titularidad" className="flex gap-2">
             {([
               { id: 'share', label: 'Compartir', icon: Share2 },
               { id: 'transfer', label: 'Transferir', icon: ArrowRightLeft },
@@ -226,7 +226,7 @@ export default function PatientSharingModal({
                   onClick={() => { setActiveTab(tab.id); setActionError(null); }}
                   className={`group -mb-px flex items-center gap-2 border-b-2 px-3 py-3 text-[13px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-ring/30 disabled:cursor-not-allowed disabled:opacity-60 ${
                     isActive
-                      ? 'border-brand-border text-brand-deep-text'
+                      ? 'border-brand-border bg-success-tint/50 text-brand-deep-text'
                       : 'border-transparent text-ink-muted hover:border-line-emphasis hover:text-ink active:bg-surface-muted'
                   }`}
                 >
@@ -243,7 +243,7 @@ export default function PatientSharingModal({
           </div>
         </div>
 
-        <div className="min-h-0 flex-1 space-y-6 overflow-y-auto px-6 py-6">
+        <div className="min-h-0 flex-1 space-y-5 overflow-y-auto px-5 py-5 sm:px-6 sm:py-6">
           <ErrorPopover message={actionError || ''} />
 
           {loadingInfo ? (
@@ -267,7 +267,7 @@ export default function PatientSharingModal({
               role="tabpanel"
               id={`patient-sharing-panel-${activeTab}`}
               aria-labelledby={`patient-sharing-tab-${activeTab}`}
-              className="space-y-6"
+              className="space-y-5"
             >
               {activeTab === 'share' ? (
                 <>
@@ -537,7 +537,7 @@ export default function PatientSharingModal({
           )}
         </div>
 
-        <div className="flex shrink-0 items-center justify-end gap-2 border-t border-line-soft bg-surface-raised px-6 py-4">
+        <div className="flex shrink-0 items-center justify-end gap-2 border-t border-line bg-surface-raised/60 px-5 py-4 sm:px-6">
           <button
             type="button"
             onClick={onClose}

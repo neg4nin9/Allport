@@ -1,7 +1,8 @@
 import { Trash2 } from 'lucide-react';
 import { LoadingSpinner } from '../ui/Loading';
 import type { QuickNote } from '../../types/patient';
-import { createPortal } from 'react-dom';
+import Modal from '../ui/Modal';
+import { modalSecondaryActionClass } from '../ui/modalFormStyles';
 
 interface DeleteModalProps {
   note: QuickNote;
@@ -11,29 +12,25 @@ interface DeleteModalProps {
 }
 
 export function DeleteModal({ note, isDeleting, onConfirm, onCancel }: DeleteModalProps) {
-  return createPortal((
-    <div className="modal-backdrop-enter fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#2C2824]/40 p-4 backdrop-blur-[2px]">
-      <div role="alertdialog" aria-modal="true" aria-labelledby="delete-note-title" className="modal-panel-enter w-full max-w-md rounded-lg border border-line bg-surface p-6 shadow-[0_18px_44px_-28px_rgba(44,40,36,0.5)]">
-        <div aria-hidden="true" className="-mx-6 -mt-6 mb-5 h-[2px] bg-[#8E3B33]" />
-        <div className="flex items-start gap-3">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-danger-border bg-danger-tint text-danger-text">
-            <Trash2 className="h-5 w-5" />
-          </div>
-          <div>
-            <h3 id="delete-note-title" className="font-serif text-lg font-semibold text-ink">¿Eliminar nota rápida?</h3>
-          </div>
-        </div>
-
-        <p className="my-5 max-h-32 overflow-y-auto whitespace-pre-wrap rounded-md border border-line bg-surface-raised p-3 text-sm leading-relaxed text-ink-soft">
-          {note.content}
-        </p>
-
-        <div className="flex items-center justify-end gap-2.5 border-t border-line-soft pt-4">
+  return (
+    <Modal
+      open
+      onClose={onCancel}
+      titleId="delete-note-title"
+      title="¿Eliminar nota rápida?"
+      icon={<Trash2 className="h-4 w-4" />}
+      iconClassName="text-danger-text"
+      role="alertdialog"
+      accent="danger"
+      maxWidth="max-w-md"
+      closeDisabled={isDeleting}
+      footer={(
+        <div className="flex w-full items-center justify-end gap-2">
           <button
             type="button"
             disabled={isDeleting}
             onClick={onCancel}
-            className="rounded-md border border-line bg-surface px-4 py-2 text-sm font-medium text-ink-soft transition-colors hover:border-line-emphasis hover:bg-surface-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 active:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-60"
+            className={modalSecondaryActionClass}
           >
             Cancelar
           </button>
@@ -46,11 +43,18 @@ export function DeleteModal({ note, isDeleting, onConfirm, onCancel }: DeleteMod
             {isDeleting ? (
               <><LoadingSpinner size="sm" className="text-current" />Eliminando...</>
             ) : (
-              'Eliminar Nota'
+              'Eliminar nota'
             )}
           </button>
         </div>
-      </div>
-    </div>
-  ), document.body);
+      )}
+    >
+      <p className="mb-3 text-sm leading-relaxed text-ink-soft">
+        Esta acción eliminará la nota rápida. No se puede deshacer.
+      </p>
+      <p className="max-h-32 overflow-y-auto whitespace-pre-wrap rounded-lg border border-line bg-surface-raised p-3 text-sm leading-relaxed text-ink">
+        {note.content}
+      </p>
+    </Modal>
+  );
 }

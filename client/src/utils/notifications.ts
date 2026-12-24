@@ -1,10 +1,12 @@
 import type { Notification } from '../types/notification';
+import { formatDate, formatDateTime, formatTime, parseDateValue } from './dateFormat';
 
 const MINUTE_MS = 60_000;
 const HOUR_MS = 60 * MINUTE_MS;
 const DAY_MS = 24 * HOUR_MS;
 
 export type NotificationGroupKey = 'today' | 'tomorrow' | 'week' | 'later' | 'invalid';
+export type NotificationCardGroup = NotificationGroupKey | 'overdue';
 
 export interface NotificationGroup {
   key: NotificationGroupKey;
@@ -19,6 +21,38 @@ const GROUP_LABELS: Record<NotificationGroupKey, string> = {
   later: 'Más adelante',
   invalid: 'Sin fecha válida',
 };
+
+/** Fecha y hora completas para el detalle de una notificación. */
+export function formatNotificationDateTime(value: string): string {
+  return (
+    formatDateTime(value, {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+    }) || 'Fecha inválida'
+  );
+}
+
+/** Fecha compacta de la tarjeta: solo hora para hoy/mañana y día/mes para el resto. */
+export function formatNotificationCardDate(
+  value: string,
+  groupKey: NotificationCardGroup,
+): string {
+  const parsed = parseDateValue(value);
+  if (!parsed) return 'Fecha inválida';
+
+  const time = formatTime(parsed);
+  if (groupKey === 'today' || groupKey === 'tomorrow') {
+    return time || 'Fecha inválida';
+  }
+
+  const includeYear = parsed.getFullYear() !== new Date().getFullYear();
+  const dateOptions: Intl.DateTimeFormatOptions = includeYear
+    ? { day: 'numeric', month: 'short', year: 'numeric' }
+    : { day: 'numeric', month: 'short' };
+  const date = formatDate(parsed, dateOptions);
+  return time ? `${date} · ${time}` : date;
+}
 
 function parseDate(value: string): Date | null {
   const date = new Date(value);

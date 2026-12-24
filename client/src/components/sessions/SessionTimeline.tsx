@@ -145,7 +145,7 @@ export default function SessionTimeline({
                     <button
                       type="button"
                       onClick={() => onEditSession(session)}
-                      title="Editar Sesión"
+                      title="Editar sesión"
                       className="rounded-md p-1.5 text-ink-faint hover:bg-surface-hover hover:text-brand-text active:bg-surface-chip transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30"
                     >
                       <Edit2 className="h-4 w-4" />
@@ -153,7 +153,7 @@ export default function SessionTimeline({
                     <button
                       type="button"
                       onClick={() => onDeleteSession(session)}
-                      title="Eliminar Sesión"
+                      title="Eliminar sesión"
                       className="rounded-md p-1.5 text-ink-faint hover:bg-danger-tint hover:text-danger-text active:bg-danger-tint-strong transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger-text/30"
                     >
                       <Trash2 className="h-4 w-4" />

@@ -1,6 +1,7 @@
 import type { SessionItem } from '../../types/session';
 import { formatDate } from '../../utils/dateFormat';
-import { createPortal } from 'react-dom';
+import { AlertTriangle, Trash2 } from 'lucide-react';
+import Modal from '../ui/Modal';
 
 interface DeleteSessionDialogProps {
   session: SessionItem;
@@ -10,21 +11,26 @@ interface DeleteSessionDialogProps {
 }
 
 export function DeleteSessionDialog({ session, deleting, onConfirm, onCancel }: DeleteSessionDialogProps) {
-  return createPortal((
-    <div className="modal-backdrop-enter fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#2C2824]/40 p-4 backdrop-blur-[2px]">
-      <div role="alertdialog" aria-modal="true" aria-labelledby="delete-session-title" className="modal-panel-enter w-full max-w-md rounded-lg bg-surface p-6 border border-line-strong border-t-2 border-t-danger-solid-border">
-        <h3 id="delete-session-title" className="text-base font-serif font-semibold text-ink mb-2">¿Eliminar sesión clínica?</h3>
-        <p className="text-sm text-ink-soft leading-relaxed">
-          ¿Seguro que deseas eliminar la sesión del{' '}
-          <strong className="font-mono tabular-nums font-semibold text-ink">{formatDate(session.session_date)}</strong>{' '}
-          <span className="font-mono tabular-nums text-ink-muted">(ID #{session.id})</span>? Esta acción no se puede deshacer.
-        </p>
-        <div className="mt-6 flex items-center justify-end gap-3">
+  return (
+    <Modal
+      open
+      onClose={onCancel}
+      titleId="delete-session-title"
+      title="¿Eliminar sesión clínica?"
+      icon={<AlertTriangle className="h-4 w-4" />}
+      iconClassName="text-danger-text"
+      role="alertdialog"
+      accent="danger"
+      maxWidth="max-w-md"
+      closeDisabled={deleting}
+      bodyClassName="min-h-0 flex-1 px-5 py-5 sm:px-6"
+      footer={
+        <div className="flex w-full items-center justify-end gap-2">
           <button
             type="button"
             disabled={deleting}
             onClick={onCancel}
-            className="rounded-lg border border-line-strong bg-surface px-4 py-2 text-sm font-medium text-ink-soft hover:bg-surface-hover active:bg-surface-chip focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30 disabled:opacity-50 transition-colors"
+            className="secondary-action disabled:cursor-not-allowed disabled:opacity-60"
           >
             Cancelar
           </button>
@@ -32,12 +38,19 @@ export function DeleteSessionDialog({ session, deleting, onConfirm, onCancel }: 
             type="button"
             disabled={deleting}
             onClick={onConfirm}
-            className="rounded-lg bg-[#8E3B33] px-4 py-2 text-sm font-semibold text-white hover:bg-[#7A312A] active:bg-[#692923] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger-text/30 disabled:bg-surface-hover disabled:text-ink-faint disabled:cursor-not-allowed transition-colors"
+            className="inline-flex items-center gap-2 rounded-lg bg-danger-solid-border px-4 py-2 text-sm font-semibold text-white transition-colors hover:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger-text/30 disabled:cursor-not-allowed disabled:bg-surface-hover disabled:text-ink-faint"
           >
-            {deleting ? 'Eliminando...' : 'Eliminar Sesión'}
+            <Trash2 className="h-4 w-4" />
+            {deleting ? 'Eliminando...' : 'Eliminar sesión'}
           </button>
         </div>
-      </div>
-    </div>
-  ), document.body);
+      }
+    >
+      <p className="text-sm leading-relaxed text-ink-soft">
+        ¿Seguro que deseas eliminar la sesión del{' '}
+        <strong className="font-mono font-semibold tabular-nums text-ink">{formatDate(session.session_date)}</strong>{' '}
+        <span className="font-mono tabular-nums text-ink-muted">(ID #{session.id})</span>? Esta acción no se puede deshacer.
+      </p>
+    </Modal>
+  );
 }

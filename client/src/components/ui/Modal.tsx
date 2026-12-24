@@ -25,6 +25,7 @@ interface ModalProps {
   bodyClassName?: string;
   children: ReactNode;
   footer?: ReactNode;
+  mobileSheet?: boolean;
 }
 
 export default function Modal({
@@ -40,28 +41,43 @@ export default function Modal({
   accent = 'brand',
   maxWidth = 'max-w-lg',
   closeDisabled = false,
-  bodyClassName = 'min-h-0 flex-1 overflow-y-auto px-6 py-6',
+  bodyClassName,
   children,
   footer,
+  mobileSheet = false,
 }: ModalProps) {
   useFormDialogFocus(open, titleId, () => { if (!closeDisabled) onClose(); });
 
   if (!open) return null;
 
+  const resolvedBodyClassName =
+    bodyClassName ??
+    (mobileSheet
+      ? 'min-h-0 flex-1 overflow-y-auto px-5 py-5 sm:px-6 sm:py-6'
+      : 'min-h-0 flex-1 overflow-y-auto px-6 py-6');
+
   return (
     <ModalPortal>
-      <div className="modal-backdrop-enter fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#2C2824]/40 p-4 backdrop-blur-[2px]">
+      <div
+        className={`modal-backdrop-enter fixed inset-0 z-50 flex justify-center overflow-y-auto bg-[#2C2824]/40 backdrop-blur-[2px] ${
+          mobileSheet ? 'items-end p-0 sm:items-center sm:p-4' : 'items-center p-4'
+        }`}
+      >
         <div
           role={role}
           aria-modal="true"
           aria-labelledby={titleId}
-          className={`modal-panel-enter relative flex max-h-[calc(100vh-2rem)] w-full ${maxWidth} flex-col overflow-hidden rounded-lg border border-line bg-surface shadow-[0_18px_44px_-28px_rgba(44,40,36,0.5)]`}
+          className={`modal-panel-enter relative flex w-full ${maxWidth} flex-col overflow-hidden border border-line bg-surface shadow-[0_18px_44px_-28px_rgba(44,40,36,0.5)] ${
+            mobileSheet
+              ? 'max-h-[calc(100dvh-2rem)] rounded-t-2xl border-x-0 border-b-0 sm:rounded-lg sm:border-x sm:border-b'
+              : 'max-h-[calc(100vh-2rem)] rounded-lg'
+          }`}
         >
           {accent !== 'none' && (
             <div aria-hidden="true" className={`absolute inset-x-0 top-0 h-[2px] ${ACCENT_CLASS[accent]}`} />
           )}
 
-          <div className="flex shrink-0 items-start justify-between gap-4 border-b border-line px-6 pb-4 pt-5">
+          <div className="flex shrink-0 items-start justify-between gap-4 border-b border-line px-5 pb-3 pt-4 sm:px-6 sm:pb-4 sm:pt-5">
             <div className="flex min-w-0 items-center gap-3">
               {icon && (
                 <div
@@ -72,7 +88,10 @@ export default function Modal({
                 </div>
               )}
               <div className="min-w-0">
-                <h3 id={titleId} className="font-serif text-xl leading-snug tracking-tight text-ink">
+                <h3
+                  id={titleId}
+                  className={`font-serif leading-snug tracking-tight text-ink ${mobileSheet ? 'text-lg sm:text-xl' : 'text-xl'}`}
+                >
                   {title}
                 </h3>
                 {description && <p className="mt-0.5 text-xs text-ink-muted">{description}</p>}
@@ -83,16 +102,20 @@ export default function Modal({
               onClick={onClose}
               disabled={closeDisabled}
               aria-label="Cerrar modal"
-              className="rounded-md p-1.5 text-ink-ghost transition-colors hover:bg-surface-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 active:bg-surface-chip disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md text-ink-ghost transition-colors hover:bg-surface-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 active:bg-surface-chip disabled:cursor-not-allowed disabled:opacity-50 sm:h-auto sm:w-auto sm:p-1.5"
             >
               <X className="h-4 w-4" strokeWidth={1.75} />
             </button>
           </div>
 
-          <div className={bodyClassName}>{children}</div>
+          <div className={resolvedBodyClassName}>{children}</div>
 
           {footer && (
-            <div className="flex shrink-0 flex-col gap-3 border-t border-line bg-surface-raised/60 px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
+            <div
+              className={`flex shrink-0 flex-col gap-3 border-t border-line bg-surface-raised/60 px-5 pt-4 sm:flex-row sm:items-center sm:justify-between sm:px-6 ${
+                mobileSheet ? 'pb-[calc(1rem+env(safe-area-inset-bottom))] sm:pb-4' : 'pb-4'
+              }`}
+            >
               {footer}
             </div>
           )}

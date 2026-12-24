@@ -138,27 +138,27 @@ export default function FilePreviewModal({
   };
 
   return createPortal((
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-[#2C2824]/55 backdrop-blur-sm animate-fadeIn">
+    <div className="modal-backdrop-enter fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#2C2824]/40 p-3 backdrop-blur-[2px] sm:p-4">
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="file-preview-title"
-        className="relative flex flex-col w-full max-w-5xl h-[88vh] bg-surface rounded-lg overflow-hidden border border-line-strong"
+        className="modal-panel-enter relative flex h-[min(88dvh,52rem)] w-full max-w-5xl flex-col overflow-hidden rounded-lg border border-line bg-surface shadow-[0_18px_44px_-28px_rgba(44,40,36,0.5)]"
       >
-        <div className="flex md:flex-row flex-col items-center justify-between px-5 py-3.5 border-b border-line-soft bg-surface-raised">
-          <div className="flex items-center gap-3 min-w-0 pr-4">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-surface-muted border border-line">
+        <div className="flex shrink-0 flex-col gap-3 border-b border-line px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+          <div className="flex min-w-0 items-center gap-3 pr-2">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-line bg-surface-muted">
               {getFileBadgeIcon()}
             </div>
             <div className="min-w-0">
               <h3
                 id="file-preview-title"
-                className="text-sm font-serif font-semibold text-ink truncate"
+                className="truncate font-serif text-base leading-snug tracking-tight text-ink"
                 title={file.original_name}
               >
                 {file.original_name}
               </h3>
-              <p className="text-xs font-mono tabular-nums text-ink-muted flex items-center gap-2">
+              <p className="flex items-center gap-2 text-[11px] font-mono tabular-nums text-ink-muted">
                 <span>{formatFileSize(file.size)}</span>
                 <span>-</span>
                 <span>Subido el {formatDate(file.created_at)}</span>
@@ -166,9 +166,9 @@ export default function FilePreviewModal({
             </div>
           </div>
 
-          <div className="flex items-center gap-1.5 shrink-0 my-0 md:my-1.5">
+          <div className="flex flex-wrap items-center gap-1.5 sm:shrink-0">
             {isImage && (
-              <div className="flex items-center gap-1 bg-surface border border-line rounded-lg p-1 mr-2">
+              <div className="mr-1 flex items-center gap-1 rounded-lg border border-line bg-surface p-1">
                 <button
                   type="button"
                   onClick={handleZoomOut}
@@ -247,7 +247,7 @@ export default function FilePreviewModal({
           </div>
         </div>
 
-        <div className="flex-1 bg-surface-muted relative overflow-hidden flex items-center justify-center p-2 sm:p-4">
+        <div className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden bg-surface-muted p-2 sm:p-4">
           {loading && (
             <LoadingStatus
               label="Cargando vista previa del documento..."

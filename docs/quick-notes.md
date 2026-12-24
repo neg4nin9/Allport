@@ -1,7 +1,6 @@
 # Notas rápidas
 
-Referencia breve de las notas rápidas. El contrato HTTP completo está en
-[`api-contract.md`](api-contract.md), secciones 2.3 y 8.
+Contrato HTTP completo en [api-contract.md](api-contract.md), secciones 2.3 y 8.
 
 ## Acceso y consultas
 
@@ -28,6 +27,6 @@ fecha de creación descendente y luego por ID descendente. Los caracteres `%`,
   originales no cambian; `updated_at` se renueva.
 - `DELETE /api/quick-notes/:id` elimina la nota.
 
-La respuesta pública contiene `id`, `patient_id`, `content`, `category_tag`,
+La respuesta de la API contiene `id`, `patient_id`, `content`, `category_tag`,
 `created_at` y `updated_at`. `created_by_id` se guarda para trazabilidad, pero
 no se expone.

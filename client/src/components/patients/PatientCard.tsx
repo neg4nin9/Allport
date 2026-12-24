@@ -42,16 +42,16 @@ export default function PatientCard({
         }
       }}
       aria-label={`Ver expediente de ${patient.first_name} ${patient.last_name}`}
-      className="group relative flex cursor-pointer flex-col gap-4 rounded-lg border border-line bg-surface p-4 transition-colors hover:border-brand-border/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40"
+      className="group relative flex cursor-pointer flex-col rounded-lg border border-line bg-surface px-3 py-2.5 transition-colors hover:border-brand-border/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40"
     >
-      <div className="flex min-w-0 items-start justify-between gap-3">
-        <div className="flex min-w-0 items-center gap-3">
-          <div className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full border border-line bg-surface-muted text-sm font-semibold tracking-wide text-brand-text">
+      <div className="flex min-w-0 items-center justify-between gap-2">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full border border-line bg-surface-muted text-xs font-semibold tracking-wide text-brand-text">
             {initials}
           </div>
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="line-clamp-1 text-base font-semibold text-ink transition-colors group-hover:text-brand-deep-text">
+              <span className="line-clamp-1 text-sm font-semibold text-ink transition-colors group-hover:text-brand-deep-text">
                 {patient.first_name} {patient.last_name}
               </span>
               {archived && (
@@ -61,7 +61,7 @@ export default function PatientCard({
                 </span>
               )}
             </div>
-            <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-ink-muted">
+            <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-ink-muted">
               {patient.phone ? (
                 <a
                   href={`tel:${patient.phone}`}
@@ -87,7 +87,7 @@ export default function PatientCard({
           </div>
         </div>
 
-        <div className="-mr-1 -mt-1 flex flex-shrink-0 items-center gap-1">
+        <div className="-mr-1 flex flex-shrink-0 items-center gap-0.5">
           {archived ? (
             <>
               {onRestore && (

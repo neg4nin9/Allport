@@ -1,11 +1,25 @@
 import { useEffect, useState, useMemo } from 'react';
 import { patientService } from '../services/patient.service';
 import type { Patient } from '../types/patient';
+import { useAuth } from '../contexts/AuthContext';
 
 export type SortBy = 'last_consultation' | 'nearest_appointment' | 'name_asc' | 'name_desc' | 'recent';
 export type PatientView = 'active' | 'archived';
 
+const sortOptions: SortBy[] = ['last_consultation', 'nearest_appointment', 'recent', 'name_asc', 'name_desc'];
+
+function readPatientSort(key: string): SortBy {
+  try {
+    const stored = localStorage.getItem(key);
+    return sortOptions.includes(stored as SortBy) ? stored as SortBy : 'last_consultation';
+  } catch {
+    return 'last_consultation';
+  }
+}
+
 export function usePatientsPage() {
+  const { user } = useAuth();
+  const sortStorageKey = `patients:sort:${user?.id ?? 'guest'}`;
   const [patients, setPatients] = useState<Patient[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -13,7 +27,19 @@ export function usePatientsPage() {
   const [viewMode, setViewMode] = useState<PatientView>('active');
 
   const [searchQuery, setSearchQuery] = useState('');
-  const [sortBy, setSortBy] = useState<SortBy>('last_consultation');
+  const [sortPreference, setSortPreference] = useState(() => ({
+    key: sortStorageKey,
+    value: readPatientSort(sortStorageKey),
+  }));
+  const sortBy = sortPreference.key === sortStorageKey ? sortPreference.value : readPatientSort(sortStorageKey);
+  const setSortBy = (value: SortBy) => {
+    setSortPreference({ key: sortStorageKey, value });
+    try {
+      localStorage.setItem(sortStorageKey, value);
+    } catch {
+      // La ordenación sigue disponible durante esta visita.
+    }
+  };
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [patientToEdit, setPatientToEdit] = useState<Patient | null>(null);

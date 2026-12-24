@@ -158,7 +158,7 @@ export default function NotificationCard({
 
         <div className="min-w-0 flex-1">
           <h2
-            className={`min-w-0 break-words text-sm leading-snug text-ink [overflow-wrap:anywhere] ${
+            className={`min-w-0 break-words text-sm leading-snug text-ink ${
               isExpanded ? 'pr-7' : ''
             } ${unreadReceived ? 'font-semibold' : 'font-normal'}`}
           >

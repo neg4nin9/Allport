@@ -39,22 +39,20 @@ export default function PatientsPage() {
     isAdmin || (user?.role === 'therapist' && patient.therapist_id === user.id);
 
   return (
-    <div className="md:space-y-6 space-y-3">
+    <div className="space-y-3 md:space-y-4">
       {toastMessage && <Toast message={toastMessage} onClose={() => setToastMessage(null)} />}
 
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-2.5">
-          <h1 className="page-title">
+      <div className="flex items-center justify-between gap-2">
+          <h1 className="min-w-0 text-lg font-semibold leading-tight tracking-tight text-ink sm:text-2xl">
             {isArchivedView ? 'Archivo' : 'Listado de pacientes'}
           </h1>
-        </div>
-        <div className="flex items-center gap-2.5">
+        <div className="flex shrink-0 items-center gap-2">
           
           {!isArchivedView && (
             <button
               type="button"
               onClick={handleOpenCreateModal}
-              className="primary-action hidden sm:inline-flex"
+              className="primary-action hidden min-h-9 px-3 sm:inline-flex"
             >
               <UserPlus className="h-4 w-4" strokeWidth={1.75} />
               Nuevo paciente
@@ -63,12 +61,12 @@ export default function PatientsPage() {
           <button
             type="button"
             onClick={() => setViewMode(isArchivedView ? 'active' : 'archived')}
-            className="inline-flex min-h-10 items-center justify-center gap-2 rounded-md border border-line bg-surface px-3 text-sm font-medium text-ink hover:bg-surface-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40"
+            className="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-md border border-line bg-surface px-2.5 text-xs font-medium text-ink hover:bg-surface-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40"
           >
             {isArchivedView ? (
               <>
                 <Users className="h-4 w-4" strokeWidth={1.75} />
-                Volver al listado de pacientes
+                Ver listado
               </>
             ) : (
               <>
@@ -84,7 +82,6 @@ export default function PatientsPage() {
         searchQuery={searchQuery} setSearchQuery={setSearchQuery}
         sortBy={sortBy} setSortBy={setSortBy}
         totalCount={patients.length} filteredCount={filteredPatients.length}
-        archived={isArchivedView}
       />
 
       {loading ? (
@@ -143,7 +140,7 @@ export default function PatientsPage() {
           )}
         </div>
       ) : (
-        <div className="patient-list-enter grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+        <div className="patient-list-enter grid grid-cols-1 gap-2 md:grid-cols-2 lg:grid-cols-3">
           {filteredPatients.map((patient) => (
             isArchivedView ? (
               <PatientCard
@@ -178,9 +175,9 @@ export default function PatientsPage() {
           onClick={handleOpenCreateModal}
           aria-label="Nuevo paciente"
           title="Nuevo paciente"
-          className="fixed bottom-5 right-5 z-40 flex h-14 w-14 items-center justify-center rounded-full border border-brand-border bg-[#3F5E4D] text-white shadow-lg transition-colors hover:bg-[#35503F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/50 sm:hidden"
+          className="fixed bottom-4 right-4 z-40 flex h-11 w-11 items-center justify-center rounded-full border border-brand-border bg-[#3F5E4D] text-white shadow-lg transition-colors hover:bg-[#35503F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/50 sm:hidden"
         >
-          <UserPlus className="h-6 w-6" strokeWidth={1.75} />
+          <UserPlus className="h-5 w-5" strokeWidth={1.75} />
         </button>
       )}
       {patientToArchive && (

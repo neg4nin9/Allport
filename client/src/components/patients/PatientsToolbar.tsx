@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react';
 import { Search, X, ArrowUpDown, ChevronDown } from 'lucide-react';
 import type { SortBy } from '../../hooks/usePatientsPage';
 
@@ -8,81 +9,80 @@ interface Props {
   setSortBy: (v: SortBy) => void;
   totalCount: number;
   filteredCount: number;
-  /** En la papelera no aplican los filtros clínicos del listado. */
-  archived?: boolean;
 }
 
 export default function PatientsToolbar({
-  searchQuery, setSearchQuery, sortBy, setSortBy,
-  totalCount, filteredCount,
-  archived = false,
+  searchQuery, setSearchQuery, sortBy, setSortBy, totalCount, filteredCount,
 }: Props) {
+  const [searchOpen, setSearchOpen] = useState(false);
+  const searchButton = useRef<HTMLButtonElement>(null);
+  const searchInput = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (searchOpen) searchInput.current?.focus();
+  }, [searchOpen]);
+
+  const closeSearch = () => {
+    setSearchQuery('');
+    setSearchOpen(false);
+    searchButton.current?.focus();
+  };
+
   return (
-    <div className="rounded-lg border border-line bg-surface p-3 md:p-4">
-      <div className="flex flex-col gap-2.5 md:flex-row md:items-center md:gap-3">
-        <div className="relative order-1 w-full min-w-0 md:order-2 md:ml-auto md:w-72 md:flex-none">
-          <Search
-            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-ghost md:left-2.5 md:h-3.5 md:w-3.5"
-            strokeWidth={1.75}
-          />
-          <input
-            type="text"
-            placeholder="Nombre o apellidos"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            aria-label="Buscar pacientes por nombre o apellidos"
-            className="h-10 w-full min-w-0 rounded-lg border border-line-strong bg-surface pl-9 pr-9 text-sm text-ink placeholder-ink-faint transition-colors hover:border-line-emphasis focus:border-brand-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30 md:h-auto md:rounded-lg md:py-1.5 md:pl-8 md:pr-8 md:text-xs"
-          />
-          {searchQuery && (
-            <button
-              type="button"
-              onClick={() => setSearchQuery('')}
-              aria-label="Limpiar búsqueda"
-              className="absolute right-1 top-1/2 -translate-y-1/2 rounded-lg p-2 text-ink-ghost transition-colors hover:bg-surface-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 md:right-2 md:p-1"
-            >
-              <X className="h-4 w-4" />
-            </button>
-          )}
+    <div>
+      <div className="flex min-w-0 items-center gap-2">
+        <span className="shrink-0 text-xs tabular-nums text-ink-muted" aria-live="polite">
+          <strong className="font-semibold text-ink">{filteredCount}</strong> de {totalCount}
+        </span>
+        <div className="relative ml-auto min-w-0">
+          <ArrowUpDown className="pointer-events-none absolute left-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-ink-ghost" strokeWidth={1.75} />
+          <select
+            value={sortBy}
+            onChange={(e) => setSortBy(e.target.value as SortBy)}
+            aria-label="Ordenar pacientes"
+            className="h-9 w-44 max-w-full cursor-pointer appearance-none truncate rounded-md border border-line bg-surface pl-7 pr-7 text-xs font-medium text-ink-soft hover:border-line-emphasis focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40"
+          >
+            <option value="last_consultation">Visto recientemente</option>
+            <option value="nearest_appointment">Cita más próxima</option>
+            <option value="recent">Registro reciente</option>
+            <option value="name_asc">Apellido: A a Z</option>
+            <option value="name_desc">Apellido: Z a A</option>
+          </select>
+          <ChevronDown className="pointer-events-none absolute right-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-ink-ghost" strokeWidth={1.75} />
         </div>
-
-        <div className="order-2 flex items-center gap-3 md:contents">
-          <div className="shrink-0 text-xs text-ink-muted md:order-1">
-            <span className="md:hidden">
-              <strong className="font-semibold tabular-nums text-ink">{filteredCount}</strong>
-              {' de '}
-              <span className="tabular-nums">{totalCount}</span>
-            </span>
-            <span className="hidden md:inline">
-              Mostrando{' '}
-              <strong className="font-semibold tabular-nums text-ink">{filteredCount}</strong>
-              {' '}de{' '}
-              <span className="tabular-nums">{totalCount}</span>
-              {archived ? ' archivados' : ''}
-            </span>
-          </div>
-
-          <div className="relative min-w-0 flex-1 md:order-3 md:w-52 md:flex-none">
-            <ArrowUpDown
-              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-ghost md:h-3.5 md:w-3.5"
-              strokeWidth={1.75}
+        <button
+          ref={searchButton}
+          type="button"
+          onClick={() => searchOpen ? closeSearch() : setSearchOpen(true)}
+          aria-label={searchOpen ? 'Cerrar búsqueda' : 'Buscar pacientes'}
+          aria-expanded={searchOpen}
+          aria-controls="patient-search"
+          title={searchOpen ? 'Cerrar búsqueda' : 'Buscar pacientes'}
+          className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-line bg-surface text-ink-soft hover:bg-surface-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40"
+        >
+          {searchOpen ? <X className="h-4 w-4" /> : <Search className="h-4 w-4" />}
+        </button>
+      </div>
+      <div id="patient-search" className="collapsible" data-open={searchOpen} aria-hidden={!searchOpen}>
+        <div>
+          <div className="relative mt-2">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-ghost" />
+            <input
+              ref={searchInput}
+              type="text"
+              placeholder="Nombre o apellidos"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              onKeyDown={(e) => { if (e.key === 'Escape') closeSearch(); }}
+              aria-label="Buscar pacientes por nombre o apellidos"
+              className="h-9 w-full rounded-md border border-line-strong bg-surface pl-9 pr-9 text-sm text-ink placeholder-ink-faint focus:border-brand-border focus:outline-none focus:ring-2 focus:ring-inset focus:ring-brand-ring/30"
             />
-            <select
-              value={sortBy}
-              onChange={(e) => setSortBy(e.target.value as SortBy)}
-              aria-label="Ordenar pacientes"
-              className="h-10 w-full cursor-pointer appearance-none truncate rounded-lg border border-line-strong bg-surface pl-9 pr-8 text-xs font-medium text-ink-soft transition-colors hover:border-line-emphasis focus:border-brand-border focus:outline-none focus:ring-2 focus:ring-brand-ring/25 md:h-auto md:rounded-md md:border-line md:py-2 md:font-medium"
-            >
-              <option value="last_consultation">Visto recientemente</option>
-              <option value="nearest_appointment">Cita más próxima</option>
-              <option value="recent">Registro reciente</option>
-              <option value="name_asc">Nombre: A a Z</option>
-              <option value="name_desc">Nombre: Z a A</option>
-              
-            </select>
-            <ChevronDown
-              className="pointer-events-none absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-ghost md:h-3.5 md:w-3.5"
-              strokeWidth={1.75}
-            />
+            {searchQuery && (
+              <button type="button" onClick={() => setSearchQuery('')} aria-label="Limpiar búsqueda"
+                className="absolute right-1 top-1/2 -translate-y-1/2 rounded p-1.5 text-ink-ghost hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40">
+                <X className="h-4 w-4" />
+              </button>
+            )}
           </div>
         </div>
       </div>

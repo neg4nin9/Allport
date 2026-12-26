@@ -4,7 +4,7 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { usePageMeta } from '../hooks/usePageMeta';
 import LoginBackdrop from '../components/login/LoginBackdrop';
-import { Mail, Lock, Eye, EyeOff } from 'lucide-react';
+import { EnvelopeSimple, Lock, Eye, EyeSlash } from '@phosphor-icons/react';
 import { LoadingSpinner } from '../components/ui/Loading';
 
 export default function LoginPage() {
@@ -105,9 +105,9 @@ export default function LoginPage() {
                   Correo electrónico
                 </label>
                 <div className="group relative">
-                  <Mail
+                  <EnvelopeSimple
                     className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-faint transition-colors group-focus-within:text-brand-text"
-                    strokeWidth={1.75}
+                    weight="regular"
                   />
                   <input
                     id="email"
@@ -137,7 +137,7 @@ export default function LoginPage() {
                 <div className="group relative">
                   <Lock
                     className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-faint transition-colors group-focus-within:text-brand-text"
-                    strokeWidth={1.75}
+                    weight="regular"
                   />
                   <input
                     id="password"
@@ -162,9 +162,9 @@ export default function LoginPage() {
                     aria-pressed={showPassword}
                   >
                     {showPassword ? (
-                      <EyeOff className="h-4 w-4" strokeWidth={1.75} />
+                      <EyeSlash className="h-4 w-4" weight="regular" />
                     ) : (
-                      <Eye className="h-4 w-4" strokeWidth={1.75} />
+                      <Eye className="h-4 w-4" weight="regular" />
                     )}
                   </button>
                 </div>

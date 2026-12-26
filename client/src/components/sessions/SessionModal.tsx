@@ -1,12 +1,6 @@
 import { ErrorPopover, SubmitAction, handleFormInvalid } from '../ui/FormFeedback';
 import React, { useState, useEffect } from 'react';
-import {
-  Calendar,
-  Save,
-  FileText,
-  ClipboardList,
-  LayoutTemplate,
-} from 'lucide-react';
+import { Calendar, FloppyDisk, FileText, ClipboardText, Layout } from '@phosphor-icons/react';
 import { sessionService } from '../../services/session.service';
 import { sessionTemplateService } from '../../services/session-template.service';
 import type { SessionItem, CreateSessionData, UpdateSessionData } from '../../types/session';
@@ -238,7 +232,7 @@ export default function SessionModal({
       onClose={onClose}
       titleId="session-modal-title"
       title={isEditing ? `Editar sesión clínica #${sessionToEdit?.id}` : 'Nueva sesión clínica'}
-      icon={<ClipboardList className="h-4 w-4" />}
+      icon={<ClipboardText className="h-4 w-4" />}
       maxWidth="max-w-3xl"
       closeDisabled={loading}
       footer={
@@ -248,7 +242,7 @@ export default function SessionModal({
           </button>
           <SubmitAction reason={!formData.session_date ? 'Selecciona la fecha de la sesión.' : ''}
             type="submit" form="session-form" disabled={loading} className={modalPrimaryActionClass}>
-            <Save className="h-4 w-4" />
+            <FloppyDisk className="h-4 w-4" />
             <span>{loading ? 'Guardando...' : isEditing ? 'Actualizar sesión' : 'Guardar sesión'}</span>
           </SubmitAction>
         </div>
@@ -263,7 +257,7 @@ export default function SessionModal({
 
           {!isEditing && templates.length > 0 && (
             <div className="flex items-center gap-2">
-              <LayoutTemplate className="h-4 w-4 text-ink-faint flex-shrink-0" />
+              <Layout className="h-4 w-4 text-ink-faint flex-shrink-0" />
               <label htmlFor="template-select" className="field-label mb-0 whitespace-nowrap">
                 Cargar plantilla
               </label>

@@ -1,5 +1,5 @@
 import { useLayoutEffect, useState, useId, useRef, type ButtonHTMLAttributes, type FormEvent, type ReactNode } from 'react';
-import { AlertCircle, Info } from 'lucide-react';
+import { WarningCircle, Info } from '@phosphor-icons/react';
 import { createPortal } from 'react-dom';
 
 export function ErrorPopover({ message, children }: { message: string; children?: ReactNode }) {
@@ -84,7 +84,7 @@ export function ErrorPopover({ message, children }: { message: string; children?
         className={`absolute h-2.5 w-2.5 rotate-45 border-danger-border bg-danger-tint ${anchor && position?.above ? '-bottom-1.5 border-b border-r' : '-top-1.5 border-l border-t'} ${anchor ? '' : 'left-5'}`}
       />
       <div className="flex items-start gap-2.5">
-        <AlertCircle aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0" />
+        <WarningCircle aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0" />
         <span>{message}</span>
       </div>
       {children}

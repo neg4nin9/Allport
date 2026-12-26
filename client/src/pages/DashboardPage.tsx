@@ -1,14 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import {
-  CalendarDays,
-  UserPlus,
-  CalendarPlus,
-  BellPlus,
-  AlertCircle,
-  ArrowRight,
-  ClockAlert,
-} from 'lucide-react';
+import { CalendarDots, UserPlus, CalendarPlus, BellSimple, WarningCircle, ArrowRight, ClockCountdown } from '@phosphor-icons/react';
 import { useAuth } from '../contexts/AuthContext';
 import {
   dashboardService,
@@ -43,7 +35,7 @@ function QuickLink({
       className="group -mx-3 flex items-center gap-3 rounded-lg border border-transparent px-3 py-2.5 text-left transition-colors duration-150 hover:border-line-soft hover:bg-surface-raised focus-visible:bg-surface-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-ring/40 active:bg-surface-muted"
     >
       <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-brand-text transition-colors duration-150 group-hover:bg-brand-text/10 group-hover:text-brand-deep-text">
-        <Icon className="h-4 w-4" strokeWidth={1.75} />
+        <Icon className="h-4 w-4" weight="regular" />
       </div>
       <div className="min-w-0 flex-1">
         <p className="text-sm font-medium text-ink transition-colors duration-150 group-hover:text-brand-deep-text">
@@ -53,7 +45,7 @@ function QuickLink({
       </div>
       <ArrowRight
         className="h-4 w-4 shrink-0 text-ink-ghost transition-[color,transform] duration-150 group-hover:translate-x-0.5 group-hover:text-brand-text"
-        strokeWidth={1.75}
+        weight="regular"
       />
     </Link>
   );
@@ -77,7 +69,7 @@ function QuickAction({
       className="group -mx-3 flex w-[calc(100%+1.5rem)] items-center gap-3 rounded-lg border border-transparent px-3 py-2.5 text-left transition-colors duration-150 hover:border-line-soft hover:bg-surface-raised focus-visible:bg-surface-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-ring/40 active:bg-surface-muted"
     >
       <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-brand-text transition-colors duration-150 group-hover:bg-brand-text/10 group-hover:text-brand-deep-text">
-        <Icon className="h-4 w-4" strokeWidth={1.75} />
+        <Icon className="h-4 w-4" weight="regular" />
       </div>
       <div className="min-w-0 flex-1">
         <p className="text-sm font-medium text-ink transition-colors duration-150 group-hover:text-brand-deep-text">
@@ -87,7 +79,7 @@ function QuickAction({
       </div>
       <ArrowRight
         className="h-4 w-4 shrink-0 text-ink-ghost transition-[color,transform] duration-150 group-hover:translate-x-0.5 group-hover:text-brand-text"
-        strokeWidth={1.75}
+        weight="regular"
       />
     </button>
   );
@@ -188,7 +180,7 @@ export default function DashboardPage() {
   if (error) {
     return (
       <div className="flex h-[60vh] flex-col items-center justify-center gap-3 rounded-lg border border-danger-border bg-surface p-6">
-        <AlertCircle className="h-9 w-9 text-danger-text" strokeWidth={1.75} />
+        <WarningCircle className="h-9 w-9 text-danger-text" weight="regular" />
         <p className="text-sm text-ink-soft">{error}</p>
       </div>
     );
@@ -237,7 +229,7 @@ export default function DashboardPage() {
 
           {todayAppts.length === 0 ? (
             <EmptyState
-              icon={CalendarDays}
+              icon={CalendarDots}
               title="Hoy no tienes citas programadas"
               description="La agenda está libre. Revisa el calendario o programa la próxima cita."
               className="m-5 min-h-56 border-0 bg-transparent sm:m-6"
@@ -247,7 +239,7 @@ export default function DashboardPage() {
                   className="primary-action"
                 >
                   Programar cita
-                  <ArrowRight className="h-4 w-4" strokeWidth={1.75} />
+                  <ArrowRight className="h-4 w-4" weight="regular" />
                 </Link>
               }
             />
@@ -289,7 +281,7 @@ export default function DashboardPage() {
                           onChange={(nextStatus) => handleStatusChange(appt.id, nextStatus)}
                           className="pointer-events-auto z-10"
                         />
-                        <ArrowRight className="hidden h-4 w-4 text-ink-ghost sm:block" strokeWidth={1.75} />
+                        <ArrowRight className="hidden h-4 w-4 text-ink-ghost sm:block" weight="regular" />
                       </div>
                     </div>
                   </li>
@@ -317,7 +309,7 @@ export default function DashboardPage() {
             <QuickAction
               label="Nueva notificación"
               description="Para ti o alguien del equipo"
-              icon={BellPlus}
+              icon={BellSimple}
               onClick={() => setIsNotificationModalOpen(true)}
             />
           </div>
@@ -350,7 +342,7 @@ export default function DashboardPage() {
                       : 'border-line text-ink-muted hover:border-line-strong hover:bg-surface-raised hover:text-ink'
                   }`}
                 >
-                  <ClockAlert className="h-3.5 w-3.5" strokeWidth={1.75} />
+                  <ClockCountdown className="h-3.5 w-3.5" weight="regular" />
                   <span className="tabular-nums">{overduePendingAppts.length}</span>
                 </button>
               </div>

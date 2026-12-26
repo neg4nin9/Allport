@@ -1,9 +1,5 @@
 import { useState, useEffect } from 'react';
-import {
-  X,
-  StickyNote,
-  Paperclip,
-} from 'lucide-react';
+import { X, Note, Paperclip } from '@phosphor-icons/react';
 import type { PatientFile, QuickNote } from '../../types/patient';
 import QuickNotesManager from './QuickNotesManager';
 import AttachmentsManager from './AttachmentsManager';
@@ -71,7 +67,7 @@ export default function PatientMarginDrawer({
               <div className="min-w-0 pr-3">
                 <div className="flex items-center gap-2">
                   <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-surface-muted border border-line text-brand-text">
-                    <StickyNote className="h-3.5 w-3.5" />
+                    <Note className="h-3.5 w-3.5" />
                   </span>
                   <h3 className="text-sm font-serif font-semibold text-ink truncate">
                     Panel al Margen
@@ -106,7 +102,7 @@ export default function PatientMarginDrawer({
                     : 'text-ink-muted hover:text-ink border border-transparent'
                 }`}
               >
-                <StickyNote className="h-3.5 w-3.5" />
+                <Note className="h-3.5 w-3.5" />
                 Notas rápidas
                 <span
                   className={`rounded px-1.5 py-0.2 text-[10px] font-mono tabular-nums font-bold ${

@@ -1,7 +1,7 @@
 import { useFormDialogFocus } from '../ui/useFormDialogFocus';
 import { ErrorPopover, SubmitAction, handleFormInvalid, focusFormField } from '../ui/FormFeedback';
 import React, { useState, useEffect } from 'react';
-import { X, Target, Calendar, FileText, Flag } from 'lucide-react';
+import { X, Target, Calendar, FileText, Flag } from '@phosphor-icons/react';
 import { patientService } from '../../services/patient.service';
 import type {
   TherapeuticGoal,
@@ -164,7 +164,7 @@ export default function GoalModal({
         <div className="flex shrink-0 items-start justify-between gap-4 border-b border-line px-5 pb-3 pt-4 sm:px-6 sm:pb-4 sm:pt-5">
           <div className="flex min-w-0 items-center gap-3">
             <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-md border border-line bg-surface-muted text-brand-text">
-              <Target className="h-4 w-4" strokeWidth={1.75} />
+              <Target className="h-4 w-4" weight="regular" />
             </div>
             <div className="min-w-0">
               <h3
@@ -182,7 +182,7 @@ export default function GoalModal({
             aria-label="Cerrar modal"
             className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md text-ink-ghost transition-colors hover:bg-surface-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 active:bg-surface-chip disabled:cursor-not-allowed disabled:opacity-50 sm:h-auto sm:w-auto sm:p-1.5"
           >
-            <X className="h-4 w-4" strokeWidth={1.75} />
+            <X className="h-4 w-4" weight="regular" />
           </button>
         </div>
 
@@ -199,7 +199,7 @@ export default function GoalModal({
                 <RequiredMark />
               </label>
               <div className="group relative">
-                <Target className={iconClass} strokeWidth={1.75} />
+                <Target className={iconClass} weight="regular" />
                 <input
                   id="goal-title"
                   type="text"
@@ -219,7 +219,7 @@ export default function GoalModal({
                 htmlFor="goal-description"
                 className={`${labelClass} flex items-center gap-1.5`}
               >
-                <FileText className="h-3.5 w-3.5 text-brand-text" strokeWidth={1.75} />
+                <FileText className="h-3.5 w-3.5 text-brand-text" weight="regular" />
                 Descripción y criterios de logro
               </label>
               <textarea
@@ -239,7 +239,7 @@ export default function GoalModal({
                   Estado
                 </label>
                 <div className="group relative">
-                  <Flag className={iconClass} strokeWidth={1.75} />
+                  <Flag className={iconClass} weight="regular" />
                   <select
                     id="goal-status"
                     name="status"
@@ -261,7 +261,7 @@ export default function GoalModal({
                   Fecha objetivo
                 </label>
                 <div className="group relative">
-                  <Calendar className={iconClass} strokeWidth={1.75} />
+                  <Calendar className={iconClass} weight="regular" />
                   <input
                     id="goal-target-date"
                     type="date"

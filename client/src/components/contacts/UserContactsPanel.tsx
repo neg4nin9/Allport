@@ -1,17 +1,6 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import {
-  AlertCircle,
-  BellPlus,
-  Check,
-  MoreHorizontal,
-  Plus,
-  Search,
-  Trash2,
-  UserPlus,
-  UsersRound,
-  X,
-} from 'lucide-react';
+import { WarningCircle, BellSimple, Check, DotsThree, Plus, MagnifyingGlass, Trash, UserPlus, UsersThree, X } from '@phosphor-icons/react';
 import Modal from '../ui/Modal';
 import DynamicCollapsible from '../ui/DynamicCollapsible';
 import NotificationModal from '../notifications/NotificationModal';
@@ -126,7 +115,7 @@ function AddContactModal({ onClose, onAdded }: AddContactModalProps) {
       onClose={onClose}
       titleId="add-contact-title"
       title="Añadir contacto"
-      icon={<UserPlus className="h-4 w-4" strokeWidth={1.75} />}
+      icon={<UserPlus className="h-4 w-4" weight="regular" />}
       maxWidth="max-w-md"
       closeDisabled={savingId !== null}
       mobileSheet
@@ -145,10 +134,10 @@ function AddContactModal({ onClose, onAdded }: AddContactModalProps) {
       }
     >
       <div className="group relative">
-        <Search
+        <MagnifyingGlass
           aria-hidden="true"
           className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-faint transition-colors group-focus-within:text-brand-text"
-          strokeWidth={1.75}
+          weight="regular"
         />
         <input
           type="text"
@@ -166,7 +155,7 @@ function AddContactModal({ onClose, onAdded }: AddContactModalProps) {
             aria-label="Limpiar búsqueda"
             className="absolute right-1.5 top-1/2 inline-flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-md text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40"
           >
-            <X className="h-3.5 w-3.5" strokeWidth={1.75} />
+            <X className="h-3.5 w-3.5" weight="regular" />
           </button>
         )}
       </div>
@@ -176,10 +165,10 @@ function AddContactModal({ onClose, onAdded }: AddContactModalProps) {
           role="alert"
           className="flex items-start gap-2 rounded-md border border-danger-border bg-danger-tint px-3 py-2 text-xs leading-relaxed text-danger-text"
         >
-          <AlertCircle
+          <WarningCircle
             aria-hidden="true"
             className="mt-0.5 h-3.5 w-3.5 shrink-0"
-            strokeWidth={1.75}
+            weight="regular"
           />
           <span>{error}</span>
         </div>
@@ -243,7 +232,7 @@ function AddContactModal({ onClose, onAdded }: AddContactModalProps) {
                         <Check
                           aria-hidden="true"
                           className="h-4 w-4"
-                          strokeWidth={2}
+                          weight="bold"
                         />
                       ) : saving ? (
                         <LoadingSpinner size="sm" className="text-current" />
@@ -251,7 +240,7 @@ function AddContactModal({ onClose, onAdded }: AddContactModalProps) {
                         <UserPlus
                           aria-hidden="true"
                           className="h-4 w-4"
-                          strokeWidth={1.75}
+                          weight="regular"
                         />
                       )}
                     </button>
@@ -288,7 +277,7 @@ function DeleteContactDialog({
       title="¿Eliminar contacto?"
       role="alertdialog"
       accent="danger"
-      icon={<Trash2 className="h-4 w-4" strokeWidth={1.75} />}
+      icon={<Trash className="h-4 w-4" weight="regular" />}
       iconClassName="text-danger-text"
       maxWidth="max-w-md"
       closeDisabled={deleting}
@@ -325,10 +314,10 @@ function DeleteContactDialog({
           role="alert"
           className="mt-4 flex items-start gap-2 rounded-md border border-danger-border bg-danger-tint px-3 py-2 text-xs leading-relaxed text-danger-text"
         >
-          <AlertCircle
+          <WarningCircle
             aria-hidden="true"
             className="mt-0.5 h-3.5 w-3.5 shrink-0"
-            strokeWidth={1.75}
+            weight="regular"
           />
           <span>{error}</span>
         </div>
@@ -439,7 +428,7 @@ export default function UserContactsPanel() {
           }}
           className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md text-ink-muted transition-colors hover:bg-surface-muted hover:text-brand-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 sm:h-9 sm:w-9"
         >
-          {searchOpen ? <X aria-hidden="true" className="h-4 w-4" /> : <Search aria-hidden="true" className="h-4 w-4" />}
+          {searchOpen ? <X aria-hidden="true" className="h-4 w-4" /> : <MagnifyingGlass aria-hidden="true" className="h-4 w-4" />}
         </button>
         <button
           type="button"
@@ -453,7 +442,7 @@ export default function UserContactsPanel() {
           title="Añadir contacto"
           className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md text-ink-muted transition-colors hover:bg-surface-muted hover:text-brand-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 disabled:cursor-not-allowed disabled:opacity-60 sm:h-9 sm:w-9"
         >
-          <Plus aria-hidden="true" className="h-4 w-4" strokeWidth={1.75} />
+          <Plus aria-hidden="true" className="h-4 w-4" weight="regular" />
         </button>
       </div>
 
@@ -461,7 +450,7 @@ export default function UserContactsPanel() {
 
         {searchOpen && (
           <div className="relative">
-            <Search aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" />
+            <MagnifyingGlass aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" />
             <input
               autoFocus
               type="search"
@@ -479,7 +468,7 @@ export default function UserContactsPanel() {
                 title="Limpiar búsqueda"
                 className="absolute right-1 top-1/2 inline-flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-md text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40"
               >
-                <X aria-hidden="true" className="h-4 w-4" strokeWidth={1.75} />
+                <X aria-hidden="true" className="h-4 w-4" weight="regular" />
               </button>
             )}
           </div>
@@ -493,7 +482,7 @@ export default function UserContactsPanel() {
             <Check
               aria-hidden="true"
               className="mt-0.5 h-3.5 w-3.5 shrink-0"
-              strokeWidth={2}
+              weight="bold"
             />
             <span>{message}</span>
           </div>
@@ -504,10 +493,10 @@ export default function UserContactsPanel() {
             role="alert"
             className="flex items-start gap-2 rounded-md border border-danger-border bg-danger-tint px-3 py-2 text-xs leading-relaxed text-danger-text"
           >
-            <AlertCircle
+            <WarningCircle
               aria-hidden="true"
               className="mt-0.5 h-3.5 w-3.5 shrink-0"
-              strokeWidth={1.75}
+              weight="regular"
             />
             <span>{actionError}</span>
           </div>
@@ -521,10 +510,10 @@ export default function UserContactsPanel() {
             className="rounded-md border border-danger-border bg-danger-tint px-3 py-2.5 text-xs leading-relaxed text-danger-text"
           >
             <div className="flex items-start gap-2">
-              <AlertCircle
+              <WarningCircle
                 aria-hidden="true"
                 className="mt-0.5 h-4 w-4 shrink-0"
-                strokeWidth={1.75}
+                weight="regular"
               />
               <span>{loadError}</span>
             </div>
@@ -539,10 +528,10 @@ export default function UserContactsPanel() {
         ) : contacts.length === 0 ? (
           <div className="rounded-md border border-dashed border-line-emphasis bg-surface-raised px-4 py-6 text-center">
             <div className="mx-auto mb-2 flex h-9 w-9 items-center justify-center rounded-full border border-line bg-surface text-ink-muted">
-              <UsersRound
+              <UsersThree
                 aria-hidden="true"
                 className="h-4 w-4"
-                strokeWidth={1.75}
+                weight="regular"
               />
             </div>
             <p className="text-sm font-medium text-ink-soft">
@@ -594,10 +583,10 @@ export default function UserContactsPanel() {
                         title="Nueva notificación"
                         className="inline-flex h-10 w-10 items-center justify-center rounded-md text-ink-muted transition-colors hover:bg-surface-muted hover:text-brand-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 sm:h-7 sm:w-7"
                       >
-                        <BellPlus
+                        <BellSimple
                           aria-hidden="true"
                           className="h-4 w-4"
-                          strokeWidth={1.75}
+                          weight="regular"
                         />
                       </button>
                       <button
@@ -616,7 +605,7 @@ export default function UserContactsPanel() {
                         title="Opciones"
                         className="inline-flex h-10 w-10 items-center justify-center rounded-md text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 sm:h-7 sm:w-7"
                       >
-                        <MoreHorizontal aria-hidden="true" className="h-4 w-4" strokeWidth={1.75} />
+                        <DotsThree aria-hidden="true" className="h-4 w-4" weight="regular" />
                       </button>
                     </div>
                   </div>
@@ -635,7 +624,7 @@ export default function UserContactsPanel() {
                         }}
                         className="inline-flex min-h-11 w-full items-center gap-2 rounded-md px-3 py-2 text-xs text-danger-text transition-colors hover:bg-danger-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40"
                       >
-                        <Trash2 aria-hidden="true" className="h-3.5 w-3.5" strokeWidth={1.75} />
+                        <Trash aria-hidden="true" className="h-3.5 w-3.5" weight="regular" />
                         Eliminar contacto
                       </button>
                     </div>,

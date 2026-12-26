@@ -1,6 +1,6 @@
 import type { SessionItem } from '../../types/session';
 import { formatDate } from '../../utils/dateFormat';
-import { AlertTriangle, Trash2 } from 'lucide-react';
+import { Warning, Trash } from '@phosphor-icons/react';
 import Modal from '../ui/Modal';
 
 interface DeleteSessionDialogProps {
@@ -17,7 +17,7 @@ export function DeleteSessionDialog({ session, deleting, onConfirm, onCancel }: 
       onClose={onCancel}
       titleId="delete-session-title"
       title="¿Eliminar sesión clínica?"
-      icon={<AlertTriangle className="h-4 w-4" />}
+      icon={<Warning className="h-4 w-4" />}
       iconClassName="text-danger-text"
       role="alertdialog"
       accent="danger"
@@ -40,7 +40,7 @@ export function DeleteSessionDialog({ session, deleting, onConfirm, onCancel }: 
             onClick={onConfirm}
             className="inline-flex items-center gap-2 rounded-lg bg-danger-solid-border px-4 py-2 text-sm font-semibold text-white transition-colors hover:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger-text/30 disabled:cursor-not-allowed disabled:bg-surface-hover disabled:text-ink-faint"
           >
-            <Trash2 className="h-4 w-4" />
+            <Trash className="h-4 w-4" />
             {deleting ? 'Eliminando...' : 'Eliminar sesión'}
           </button>
         </div>

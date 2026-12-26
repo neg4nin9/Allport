@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { CaretLeft, CaretRight } from '@phosphor-icons/react';
 import type { CalendarViewMode } from './CalendarView';
 
 interface CalendarHeaderProps {
@@ -31,7 +31,7 @@ export default function CalendarHeader({
             aria-label={viewMode === 'month' ? 'Mes anterior' : viewMode === 'week' ? 'Semana anterior' : 'Día anterior'}
             className="p-1.5 rounded text-ink-soft hover:bg-surface-muted hover:text-ink active:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30 transition-colors"
           >
-            <ChevronLeft className="h-5 w-5" />
+            <CaretLeft className="h-5 w-5" />
           </button>
           <button
             type="button"
@@ -47,7 +47,7 @@ export default function CalendarHeader({
             aria-label={viewMode === 'month' ? 'Mes siguiente' : viewMode === 'week' ? 'Semana siguiente' : 'Día siguiente'}
             className="p-1.5 rounded text-ink-soft hover:bg-surface-muted hover:text-ink active:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30 transition-colors"
           >
-            <ChevronRight className="h-5 w-5" />
+            <CaretRight className="h-5 w-5" />
           </button>
         </div>
         <h2 className="min-w-0 flex-1 font-serif text-sm font-semibold leading-tight text-ink capitalize tracking-tight sm:text-lg lg:text-xl">

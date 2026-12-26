@@ -1,4 +1,4 @@
-import { Repeat } from 'lucide-react';
+import { Repeat } from '@phosphor-icons/react';
 import type { AppointmentScope } from '../../types/appointment';
 import Modal from '../ui/Modal';
 import { LoadingSpinner } from '../ui/Loading';

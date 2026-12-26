@@ -1,16 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import {
-  AlertCircle,
-  Calendar,
-  CheckCircle2,
-  Clock,
-  Edit2,
-  Plus,
-  RefreshCw,
-  Target,
-  Trash2,
-  TrendingUp,
-} from 'lucide-react';
+import { WarningCircle, Calendar, CheckCircle, Clock, PencilSimple, Plus, ArrowsClockwise, Target, Trash, TrendUp } from '@phosphor-icons/react';
 import { patientService } from '../../services/patient.service';
 import type { TherapeuticGoal, TherapeuticGoalStatus } from '../../types/patient';
 import GoalModal from './GoalModal';
@@ -39,19 +28,19 @@ const STATUS_CONFIG: Record<
     label: 'Pendiente',
     badgeClasses: 'border-warning-border bg-warning-tint text-warning-text',
     accentClasses: 'border-l-warning-border',
-    icon: <Clock className="h-3 w-3" strokeWidth={2} />,
+    icon: <Clock className="h-3 w-3" weight="bold" />,
   },
   in_progress: {
     label: 'En progreso',
     badgeClasses: 'border-info-border bg-info-tint text-info-text',
     accentClasses: 'border-l-info-border',
-    icon: <TrendingUp className="h-3 w-3" strokeWidth={2} />,
+    icon: <TrendUp className="h-3 w-3" weight="bold" />,
   },
   achieved: {
     label: 'Conseguido',
     badgeClasses: 'border-success-border bg-success-tint text-success-text',
     accentClasses: 'border-l-success-border',
-    icon: <CheckCircle2 className="h-3 w-3" strokeWidth={2} />,
+    icon: <CheckCircle className="h-3 w-3" weight="bold" />,
   },
 };
 
@@ -200,7 +189,7 @@ export default function GoalsSection({
           onClick={handleOpenNew}
           className="primary-action self-start flex-shrink-0 sm:self-auto"
         >
-          <Plus className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+          <Plus className="h-3.5 w-3.5" weight="regular" aria-hidden="true" />
           Nuevo Objetivo
         </button>
       </div>
@@ -238,7 +227,7 @@ export default function GoalsSection({
           </div>
 
           <div className="flex items-center gap-2 text-xs text-ink-muted">
-            <CheckCircle2 className="h-3.5 w-3.5 text-brand-text" strokeWidth={1.75} aria-hidden="true" />
+            <CheckCircle className="h-3.5 w-3.5 text-brand-text" weight="regular" aria-hidden="true" />
             <span className="font-mono text-[11px] tabular-nums">
               {countsByStatus.achieved}/{countsByStatus.all} conseguidos
             </span>
@@ -267,7 +256,7 @@ export default function GoalsSection({
           className="flex flex-col items-center justify-center gap-3 rounded-lg border border-danger-border bg-danger-tint/40 p-8 text-center"
         >
           <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-danger-border bg-danger-tint text-danger-text">
-            <AlertCircle className="h-5 w-5" strokeWidth={1.75} />
+            <WarningCircle className="h-5 w-5" weight="regular" />
           </div>
           <div>
             <h4 className="text-sm font-semibold text-ink">Error al cargar los objetivos</h4>
@@ -278,14 +267,14 @@ export default function GoalsSection({
             onClick={loadGoals}
             className="inline-flex items-center gap-1.5 rounded-md border border-line-strong bg-surface px-3.5 py-1.5 text-xs font-medium text-ink-soft transition-colors hover:border-line-emphasis hover:bg-surface-raised"
           >
-            <RefreshCw className="h-3.5 w-3.5" strokeWidth={1.75} />
+            <ArrowsClockwise className="h-3.5 w-3.5" weight="regular" />
             Reintentar
           </button>
         </div>
       ) : goals.length === 0 ? (
         <div className="rounded-lg border border-dashed border-line-emphasis bg-surface p-10 text-center">
           <div className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-lg border border-line bg-surface-muted">
-            <Target className="h-5 w-5 text-ink-faint" strokeWidth={1.75} aria-hidden="true" />
+            <Target className="h-5 w-5 text-ink-faint" weight="regular" aria-hidden="true" />
           </div>
           <h4 className="text-sm font-semibold text-ink">Sin objetivos terapéuticos registrados</h4>
           <p className="mx-auto mt-1.5 max-w-sm text-xs leading-relaxed text-ink-muted">
@@ -296,7 +285,7 @@ export default function GoalsSection({
             onClick={handleOpenNew}
             className="primary-action mt-4"
           >
-            <Plus className="h-3.5 w-3.5" strokeWidth={1.75} />
+            <Plus className="h-3.5 w-3.5" weight="regular" />
             Crear Primer Objetivo
           </button>
         </div>
@@ -365,7 +354,7 @@ export default function GoalsSection({
                             overdue ? 'font-medium text-danger-text' : 'text-ink-muted'
                           }`}
                         >
-                          <Calendar className="h-3.5 w-3.5 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                          <Calendar className="h-3.5 w-3.5 flex-shrink-0" weight="regular" aria-hidden="true" />
                           <span>Fecha objetivo:</span>
                           <span className="font-mono tabular-nums">
                             {formatTargetDate(goal.target_date)}
@@ -399,7 +388,7 @@ export default function GoalsSection({
                         {isUpdating ? (
                           <LoadingSpinner size="sm" className="text-current" />
                         ) : (
-                          <CheckCircle2 className="h-3.5 w-3.5" strokeWidth={1.75} />
+                          <CheckCircle className="h-3.5 w-3.5" weight="regular" />
                         )}
                         <span className="hidden md:inline">Conseguido</span>
                       </button>
@@ -412,7 +401,7 @@ export default function GoalsSection({
                       aria-label={`Editar objetivo "${goal.title}"`}
                       className="rounded-md border border-line bg-surface p-1.5 text-ink-muted transition-colors hover:border-line-emphasis hover:bg-surface-raised hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40"
                     >
-                      <Edit2 className="h-3.5 w-3.5" strokeWidth={1.75} />
+                      <PencilSimple className="h-3.5 w-3.5" weight="regular" />
                     </button>
 
                     <button
@@ -422,7 +411,7 @@ export default function GoalsSection({
                       aria-label={`Eliminar objetivo "${goal.title}"`}
                       className="rounded-md border border-line bg-surface p-1.5 text-ink-muted transition-colors hover:border-danger-border hover:bg-danger-tint hover:text-danger-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger-text/30"
                     >
-                      <Trash2 className="h-3.5 w-3.5" strokeWidth={1.75} />
+                      <Trash className="h-3.5 w-3.5" weight="regular" />
                     </button>
                   </div>
                 </div>
@@ -459,7 +448,7 @@ export default function GoalsSection({
           >
             <div className="flex items-center gap-3">
               <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-danger-border bg-danger-tint text-danger-text">
-                <Trash2 className="h-5 w-5" strokeWidth={1.75} />
+                <Trash className="h-5 w-5" weight="regular" />
               </div>
               <div>
                 <h3 id="delete-goal-title" className="font-serif text-base font-semibold text-ink">

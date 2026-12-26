@@ -1,5 +1,5 @@
 import { ErrorPopover, SubmitAction } from '../ui/FormFeedback';
-import { Edit2, Trash2, Copy, Check, X } from 'lucide-react';
+import { PencilSimple, Trash, Copy, Check, X } from '@phosphor-icons/react';
 import { LoadingSpinner } from '../ui/Loading';
 import type { QuickNote } from '../../types/patient';
 import { PRESET_NOTE_TAGS, getTagConfig } from './tagUtils';
@@ -37,7 +37,7 @@ export function NoteCard({
       <div className="border-2 border-brand-border/40 bg-surface-raised rounded-lg p-4 space-y-3 animate-fadeIn">
         <div className="flex items-center justify-between">
           <span className="text-xs font-semibold text-brand-text flex items-center gap-1.5">
-            <Edit2 className="h-3.5 w-3.5 text-brand-text" />
+            <PencilSimple className="h-3.5 w-3.5 text-brand-text" />
             Editando nota
           </span>
           <button
@@ -131,7 +131,7 @@ export function NoteCard({
             className="p-1.5 rounded text-ink-faint hover:text-brand-text hover:bg-surface-hover transition-colors focus-visible:ring-2 focus-visible:ring-brand-ring/30 focus-visible:outline-none"
             title="Editar nota"
           >
-            <Edit2 className="h-3.5 w-3.5" />
+            <PencilSimple className="h-3.5 w-3.5" />
           </button>
           <button
             type="button"
@@ -139,7 +139,7 @@ export function NoteCard({
             className="p-1.5 rounded text-ink-faint hover:text-danger-text hover:bg-danger-tint transition-colors focus-visible:ring-2 focus-visible:ring-danger-text/20 focus-visible:outline-none"
             title="Eliminar nota"
           >
-            <Trash2 className="h-3.5 w-3.5" />
+            <Trash className="h-3.5 w-3.5" />
           </button>
         </div>
       </div>

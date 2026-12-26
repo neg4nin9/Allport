@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft } from '@phosphor-icons/react';
 
 interface LegalPageLayoutProps {
   title: string;
@@ -43,7 +43,7 @@ export default function LegalPageLayout({
             onClick={() => navigate(-1)}
             className="inline-flex items-center gap-1.5 rounded-md border border-line-strong bg-surface px-3 py-1.5 text-xs font-medium text-ink-soft transition-colors hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40"
           >
-            <ArrowLeft className="h-3.5 w-3.5" strokeWidth={1.75} />
+            <ArrowLeft className="h-3.5 w-3.5" weight="regular" />
             Volver
           </button>
         </div>

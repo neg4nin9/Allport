@@ -1,15 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import {
-  Bell,
-  Check,
-  ChevronRight,
-  LogOut,
-  Menu,
-  User as UserIcon,
-  ChevronDown,
-  Search,
-} from 'lucide-react';
+import { Bell, Check, CaretRight, SignOut, List, User as UserIcon, CaretDown, MagnifyingGlass } from '@phosphor-icons/react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useNotifications } from '../../hooks/useNotifications';
 import { Skeleton } from '../ui/Loading';
@@ -165,7 +156,7 @@ export default function Topbar({ onOpenMobileMenu, onOpenGlobalSearch }: TopbarP
           aria-label="Abrir menú de navegación"
           className="rounded-md p-2 text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink active:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 md:hidden"
         >
-          <Menu className="h-5 w-5" strokeWidth={1.75} />
+          <List className="h-5 w-5" weight="regular" />
         </button>
 
         <span className="hidden h-4 w-px bg-surface-chip sm:block" aria-hidden="true" />
@@ -188,7 +179,7 @@ export default function Topbar({ onOpenMobileMenu, onOpenGlobalSearch }: TopbarP
           title="Buscar (Ctrl/Cmd + K)"
           className="inline-flex h-9 items-center gap-2 rounded-full border border-line bg-surface px-2.5 text-ink-muted transition-colors hover:border-line-emphasis hover:bg-surface-raised hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40"
         >
-          <Search className="h-4 w-4" strokeWidth={1.75} />
+          <MagnifyingGlass className="h-4 w-4" weight="regular" />
           <span className="hidden text-xs lg:inline">Buscar</span>
           <kbd className="hidden rounded-full border border-line-soft bg-surface-muted px-1.5 py-0.5 font-mono text-[10px] text-ink-faint lg:inline">
             {typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘K' : 'Ctrl K'}
@@ -213,7 +204,7 @@ export default function Topbar({ onOpenMobileMenu, onOpenGlobalSearch }: TopbarP
           >
             <Bell
               className={`h-4 w-4 ${pendingUnreadCount > 0 ? 'bell-ring' : ''}`}
-              strokeWidth={1.75}
+              weight="regular"
             />
             {pendingUnreadCount > 0 && (
               <span className="absolute -right-1.5 -top-1.5 inline-flex min-w-[18px] items-center justify-center rounded-full border border-[#FDFCFA] bg-[#3F5E4D] px-1 py-0.5 font-mono text-[10px] font-semibold leading-none tabular-nums text-white">
@@ -340,7 +331,7 @@ export default function Topbar({ onOpenMobileMenu, onOpenGlobalSearch }: TopbarP
                                     aria-label={`Marcar «${notification.title}» como leído`}
                                     className="mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-success-border bg-success-tint text-brand-text transition-colors hover:border-brand-border hover:bg-[#3F5E4D] hover:text-white disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30"
                                   >
-                                    <Check className="h-3.5 w-3.5" strokeWidth={2} />
+                                    <Check className="h-3.5 w-3.5" weight="bold" />
                                   </button>
                                 )}
                               </li>
@@ -359,7 +350,7 @@ export default function Topbar({ onOpenMobileMenu, onOpenGlobalSearch }: TopbarP
                 className="flex items-center justify-between border-t border-line-soft bg-surface-raised px-4 py-3 text-[12px] font-medium text-brand-text transition-colors hover:bg-success-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-ring/30"
               >
                 Administrar notificaciones
-                <ChevronRight className="h-4 w-4" strokeWidth={1.75} />
+                <CaretRight className="h-4 w-4" weight="regular" />
               </Link>
             </div>
           )}
@@ -379,7 +370,7 @@ export default function Topbar({ onOpenMobileMenu, onOpenGlobalSearch }: TopbarP
             className="flex min-h-10 items-center gap-2 rounded-md text-ink-muted transition-colors hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40"
           >
             <span className="flex h-9 w-9 items-center justify-center rounded-full border border-line bg-surface-muted text-brand-text">
-              <UserIcon className="h-4 w-4" strokeWidth={1.75} />
+              <UserIcon className="h-4 w-4" weight="regular" />
             </span>
             <span className="hidden text-right sm:block">
               <span className="block text-[13px] font-medium leading-tight text-ink">
@@ -389,7 +380,7 @@ export default function Topbar({ onOpenMobileMenu, onOpenGlobalSearch }: TopbarP
                 {user?.role ? roleLabels[user.role] || user.role : ''}
               </span>
             </span>
-            <ChevronDown className={`h-4 w-4 ${isUserOpen ? 'rotate-180' : ''}`} />
+            <CaretDown className={`h-4 w-4 ${isUserOpen ? 'rotate-180' : ''}`} />
           </button>
           {isUserOpen && (
             <div
@@ -413,7 +404,7 @@ export default function Topbar({ onOpenMobileMenu, onOpenGlobalSearch }: TopbarP
                 }}
                 className="flex min-h-11 w-full items-center gap-2 rounded-md px-3 text-left text-sm text-ink hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40"
               >
-                <LogOut className="h-4 w-4" /> Cerrar sesión
+                <SignOut className="h-4 w-4" /> Cerrar sesión
               </button>
             </div>
           )}

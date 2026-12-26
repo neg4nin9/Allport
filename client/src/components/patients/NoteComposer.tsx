@@ -1,6 +1,6 @@
 import { ErrorPopover, SubmitAction } from '../ui/FormFeedback';
 import React from 'react';
-import { StickyNote, Plus, Tag, Check, X } from 'lucide-react';
+import { Note, Plus, Tag, Check, X } from '@phosphor-icons/react';
 import { LoadingSpinner } from '../ui/Loading';
 import { PRESET_NOTE_TAGS } from './tagUtils';
 
@@ -49,7 +49,7 @@ export function NoteComposer({
       <ErrorPopover message={error || ''} />
       <div className="flex items-center justify-between">
         <label htmlFor="quick-note-textarea" className="flex items-center gap-2 text-[10px] tracking-[0.14em] uppercase font-medium text-ink-muted">
-          <StickyNote className="h-3.5 w-3.5 text-ink-faint" />
+          <Note className="h-3.5 w-3.5 text-ink-faint" />
           Nueva anotación rápida
         </label>
         <span className="text-[11px] text-ink-faint hidden sm:inline">

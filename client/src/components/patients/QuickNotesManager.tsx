@@ -1,5 +1,5 @@
 import { useState, useMemo } from 'react';
-import { Search, StickyNote } from 'lucide-react';
+import { MagnifyingGlass, Note } from '@phosphor-icons/react';
 import type { QuickNote } from '../../types/patient';
 import { getTagConfig } from './tagUtils';
 import { useQuickNotes } from './useQuickNotes';
@@ -76,7 +76,7 @@ export default function QuickNotesManager({
 
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-1">
         <div className="relative flex-1 max-w-sm">
-          <Search className="absolute left-3 top-2.5 h-4 w-4 text-ink-faint" />
+          <MagnifyingGlass className="absolute left-3 top-2.5 h-4 w-4 text-ink-faint" />
           <input
             type="text"
             placeholder="Buscar en notas..."
@@ -143,7 +143,7 @@ export default function QuickNotesManager({
       ) : filteredNotes.length === 0 ? (
         <div className="rounded-lg border border-dashed border-line-emphasis bg-surface p-8 sm:p-12 text-center">
           <div className="mx-auto mb-3 w-10 h-10 rounded-lg bg-surface-muted border border-line flex items-center justify-center">
-            <StickyNote className="h-5 w-5 text-ink-faint" />
+            <Note className="h-5 w-5 text-ink-faint" />
           </div>
           <h4 className="text-sm font-semibold text-ink mt-0">
             {searchTerm || tagFilter !== 'all' ? 'No hay notas con los filtros seleccionados' : 'Sin notas rápidas registradas'}

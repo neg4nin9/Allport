@@ -1,18 +1,5 @@
 import { useEffect, useState } from 'react';
-import {
-  X,
-  Download,
-  ZoomIn,
-  ZoomOut,
-  RotateCw,
-  ExternalLink,
-  FileText,
-  FileType,
-  FileSpreadsheet,
-  File,
-  AlertCircle,
-  RefreshCw,
-} from 'lucide-react';
+import { X, DownloadSimple, MagnifyingGlassPlus, MagnifyingGlassMinus, ArrowClockwise, ArrowSquareOut, FileText, FileTxt, FileCsv, File, WarningCircle, ArrowsClockwise } from '@phosphor-icons/react';
 import type { PatientFile } from '../../types/patient';
 import { formatDate } from '../../utils/dateFormat';
 import { patientService } from '../../services/patient.service';
@@ -129,10 +116,10 @@ export default function FilePreviewModal({
   };
 
   const getFileBadgeIcon = () => {
-    if (isPdf) return <FileType className="h-5 w-5 text-danger-text" />;
+    if (isPdf) return <FileTxt className="h-5 w-5 text-danger-text" />;
     if (isImage) return <FileText className="h-5 w-5 text-brand-text" />;
     if (isSpreadsheetFile(file)) {
-      return <FileSpreadsheet className="h-5 w-5 text-brand-mid-text" />;
+      return <FileCsv className="h-5 w-5 text-brand-mid-text" />;
     }
     return <File className="h-5 w-5 text-ink-muted" />;
   };
@@ -177,7 +164,7 @@ export default function FilePreviewModal({
                   aria-label="Alejar imagen"
                   className="p-1 rounded text-ink-soft hover:bg-surface-hover hover:text-ink disabled:opacity-40 disabled:cursor-not-allowed transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30"
                 >
-                  <ZoomOut className="h-4 w-4" />
+                  <MagnifyingGlassMinus className="h-4 w-4" />
                 </button>
                 <span className="text-xs font-mono tabular-nums font-medium text-ink-soft px-1.5">
                   {Math.round(zoom * 100)}%
@@ -190,7 +177,7 @@ export default function FilePreviewModal({
                   aria-label="Acercar imagen"
                   className="p-1 rounded text-ink-soft hover:bg-surface-hover hover:text-ink disabled:opacity-40 disabled:cursor-not-allowed transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30"
                 >
-                  <ZoomIn className="h-4 w-4" />
+                  <MagnifyingGlassPlus className="h-4 w-4" />
                 </button>
                 <button
                   type="button"
@@ -199,7 +186,7 @@ export default function FilePreviewModal({
                   aria-label="Girar imagen 90 grados"
                   className="p-1 rounded text-ink-soft hover:bg-surface-hover hover:text-ink transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30"
                 >
-                  <RotateCw className="h-4 w-4" />
+                  <ArrowClockwise className="h-4 w-4" />
                 </button>
                 <button
                   type="button"
@@ -208,7 +195,7 @@ export default function FilePreviewModal({
                   aria-label="Restablecer vista de imagen"
                   className="p-1 rounded text-ink-soft hover:bg-surface-hover hover:text-ink transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30"
                 >
-                  <RefreshCw className="h-3.5 w-3.5" />
+                  <ArrowsClockwise className="h-3.5 w-3.5" />
                 </button>
               </div>
             )}
@@ -221,7 +208,7 @@ export default function FilePreviewModal({
                 title="Abrir en pestaña nueva"
                 className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-line-strong bg-surface text-xs font-medium text-ink-soft hover:bg-surface-hover hover:text-ink transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30"
               >
-                <ExternalLink className="h-3.5 w-3.5" />
+                <ArrowSquareOut className="h-3.5 w-3.5" />
                 Pestaña
               </a>
             )}
@@ -231,7 +218,7 @@ export default function FilePreviewModal({
               onClick={handleDownloadClick}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#3F5E4D] text-xs font-semibold text-white hover:bg-[#35503F] active:bg-[#2E4739] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30"
             >
-              <Download className="h-3.5 w-3.5" />
+              <DownloadSimple className="h-3.5 w-3.5" />
               Descargar
             </button>
 
@@ -258,7 +245,7 @@ export default function FilePreviewModal({
 
           {!loading && error && (
             <div className="max-w-md p-6 bg-surface rounded-lg border border-danger-border text-center space-y-3">
-              <AlertCircle className="h-10 w-10 text-danger-text mx-auto" />
+              <WarningCircle className="h-10 w-10 text-danger-text mx-auto" />
               <h4 className="text-sm font-serif font-semibold text-ink">
                 Error al abrir la vista previa
               </h4>
@@ -268,7 +255,7 @@ export default function FilePreviewModal({
                 onClick={handleDownloadClick}
                 className="inline-flex items-center gap-2 px-4 py-2 bg-[#3F5E4D] text-xs font-semibold text-white rounded-lg hover:bg-[#35503F] active:bg-[#2E4739] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30"
               >
-                <Download className="h-3.5 w-3.5" />
+                <DownloadSimple className="h-3.5 w-3.5" />
                 Descargar directamente
               </button>
             </div>
@@ -343,7 +330,7 @@ export default function FilePreviewModal({
                   onClick={handleDownloadClick}
                   className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#3F5E4D] text-xs font-semibold text-white rounded-lg hover:bg-[#35503F] active:bg-[#2E4739] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30"
                 >
-                  <Download className="h-4 w-4" />
+                  <DownloadSimple className="h-4 w-4" />
                   Descargar para ver en tu equipo
                 </button>
               </div>

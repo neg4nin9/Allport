@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Download, RefreshCw, X } from 'lucide-react';
+import { DownloadSimple, ArrowsClockwise, X } from '@phosphor-icons/react';
 import { api } from '../services/api';
 import { useAuth } from '../contexts/AuthContext';
 import { LoadingStatus } from '../components/ui/Loading';
@@ -100,7 +100,7 @@ export default function AuditPage() {
         <div className="flex items-center gap-2.5">
           <h1 className="page-title">Auditoría de actividad</h1>
         </div>
-        <button onClick={exportCsv} className="inline-flex items-center gap-2 rounded-md border border-line bg-surface px-3 py-2 text-sm font-medium text-ink hover:bg-surface-raised"><Download className="h-4 w-4" />Exportar CSV</button>
+        <button onClick={exportCsv} className="inline-flex items-center gap-2 rounded-md border border-line bg-surface px-3 py-2 text-sm font-medium text-ink hover:bg-surface-raised"><DownloadSimple className="h-4 w-4" />Exportar CSV</button>
       </div>
 
       <section className="grid gap-3 rounded-lg border border-line bg-surface p-4 sm:grid-cols-2 xl:grid-cols-6">
@@ -117,7 +117,7 @@ export default function AuditPage() {
       <section className="overflow-hidden rounded-lg border border-line bg-surface">
         <div className="flex items-center justify-between border-b border-line p-4">
           <p className="text-sm text-ink-muted">{rows.length} registros cargados</p>
-          <button onClick={() => { setRows([]); void load(); }} className="rounded-md p-2 text-ink-muted hover:bg-surface-raised" aria-label="Actualizar auditoría"><RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} /></button>
+          <button onClick={() => { setRows([]); void load(); }} className="rounded-md p-2 text-ink-muted hover:bg-surface-raised" aria-label="Actualizar auditoría"><ArrowsClockwise className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} /></button>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">

@@ -1,6 +1,6 @@
 import { ErrorPopover, SubmitAction, handleFormInvalid, focusFormField } from '../ui/FormFeedback';
 import { useEffect, useState } from 'react';
-import { AlertTriangle, Lock, Trash2 } from 'lucide-react';
+import { Warning, Lock, Trash } from '@phosphor-icons/react';
 import { userService } from '../../services/user.service';
 import RequiredMark from '../ui/RequiredMark';
 import { LoadingSpinner } from '../ui/Loading';
@@ -68,7 +68,7 @@ export default function DeleteAccountModal({
       onClose={onClose}
       titleId="delete-account-modal-title"
       title="Eliminar mi cuenta"
-      icon={<Trash2 className="h-4 w-4" />}
+      icon={<Trash className="h-4 w-4" />}
       iconClassName="text-danger-text border-danger-border bg-danger-tint"
       accent="danger"
       role="alertdialog"
@@ -107,7 +107,7 @@ export default function DeleteAccountModal({
               role="alert"
               className="flex items-start gap-2.5 rounded-md border border-danger-border bg-danger-tint px-3.5 py-3 text-[13px] leading-snug text-danger-text"
             >
-              <AlertTriangle className="mt-0.5 h-4 w-4 flex-shrink-0" strokeWidth={1.75} />
+              <Warning className="mt-0.5 h-4 w-4 flex-shrink-0" weight="regular" />
               <span>
                 Se eliminará la cuenta <strong className="font-semibold">{userEmail}</strong> y se
                 cerrarán todas sus sesiones activas. No podrás volver a iniciar sesión con ella.
@@ -122,7 +122,7 @@ export default function DeleteAccountModal({
                 <RequiredMark />
               </label>
               <div className="group relative">
-                <Lock className={iconClass} strokeWidth={1.75} />
+                <Lock className={iconClass} weight="regular" />
                 <input
                   id="delete-account-password"
                   type="password"

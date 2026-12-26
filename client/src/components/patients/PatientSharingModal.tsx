@@ -1,10 +1,7 @@
 import { useFormDialogFocus } from '../ui/useFormDialogFocus';
 import { ErrorPopover, SubmitAction } from '../ui/FormFeedback';
 import { useCallback, useEffect, useState } from 'react';
-import {
-  X, Users, Share2, ArrowRightLeft, AlertCircle, ShieldCheck,
-  UserMinus, UserCheck,
-} from 'lucide-react';
+import { X, Users, ShareNetwork, ArrowsLeftRight, WarningCircle, ShieldCheck, UserMinus, UserCheck } from '@phosphor-icons/react';
 import { patientService } from '../../services/patient.service';
 import type { Patient, PatientSharingInfo } from '../../types/patient';
 import { formatDate } from '../../utils/dateFormat';
@@ -184,7 +181,7 @@ export default function PatientSharingModal({
         <div className="flex shrink-0 items-center justify-between gap-4 border-b border-line px-5 pb-3 pt-4 sm:px-6 sm:pb-4 sm:pt-5">
           <div className="flex min-w-0 items-center gap-3">
             <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-md border border-line bg-surface-muted text-brand-text">
-              <Users className="h-4 w-4" strokeWidth={1.75} />
+              <Users className="h-4 w-4" weight="regular" />
             </div>
             <div className="min-w-0">
               <h3
@@ -202,15 +199,15 @@ export default function PatientSharingModal({
             aria-label="Cerrar modal"
             className="rounded-md p-1.5 text-ink-ghost transition-colors hover:bg-surface-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 active:bg-surface-chip disabled:cursor-not-allowed disabled:opacity-50"
           >
-            <X className="h-4 w-4" strokeWidth={1.75} />
+            <X className="h-4 w-4" weight="regular" />
           </button>
         </div>
 
         <div className="shrink-0 border-b border-line px-5 sm:px-6">
           <div role="tablist" aria-label="Acceso y titularidad" className="flex gap-2">
             {([
-              { id: 'share', label: 'Compartir', icon: Share2 },
-              { id: 'transfer', label: 'Transferir', icon: ArrowRightLeft },
+              { id: 'share', label: 'Compartir', icon: ShareNetwork },
+              { id: 'transfer', label: 'Transferir', icon: ArrowsLeftRight },
             ] as const).map((tab) => {
               const isActive = activeTab === tab.id;
               const Icon = tab.icon;
@@ -234,7 +231,7 @@ export default function PatientSharingModal({
                     className={`h-4 w-4 transition-colors ${
                       isActive ? 'text-brand-text' : 'text-ink-faint group-hover:text-ink-muted'
                     }`}
-                    strokeWidth={1.75}
+                    weight="regular"
                   />
                   {tab.label}
                 </button>
@@ -281,7 +278,7 @@ export default function PatientSharingModal({
                 </div>
                 <div className="flex items-center gap-3 rounded-md border border-line bg-surface-raised px-3.5 py-3">
                   <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-md border border-line bg-surface text-brand-text">
-                    <ShieldCheck className="h-4 w-4" strokeWidth={1.75} />
+                    <ShieldCheck className="h-4 w-4" weight="regular" />
                   </div>
                   <div className="min-w-0">
                     <p className="text-sm font-medium text-ink">
@@ -329,7 +326,7 @@ export default function PatientSharingModal({
                     {busy === 'share' ? (
                       <LoadingSpinner className="text-current" />
                     ) : (
-                      <Share2 className="h-4 w-4" strokeWidth={1.75} />
+                      <ShareNetwork className="h-4 w-4" weight="regular" />
                     )}
                     Compartir
                   </SubmitAction>
@@ -355,7 +352,7 @@ export default function PatientSharingModal({
 
                 {shares.length === 0 ? (
                   <div className="rounded-md border border-dashed border-line-emphasis bg-surface px-4 py-5 text-center">
-                    <UserCheck className="mx-auto h-5 w-5 text-ink-faint" strokeWidth={1.75} />
+                    <UserCheck className="mx-auto h-5 w-5 text-ink-faint" weight="regular" />
                     <p className="mt-2 text-sm text-ink-muted">
                       Este expediente todavía no se comparte con otros terapeutas.
                     </p>
@@ -369,7 +366,7 @@ export default function PatientSharingModal({
                       >
                         <div className="flex min-w-0 items-center gap-2.5">
                           <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-md border border-line bg-success-tint text-brand-text">
-                            <Users className="h-3.5 w-3.5" strokeWidth={1.75} />
+                            <Users className="h-3.5 w-3.5" weight="regular" />
                           </div>
                           <div className="min-w-0">
                             <p className="truncate text-sm font-medium text-ink">
@@ -392,7 +389,7 @@ export default function PatientSharingModal({
                               {busy === 'revoke' ? (
                                 <LoadingSpinner size="sm" className="text-current" />
                               ) : (
-                                <UserMinus className="h-3.5 w-3.5" strokeWidth={1.75} />
+                                <UserMinus className="h-3.5 w-3.5" weight="regular" />
                               )}
                               Revocar
                             </button>
@@ -414,7 +411,7 @@ export default function PatientSharingModal({
                             aria-label={`Revocar acceso a ${therapistLabel(share.therapist_name, share.therapist_id)}`}
                             className="flex-shrink-0 rounded-md p-1.5 text-ink-ghost transition-colors hover:bg-danger-tint hover:text-danger-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger-text/40 active:bg-danger-tint-strong disabled:cursor-not-allowed disabled:opacity-50"
                           >
-                            <UserMinus className="h-4 w-4" strokeWidth={1.75} />
+                            <UserMinus className="h-4 w-4" weight="regular" />
                           </button>
                         )}
                       </li>
@@ -436,7 +433,7 @@ export default function PatientSharingModal({
                 </div>
 
                 <div className="mb-3 flex items-start gap-2.5 rounded-md border border-danger-border bg-danger-tint px-3.5 py-2.5 text-[12px] leading-snug text-danger-text">
-                  <AlertCircle className="mt-0.5 h-3.5 w-3.5 flex-shrink-0" strokeWidth={1.75} />
+                  <WarningCircle className="mt-0.5 h-3.5 w-3.5 flex-shrink-0" weight="regular" />
                   <span>
                     La titularidad pasará al terapeuta seleccionado y quedará registrada en la
                     auditoría del expediente.
@@ -498,7 +495,7 @@ export default function PatientSharingModal({
                         {busy === 'transfer' ? (
                           <LoadingSpinner size="sm" className="text-current" />
                         ) : (
-                          <ArrowRightLeft className="h-3.5 w-3.5" strokeWidth={1.75} />
+                          <ArrowsLeftRight className="h-3.5 w-3.5" weight="regular" />
                         )}
                         Confirmar transferencia
                       </button>
@@ -526,7 +523,7 @@ export default function PatientSharingModal({
                     disabled={busy !== null}
                     className="mt-3 inline-flex items-center gap-2 rounded-md border border-line-strong bg-surface px-4 py-2 text-sm font-medium text-danger-text transition-colors hover:border-danger-solid-border/40 hover:bg-danger-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger-text/40 active:bg-danger-tint-strong disabled:cursor-not-allowed disabled:border-line disabled:text-ink-faint disabled:hover:bg-surface"
                   >
-                    <ArrowRightLeft className="h-4 w-4" strokeWidth={1.75} />
+                    <ArrowsLeftRight className="h-4 w-4" weight="regular" />
                     Transferir paciente
                   </SubmitAction>
                 )}

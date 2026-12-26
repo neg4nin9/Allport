@@ -1,11 +1,5 @@
 import { useState } from 'react';
-import {
-  UsersRound,
-  UserPlus,
-  AlertCircle,
-  AlertTriangle,
-  ShieldAlert,
-} from 'lucide-react';
+import { UsersThree, UserPlus, WarningCircle, Warning, ShieldWarning } from '@phosphor-icons/react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useUsers } from '../../hooks/useUsers';
 import UserModal from '../../components/users/UserModal';
@@ -66,7 +60,7 @@ function DeleteUserDialog({
       <div className="w-full max-w-md rounded-lg border border-line-strong border-t-2 border-t-danger-solid-border bg-surface p-6">
         <div className="mb-3 flex items-center gap-3">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-danger-border bg-danger-tint text-danger-text">
-            <AlertTriangle className="h-5 w-5" />
+            <Warning className="h-5 w-5" />
           </div>
           <h3 className="font-serif text-base font-semibold text-ink">
             ¿Eliminar usuario?
@@ -191,7 +185,7 @@ export default function UsersPage() {
     return (
       <div className="rounded-lg border border-line bg-surface p-12 text-center">
         <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-md border border-danger-border bg-danger-tint text-danger-text">
-          <ShieldAlert className="h-6 w-6" strokeWidth={1.75} />
+          <ShieldWarning className="h-6 w-6" weight="regular" />
         </div>
         <h1 className="text-lg font-semibold text-ink">Acceso restringido</h1>
         <p className="mx-auto mt-1 max-w-sm text-sm text-ink-muted">
@@ -220,7 +214,7 @@ export default function UsersPage() {
           onClick={handleOpenCreateModal}
           className="primary-action hidden sm:inline-flex"
         >
-          <UserPlus className="h-4 w-4" strokeWidth={1.75} />
+          <UserPlus className="h-4 w-4" weight="regular" />
           Nuevo usuario
         </button>
       </div>
@@ -229,9 +223,9 @@ export default function UsersPage() {
         <UsersSkeleton />
       ) : error ? (
         <div className="rounded-lg border border-danger-border bg-surface p-8 text-center">
-          <AlertCircle
+          <WarningCircle
             className="mx-auto mb-2 h-8 w-8 text-danger-text"
-            strokeWidth={1.75}
+            weight="regular"
           />
           <h3 className="text-base font-semibold text-ink">
             Error al cargar usuarios
@@ -248,7 +242,7 @@ export default function UsersPage() {
       ) : users.length === 0 ? (
         <div className="rounded-lg border border-dashed border-line-emphasis bg-surface p-12 text-center">
           <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-md border border-line bg-surface-muted text-brand-text">
-            <UsersRound className="h-6 w-6" strokeWidth={1.75} />
+            <UsersThree className="h-6 w-6" weight="regular" />
           </div>
           <h3 className="text-base font-semibold text-ink">
             Aún no hay usuarios registrados
@@ -262,7 +256,7 @@ export default function UsersPage() {
             onClick={handleOpenCreateModal}
             className="primary-action mt-4"
           >
-            <UserPlus className="h-4 w-4" strokeWidth={1.75} />
+            <UserPlus className="h-4 w-4" weight="regular" />
             Crear usuario
           </button>
         </div>
@@ -296,7 +290,7 @@ export default function UsersPage() {
         title="Nuevo usuario"
         className="fixed bottom-5 right-5 z-40 flex h-14 w-14 items-center justify-center rounded-full border border-brand-border bg-[#3F5E4D] text-white shadow-lg transition-colors hover:bg-[#35503F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/50 sm:hidden"
       >
-        <UserPlus className="h-6 w-6" strokeWidth={1.75} />
+        <UserPlus className="h-6 w-6" weight="regular" />
       </button>
 
       {selectedUserId !== null && (

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { KeyRound, X } from 'lucide-react';
+import { Key, X } from '@phosphor-icons/react';
 import { useAuth } from '../../contexts/AuthContext';
 import { notificationService } from '../../services/notification.service';
 import type { Notification } from '../../types/notification';
@@ -97,7 +97,7 @@ export default function WelcomeBanner() {
             disabled={isDismissing}
             className="mt-2.5 inline-flex items-center gap-1.5 rounded-md border border-brand-border bg-[#3F5E4D] px-3 py-1.5 text-xs font-medium text-[#FDFCFA] transition-colors hover:bg-[#35503F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 focus-visible:ring-offset-2 focus-visible:ring-offset-surface active:bg-[#2E4739] disabled:cursor-not-allowed disabled:opacity-60"
           >
-            <KeyRound className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+            <Key className="h-3.5 w-3.5" weight="regular" aria-hidden="true" />
             Cambiar mi contraseña
           </button>
         </div>
@@ -110,7 +110,7 @@ export default function WelcomeBanner() {
           title="Descartar"
           className="shrink-0 rounded-md p-1.5 text-success-muted-text transition-colors hover:bg-success-tint-strong hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 disabled:cursor-not-allowed disabled:opacity-60"
         >
-          <X className="h-4 w-4" strokeWidth={1.75} />
+          <X className="h-4 w-4" weight="regular" />
         </button>
       </div>
     </div>

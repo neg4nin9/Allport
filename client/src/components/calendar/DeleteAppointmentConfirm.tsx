@@ -1,4 +1,4 @@
-import { AlertTriangle } from 'lucide-react';
+import { Warning } from '@phosphor-icons/react';
 import type { AppointmentScope } from '../../types/appointment';
 import Modal from '../ui/Modal';
 import ScopeRadioGroup, { type ScopeOption } from './ScopeRadioGroup';
@@ -49,7 +49,7 @@ export default function DeleteAppointmentConfirm({
       role="alertdialog"
       accent="danger"
       maxWidth="max-w-md"
-      icon={<AlertTriangle className="h-4 w-4" />}
+      icon={<Warning className="h-4 w-4" />}
       iconClassName="border-danger-border bg-danger-tint text-danger-text"
       closeDisabled={deleting}
       footer={

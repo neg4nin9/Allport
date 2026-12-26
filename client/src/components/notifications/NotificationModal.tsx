@@ -2,14 +2,7 @@ import { useFormDialogFocus } from '../ui/useFormDialogFocus';
 import { ErrorPopover, SubmitAction, handleFormInvalid, focusFormField } from '../ui/FormFeedback';
 import { useEffect, useMemo, useState } from 'react';
 import type { ChangeEvent, FormEvent } from 'react';
-import {
-  X,
-  BellPlus,
-  CalendarClock,
-  AlignLeft,
-  Users,
-  UserRound,
-} from 'lucide-react';
+import { X, BellSimple, Calendar, TextAlignLeft, Users, UserCircle } from '@phosphor-icons/react';
 import { useAuth } from '../../contexts/AuthContext';
 import { createPortal } from 'react-dom';
 import { notificationService } from '../../services/notification.service';
@@ -265,7 +258,7 @@ export default function NotificationModal({
         <div className="flex shrink-0 items-start justify-between gap-4 border-b border-line px-5 pb-3 pt-4 sm:px-6 sm:pb-4 sm:pt-5">
           <div className="flex min-w-0 items-start gap-3">
             <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-md border border-line bg-surface-muted text-brand-text">
-              <BellPlus className="h-4 w-4" strokeWidth={1.75} />
+              <BellSimple className="h-4 w-4" weight="regular" />
             </div>
             <div className="min-w-0">
               <h3
@@ -283,7 +276,7 @@ export default function NotificationModal({
             aria-label="Cerrar modal"
             className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md text-ink-ghost transition-colors hover:bg-surface-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 active:bg-surface-chip disabled:cursor-not-allowed disabled:opacity-50 sm:h-auto sm:w-auto sm:p-1.5"
           >
-            <X className="h-4 w-4" strokeWidth={1.75} />
+            <X className="h-4 w-4" weight="regular" />
           </button>
         </div>
 
@@ -303,7 +296,7 @@ export default function NotificationModal({
                 <RequiredMark />
               </label>
               <div className="group relative">
-                <Users className={iconClass} strokeWidth={1.75} />
+                <Users className={iconClass} weight="regular" />
                 <select
                   id="notification-recipient"
                   name="recipient_id"
@@ -360,7 +353,7 @@ export default function NotificationModal({
                     Título <RequiredMark />
                   </label>
                   <div className="group relative">
-                    <UserRound className={iconClass} strokeWidth={1.75} />
+                    <UserCircle className={iconClass} weight="regular" />
                     <input
                       id="notification-title"
                       type="text"
@@ -379,7 +372,7 @@ export default function NotificationModal({
                     Mensaje <span className="normal-case text-ink-faint">(opcional)</span>
                   </label>
                   <div className="group relative">
-                    <AlignLeft className="pointer-events-none absolute left-3.5 top-3.5 h-4 w-4 text-ink-faint transition-colors group-focus-within:text-brand-text" strokeWidth={1.75} />
+                    <TextAlignLeft className="pointer-events-none absolute left-3.5 top-3.5 h-4 w-4 text-ink-faint transition-colors group-focus-within:text-brand-text" weight="regular" />
                     <textarea
                       id="notification-message"
                       name="message"
@@ -404,7 +397,7 @@ export default function NotificationModal({
                   Fecha y hora <RequiredMark />
                 </label>
                 <div className="group relative">
-                  <CalendarClock className={iconClass} strokeWidth={1.75} />
+                  <Calendar className={iconClass} weight="regular" />
                   <input
                     id="notification-scheduled-at"
                     type="datetime-local"

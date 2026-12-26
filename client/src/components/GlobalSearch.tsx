@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { FileText, Search, StickyNote, UserRound, X } from 'lucide-react';
+import { FileText, MagnifyingGlass, Note, UserCircle, X } from '@phosphor-icons/react';
 import {
   searchService,
   type SearchPatientResult,
@@ -145,7 +145,7 @@ export default function GlobalSearch({ open, onClose }: GlobalSearchProps) {
     >
       <div className="w-full max-w-2xl overflow-hidden rounded-xl border border-line border-t-2 border-t-brand-border bg-surface shadow-2xl">
         <div className="flex items-center gap-3 border-b border-line px-4 py-3">
-          <Search className="h-5 w-5 shrink-0 text-ink-muted" strokeWidth={1.75} />
+          <MagnifyingGlass className="h-5 w-5 shrink-0 text-ink-muted" weight="regular" />
           <input
             ref={inputRef}
             value={query}
@@ -160,7 +160,7 @@ export default function GlobalSearch({ open, onClose }: GlobalSearchProps) {
             className="rounded-md p-1.5 text-ink-muted hover:bg-surface-raised hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40"
             aria-label="Cerrar búsqueda"
           >
-            <X className="h-4 w-4" strokeWidth={1.75} />
+            <X className="h-4 w-4" weight="regular" />
           </button>
         </div>
 
@@ -199,11 +199,11 @@ export default function GlobalSearch({ open, onClose }: GlobalSearchProps) {
                     className="flex w-full items-center gap-3 rounded-md px-3 py-2.5 text-left text-sm text-ink-soft hover:bg-surface-raised hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30"
                   >
                     {result.type === 'patient' ? (
-                      <UserRound className="h-4 w-4 shrink-0 text-brand-text" strokeWidth={1.75} />
+                      <UserCircle className="h-4 w-4 shrink-0 text-brand-text" weight="regular" />
                     ) : result.type === 'session' ? (
-                      <FileText className="h-4 w-4 shrink-0 text-brand-text" strokeWidth={1.75} />
+                      <FileText className="h-4 w-4 shrink-0 text-brand-text" weight="regular" />
                     ) : (
-                      <StickyNote className="h-4 w-4 shrink-0 text-brand-text" strokeWidth={1.75} />
+                      <Note className="h-4 w-4 shrink-0 text-brand-text" weight="regular" />
                     )}
                     <span className="truncate">
                       {result.type === 'patient'
@@ -238,7 +238,7 @@ export default function GlobalSearch({ open, onClose }: GlobalSearchProps) {
                       onClick={() => goTo(`/pacientes/${patient.id}`, { type: 'patient', item: patient })}
                       className="flex w-full items-center gap-3 rounded-md px-3 py-2.5 text-left hover:bg-surface-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30"
                     >
-                      <UserRound className="h-4 w-4 shrink-0 text-brand-text" strokeWidth={1.75} />
+                      <UserCircle className="h-4 w-4 shrink-0 text-brand-text" weight="regular" />
                       <div className="min-w-0">
                         <p className="truncate text-sm font-medium text-ink">
                           {patient.first_name} {patient.last_name}
@@ -264,7 +264,7 @@ export default function GlobalSearch({ open, onClose }: GlobalSearchProps) {
                       onClick={() => goTo(`/pacientes/${session.patient_id}?tab=expediente`, { type: 'session', item: session })}
                       className="flex w-full items-center gap-3 rounded-md px-3 py-2.5 text-left hover:bg-surface-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30"
                     >
-                      <FileText className="h-4 w-4 shrink-0 text-brand-text" strokeWidth={1.75} />
+                      <FileText className="h-4 w-4 shrink-0 text-brand-text" weight="regular" />
                       <div className="min-w-0">
                         <p className="truncate text-sm font-medium text-ink">
                           {session.patient_first_name} {session.patient_last_name}
@@ -290,7 +290,7 @@ export default function GlobalSearch({ open, onClose }: GlobalSearchProps) {
                       onClick={() => goTo(`/pacientes/${note.patient_id}?tab=notas`, { type: 'note', item: note })}
                       className="flex w-full items-center gap-3 rounded-md px-3 py-2.5 text-left hover:bg-surface-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30"
                     >
-                      <StickyNote className="h-4 w-4 shrink-0 text-brand-text" strokeWidth={1.75} />
+                      <Note className="h-4 w-4 shrink-0 text-brand-text" weight="regular" />
                       <div className="min-w-0">
                         <p className="line-clamp-2 text-sm font-medium text-ink">{note.content}</p>
                         <p className="mt-0.5 truncate text-xs text-ink-muted">

@@ -1,15 +1,5 @@
 import { useState } from 'react';
-import {
-  Calendar,
-  Clock,
-  User,
-  Edit2,
-  Trash2,
-  ChevronDown,
-  ChevronUp,
-  FileText,
-  Plus,
-} from 'lucide-react';
+import { Calendar, Clock, User, PencilSimple, Trash, CaretDown, CaretUp, FileText, Plus } from '@phosphor-icons/react';
 import type { SessionItem } from '../../types/session';
 import { formatDate, formatDateTime } from '../../utils/dateFormat';
 import EmptyState from '../EmptyState';
@@ -148,7 +138,7 @@ export default function SessionTimeline({
                       title="Editar sesión"
                       className="rounded-md p-1.5 text-ink-faint hover:bg-surface-hover hover:text-brand-text active:bg-surface-chip transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30"
                     >
-                      <Edit2 className="h-4 w-4" />
+                      <PencilSimple className="h-4 w-4" />
                     </button>
                     <button
                       type="button"
@@ -156,7 +146,7 @@ export default function SessionTimeline({
                       title="Eliminar sesión"
                       className="rounded-md p-1.5 text-ink-faint hover:bg-danger-tint hover:text-danger-text active:bg-danger-tint-strong transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger-text/30"
                     >
-                      <Trash2 className="h-4 w-4" />
+                      <Trash className="h-4 w-4" />
                     </button>
                     <button
                       type="button"
@@ -167,12 +157,12 @@ export default function SessionTimeline({
                       {expanded ? (
                         <>
                           <span>Ocultar</span>
-                          <ChevronUp className="h-3.5 w-3.5" />
+                          <CaretUp className="h-3.5 w-3.5" />
                         </>
                       ) : (
                         <>
                           <span>Ver</span>
-                          <ChevronDown className="h-3.5 w-3.5" />
+                          <CaretDown className="h-3.5 w-3.5" />
                         </>
                       )}
                     </button>

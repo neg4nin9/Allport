@@ -1,4 +1,4 @@
-import { AlertTriangle, Archive } from 'lucide-react';
+import { Warning, Archive } from '@phosphor-icons/react';
 import type { Patient } from '../../types/patient';
 import { LoadingSpinner } from '../ui/Loading';
 import Modal from '../ui/Modal';
@@ -27,7 +27,7 @@ export default function DeleteConfirmDialog({
       onClose={onCancel}
       titleId="delete-patient-title"
       title={isPurge ? '¿Eliminar definitivamente?' : '¿Archivar paciente?'}
-      icon={isPurge ? <AlertTriangle className="h-4 w-4" /> : <Archive className="h-4 w-4" />}
+      icon={isPurge ? <Warning className="h-4 w-4" /> : <Archive className="h-4 w-4" />}
       iconClassName="text-danger-text"
       role="alertdialog"
       accent="danger"

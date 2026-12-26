@@ -1,7 +1,7 @@
 import { useFormDialogFocus } from '../ui/useFormDialogFocus';
 import { ErrorPopover, SubmitAction, handleFormInvalid } from '../ui/FormFeedback';
 import React, { useEffect, useState } from 'react';
-import { Plus, Pencil, Trash2, X, Save, LayoutTemplate } from 'lucide-react';
+import { Plus, Pencil, Trash, X, FloppyDisk, Layout } from '@phosphor-icons/react';
 import { sessionTemplateService } from '../../services/session-template.service';
 import type { SessionTemplate, CreateSessionTemplateData } from '../../types/session-template';
 import EmptyState from '../EmptyState';
@@ -105,7 +105,7 @@ function TemplateModal({ template, onClose, onSaved }: TemplateModalProps) {
         <div className="flex shrink-0 items-start justify-between gap-4 border-b border-line px-6 pb-4 pt-5">
           <div className="flex min-w-0 items-center gap-3">
             <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-line bg-surface-muted text-brand-text">
-              <LayoutTemplate className="h-4 w-4" />
+              <Layout className="h-4 w-4" />
             </div>
             <h3 id="template-modal-title" className="font-serif text-xl leading-snug tracking-tight text-ink">
               {isEditing ? 'Editar plantilla' : 'Nueva plantilla SOAP'}
@@ -117,7 +117,7 @@ function TemplateModal({ template, onClose, onSaved }: TemplateModalProps) {
             aria-label="Cerrar"
             className="rounded-md p-1.5 text-ink-ghost transition-colors hover:bg-surface-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 active:bg-surface-chip"
           >
-            <X className="h-4 w-4" strokeWidth={1.75} />
+            <X className="h-4 w-4" weight="regular" />
           </button>
         </div>
 
@@ -176,7 +176,7 @@ function TemplateModal({ template, onClose, onSaved }: TemplateModalProps) {
               disabled={loading}
           className="primary-action disabled:bg-surface-hover disabled:text-ink-faint"
             >
-              <Save className="h-4 w-4" />
+              <FloppyDisk className="h-4 w-4" />
               {loading ? 'Guardando...' : isEditing ? 'Actualizar' : 'Crear plantilla'}
             </SubmitAction>
           </div>
@@ -252,7 +252,7 @@ export default function SessionTemplatesManager() {
       ) : templates.length === 0 ? (
         <EmptyState
           compact
-          icon={LayoutTemplate}
+          icon={Layout}
           title="Aún no tienes plantillas SOAP"
           description="Crea una plantilla con textos clínicos reutilizables para agilizar el registro de sesiones."
           action={
@@ -292,7 +292,7 @@ export default function SessionTemplatesManager() {
                   aria-label={`Eliminar plantilla ${t.name}`}
                   className="rounded-md p-1.5 text-ink-faint hover:bg-danger-tint hover:text-danger-text disabled:opacity-50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger-text/30"
                 >
-                  <Trash2 className="h-4 w-4" />
+                  <Trash className="h-4 w-4" />
                 </button>
               </div>
             </li>

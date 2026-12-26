@@ -1,6 +1,6 @@
 import { useFormDialogFocus } from './useFormDialogFocus';
 import type { CSSProperties, ReactNode } from 'react';
-import { X } from 'lucide-react';
+import { X } from '@phosphor-icons/react';
 import ModalPortal from '../ModalPortal';
 
 const ACCENT_CLASS: Record<'brand' | 'danger' | 'none', string> = {
@@ -104,7 +104,7 @@ export default function Modal({
               aria-label="Cerrar modal"
               className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md text-ink-ghost transition-colors hover:bg-surface-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 active:bg-surface-chip disabled:cursor-not-allowed disabled:opacity-50 sm:h-auto sm:w-auto sm:p-1.5"
             >
-              <X className="h-4 w-4" strokeWidth={1.75} />
+              <X className="h-4 w-4" weight="regular" />
             </button>
           </div>
 

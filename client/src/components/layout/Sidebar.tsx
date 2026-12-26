@@ -1,32 +1,21 @@
 import { Link, NavLink } from 'react-router-dom';
-import {
-  type LucideIcon,
-  LayoutDashboard,
-  Users,
-  CalendarDays,
-  UsersRound,
-  BellRing,
-  FileBarChart,
-  ShieldCheck,
-  Settings,
-  X,
-} from 'lucide-react';
+import { type Icon as PhosphorIcon, SquaresFour, Users, CalendarDots, UsersThree, BellRinging, ChartBar, ShieldCheck, Gear, X } from '@phosphor-icons/react';
 import { useAuth } from '../../contexts/AuthContext';
 
 interface NavItem {
   to: string;
   label: string;
-  icon: LucideIcon;
+  icon: PhosphorIcon;
   adminOnly?: boolean;
 }
 
 const navItems: NavItem[] = [
-  { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+  { to: '/dashboard', label: 'Dashboard', icon: SquaresFour },
   { to: '/pacientes', label: 'Pacientes', icon: Users },
-  { to: '/calendario', label: 'Calendario', icon: CalendarDays },
-  { to: '/notificaciones', label: 'Notificaciones', icon: BellRing },
-  { to: '/reportes', label: 'Reportes', icon: FileBarChart },
-  { to: '/equipo', label: 'Equipo', icon: UsersRound, adminOnly: true },
+  { to: '/calendario', label: 'Calendario', icon: CalendarDots },
+  { to: '/notificaciones', label: 'Notificaciones', icon: BellRinging },
+  { to: '/reportes', label: 'Reportes', icon: ChartBar },
+  { to: '/equipo', label: 'Equipo', icon: UsersThree, adminOnly: true },
   { to: '/auditoria', label: 'Auditoría', icon: ShieldCheck, adminOnly: true },
 ];
 
@@ -69,7 +58,7 @@ export default function Sidebar({ mobileMenuOpen = false, onClose }: SidebarProp
           aria-label="Cerrar menú lateral"
           className="rounded-md p-1.5 text-[#7FA88E] transition-colors hover:bg-[#243D2F] hover:text-[#EFF4F0] active:bg-[#1E3328] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C9D9CB]/40 md:hidden"
         >
-          <X className="h-5 w-5" strokeWidth={1.75} />
+          <X className="h-5 w-5" weight="regular" />
         </button>
       </div>
 
@@ -97,7 +86,7 @@ export default function Sidebar({ mobileMenuOpen = false, onClose }: SidebarProp
                     className={`h-4 w-4 flex-shrink-0 transition-colors ${
                       isActive ? 'text-[#C9D9CB]' : 'text-[#7FA88E] group-hover:text-[#C9D9CB]'
                     }`}
-                    strokeWidth={1.75}
+                    weight="regular"
                   />
                   <span>{label}</span>
                 </>
@@ -124,11 +113,11 @@ export default function Sidebar({ mobileMenuOpen = false, onClose }: SidebarProp
               {isActive && (
                 <span className="absolute -left-2 top-1/2 h-5 w-[2px] -translate-y-1/2 rounded-full bg-success-border" />
               )}
-              <Settings
+              <Gear
                 className={`h-4 w-4 flex-shrink-0 transition-colors ${
                   isActive ? 'text-[#C9D9CB]' : 'text-[#7FA88E] group-hover:text-[#C9D9CB]'
                 }`}
-                strokeWidth={1.75}
+                weight="regular"
               />
               <span>Ajustes</span>
             </>

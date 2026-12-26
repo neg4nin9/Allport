@@ -1,7 +1,8 @@
-import type { ElementType, ReactNode } from 'react';
+import type { ReactNode } from 'react';
+import type { Icon as PhosphorIcon } from '@phosphor-icons/react';
 
 interface EmptyStateProps {
-  icon: ElementType;
+  icon: PhosphorIcon;
   title: string;
   description: string;
   action?: ReactNode;
@@ -25,7 +26,7 @@ export default function EmptyState({
     >
       <Icon
         className={`mx-auto mb-3 text-ink-faint ${compact ? 'h-4 w-4' : 'h-5 w-5'}`}
-        strokeWidth={1.75}
+        weight="regular"
         aria-hidden="true"
       />
       <h3 className="text-sm font-semibold text-ink">{title}</h3>

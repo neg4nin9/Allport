@@ -1,4 +1,4 @@
-import { CalendarDays, Clock, Plus, ChevronDown, ChevronUp, Edit2 } from 'lucide-react';
+import { CalendarDots, Clock, Plus, CaretDown, CaretUp, PencilSimple } from '@phosphor-icons/react';
 import { useState } from 'react';
 import type { PatientAppointment, AppointmentStatus } from '../../types/patient';
 import { formatDate, formatTime } from '../../utils/dateFormat';
@@ -53,7 +53,7 @@ function TimelineItem({ appt, isPast, onUpdateStatus, onEditAppointment }: Timel
                 title="Editar cita"
                 className="p-1.5 rounded text-ink-muted hover:text-brand-text hover:bg-success-tint transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30"
               >
-                <Edit2 className="h-3.5 w-3.5" strokeWidth={1.75} />
+                <PencilSimple className="h-3.5 w-3.5" weight="regular" />
               </button>
             )}
           </div>
@@ -150,7 +150,7 @@ export function AppointmentsTab({
 
       ) : appointments.length === 0 ? (
         <EmptyState
-          icon={CalendarDays}
+          icon={CalendarDots}
           title="Sin citas agendadas"
           description="Este paciente aún no tiene citas en el calendario. Programa la primera para comenzar su agenda."
           action={
@@ -193,7 +193,7 @@ export function AppointmentsTab({
                 onClick={() => setShowPast((v) => !v)}
                 className="mb-3 flex items-center gap-2 text-[10px] font-mono uppercase tracking-[0.16em] text-ink-muted font-semibold hover:text-ink-soft transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30 rounded"
               >
-                {showPast ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
+                {showPast ? <CaretUp className="h-3.5 w-3.5" /> : <CaretDown className="h-3.5 w-3.5" />}
                 Anteriores · {past.length}
               </button>
               {showPast && (

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Check, ChevronDown } from 'lucide-react';
+import { Check, CaretDown } from '@phosphor-icons/react';
 import type { AppointmentStatus } from '../../types/appointment';
 import { APPOINTMENT_STATUS_CONFIG } from '../../types/appointment';
 
@@ -129,9 +129,9 @@ export default function AppointmentStatusBadge({
         className={`${badgeClasses} cursor-pointer transition-colors hover:brightness-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 disabled:cursor-wait disabled:opacity-70`}
       >
         <span>{config.label}</span>
-        <ChevronDown
+        <CaretDown
           className={`h-3 w-3 shrink-0 transition-transform ${isOpen ? 'rotate-180' : ''}`}
-          strokeWidth={2.25}
+          weight="bold"
         />
       </button>
 
@@ -162,7 +162,7 @@ export default function AppointmentStatusBadge({
               >
                 <span>{stConfig.label}</span>
                 {isCurrent && (
-                  <Check className="h-3.5 w-3.5 shrink-0" strokeWidth={2.25} aria-label="Actual" />
+                  <Check className="h-3.5 w-3.5 shrink-0" weight="bold" aria-label="Actual" />
                 )}
               </button>
             );

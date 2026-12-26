@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { AlertCircle, Users, CalendarDays, AlertTriangle } from 'lucide-react';
+import { WarningCircle, Users, CalendarDots, Warning } from '@phosphor-icons/react';
 import { dashboardService, type TherapistWorkload } from '../../services/dashboard.service';
 import { LoadingStatus } from '../ui/Loading';
 
@@ -26,7 +26,7 @@ export default function WorkloadPanel() {
   if (error) {
     return (
       <div className="flex items-center gap-2 rounded-lg border border-danger-border bg-danger-tint p-4 text-sm text-danger-text">
-        <AlertCircle className="h-4 w-4 shrink-0" />
+        <WarningCircle className="h-4 w-4 shrink-0" />
         <span>{error}</span>
       </div>
     );
@@ -51,12 +51,12 @@ export default function WorkloadPanel() {
             </th>
             <th className="pb-3 pr-4 text-right">
               <span className="flex items-center justify-end gap-1" title="Sesiones registradas en el mes actual">
-                <CalendarDays className="h-3.5 w-3.5" />Sesiones este mes
+                <CalendarDots className="h-3.5 w-3.5" />Sesiones este mes
               </span>
             </th>
             <th className="pb-3 text-right">
               <span className="flex items-center justify-end gap-1" title="Pacientes cuya última sesión excedió la frecuencia configurada">
-                <AlertTriangle className="h-3.5 w-3.5" />Con seguimiento vencido
+                <Warning className="h-3.5 w-3.5" />Con seguimiento vencido
               </span>
             </th>
           </tr>
@@ -70,7 +70,7 @@ export default function WorkloadPanel() {
               <td className="py-3 text-right">
                 {row.overdue_patients > 0 ? (
                   <span className="inline-flex items-center gap-1 rounded-md border border-warning-border bg-warning-tint px-2 py-0.5 text-xs font-medium text-warning-text">
-                    <AlertTriangle className="h-3 w-3" />
+                    <Warning className="h-3 w-3" />
                     {row.overdue_patients}
                   </span>
                 ) : (

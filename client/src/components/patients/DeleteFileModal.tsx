@@ -1,4 +1,4 @@
-import { Trash2 } from 'lucide-react';
+import { Trash } from '@phosphor-icons/react';
 import { LoadingSpinner } from '../ui/Loading';
 import type { PatientFile } from '../../types/patient';
 import Modal from '../ui/Modal';
@@ -18,7 +18,7 @@ export default function DeleteFileModal({ file, isDeleting, onConfirm, onCancel 
       titleId="delete-file-title"
       title="¿Eliminar archivo adjunto?"
       description="Esta acción no se puede deshacer."
-      icon={<Trash2 className="h-4 w-4" />}
+      icon={<Trash className="h-4 w-4" />}
       iconClassName="text-danger-text"
       role="alertdialog"
       accent="danger"

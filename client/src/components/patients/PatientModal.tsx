@@ -1,7 +1,7 @@
 import { useFormDialogFocus } from '../ui/useFormDialogFocus';
 import { ErrorPopover, SubmitAction, handleFormInvalid, focusFormField } from '../ui/FormFeedback';
 import React, { useState, useEffect } from 'react';
-import { X, User, Phone, Mail, Calendar, FileText, HeartPulse, Clock } from 'lucide-react';
+import { X, User, Phone, EnvelopeSimple, Calendar, FileText, Heartbeat, Clock } from '@phosphor-icons/react';
 import { patientService } from '../../services/patient.service';
 import type { Patient, CreatePatientInput, UpdatePatientInput } from '../../types/patient';
 import { createPortal } from 'react-dom';
@@ -175,7 +175,7 @@ export default function PatientModal({
         <div className="flex shrink-0 items-start justify-between gap-4 border-b border-line px-6 pb-4 pt-5">
           <div className="flex min-w-0 items-center gap-3">
             <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-md border border-line bg-surface-muted text-brand-text">
-              <User className="h-4 w-4" strokeWidth={1.75} />
+              <User className="h-4 w-4" weight="regular" />
             </div>
             <div className="min-w-0">
               <h3
@@ -192,7 +192,7 @@ export default function PatientModal({
             aria-label="Cerrar modal"
             className="rounded-md p-1.5 text-ink-ghost transition-colors hover:bg-surface-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 active:bg-surface-chip"
           >
-            <X className="h-4 w-4" strokeWidth={1.75} />
+            <X className="h-4 w-4" weight="regular" />
           </button>
         </div>
 
@@ -213,7 +213,7 @@ export default function PatientModal({
                     Nombre <RequiredMark />
                   </label>
                   <div className="group relative">
-                    <User className={iconClass} strokeWidth={1.75} />
+                    <User className={iconClass} weight="regular" />
                     <input
                       id="patient-first-name"
                       type="text"
@@ -232,7 +232,7 @@ export default function PatientModal({
                     Apellidos <RequiredMark />
                   </label>
                   <div className="group relative">
-                    <User className={iconClass} strokeWidth={1.75} />
+                    <User className={iconClass} weight="regular" />
                     <input
                       id="patient-last-name"
                       type="text"
@@ -251,7 +251,7 @@ export default function PatientModal({
                     Fecha de Nacimiento
                   </label>
                   <div className="group relative">
-                    <Calendar className={iconClass} strokeWidth={1.75} />
+                    <Calendar className={iconClass} weight="regular" />
                     <input
                       id="patient-dob"
                       type="date"
@@ -275,7 +275,7 @@ export default function PatientModal({
                     Teléfono
                   </label>
                   <div className="group relative">
-                    <Phone className={iconClass} strokeWidth={1.75} />
+                    <Phone className={iconClass} weight="regular" />
                     <input
                       id="patient-phone"
                       type="tel"
@@ -293,7 +293,7 @@ export default function PatientModal({
                     Correo Electrónico
                   </label>
                   <div className="group relative">
-                    <Mail className={iconClass} strokeWidth={1.75} />
+                    <EnvelopeSimple className={iconClass} weight="regular" />
                     <input
                       id="patient-email"
                       type="email"
@@ -311,7 +311,7 @@ export default function PatientModal({
             <section>
               <div className={sectionRule}>
                 <h4 className={`${sectionLabel} flex items-center gap-1.5`}>
-                  <HeartPulse className="h-3.5 w-3.5 text-danger-text" strokeWidth={1.75} />
+                  <Heartbeat className="h-3.5 w-3.5 text-danger-text" weight="regular" />
                   Contacto de Emergencia
                 </h4>
               </div>
@@ -354,7 +354,7 @@ export default function PatientModal({
                   htmlFor="patient-medical-history"
                   className={`${sectionLabel} flex cursor-pointer items-center gap-1.5`}
                 >
-                  <FileText className="h-3.5 w-3.5 text-brand-text" strokeWidth={1.75} />
+                  <FileText className="h-3.5 w-3.5 text-brand-text" weight="regular" />
                   Antecedentes / Historial Médico Relevante
                 </label>
               </div>
@@ -375,13 +375,13 @@ export default function PatientModal({
                   htmlFor="patient-session-frequency"
                   className={`${sectionLabel} flex cursor-pointer items-center gap-1.5`}
                 >
-                  <Clock className="h-3.5 w-3.5 text-brand-text" strokeWidth={1.75} />
+                  <Clock className="h-3.5 w-3.5 text-brand-text" weight="regular" />
                   Frecuencia de Sesiones
                 </label>
               </div>
               <div className="flex items-center gap-3">
                 <div className="group relative w-40">
-                  <Clock className={iconClass} strokeWidth={1.75} />
+                  <Clock className={iconClass} weight="regular" />
                   <input
                     id="patient-session-frequency"
                     type="number"

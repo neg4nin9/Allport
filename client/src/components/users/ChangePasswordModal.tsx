@@ -1,6 +1,6 @@
 import { ErrorPopover, SubmitAction, handleFormInvalid, focusFormField } from '../ui/FormFeedback';
 import React, { useState, useEffect } from 'react';
-import { Lock, KeyRound } from 'lucide-react';
+import { Lock, Key } from '@phosphor-icons/react';
 import { userService } from '../../services/user.service';
 import RequiredMark from '../ui/RequiredMark';
 import { LoadingSpinner } from '../ui/Loading';
@@ -131,7 +131,7 @@ export default function ChangePasswordModal({
         titleId="change-password-modal-title"
         title={isAdminReset ? 'Restablecer contraseña' : 'Cambiar contraseña'}
         description={userName ? `Actualiza la contraseña de ${userName}` : 'Actualiza la contraseña del usuario'}
-        icon={<KeyRound className="h-4 w-4" />}
+        icon={<Key className="h-4 w-4" />}
         maxWidth="max-w-lg"
         closeDisabled={loading}
         footer={
@@ -187,7 +187,7 @@ export default function ChangePasswordModal({
                     Contraseña Actual <RequiredMark />
                   </label>
                   <div className="group relative">
-                    <Lock className={iconClass} strokeWidth={1.75} />
+                    <Lock className={iconClass} weight="regular" />
                     <input
                       id="change-password-current"
                       type="password"
@@ -218,7 +218,7 @@ export default function ChangePasswordModal({
                     Nueva Contraseña <RequiredMark />
                   </label>
                   <div className="group relative">
-                    <KeyRound className={iconClass} strokeWidth={1.75} />
+                    <Key className={iconClass} weight="regular" />
                     <input
                       id="change-password-new"
                       type="password"
@@ -241,7 +241,7 @@ export default function ChangePasswordModal({
                     Confirmar Nueva Contraseña <RequiredMark />
                   </label>
                   <div className="group relative">
-                    <KeyRound className={iconClass} strokeWidth={1.75} />
+                    <Key className={iconClass} weight="regular" />
                     <input
                       id="change-password-confirm"
                       type="password"

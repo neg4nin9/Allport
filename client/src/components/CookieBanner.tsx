@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Cookie } from 'lucide-react';
+import { Cookie } from '@phosphor-icons/react';
 
 export const COOKIES_CONSENT_KEY = 'allport_cookies_consent';
 
@@ -58,7 +58,7 @@ export default function CookieBanner() {
       <div className="mx-auto flex max-w-5xl flex-col gap-3 rounded-lg border border-line-strong border-t-2 border-t-brand-border bg-surface px-4 py-3.5 shadow-lg sm:flex-row sm:items-center sm:gap-4 sm:px-5">
         <div className="flex min-w-0 items-start gap-3">
           <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-line bg-surface-raised text-brand-text">
-            <Cookie className="h-4 w-4" strokeWidth={1.75} />
+            <Cookie className="h-4 w-4" weight="regular" />
           </div>
           <p className="text-[13px] leading-relaxed text-ink-soft">
             Usamos cookies técnicas necesarias para el funcionamiento de Allport. Puedes

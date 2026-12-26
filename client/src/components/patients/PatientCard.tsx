@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom';
-import { Edit2, Trash2, Archive, RotateCcw, AlertTriangle, Phone } from 'lucide-react';
+import { PencilSimple, Trash, Archive, ArrowCounterClockwise, Warning, Phone } from '@phosphor-icons/react';
 import type { Patient } from '../../types/patient';
 import { LoadingSpinner } from '../ui/Loading';
 
@@ -56,7 +56,7 @@ export default function PatientCard({
               </span>
               {archived && (
                 <span className="inline-flex items-center gap-1 rounded border border-warning-border bg-warning-tint px-1.5 py-0.5 text-xs text-warning-text">
-                  <Archive className="h-3 w-3" strokeWidth={2} />
+                  <Archive className="h-3 w-3" weight="bold" />
                   Archivado
                 </span>
               )}
@@ -68,7 +68,7 @@ export default function PatientCard({
                   onClick={(event) => event.stopPropagation()}
                   className="inline-flex items-center gap-1 tabular-nums text-ink-soft hover:text-brand-deep-text hover:underline focus-visible:rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40"
                 >
-                  <Phone className="h-3 w-3" strokeWidth={2} />
+                  <Phone className="h-3 w-3" weight="bold" />
                   {patient.phone}
                 </a>
               ) : (
@@ -79,7 +79,7 @@ export default function PatientCard({
                   title="La última sesión supera la frecuencia configurada"
                   className="inline-flex items-center gap-1 rounded border border-warning-border bg-warning-tint px-2 py-0.5 text-xs text-warning-text"
                 >
-                  <AlertTriangle className="h-3 w-3" strokeWidth={2} />
+                  <Warning className="h-3 w-3" weight="bold" />
                   Seguimiento requerido
                 </span>
               )}
@@ -105,7 +105,7 @@ export default function PatientCard({
                   {restoring ? (
                     <LoadingSpinner size="sm" className="text-current" />
                   ) : (
-                    <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.75} />
+                    <ArrowCounterClockwise className="h-3.5 w-3.5" weight="regular" />
                   )}
                   Restaurar
                 </button>
@@ -121,7 +121,7 @@ export default function PatientCard({
                   aria-label={`Eliminar definitivamente a ${patient.first_name} ${patient.last_name}`}
                   className="rounded-md p-1.5 text-ink-ghost transition-colors hover:bg-danger-tint hover:text-danger-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger-text/40 active:bg-danger-tint-strong"
                 >
-                  <Trash2 className="h-4 w-4" strokeWidth={1.75} />
+                  <Trash className="h-4 w-4" weight="regular" />
                 </button>
               )}
             </>
@@ -138,7 +138,7 @@ export default function PatientCard({
                   aria-label={`Editar paciente ${patient.first_name} ${patient.last_name}`}
                   className="rounded-md p-1.5 text-ink-ghost transition-colors hover:bg-surface-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 active:bg-surface-chip"
                 >
-                  <Edit2 className="h-4 w-4" strokeWidth={1.75} />
+                  <PencilSimple className="h-4 w-4" weight="regular" />
                 </button>
               )}
               {onArchive && (
@@ -152,7 +152,7 @@ export default function PatientCard({
                   aria-label={`Archivar paciente ${patient.first_name} ${patient.last_name}`}
                   className="rounded-md p-1.5 text-ink-ghost transition-colors hover:bg-danger-tint hover:text-danger-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger-text/40 active:bg-danger-tint-strong"
                 >
-                  <Archive className="h-4 w-4" strokeWidth={1.75} />
+                  <Archive className="h-4 w-4" weight="regular" />
                 </button>
               )}
             </>

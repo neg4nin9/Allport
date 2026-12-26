@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Search, X, ArrowUpDown, ChevronDown } from 'lucide-react';
+import { MagnifyingGlass, X, ArrowsDownUp, CaretDown } from '@phosphor-icons/react';
 import type { SortBy } from '../../hooks/usePatientsPage';
 
 interface Props {
@@ -35,7 +35,7 @@ export default function PatientsToolbar({
           <strong className="font-semibold text-ink">{filteredCount}</strong> de {totalCount}
         </span>
         <div className="relative ml-auto min-w-0">
-          <ArrowUpDown className="pointer-events-none absolute left-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-ink-ghost" strokeWidth={1.75} />
+          <ArrowsDownUp className="pointer-events-none absolute left-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-ink-ghost" weight="regular" />
           <select
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value as SortBy)}
@@ -48,7 +48,7 @@ export default function PatientsToolbar({
             <option value="name_asc">Apellido: A a Z</option>
             <option value="name_desc">Apellido: Z a A</option>
           </select>
-          <ChevronDown className="pointer-events-none absolute right-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-ink-ghost" strokeWidth={1.75} />
+          <CaretDown className="pointer-events-none absolute right-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-ink-ghost" weight="regular" />
         </div>
         <button
           ref={searchButton}
@@ -60,13 +60,13 @@ export default function PatientsToolbar({
           title={searchOpen ? 'Cerrar búsqueda' : 'Buscar pacientes'}
           className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-line bg-surface text-ink-soft hover:bg-surface-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40"
         >
-          {searchOpen ? <X className="h-4 w-4" /> : <Search className="h-4 w-4" />}
+          {searchOpen ? <X className="h-4 w-4" /> : <MagnifyingGlass className="h-4 w-4" />}
         </button>
       </div>
       <div id="patient-search" className="collapsible" data-open={searchOpen} aria-hidden={!searchOpen}>
         <div>
           <div className="relative mt-2">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-ghost" />
+            <MagnifyingGlass className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-ghost" />
             <input
               ref={searchInput}
               type="text"

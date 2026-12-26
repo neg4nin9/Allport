@@ -1,6 +1,6 @@
 import { ErrorPopover, SubmitAction, handleFormInvalid, focusFormField } from '../ui/FormFeedback';
 import React, { useState, useEffect } from 'react';
-import { User, Mail, Lock, ShieldCheck, UserRound } from 'lucide-react';
+import { User, EnvelopeSimple, Lock, ShieldCheck, UserCircle } from '@phosphor-icons/react';
 import { userService } from '../../services/user.service';
 import { useAuth } from '../../contexts/AuthContext';
 import type { User as AppUser } from '../../types/user';
@@ -260,7 +260,7 @@ export default function UserModal({
                   Nombre Completo <RequiredMark />
                 </label>
                 <div className="group relative">
-                  <User className={iconClass} strokeWidth={1.75} />
+                  <User className={iconClass} weight="regular" />
                   <input
                     id="user-full-name"
                     type="text"
@@ -285,7 +285,7 @@ export default function UserModal({
                     Correo Electrónico <RequiredMark />
                   </label>
                   <div className="group relative">
-                    <Mail className={iconClass} strokeWidth={1.75} />
+                    <EnvelopeSimple className={iconClass} weight="regular" />
                     <input
                       id="user-email"
                       type="email"
@@ -306,7 +306,7 @@ export default function UserModal({
                       Contraseña <RequiredMark />
                     </label>
                     <div className="group relative">
-                      <Lock className={iconClass} strokeWidth={1.75} />
+                      <Lock className={iconClass} weight="regular" />
                       <input
                         id="user-password"
                         type="password"
@@ -331,7 +331,7 @@ export default function UserModal({
             <section>
               <div className={sectionRule}>
                 <h4 className={`${sectionLabel} flex items-center gap-1.5`}>
-                  <ShieldCheck className="h-3.5 w-3.5 text-brand-text" strokeWidth={1.75} />
+                  <ShieldCheck className="h-3.5 w-3.5 text-brand-text" weight="regular" />
                   Rol y Permisos
                 </h4>
               </div>
@@ -340,7 +340,7 @@ export default function UserModal({
                   Rol <RequiredMark />
                 </label>
                 <div className="group relative">
-                  <ShieldCheck className={iconClass} strokeWidth={1.75} />
+                  <ShieldCheck className={iconClass} weight="regular" />
                   <select
                     id="user-role"
                     name="role"
@@ -370,7 +370,7 @@ export default function UserModal({
                     Terapeuta tutor
                   </label>
                   <div className="group relative">
-                    <UserRound className={iconClass} strokeWidth={1.75} />
+                    <UserCircle className={iconClass} weight="regular" />
                     <select
                       id="user-tutor"
                       name="tutor_id"

@@ -5,7 +5,7 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from 'react';
 import { createPortal } from 'react-dom';
-import { BellRing, ChevronDown, MoreVertical, Pencil, Send, Trash2 } from 'lucide-react';
+import { BellRinging, CaretDown, DotsThreeVertical, Pencil, PaperPlaneTilt, Trash } from '@phosphor-icons/react';
 import type { Notification } from '../../types/notification';
 import {
   formatNotificationCardDate,
@@ -148,11 +148,11 @@ export default function NotificationCard({
                 className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full border-2 border-surface bg-[#3F5E4D]"
               />
             )}
-            <BellRing className="h-4 w-4" strokeWidth={1.75} />
+            <BellRinging className="h-4 w-4" weight="regular" />
           </div>
         ) : (
           <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-line bg-surface-muted text-ink-muted sm:h-9 sm:w-9">
-            <Send className="h-4 w-4" strokeWidth={1.75} />
+            <PaperPlaneTilt className="h-4 w-4" weight="regular" />
           </div>
         )}
 
@@ -174,12 +174,12 @@ export default function NotificationCard({
             <span className="shrink-0 tabular-nums">
               {formatNotificationCardDate(notification.scheduled_at, groupKey)}
             </span>
-            <ChevronDown
+            <CaretDown
               aria-hidden="true"
               className={`ml-auto h-4 w-4 shrink-0 text-ink-faint transition-[transform,color] duration-150 group-hover:text-ink-soft ${
                 isExpanded ? 'rotate-180' : ''
               }`}
-              strokeWidth={1.75}
+              weight="regular"
             />
           </div>
         </div>
@@ -223,7 +223,7 @@ export default function NotificationCard({
                 : 'text-ink-muted hover:bg-surface-muted hover:text-ink active:bg-surface-hover'
             }`}
           >
-            <MoreVertical aria-hidden="true" className="h-4 w-4" />
+            <DotsThreeVertical aria-hidden="true" className="h-4 w-4" />
           </button>
         </div>
       )}
@@ -260,7 +260,7 @@ export default function NotificationCard({
                 isOwnNotification ? 'mt-1 border-t border-line-soft' : ''
               }`}
             >
-              <Trash2 aria-hidden="true" className="h-4 w-4 sm:h-3.5 sm:w-3.5" />
+              <Trash aria-hidden="true" className="h-4 w-4 sm:h-3.5 sm:w-3.5" />
               Eliminar
             </button>
           </div>,

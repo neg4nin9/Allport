@@ -1,4 +1,4 @@
-import { Trash2 } from 'lucide-react';
+import { Trash } from '@phosphor-icons/react';
 import { LoadingSpinner } from '../ui/Loading';
 import type { QuickNote } from '../../types/patient';
 import Modal from '../ui/Modal';
@@ -18,7 +18,7 @@ export function DeleteModal({ note, isDeleting, onConfirm, onCancel }: DeleteMod
       onClose={onCancel}
       titleId="delete-note-title"
       title="¿Eliminar nota rápida?"
-      icon={<Trash2 className="h-4 w-4" />}
+      icon={<Trash className="h-4 w-4" />}
       iconClassName="text-danger-text"
       role="alertdialog"
       accent="danger"

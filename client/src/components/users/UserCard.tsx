@@ -1,4 +1,4 @@
-import { Mail, CalendarDays, Edit2, KeyRound, Trash2, UserRound } from 'lucide-react';
+import { EnvelopeSimple, CalendarDots, PencilSimple, Key, Trash, UserCircle } from '@phosphor-icons/react';
 import { useAuth } from '../../contexts/AuthContext';
 import type { User } from '../../types/user';
 import type { UserRole } from '../../types/auth';
@@ -73,7 +73,7 @@ export default function UserCard({ user, onEdit, onChangePassword, onDelete }: P
 
         <div className="mt-4 space-y-1.5 border-t border-line-soft pt-3 text-xs text-ink-soft">
           <div className="flex items-center gap-2">
-            <Mail className="h-3.5 w-3.5 flex-shrink-0 text-ink-ghost" strokeWidth={1.75} />
+            <EnvelopeSimple className="h-3.5 w-3.5 flex-shrink-0 text-ink-ghost" weight="regular" />
             <a
               href={`mailto:${user.email}`}
               className="truncate transition-colors hover:text-brand-deep-text hover:underline hover:underline-offset-2 focus-visible:rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40"
@@ -82,14 +82,14 @@ export default function UserCard({ user, onEdit, onChangePassword, onDelete }: P
             </a>
           </div>
           <div className="flex items-center gap-2">
-            <CalendarDays className="h-3.5 w-3.5 flex-shrink-0 text-ink-ghost" strokeWidth={1.75} />
+            <CalendarDots className="h-3.5 w-3.5 flex-shrink-0 text-ink-ghost" weight="regular" />
             <span className="font-mono text-[11px] tabular-nums text-ink-ghost">
               Registro: {formatCreatedAt(user.created_at)}
             </span>
           </div>
           {user.role === 'assistant' && (
             <div className="flex items-center gap-2">
-              <UserRound className="h-3.5 w-3.5 flex-shrink-0 text-ink-ghost" strokeWidth={1.75} />
+              <UserCircle className="h-3.5 w-3.5 flex-shrink-0 text-ink-ghost" weight="regular" />
               <span className="truncate text-[11px] text-ink-soft">
                 Tutor:{' '}
                 {user.tutor_name ? (
@@ -109,7 +109,7 @@ export default function UserCard({ user, onEdit, onChangePassword, onDelete }: P
           onClick={() => onEdit(user)}
           className="inline-flex items-center gap-1.5 rounded-md border border-line bg-surface px-3 py-1.5 text-xs font-medium text-brand-deep-text transition-colors hover:border-brand-border/40 hover:bg-success-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 active:bg-surface-muted"
         >
-          <Edit2 className="h-3.5 w-3.5" strokeWidth={1.75} />
+          <PencilSimple className="h-3.5 w-3.5" weight="regular" />
           Editar
         </button>
 
@@ -121,7 +121,7 @@ export default function UserCard({ user, onEdit, onChangePassword, onDelete }: P
             aria-label={`Cambiar contraseña de ${user.full_name}`}
             className="rounded-md p-1.5 text-ink-ghost transition-colors hover:bg-surface-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 active:bg-surface-chip"
           >
-            <KeyRound className="h-4 w-4" strokeWidth={1.75} />
+            <Key className="h-4 w-4" weight="regular" />
           </button>
           <button
             type="button"
@@ -131,7 +131,7 @@ export default function UserCard({ user, onEdit, onChangePassword, onDelete }: P
             aria-label={`Eliminar usuario ${user.full_name}`}
             className="rounded-md p-1.5 text-ink-ghost transition-colors hover:bg-danger-tint hover:text-danger-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger-text/40 active:bg-danger-tint-strong disabled:cursor-not-allowed disabled:text-[#C9C2B8] disabled:hover:bg-transparent disabled:hover:text-[#C9C2B8]"
           >
-            <Trash2 className="h-4 w-4" strokeWidth={1.75} />
+            <Trash className="h-4 w-4" weight="regular" />
           </button>
         </div>
       </div>

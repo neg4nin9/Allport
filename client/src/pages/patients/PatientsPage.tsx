@@ -1,4 +1,4 @@
-import { Users, UserPlus, AlertCircle, ArchiveRestore } from 'lucide-react';
+import { Users, UserPlus, WarningCircle, ArrowUUpLeft } from '@phosphor-icons/react';
 import { usePatientsPage } from '../../hooks/usePatientsPage';
 import { useAuth } from '../../contexts/AuthContext';
 import PatientModal from '../../components/patients/PatientModal';
@@ -54,7 +54,7 @@ export default function PatientsPage() {
               onClick={handleOpenCreateModal}
               className="primary-action hidden min-h-9 px-3 sm:inline-flex"
             >
-              <UserPlus className="h-4 w-4" strokeWidth={1.75} />
+              <UserPlus className="h-4 w-4" weight="regular" />
               Nuevo paciente
             </button>
           )}
@@ -65,12 +65,12 @@ export default function PatientsPage() {
           >
             {isArchivedView ? (
               <>
-                <Users className="h-4 w-4" strokeWidth={1.75} />
+                <Users className="h-4 w-4" weight="regular" />
                 Ver listado
               </>
             ) : (
               <>
-                <ArchiveRestore className="h-4 w-4" strokeWidth={1.75} />
+                <ArrowUUpLeft className="h-4 w-4" weight="regular" />
                 Ver archivo
               </>
             )}
@@ -88,7 +88,7 @@ export default function PatientsPage() {
         <PatientsSkeleton />
       ) : error ? (
         <div className="rounded-lg border border-danger-border bg-surface p-8 text-center">
-          <AlertCircle className="mx-auto mb-2 h-8 w-8 text-danger-text" strokeWidth={1.75} />
+          <WarningCircle className="mx-auto mb-2 h-8 w-8 text-danger-text" weight="regular" />
           <h3 className="text-base font-semibold text-ink">Error al cargar pacientes</h3>
           <p className="mt-1 text-sm text-danger-text">{error}</p>
           <button
@@ -102,9 +102,9 @@ export default function PatientsPage() {
       ) : filteredPatients.length === 0 ? (
         <div className="py-10 text-center">
           {isArchivedView ? (
-            <ArchiveRestore className="mx-auto mb-3 h-5 w-5 text-ink-faint" strokeWidth={1.75} />
+            <ArrowUUpLeft className="mx-auto mb-3 h-5 w-5 text-ink-faint" weight="regular" />
           ) : (
-            <Users className="mx-auto mb-3 h-5 w-5 text-ink-faint" strokeWidth={1.75} />
+            <Users className="mx-auto mb-3 h-5 w-5 text-ink-faint" weight="regular" />
           )}
           <h3 className="text-base font-semibold text-ink">
             {hasActiveFilters
@@ -134,7 +134,7 @@ export default function PatientsPage() {
               onClick={handleOpenCreateModal}
               className="primary-action mt-4"
             >
-              <UserPlus className="h-4 w-4" strokeWidth={1.75} />
+              <UserPlus className="h-4 w-4" weight="regular" />
               Registrar paciente
             </button>
           )}
@@ -177,7 +177,7 @@ export default function PatientsPage() {
           title="Nuevo paciente"
           className="fixed bottom-4 right-4 z-40 flex h-11 w-11 items-center justify-center rounded-full border border-brand-border bg-[#3F5E4D] text-white shadow-lg transition-colors hover:bg-[#35503F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/50 sm:hidden"
         >
-          <UserPlus className="h-5 w-5" strokeWidth={1.75} />
+          <UserPlus className="h-5 w-5" weight="regular" />
         </button>
       )}
       {patientToArchive && (

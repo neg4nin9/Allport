@@ -1,15 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import {
-  Search,
-  BellPlus,
-  Inbox,
-  Send,
-  AlertCircle,
-  AlertTriangle,
-  UsersRound,
-  ChevronLeft,
-  X,
-} from 'lucide-react';
+import { MagnifyingGlass, BellSimple, Tray, PaperPlaneTilt, WarningCircle, Warning, UsersThree, CaretLeft, X } from '@phosphor-icons/react';
 import { useAuth } from '../../contexts/AuthContext';
 import { notificationService } from '../../services/notification.service';
 import { notifyNotificationsChanged, useNotifications } from '../../hooks/useNotifications';
@@ -97,7 +87,7 @@ function DeleteNotificationDialog({
       title="¿Eliminar notificación?"
       role="alertdialog"
       accent="danger"
-      icon={<AlertTriangle className="h-4 w-4" strokeWidth={1.75} />}
+      icon={<Warning className="h-4 w-4" weight="regular" />}
       iconClassName="text-danger-text"
       maxWidth="max-w-md"
       closeDisabled={deleting}
@@ -433,9 +423,9 @@ export default function NotificationsPage() {
           className="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-lg border border-line bg-surface px-3 text-sm font-medium text-ink-soft transition-colors hover:border-line-emphasis hover:bg-surface-raised hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 active:bg-surface-muted xl:hidden"
         >
           {mobileSection === 'contacts' ? (
-            <ChevronLeft aria-hidden="true" className="h-4 w-4" strokeWidth={1.75} />
+            <CaretLeft aria-hidden="true" className="h-4 w-4" weight="regular" />
           ) : (
-            <UsersRound aria-hidden="true" className="h-4 w-4" strokeWidth={1.75} />
+            <UsersThree aria-hidden="true" className="h-4 w-4" weight="regular" />
           )}
           {mobileSection === 'contacts' ? 'Volver' : 'Contactos'}
         </button>
@@ -461,7 +451,7 @@ export default function NotificationsPage() {
                   onClick={() => handleSelectScope('received')}
                   className={tabClass(scope === 'received')}
                 >
-                  <Inbox className="hidden h-4 w-4 sm:block" strokeWidth={1.75} />
+                  <Tray className="hidden h-4 w-4 sm:block" weight="regular" />
                   Recibidas
                   {unreadReceivedCount > 0 && (
                     <span
@@ -480,7 +470,7 @@ export default function NotificationsPage() {
                   onClick={() => handleSelectScope('sent')}
                   className={tabClass(scope === 'sent')}
                 >
-                  <Send className="hidden h-4 w-4 sm:block" strokeWidth={1.75} />
+                  <PaperPlaneTilt className="hidden h-4 w-4 sm:block" weight="regular" />
                   Enviadas
                 </button>
               </div>
@@ -505,13 +495,13 @@ export default function NotificationsPage() {
                 }`}
               >
                 {showMobileSearch ? (
-                  <X aria-hidden="true" className="h-4 w-4" strokeWidth={1.75} />
+                  <X aria-hidden="true" className="h-4 w-4" weight="regular" />
                 ) : (
-                  <Search aria-hidden="true" className="h-4 w-4" strokeWidth={1.75} />
+                  <MagnifyingGlass aria-hidden="true" className="h-4 w-4" weight="regular" />
                 )}
               </button>
               <div className="relative hidden sm:block sm:min-w-48 sm:flex-1">
-                <Search aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" />
+                <MagnifyingGlass aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" />
                 <input
                   type="search"
                   value={search}
@@ -528,7 +518,7 @@ export default function NotificationsPage() {
                     title="Limpiar búsqueda"
                     className="absolute right-1 top-1/2 inline-flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-md text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40"
                   >
-                    <X aria-hidden="true" className="h-4 w-4" strokeWidth={1.75} />
+                    <X aria-hidden="true" className="h-4 w-4" weight="regular" />
                   </button>
                 )}
               </div>
@@ -539,12 +529,12 @@ export default function NotificationsPage() {
                 title="Nueva notificación"
                 className="ml-auto hidden h-10 w-10 items-center justify-center rounded-full border border-brand-border bg-[#3F5E4D] text-white transition-colors hover:bg-[#35503F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/50 sm:inline-flex"
               >
-                <BellPlus aria-hidden="true" className="h-5 w-5" strokeWidth={1.75} />
+                <BellSimple aria-hidden="true" className="h-5 w-5" weight="regular" />
               </button>
             </div>
             {showMobileSearch && (
               <div id="notifications-mobile-search" className="relative sm:hidden">
-                <Search aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" />
+                <MagnifyingGlass aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" />
                 <input
                   autoFocus
                   type="search"
@@ -566,7 +556,7 @@ export default function NotificationsPage() {
                     title="Limpiar búsqueda"
                     className="absolute right-1 top-1/2 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-md text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40"
                   >
-                    <X aria-hidden="true" className="h-4 w-4" strokeWidth={1.75} />
+                    <X aria-hidden="true" className="h-4 w-4" weight="regular" />
                   </button>
                 )}
               </div>
@@ -577,7 +567,7 @@ export default function NotificationsPage() {
             <NotificationsSkeleton />
           ) : error ? (
             <div className="rounded-lg border border-danger-border bg-surface p-8 text-center">
-              <AlertCircle className="mx-auto mb-2 h-8 w-8 text-danger-text" strokeWidth={1.75} />
+              <WarningCircle className="mx-auto mb-2 h-8 w-8 text-danger-text" weight="regular" />
               <h3 className="text-base font-semibold text-ink">Error al cargar notificaciones</h3>
               <p className="mt-1 text-sm text-danger-text">{error}</p>
               <button
@@ -592,7 +582,7 @@ export default function NotificationsPage() {
             noSearchResults ? (
               <div className="rounded-lg border border-dashed border-line-emphasis bg-surface p-6 text-center sm:p-10">
                 <div className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-md border border-line bg-surface-muted text-ink-muted">
-                  <Search className="h-5 w-5" strokeWidth={1.75} />
+                  <MagnifyingGlass className="h-5 w-5" weight="regular" />
                 </div>
                 <h3 className="text-sm font-semibold text-ink sm:text-base">
                   Sin resultados para «{search.trim()}»
@@ -612,9 +602,9 @@ export default function NotificationsPage() {
               <div className="rounded-lg border border-dashed border-line-emphasis bg-surface p-6 text-center sm:p-12">
                 <div className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-md border border-line bg-surface-muted text-brand-text sm:mb-4 sm:h-12 sm:w-12">
                   {scope === 'received' ? (
-                    <Inbox className="h-5 w-5 sm:h-6 sm:w-6" strokeWidth={1.75} />
+                    <Tray className="h-5 w-5 sm:h-6 sm:w-6" weight="regular" />
                   ) : (
-                    <Send className="h-5 w-5 sm:h-6 sm:w-6" strokeWidth={1.75} />
+                    <PaperPlaneTilt className="h-5 w-5 sm:h-6 sm:w-6" weight="regular" />
                   )}
                 </div>
                 <h3 className="text-base font-semibold text-ink">
@@ -633,7 +623,7 @@ export default function NotificationsPage() {
                     onClick={handleOpenCreate}
                     className="primary-action mt-4 min-h-10"
                   >
-                    <BellPlus className="h-4 w-4" strokeWidth={1.75} />
+                    <BellSimple className="h-4 w-4" weight="regular" />
                     Crear notificación
                   </button>
                 )}
@@ -705,7 +695,7 @@ export default function NotificationsPage() {
               : 'bottom-[calc(1.25rem+env(safe-area-inset-bottom))]'
           }`}
         >
-          <BellPlus className="h-6 w-6" strokeWidth={1.75} />
+          <BellSimple className="h-6 w-6" weight="regular" />
         </button>
       )}
       {notificationToDelete && (

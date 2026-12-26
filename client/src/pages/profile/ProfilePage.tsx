@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { CalendarDays, IdCard, Mail, Pencil, UserRound, type LucideIcon } from 'lucide-react';
+import { CalendarDots, IdentificationCard, EnvelopeSimple, Pencil, UserCircle, type Icon as PhosphorIcon } from '@phosphor-icons/react';
 import { useAuth } from '../../contexts/AuthContext';
 import { usePageMeta } from '../../hooks/usePageMeta';
 import { formatDate } from '../../utils/dateFormat';
@@ -13,7 +13,7 @@ const ROLE_LABELS: Record<UserRole, string> = {
   assistant: 'Asistente',
 };
 
-function DetailRow({ icon: Icon, label, value }: { icon: LucideIcon; label: string; value: string }) {
+function DetailRow({ icon: Icon, label, value }: { icon: PhosphorIcon; label: string; value: string }) {
   return (
     <div className="flex items-start gap-3 py-3 first:pt-0 last:pb-0">
       <Icon className="mt-0.5 h-4 w-4 shrink-0 text-ink-faint" aria-hidden="true" />
@@ -48,10 +48,10 @@ export default function ProfilePage() {
         </div>
         <div className="px-5 py-5 sm:px-6">
           <dl className="divide-y divide-line-soft">
-            <DetailRow icon={UserRound} label="Nombre completo" value={user.full_name || '—'} />
-            <DetailRow icon={Mail} label="Correo electrónico" value={user.email || '—'} />
-            <DetailRow icon={IdCard} label="Rol" value={ROLE_LABELS[user.role] || user.role} />
-            <DetailRow icon={CalendarDays} label="Fecha de incorporación" value={user.created_at ? formatDate(user.created_at) : '—'} />
+            <DetailRow icon={UserCircle} label="Nombre completo" value={user.full_name || '—'} />
+            <DetailRow icon={EnvelopeSimple} label="Correo electrónico" value={user.email || '—'} />
+            <DetailRow icon={IdentificationCard} label="Rol" value={ROLE_LABELS[user.role] || user.role} />
+            <DetailRow icon={CalendarDots} label="Fecha de incorporación" value={user.created_at ? formatDate(user.created_at) : '—'} />
           </dl>
           {saved && <p role="status" className="mt-3 text-sm text-success-text">Perfil actualizado correctamente.</p>}
         </div>

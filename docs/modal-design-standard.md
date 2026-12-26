@@ -4,9 +4,9 @@ Basado en `AppointmentModal.tsx`, este estándar guía formularios, selectores, 
 
 ## Estructura
 
-- Usar `Modal` como contenedor común cuando sea compatible, con título orientado a la tarea e icono reconocible.
-- Mantener encabezado y pie diferenciados por bordes finos. El pie agrupa la acción principal al final y deja las acciones secundarias cercanas.
-- En móvil, permitir que el contenido se adapte al ancho disponible y que el cuerpo desplazable conserve visibles las acciones importantes.
+- Usar `Modal` cuando sea compatible. Proporcionar `titleId` y un título orientado a la tarea. El icono y la descripción son opcionales.
+- Cuando haya acciones, agruparlas en `footer` y dar mayor énfasis a la principal. El contenedor ya separa el encabezado y el pie con bordes.
+- En móvil, considerar `mobileSheet` para presentar el modal desde abajo. El cuerpo se desplaza y el pie permanece visible.
 
 ## Jerarquía y contenido
 
@@ -21,7 +21,7 @@ Basado en `AppointmentModal.tsx`, este estándar guía formularios, selectores, 
 - La acción principal debe tener el mayor énfasis visual. Las acciones destructivas deben identificarse con color y texto explícitos.
 - Los controles seleccionados deben diferenciarse claramente de los inactivos.
 - Mantener etiquetas asociadas a campos, nombres accesibles en botones de solo icono y foco visible por teclado.
-- Los diálogos de confirmación destructiva deben exponer semántica de alerta y describir la consecuencia antes de confirmar.
+- Para confirmaciones destructivas, usar `role="alertdialog"` y describir la consecuencia antes de confirmar.
 - Respetar estados ocupados y deshabilitados para evitar envíos o cierres inconsistentes.
 
 ## Adaptación por tipo
@@ -36,4 +36,4 @@ Basado en `AppointmentModal.tsx`, este estándar guía formularios, selectores, 
 - Preservar props, contratos, validaciones, persistencia y handlers existentes.
 - Cambiar distribución o presentación solo si las capacidades del flujo siguen disponibles.
 - No modificar el modal base para compensar un caso individual sin revisar sus consumidores.
-- Verificar TypeScript y revisar el diff de cada archivo modificado.
+- Al modificar componentes, verificar TypeScript y revisar los cambios de cada archivo.

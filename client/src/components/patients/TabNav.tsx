@@ -1,4 +1,4 @@
-import { FileText, CalendarDays, Paperclip, StickyNote, Target, History } from 'lucide-react';
+import { FileText, CalendarDots, Paperclip, Note, Target, ClockCounterClockwise } from '@phosphor-icons/react';
 import type { TabType } from '../../hooks/usePatientDetail';
 
 interface Tab {
@@ -17,13 +17,13 @@ interface TabNavProps {
 
 export function TabNav({ activeTab, onTabChange, counts, showHistory = false }: TabNavProps) {
   const tabs: Tab[] = [
-    { id: 'expediente', label: 'Expediente (SOAP)', icon: <FileText className="h-4 w-4" strokeWidth={1.75} />, count: counts.sessions },
-    { id: 'citas',      label: 'Citas',              icon: <CalendarDays className="h-4 w-4" strokeWidth={1.75} />, count: counts.appointments },
-    { id: 'archivos',   label: 'Archivos y Documentos', icon: <Paperclip className="h-4 w-4" strokeWidth={1.75} />, count: counts.files },
-    { id: 'notas',      label: 'Notas rápidas',      icon: <StickyNote className="h-4 w-4" strokeWidth={1.75} />, count: counts.notes },
-    { id: 'objetivos',  label: 'Objetivos',          icon: <Target className="h-4 w-4" strokeWidth={1.75} />, count: counts.goals ?? 0 },
+    { id: 'expediente', label: 'Expediente (SOAP)', icon: <FileText className="h-4 w-4" weight="regular" />, count: counts.sessions },
+    { id: 'citas',      label: 'Citas',              icon: <CalendarDots className="h-4 w-4" weight="regular" />, count: counts.appointments },
+    { id: 'archivos',   label: 'Archivos y Documentos', icon: <Paperclip className="h-4 w-4" weight="regular" />, count: counts.files },
+    { id: 'notas',      label: 'Notas rápidas',      icon: <Note className="h-4 w-4" weight="regular" />, count: counts.notes },
+    { id: 'objetivos',  label: 'Objetivos',          icon: <Target className="h-4 w-4" weight="regular" />, count: counts.goals ?? 0 },
     ...(showHistory
-      ? [{ id: 'historial' as const, label: 'Historial', icon: <History className="h-4 w-4" strokeWidth={1.75} />, count: 0 }]
+      ? [{ id: 'historial' as const, label: 'Historial', icon: <ClockCounterClockwise className="h-4 w-4" weight="regular" />, count: 0 }]
       : []),
   ];
 

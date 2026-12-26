@@ -1,14 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import {
-  CalendarCheck2,
-  ChevronDown,
-  Download,
-  FileText,
-  RefreshCw,
-  Target,
-  UsersRound,
-} from 'lucide-react';
+import { CalendarCheck, CaretDown, DownloadSimple, FileText, ArrowsClockwise, Target, UsersThree } from '@phosphor-icons/react';
 import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { api } from '../../services/api';
@@ -410,14 +402,14 @@ export default function ReportsPage() {
         </div>
         <details className="group relative">
           <summary aria-label="Opciones de exportación" className="inline-flex min-h-10 cursor-pointer list-none items-center gap-2 rounded-md border border-line bg-surface px-3.5 text-sm font-medium text-ink transition-colors hover:bg-surface-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 [&::-webkit-details-marker]:hidden">
-            <Download className="h-4 w-4" /><ChevronDown className="h-4 w-4 text-ink-muted transition-transform group-open:rotate-180" />
+            <DownloadSimple className="h-4 w-4" /><CaretDown className="h-4 w-4 text-ink-muted transition-transform group-open:rotate-180" />
           </summary>
           <div className="absolute right-0 z-20 mt-2 rounded-md border border-line bg-surface p-1.5 shadow-lg">
             <button type="button" onClick={(event) => { event.currentTarget.closest('details')?.removeAttribute('open'); exportPdf(); }} disabled={!reportReady || !timelineReady} className="flex w-full items-center gap-2 rounded px-3 py-2 text-left text-sm text-ink hover:bg-surface-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 disabled:cursor-not-allowed disabled:opacity-50">
               <FileText className="h-4 w-4 text-ink-muted" />PDF
             </button>
             <button type="button" onClick={(event) => { event.currentTarget.closest('details')?.removeAttribute('open'); exportCsv(); }} disabled={!reportReady} className="flex w-full items-center gap-2 rounded px-3 py-2 text-left text-sm text-ink hover:bg-surface-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 disabled:cursor-not-allowed disabled:opacity-50">
-              <Download className="h-4 w-4 text-ink-muted" />CSV
+              <DownloadSimple className="h-4 w-4 text-ink-muted" />CSV
             </button>
           </div>
         </details>
@@ -454,7 +446,7 @@ export default function ReportsPage() {
           Aplicar fechas
         </button>}
         <button type="button" onClick={() => setRetryKey((value) => value + 1)} disabled={!rangeIsValid || loading} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-md border border-line bg-surface px-3 text-sm font-medium text-ink transition-colors hover:bg-surface-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 disabled:cursor-not-allowed disabled:opacity-50" aria-label="Actualizar reportes">
-          <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />Actualizar
+          <ArrowsClockwise className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />Actualizar
         </button>
         {preset === 'custom' && draftRangeError && <p role="alert" className="w-full text-sm text-danger-text">{draftRangeError}</p>}
         {preset === 'custom' && !draftRangeError && (draftFrom !== from || draftTo !== to)
@@ -476,7 +468,7 @@ export default function ReportsPage() {
         <section aria-labelledby="follow-up-title" className="overflow-hidden rounded-lg border border-line bg-surface">
           <div className="flex flex-wrap items-start justify-between gap-3 border-b border-line p-5">
             <div className="flex items-start gap-3">
-              <div className="mt-0.5 rounded-full border border-line bg-surface-raised p-2 text-brand-text"><UsersRound className="h-4 w-4" /></div>
+              <div className="mt-0.5 rounded-full border border-line bg-surface-raised p-2 text-brand-text"><UsersThree className="h-4 w-4" /></div>
               <div>
                 <h2 id="follow-up-title" className="font-semibold text-ink">Continuidad de atención</h2>
                 <p className="mt-1 text-xs text-ink-muted">Pacientes activos sin cita futura registrada · datos de hoy.</p>
@@ -631,7 +623,7 @@ export default function ReportsPage() {
 
         {isAdmin && workload.length > 0 && <section aria-labelledby="workload-title" className="overflow-hidden rounded-lg border border-line bg-surface">
           <div className="flex items-start gap-3 border-b border-line p-5">
-            <div className="mt-0.5 rounded-full border border-line bg-surface-raised p-2 text-brand-text"><CalendarCheck2 className="h-4 w-4" /></div>
+            <div className="mt-0.5 rounded-full border border-line bg-surface-raised p-2 text-brand-text"><CalendarCheck className="h-4 w-4" /></div>
             <div>
               <h2 id="workload-title" className="font-semibold text-ink">Carga del equipo</h2>
               <p className="mt-1 text-xs text-ink-muted">Citas y sesiones realizadas en el periodo; pacientes activos actuales.</p>

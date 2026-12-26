@@ -1,19 +1,6 @@
 import { ErrorPopover } from '../ui/FormFeedback';
 import React, { useState, useRef } from 'react';
-import {
-  Upload,
-  Paperclip,
-  FileText,
-  FileType,
-  FileSpreadsheet,
-  File,
-  Download,
-  Trash2,
-  Search,
-  LayoutGrid,
-  List,
-  ArrowUpDown,
-} from 'lucide-react';
+import { UploadSimple, Paperclip, FileText, FileTxt, FileCsv, File, DownloadSimple, Trash, MagnifyingGlass, GridFour, List, ArrowsDownUp } from '@phosphor-icons/react';
 import type { PatientFile } from '../../types/patient';
 import { patientService } from '../../services/patient.service';
 import { formatDate } from '../../utils/dateFormat';
@@ -151,13 +138,13 @@ export default function AttachmentsManager({
 
   const renderFileIcon = (file: PatientFile) => {
     if (isPdfFile(file)) {
-      return <FileType className="h-6 w-6 text-danger-text" />;
+      return <FileTxt className="h-6 w-6 text-danger-text" />;
     }
     if (isImageFile(file)) {
       return <FileText className="h-6 w-6 text-brand-text" />;
     }
     if (isSpreadsheetFile(file)) {
-      return <FileSpreadsheet className="h-6 w-6 text-brand-mid-text" />;
+      return <FileCsv className="h-6 w-6 text-brand-mid-text" />;
     }
     return <File className="h-6 w-6 text-ink-muted" />;
   };
@@ -199,7 +186,7 @@ export default function AttachmentsManager({
             {isUploading ? (
               <LoadingSpinner size="lg" className="text-brand-text" />
             ) : (
-              <Upload className={`${compact ? 'h-5 w-5' : 'h-6 w-6'}`} />
+              <UploadSimple className={`${compact ? 'h-5 w-5' : 'h-6 w-6'}`} />
             )}
           </div>
 
@@ -245,7 +232,7 @@ export default function AttachmentsManager({
 
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-1">
         <div className="relative flex-1 max-w-sm">
-          <Search className="absolute left-3 top-2.5 h-4 w-4 text-ink-faint" />
+          <MagnifyingGlass className="absolute left-3 top-2.5 h-4 w-4 text-ink-faint" />
           <input
             type="text"
             placeholder="Buscar por nombre o tipo..."
@@ -315,7 +302,7 @@ export default function AttachmentsManager({
         {!compact && (
           <div className="flex items-center gap-2 self-end sm:self-auto shrink-0">
             <div className="flex items-center gap-1.5 bg-surface border border-line-strong hover:border-line-emphasis rounded-lg px-2.5 py-1 text-xs text-ink-soft transition-colors">
-              <ArrowUpDown className="h-3.5 w-3.5 text-ink-faint" />
+              <ArrowsDownUp className="h-3.5 w-3.5 text-ink-faint" />
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value as SortOption)}
@@ -340,7 +327,7 @@ export default function AttachmentsManager({
                 }`}
                 title="Vista en cuadrícula"
               >
-                <LayoutGrid className="h-3.5 w-3.5" />
+                <GridFour className="h-3.5 w-3.5" />
               </button>
               <button
                 type="button"
@@ -434,7 +421,7 @@ export default function AttachmentsManager({
                   className="p-1.5 rounded text-ink-muted hover:text-brand-text hover:bg-success-tint transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30"
                   title="Descargar archivo"
                 >
-                  <Download className="h-4 w-4" />
+                  <DownloadSimple className="h-4 w-4" />
                 </button>
                 <button
                   type="button"
@@ -442,7 +429,7 @@ export default function AttachmentsManager({
                   className="p-1.5 rounded text-ink-faint hover:text-danger-text hover:bg-danger-tint transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger-text/30"
                   title="Eliminar archivo"
                 >
-                  <Trash2 className="h-4 w-4" />
+                  <Trash className="h-4 w-4" />
                 </button>
               </div>
             </div>
@@ -481,7 +468,7 @@ export default function AttachmentsManager({
                     className="p-1.5 rounded text-ink-muted hover:text-brand-text hover:bg-success-tint transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30"
                     title="Descargar archivo"
                   >
-                    <Download className="h-3.5 w-3.5" />
+                    <DownloadSimple className="h-3.5 w-3.5" />
                   </button>
                   <button
                     type="button"
@@ -489,7 +476,7 @@ export default function AttachmentsManager({
                     className="p-1.5 rounded text-ink-faint hover:text-danger-text hover:bg-danger-tint transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger-text/30"
                     title="Eliminar archivo"
                   >
-                    <Trash2 className="h-3.5 w-3.5" />
+                    <Trash className="h-3.5 w-3.5" />
                   </button>
                 </div>
               </div>

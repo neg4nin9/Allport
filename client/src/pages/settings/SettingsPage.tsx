@@ -1,22 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
-import {
-  type LucideIcon,
-  UserRound,
-  ShieldCheck,
-  Palette,
-  Mail,
-  IdCard,
-  CalendarDays,
-  KeyRound,
-  CheckCircle2,
-  Check,
-  Monitor,
-  Moon,
-  Sun,
-  Trash2,
-  Pencil,
-} from 'lucide-react';
+import { type Icon as PhosphorIcon, UserCircle, ShieldCheck, Palette, EnvelopeSimple, IdentificationCard, CalendarDots, Key, CheckCircle, Check, Monitor, Moon, Sun, Trash, Pencil } from '@phosphor-icons/react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useTheme, type ThemeMode } from '../../contexts/ThemeContext';
 import type { UserRole } from '../../types/auth';
@@ -33,17 +17,17 @@ const ROLE_LABELS: Record<UserRole, string> = {
   assistant: 'Asistente',
 };
 
-const SECTIONS: { id: string; label: string; icon: LucideIcon }[] = [
-  { id: 'cuenta', label: 'Cuenta', icon: UserRound },
+const SECTIONS: { id: string; label: string; icon: PhosphorIcon }[] = [
+  { id: 'cuenta', label: 'Cuenta', icon: UserCircle },
   { id: 'seguridad', label: 'Seguridad', icon: ShieldCheck },
   { id: 'apariencia', label: 'Apariencia', icon: Palette },
-  { id: 'peligro', label: 'Zona de peligro', icon: Trash2 },
+  { id: 'peligro', label: 'Zona de peligro', icon: Trash },
 ];
 
 interface SettingsSectionProps {
   id: string;
   title: string;
-  icon: LucideIcon;
+  icon: PhosphorIcon;
   children: ReactNode;
   action?: ReactNode;
 }
@@ -64,7 +48,7 @@ function SettingsSection({
       <div className="flex items-center justify-between gap-3 border-b border-line-soft px-5 py-4 sm:px-6">
         <div className="flex min-w-0 items-center gap-3">
           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-line bg-surface-muted text-brand-text">
-            <Icon className="h-4 w-4" strokeWidth={1.75} />
+            <Icon className="h-4 w-4" weight="regular" />
           </div>
           <div className="min-w-0">
             <h2 id={`${id}-title`} className="section-title">
@@ -80,7 +64,7 @@ function SettingsSection({
 }
 
 interface DetailRowProps {
-  icon: LucideIcon;
+  icon: PhosphorIcon;
   label: string;
   value: string;
 }
@@ -90,7 +74,7 @@ function DetailRow({ icon: Icon, label, value }: DetailRowProps) {
     <div className="flex items-start gap-3 py-3 first:pt-0 last:pb-0">
       <Icon
         className="mt-0.5 h-4 w-4 shrink-0 text-ink-faint"
-        strokeWidth={1.75}
+        weight="regular"
         aria-hidden="true"
       />
       <div className="min-w-0">
@@ -107,7 +91,7 @@ const THEME_OPTIONS: {
   id: ThemeMode;
   label: string;
   description: string;
-  icon: LucideIcon;
+  icon: PhosphorIcon;
 }[] = [
   {
     id: 'light',
@@ -161,7 +145,7 @@ function ThemeSelector() {
                     : 'border-line bg-surface-muted text-ink-muted'
                 }`}
               >
-                <Icon className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                <Icon className="h-4 w-4" weight="regular" aria-hidden="true" />
               </span>
               <span className="min-w-0">
                 <span
@@ -178,7 +162,7 @@ function ThemeSelector() {
               {selected && (
                 <Check
                   className="absolute right-3 top-3 h-4 w-4 text-brand-text"
-                  strokeWidth={2.25}
+                  weight="bold"
                   aria-hidden="true"
                 />
               )}
@@ -256,7 +240,7 @@ export default function SettingsPage() {
                     >
                       <Icon
                         className="h-4 w-4 flex-shrink-0 text-ink-faint transition-colors group-hover:text-brand-text"
-                        strokeWidth={1.75}
+                        weight="regular"
                       />
                       {label}
                     </a>
@@ -270,7 +254,7 @@ export default function SettingsPage() {
             <SettingsSection
               id="cuenta"
               title="Cuenta"
-              icon={UserRound}
+              icon={UserCircle}
               action={(
                 <button type="button" onClick={() => setIsProfileModalOpen(true)} disabled={!user}
                   aria-label="Editar cuenta" title="Editar cuenta"
@@ -280,14 +264,14 @@ export default function SettingsPage() {
               )}
             >
               <dl className="divide-y divide-line-soft">
-                <DetailRow icon={UserRound} label="Nombre" value={user?.full_name || '—'} />
-                <DetailRow icon={Mail} label="Correo electrónico" value={user?.email || '—'} />
+                <DetailRow icon={UserCircle} label="Nombre" value={user?.full_name || '—'} />
+                <DetailRow icon={EnvelopeSimple} label="Correo electrónico" value={user?.email || '—'} />
                 <DetailRow
-                  icon={IdCard}
+                  icon={IdentificationCard}
                   label="Rol"
                   value={user ? ROLE_LABELS[user.role] || user.role : '—'}
                 />
-                <DetailRow icon={CalendarDays} label="Miembro desde" value={memberSince} />
+                <DetailRow icon={CalendarDots} label="Miembro desde" value={memberSince} />
               </dl>
             </SettingsSection>
 
@@ -298,9 +282,9 @@ export default function SettingsPage() {
             >
               <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex min-w-0 items-start gap-3">
-                  <KeyRound
+                  <Key
                     className="mt-0.5 h-4 w-4 shrink-0 text-ink-faint"
-                    strokeWidth={1.75}
+                    weight="regular"
                     aria-hidden="true"
                   />
                   <div className="min-w-0">
@@ -313,7 +297,7 @@ export default function SettingsPage() {
                   disabled={!user}
                   className="primary-action shrink-0 disabled:border-line-soft disabled:bg-surface-hover disabled:text-ink-faint"
                 >
-                  <KeyRound className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                  <Key className="h-4 w-4" weight="regular" aria-hidden="true" />
                   Cambiar contraseña
                 </button>
               </div>
@@ -323,7 +307,7 @@ export default function SettingsPage() {
                   role="status"
                   className="mt-4 flex items-start gap-2.5 rounded-md border border-success-border bg-success-tint px-3.5 py-3 text-[13px] leading-snug text-success-text"
                 >
-                  <CheckCircle2 className="mt-0.5 h-4 w-4 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                  <CheckCircle className="mt-0.5 h-4 w-4 flex-shrink-0" weight="regular" aria-hidden="true" />
                   <span>Tu contraseña se actualizó correctamente.</span>
                 </div>
               )}
@@ -344,7 +328,7 @@ export default function SettingsPage() {
             >
               <div className="flex items-start gap-3 border-b border-danger-border/60 px-5 py-4 sm:px-6">
                 <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-danger-border bg-danger-tint text-danger-text">
-                  <Trash2 className="h-4 w-4" strokeWidth={1.75} />
+                  <Trash className="h-4 w-4" weight="regular" />
                 </div>
                 <div className="min-w-0">
                   <h2
@@ -372,7 +356,7 @@ export default function SettingsPage() {
                   disabled={!user}
                   className="inline-flex shrink-0 items-center justify-center gap-2 rounded-md border border-danger-border bg-surface px-4 py-2 text-sm font-medium text-danger-text transition-colors hover:bg-danger-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger-text/30 focus-visible:ring-offset-2 focus-visible:ring-offset-surface disabled:cursor-not-allowed disabled:border-line-soft disabled:text-ink-faint"
                 >
-                  <Trash2 className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                  <Trash className="h-4 w-4" weight="regular" aria-hidden="true" />
                   Eliminar mi cuenta
                 </button>
               </div>

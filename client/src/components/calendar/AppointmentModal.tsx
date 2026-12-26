@@ -1,16 +1,6 @@
 import { ErrorPopover, SubmitAction, handleFormInvalid } from '../ui/FormFeedback';
 import { useEffect, useState, type ReactNode } from 'react';
-import {
-  Calendar,
-  Clock,
-  User,
-  Trash2,
-  Palette,
-  FileText,
-  Repeat,
-  List,
-  Lightbulb,
-} from 'lucide-react';
+import { Calendar, Clock, User, Trash, Palette, FileText, Repeat, List, Lightbulb } from '@phosphor-icons/react';
 import { APPOINTMENT_COLOR_PRESETS } from '../../types/appointment';
 import { useAppointmentModal, type AppointmentModalProps, type RecurrenceOption } from './useAppointmentModal';
 import AppointmentStatusBadge from './AppointmentStatusBadge';
@@ -122,7 +112,7 @@ export default function AppointmentModal(props: AppointmentModalProps) {
                   onClick={() => setShowDeleteConfirm(true)}
                   className="flex items-center gap-1.5 text-xs font-medium text-danger-text hover:bg-danger-tint active:bg-danger-tint-strong px-2.5 py-1.5 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger-text/30 transition-colors"
                 >
-                  <Trash2 className="h-4 w-4" />
+                  <Trash className="h-4 w-4" />
                   <span>Eliminar cita</span>
                 </button>
               )}

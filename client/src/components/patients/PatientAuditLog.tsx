@@ -1,12 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import {
-  AlertCircle,
-  ChevronLeft,
-  ChevronRight,
-  History,
-  Lock,
-  RefreshCw,
-} from 'lucide-react';
+import { WarningCircle, CaretLeft, CaretRight, ClockCounterClockwise, Lock, ArrowsClockwise } from '@phosphor-icons/react';
 import { ApiError } from '../../services/api';
 import { patientService } from '../../services/patient.service';
 import { LoadingStatus } from '../ui/Loading';
@@ -246,9 +239,9 @@ export function PatientAuditLog({ patientId }: PatientAuditLogProps) {
         >
           <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-md border border-danger-border bg-danger-tint">
             {error.status === 403 ? (
-              <Lock className="h-5 w-5 text-danger-text" strokeWidth={1.75} />
+              <Lock className="h-5 w-5 text-danger-text" weight="regular" />
             ) : (
-              <AlertCircle className="h-5 w-5 text-danger-text" strokeWidth={1.75} />
+              <WarningCircle className="h-5 w-5 text-danger-text" weight="regular" />
             )}
           </div>
           <h4 className="font-serif text-lg text-ink">
@@ -263,7 +256,7 @@ export function PatientAuditLog({ patientId }: PatientAuditLogProps) {
               onClick={handleRetry}
               className="mt-4 inline-flex items-center gap-2 rounded-md border border-line bg-surface px-3.5 py-2 text-xs font-medium text-ink-soft transition-colors hover:border-brand-border/40 hover:bg-surface-raised hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40"
             >
-              <RefreshCw className="h-3.5 w-3.5" strokeWidth={1.75} />
+              <ArrowsClockwise className="h-3.5 w-3.5" weight="regular" />
               Reintentar
             </button>
           )}
@@ -273,7 +266,7 @@ export function PatientAuditLog({ patientId }: PatientAuditLogProps) {
       {!loading && !error && entries.length === 0 && (
         <div className="rounded-lg border border-dashed border-line-emphasis bg-surface p-10 text-center">
           <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-md border border-line bg-surface-raised">
-            <History className="h-5 w-5 text-ink-faint" strokeWidth={1.75} />
+            <ClockCounterClockwise className="h-5 w-5 text-ink-faint" weight="regular" />
           </div>
           <h4 className="text-sm font-semibold text-ink">
             Sin registros de cambios
@@ -370,7 +363,7 @@ export function PatientAuditLog({ patientId }: PatientAuditLogProps) {
                 disabled={!hasPrev}
                 className="inline-flex items-center gap-1 rounded-md border border-line bg-surface px-3 py-1.5 text-xs font-medium text-ink-soft transition-colors hover:border-brand-border/40 hover:bg-surface-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 disabled:cursor-not-allowed disabled:opacity-45"
               >
-                <ChevronLeft className="h-3.5 w-3.5" strokeWidth={1.75} />
+                <CaretLeft className="h-3.5 w-3.5" weight="regular" />
                 Anterior
               </button>
               <span className="px-2 font-mono text-[11px] tabular-nums text-ink-muted">
@@ -383,7 +376,7 @@ export function PatientAuditLog({ patientId }: PatientAuditLogProps) {
                 className="inline-flex items-center gap-1 rounded-md border border-line bg-surface px-3 py-1.5 text-xs font-medium text-ink-soft transition-colors hover:border-brand-border/40 hover:bg-surface-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 disabled:cursor-not-allowed disabled:opacity-45"
               >
                 Siguiente
-                <ChevronRight className="h-3.5 w-3.5" strokeWidth={1.75} />
+                <CaretRight className="h-3.5 w-3.5" weight="regular" />
               </button>
             </div>
           </div>

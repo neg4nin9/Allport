@@ -29,7 +29,7 @@ export function TabNav({ activeTab, onTabChange, counts, showHistory = false }: 
     else return;
     event.preventDefault();
     onTabChange(tabs[next].id);
-    buttons.current[tabs[next].id]?.focus();
+    buttons.current[tabs[next].id]?.focus({ preventScroll: true });
   };
 
   return (

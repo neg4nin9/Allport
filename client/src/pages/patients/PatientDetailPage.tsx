@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useParams, useSearchParams } from 'react-router-dom';
 import { ArrowLeftIcon as ArrowLeft, PhoneIcon as Phone, EnvelopeSimpleIcon as EnvelopeSimple, FileTextIcon as FileText, WarningCircleIcon as WarningCircle, PencilSimpleIcon as PencilSimple, PlusIcon as Plus, UsersIcon as Users, ArchiveIcon as Archive, ArrowUUpLeftIcon as ArrowUUpLeft, WarningIcon as Warning, DownloadSimpleIcon as DownloadSimple, DotsThreeIcon as DotsThree, CaretDownIcon as CaretDown } from '@phosphor-icons/react';
@@ -30,6 +30,7 @@ export default function PatientDetailPage() {
   const [restoring, setRestoring] = useState(false);
   const [exporting, setExporting] = useState(false);
   const [goalsCount, setGoalsCount] = useState(0);
+  const [visitedGoalsPatientId, setVisitedGoalsPatientId] = useState<number | null>(null);
   const goalsCountVersion = useRef(0);
   const updateGoalsCount = useCallback((count: number) => {
     goalsCountVersion.current += 1;
@@ -52,6 +53,8 @@ export default function PatientDetailPage() {
   const [showPersonalDetails, setShowPersonalDetails] = useState(false);
   const actionsRef = useRef<HTMLDivElement>(null);
   const actionsButtonRef = useRef<HTMLButtonElement>(null);
+  const tabNavRef = useRef<HTMLDivElement>(null);
+  const tabChangePending = useRef(false);
 
   const {
     patient, setPatient, loadingPatient, patientError,
@@ -73,6 +76,10 @@ export default function PatientDetailPage() {
     isEditModalOpen, setIsEditModalOpen,
     toastMessage, setToastMessage, showToast,
   } = usePatientDetail(patientId);
+
+  useEffect(() => {
+    if (activeTab === 'objetivos') setVisitedGoalsPatientId(patientId);
+  }, [activeTab, patientId]);
 
   const canViewAudit = Boolean(user && patient && (user.role === 'admin' || user.id === patient.therapist_id));
   const requestedTab = searchParams.get('tab');
@@ -102,6 +109,8 @@ export default function PatientDetailPage() {
   }, [actionsOpen]);
 
   const changeTab = (tab: TabType) => {
+    if (tab === activeTab) return;
+    tabChangePending.current = true;
     setActiveTab(tab);
     setSearchParams((previous) => {
       const next = new URLSearchParams(previous);
@@ -109,6 +118,15 @@ export default function PatientDetailPage() {
       return next;
     }, { replace: true });
   };
+
+  useLayoutEffect(() => {
+    if (!tabChangePending.current) return;
+    tabChangePending.current = false;
+    const nav = tabNavRef.current;
+    if (nav && nav.getBoundingClientRect().top < 64) {
+      nav.scrollIntoView({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+    }
+  }, [activeTab]);
 
   usePageMeta(
     patient ? `Paciente: ${patient.first_name} ${patient.last_name}` : 'Expediente de paciente',
@@ -291,14 +309,16 @@ export default function PatientDetailPage() {
         </div>}
       </section>
 
-      <TabNav
-        activeTab={activeTab}
-        onTabChange={changeTab}
-        counts={{ sessions: sessions.length, appointments: appointments.length, files: files.length, notes: quickNotes.length, goals: goalsCount }}
-        showHistory={canViewAudit}
-      />
+      <div ref={tabNavRef} className="scroll-mt-16">
+        <TabNav
+          activeTab={activeTab}
+          onTabChange={changeTab}
+          counts={{ sessions: sessions.length, appointments: appointments.length, files: files.length, notes: quickNotes.length, goals: goalsCount }}
+          showHistory={canViewAudit}
+        />
+      </div>
 
-      <div id="patient-section-panel" role="tabpanel" aria-label={`Sección: ${activeTab}`} tabIndex={0} className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40">
+      <div id="patient-section-panel" role="tabpanel" aria-label={`Sección: ${activeTab}`} tabIndex={0} className="min-h-[calc(100dvh-7rem)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40">
         {sectionErrors[activeTab as keyof typeof sectionErrors] && <div role="alert" className="rounded-lg border border-danger-border bg-danger-tint p-4 text-sm text-danger-text">
           <p>{sectionErrors[activeTab as keyof typeof sectionErrors]}</p>
           <button type="button" onClick={retrySections} className="mt-2 min-h-[44px] rounded-md border border-danger-border bg-surface px-3 font-medium focus-visible:ring-2 focus-visible:ring-danger-text/40">Reintentar</button>
@@ -358,12 +378,15 @@ export default function PatientDetailPage() {
           />
         )}
 
-        {activeTab === 'objetivos' && (
-          <GoalsSection
-            patientId={patientId}
-            onNotify={showToast}
-            onCountChange={updateGoalsCount}
-          />
+        {(activeTab === 'objetivos' || visitedGoalsPatientId === patientId) && (
+          <div hidden={activeTab !== 'objetivos'}>
+            <GoalsSection
+              key={patientId}
+              patientId={patientId}
+              onNotify={showToast}
+              onCountChange={updateGoalsCount}
+            />
+          </div>
         )}
 
         {activeTab === 'historial' && canViewAudit && (

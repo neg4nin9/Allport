@@ -1,4 +1,4 @@
-import { CalendarDots, Clock, Plus, CaretDown, CaretUp, PencilSimple } from '@phosphor-icons/react';
+import { CalendarDotsIcon as CalendarDots, ClockIcon as Clock, PlusIcon as Plus, CaretDownIcon as CaretDown, CaretUpIcon as CaretUp, PencilSimpleIcon as PencilSimple } from '@phosphor-icons/react';
 import { useState } from 'react';
 import type { PatientAppointment, AppointmentStatus } from '../../types/patient';
 import { formatDate, formatTime } from '../../utils/dateFormat';
@@ -19,7 +19,7 @@ function TimelineItem({ appt, isPast, onUpdateStatus, onEditAppointment }: Timel
   });
 
   return (
-    <div className="relative flex gap-4">
+    <div className="relative flex gap-3">
       <div className="flex flex-col items-center">
         <div className={`mt-1 h-3 w-3 rounded-full border-2 flex-shrink-0 ${
           isPast
@@ -29,18 +29,18 @@ function TimelineItem({ appt, isPast, onUpdateStatus, onEditAppointment }: Timel
         <div className="w-px flex-1 bg-surface-chip mt-1" />
       </div>
 
-      <div className={`mb-4 flex-1 rounded-lg border transition-colors ${
+      <div className={`mb-2 min-w-0 flex-1 rounded-lg border transition-colors ${
         isPast
-          ? 'border-line bg-surface opacity-75 hover:opacity-100 hover:border-line-emphasis'
+          ? 'border-line bg-surface hover:border-line-emphasis'
           : 'border-success-border bg-surface hover:border-success-border'
       }`}>
-        <div className={`flex items-start justify-between gap-3 px-4 pt-3 pb-2.5 border-b rounded-t-lg ${
+        <div className={`flex flex-wrap items-start justify-between gap-2 px-3 py-1.5 border-b rounded-t-lg ${
           isPast ? 'border-line-soft bg-surface-raised' : 'border-success-border bg-success-tint'
         }`}>
-          <h4 className="text-sm font-semibold text-ink leading-snug">
+          <h4 className="min-w-0 break-words text-sm font-semibold text-ink leading-snug">
             {appt.title || 'Consulta'}
           </h4>
-          <div className="flex shrink-0 items-center gap-1.5">
+          <div className="flex shrink-0 items-center gap-1">
             <AppointmentStatusBadge
               status={appt.status}
               onChange={onUpdateStatus ? (nextStatus) => onUpdateStatus(appt.id, nextStatus) : undefined}
@@ -51,15 +51,15 @@ function TimelineItem({ appt, isPast, onUpdateStatus, onEditAppointment }: Timel
                 onClick={() => onEditAppointment(appt)}
                 aria-label="Editar cita"
                 title="Editar cita"
-                className="p-1.5 rounded text-ink-muted hover:text-brand-text hover:bg-success-tint transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30"
+                className="flex h-8 w-8 items-center justify-center rounded text-ink-muted hover:text-brand-text hover:bg-success-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30"
               >
                 <PencilSimple className="h-3.5 w-3.5" weight="regular" />
               </button>
             )}
           </div>
         </div>
-        <div className="px-4 py-3 space-y-2">
-          <div className="flex items-center gap-1.5 text-[11px] text-ink-muted">
+        <div className="px-3 py-1.5 space-y-1.5">
+          <div className="flex flex-wrap items-center gap-1.5 text-sm text-ink-muted">
             <Clock className="h-3.5 w-3.5 text-ink-faint flex-shrink-0" aria-hidden="true" />
             <span className="font-mono tabular-nums text-ink-soft">
               {formatTime(appt.start_datetime)}–{formatTime(appt.end_datetime)}
@@ -68,7 +68,7 @@ function TimelineItem({ appt, isPast, onUpdateStatus, onEditAppointment }: Timel
             <span className="capitalize">{dateLabel}</span>
           </div>
           {appt.notes && (
-            <p className="border-l-2 border-l-line-emphasis bg-surface-raised px-3 py-2 text-xs text-ink-soft leading-relaxed whitespace-pre-wrap">
+            <p className="border-l-2 border-l-line-emphasis bg-surface-raised px-2 py-1.5 text-xs text-ink-soft leading-relaxed whitespace-pre-wrap">
               {appt.notes}
             </p>
           )}
@@ -153,23 +153,14 @@ export function AppointmentsTab({
           icon={CalendarDots}
           title="Sin citas agendadas"
           description="Este paciente aún no tiene citas en el calendario. Programa la primera para comenzar su agenda."
-          action={
-            <button
-              type="button"
-              onClick={onNewAppointment}
-              className="primary-action"
-            >
-              <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-              Agendar primera cita
-            </button>
-          }
         />
 
       ) : (
         <div>
+          {upcoming.length === 0 && <p className="mb-4 text-sm text-ink-muted">No hay próximas citas.</p>}
           {upcoming.length > 0 && (
-            <div className="mb-6">
-              <p className="mb-3 text-[10px] font-mono uppercase tracking-[0.16em] text-brand-text font-semibold">
+            <div className="mb-4">
+              <p className="mb-2 text-[10px] font-mono uppercase tracking-[0.16em] text-brand-text font-semibold">
                 Próximas · {upcoming.length}
               </p>
               <div>
@@ -191,6 +182,7 @@ export function AppointmentsTab({
               <button
                 type="button"
                 onClick={() => setShowPast((v) => !v)}
+                aria-expanded={showPast}
                 className="mb-3 flex items-center gap-2 text-[10px] font-mono uppercase tracking-[0.16em] text-ink-muted font-semibold hover:text-ink-soft transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30 rounded"
               >
                 {showPast ? <CaretUp className="h-3.5 w-3.5" /> : <CaretDown className="h-3.5 w-3.5" />}

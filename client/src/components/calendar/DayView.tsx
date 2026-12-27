@@ -1,4 +1,4 @@
-import { Clock, User, Phone } from '@phosphor-icons/react';
+import { ClockIcon as Clock, UserIcon as User, PhoneIcon as Phone } from '@phosphor-icons/react';
 import type { Appointment, AppointmentStatus } from '../../types/appointment';
 import { APPOINTMENT_STATUS_CONFIG } from '../../types/appointment';
 import { pad2, formatDateKey, formatTime } from './calendarUtils';

@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Calendar, Clock, User, PencilSimple, Trash, CaretDown, CaretUp, FileText, Plus } from '@phosphor-icons/react';
+import { useEffect, useRef, useState } from 'react';
+import { CalendarIcon as Calendar, ClockIcon as Clock, UserIcon as User, PencilSimpleIcon as PencilSimple, TrashIcon as Trash, FileTextIcon as FileText, DotsThreeVerticalIcon as DotsThreeVertical } from '@phosphor-icons/react';
 import type { SessionItem } from '../../types/session';
 import { formatDate, formatDateTime } from '../../utils/dateFormat';
 import EmptyState from '../EmptyState';
@@ -8,7 +8,6 @@ import { Skeleton } from '../ui/Loading';
 interface SessionTimelineProps {
   sessions: SessionItem[];
   loading?: boolean;
-  onNewSession: () => void;
   onEditSession: (session: SessionItem) => void;
   onDeleteSession: (session: SessionItem) => void;
 }
@@ -16,16 +15,37 @@ interface SessionTimelineProps {
 export default function SessionTimeline({
   sessions,
   loading = false,
-  onNewSession,
   onEditSession,
   onDeleteSession,
 }: SessionTimelineProps) {
   const [expandedIds, setExpandedIds] = useState<Record<number, boolean>>({});
+  const [openMenuId, setOpenMenuId] = useState<number | null>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
 
-  const toggleExpand = (id: number) => {
+  useEffect(() => {
+    if (openMenuId === null) return;
+
+    const handlePointerDown = (event: PointerEvent) => {
+      if (!menuRef.current?.contains(event.target as Node)) setOpenMenuId(null);
+    };
+    const handleKeyDown = (event: globalThis.KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        menuRef.current?.querySelector('button')?.focus();
+        setOpenMenuId(null);
+      }
+    };
+    document.addEventListener('pointerdown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [openMenuId]);
+
+  const toggleExpand = (id: number, index: number) => {
     setExpandedIds((prev) => ({
       ...prev,
-      [id]: prev[id] === undefined ? false : !prev[id],
+      [id]: !(prev[id] ?? index === 0),
     }));
   };
 
@@ -33,7 +53,7 @@ export default function SessionTimeline({
     if (expandedIds[id] !== undefined) {
       return expandedIds[id];
     }
-    return index < 2;
+    return index === 0;
   };
 
   if (loading) {
@@ -62,16 +82,6 @@ export default function SessionTimeline({
         icon={FileText}
         title="Sin sesiones clínicas registradas"
         description="Este paciente aún no tiene consultas o notas SOAP. Registra la primera sesión para iniciar su historial clínico."
-        action={
-          <button
-            type="button"
-            onClick={onNewSession}
-            className="primary-action"
-          >
-            <Plus className="h-4 w-4" aria-hidden="true" />
-            Registrar primera sesión
-          </button>
-        }
       />
     );
   }
@@ -85,7 +95,7 @@ export default function SessionTimeline({
 
   return (
     <div className="relative">
-      <div className="absolute left-[17px] sm:left-[19px] top-8 bottom-8 w-px bg-surface-chip -z-0" />
+      <div aria-hidden="true" className="absolute left-[17px] sm:left-[19px] top-8 bottom-8 hidden w-px bg-surface-chip sm:block" />
 
       <div className="space-y-5 relative z-10">
         {sessions.map((session, index) => {
@@ -93,7 +103,7 @@ export default function SessionTimeline({
 
           return (
             <div key={session.id} className="flex items-start gap-4 sm:gap-5 group">
-              <div className="flex flex-col items-center flex-shrink-0 mt-1">
+              <div aria-hidden="true" className="mt-1 hidden shrink-0 flex-col items-center sm:flex">
                 <div
                   className={`flex h-9 w-9 items-center justify-center rounded-lg border transition-all ${
                     index === 0
@@ -105,14 +115,19 @@ export default function SessionTimeline({
                     {String(sessions.length - index).padStart(2, '0')}
                   </span>
                 </div>
-                <span className="font-mono text-[9px] text-[#C9C2B8] mt-1 tabular-nums">
-                  #{session.id}
-                </span>
               </div>
 
-              <div className="flex-1 rounded-lg border border-line bg-surface overflow-hidden hover:border-line-emphasis transition-colors">
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line-soft px-4 sm:px-5 py-3 bg-surface-raised">
-                  <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
+              <div className="min-w-0 flex-1 rounded-lg border border-line bg-surface hover:border-line-emphasis transition-colors">
+                <div className="relative flex items-start justify-between gap-2 rounded-t-lg border-b border-line-soft px-3 sm:px-5 py-2.5 sm:py-3 bg-surface-raised">
+                  <button
+                    type="button"
+                    onClick={() => toggleExpand(session.id, index)}
+                    aria-expanded={expanded}
+                    aria-controls={`session-details-${session.id}`}
+                    aria-label={`${expanded ? 'Contraer' : 'Expandir'} sesi�n del ${formatDate(session.session_date)}`}
+                    className="absolute inset-0 rounded-t-lg hover:bg-surface-hover/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-ring/40"
+                  />
+                  <div className="flex min-w-0 flex-col sm:flex-row sm:flex-wrap sm:items-center gap-1 sm:gap-4">
                     <div className="flex items-center gap-1.5 text-sm font-semibold text-ink" style={{ fontFamily: 'Georgia, serif' }}>
                       <Calendar className="h-3.5 w-3.5 text-brand-text" />
                       <span>Sesión del {formatDate(session.session_date)}</span>
@@ -131,114 +146,111 @@ export default function SessionTimeline({
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-1 ml-auto">
-                    <button
-                      type="button"
-                      onClick={() => onEditSession(session)}
-                      title="Editar sesión"
-                      className="rounded-md p-1.5 text-ink-faint hover:bg-surface-hover hover:text-brand-text active:bg-surface-chip transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30"
-                    >
-                      <PencilSimple className="h-4 w-4" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => onDeleteSession(session)}
-                      title="Eliminar sesión"
-                      className="rounded-md p-1.5 text-ink-faint hover:bg-danger-tint hover:text-danger-text active:bg-danger-tint-strong transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger-text/30"
-                    >
-                      <Trash className="h-4 w-4" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => toggleExpand(session.id)}
-                      title={expanded ? 'Colapsar detalles' : 'Expandir detalles'}
-                      className="flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-semibold text-ink-muted hover:bg-surface-hover hover:text-ink active:bg-surface-chip transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30"
-                    >
-                      {expanded ? (
-                        <>
-                          <span>Ocultar</span>
-                          <CaretUp className="h-3.5 w-3.5" />
-                        </>
-                      ) : (
-                        <>
-                          <span>Ver</span>
-                          <CaretDown className="h-3.5 w-3.5" />
-                        </>
+                  <div className="relative z-10 ml-auto flex shrink-0 flex-col items-end">
+                    <div ref={openMenuId === session.id ? menuRef : undefined} className="relative">
+                      <button
+                        type="button"
+                        onClick={() => setOpenMenuId(openMenuId === session.id ? null : session.id)}
+                        aria-label="Opciones de sesión"
+                        aria-expanded={openMenuId === session.id}
+                        className="flex h-9 w-9 items-center justify-center rounded-md text-ink-muted hover:bg-surface-hover hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30"
+                      >
+                        <DotsThreeVertical className="h-5 w-5" />
+                      </button>
+                      {openMenuId === session.id && (
+                        <div className="absolute right-0 top-full z-20 min-w-36 rounded-md border border-line bg-surface-raised p-1 shadow-lg">
+                          <button
+                            type="button"
+                            onClick={() => { setOpenMenuId(null); onEditSession(session); }}
+                            className="flex min-h-10 w-full items-center gap-2 rounded px-2 text-left text-sm text-ink hover:bg-surface-hover"
+                          >
+                            <PencilSimple className="h-4 w-4" /> Editar
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => { setOpenMenuId(null); onDeleteSession(session); }}
+                            className="flex min-h-10 w-full items-center gap-2 rounded px-2 text-left text-sm text-danger-text hover:bg-danger-tint"
+                          >
+                            <Trash className="h-4 w-4" /> Eliminar
+                          </button>
+                        </div>
                       )}
-                    </button>
+                    </div>
                   </div>
                 </div>
 
                 {expanded ? (
-                  <div className="p-4 sm:p-5 space-y-4">
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                      <div className={`rounded-lg border ${soapMeta.S.border} ${soapMeta.S.bg} p-4 space-y-2`}>
-                        <div className="flex items-center gap-2">
-                          <span className={`flex h-5 w-5 items-center justify-center rounded bg-[#3F5E4D] text-white font-bold text-[10px] font-mono`}>
-                            S
-                          </span>
-                          <span className="text-[11px] font-semibold tracking-[0.08em] uppercase text-ink-soft">
-                            Subjetivo
-                          </span>
+                  <div id={`session-details-${session.id}`} className="p-3 sm:p-5 space-y-2 sm:space-y-4">
+                    {(session.subjective?.trim() || session.objective?.trim() || session.assessment?.trim() || session.plan?.trim()) && (
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-2 sm:gap-3">
+                        {session.subjective?.trim() && (
+                          <div className={`rounded-lg border ${soapMeta.S.border} ${soapMeta.S.bg} p-2.5 sm:p-4 space-y-1 sm:space-y-2`}>
+                            <div className="flex items-center gap-2">
+                              <span className={`flex h-5 w-5 items-center justify-center rounded bg-[#3F5E4D] text-white font-bold text-[10px] font-mono`}>
+                                S
+                              </span>
+                              <span className="text-[11px] font-semibold tracking-[0.08em] uppercase text-ink-soft">
+                                Subjetivo
+                              </span>
+                            </div>
+                            <p className="text-xs text-ink-soft leading-relaxed whitespace-pre-wrap">
+                              {session.subjective}
+                            </p>
                         </div>
-                        <p className="text-xs text-ink-soft leading-relaxed whitespace-pre-wrap">
-                          {session.subjective || (
-                            <span className="italic text-ink-faint">Sin observaciones subjetivas</span>
-                          )}
-                        </p>
-                      </div>
+                        )}
 
-                      <div className={`rounded-lg border ${soapMeta.O.border} ${soapMeta.O.bg} p-4 space-y-2`}>
-                        <div className="flex items-center gap-2">
-                          <span className="flex h-5 w-5 items-center justify-center rounded bg-[#4A7260] text-white font-bold text-[10px] font-mono">
-                            O
-                          </span>
-                          <span className="text-[11px] font-semibold tracking-[0.08em] uppercase text-brand-deep-text">
-                            Objetivo
-                          </span>
+                        {session.objective?.trim() && (
+                          <div className={`rounded-lg border ${soapMeta.O.border} ${soapMeta.O.bg} p-2.5 sm:p-4 space-y-1 sm:space-y-2`}>
+                            <div className="flex items-center gap-2">
+                              <span className="flex h-5 w-5 items-center justify-center rounded bg-[#4A7260] text-white font-bold text-[10px] font-mono">
+                                O
+                              </span>
+                              <span className="text-[11px] font-semibold tracking-[0.08em] uppercase text-brand-deep-text">
+                                Objetivo
+                              </span>
+                            </div>
+                            <p className="text-xs text-brand-deep-text leading-relaxed whitespace-pre-wrap">
+                              {session.objective}
+                            </p>
                         </div>
-                        <p className="text-xs text-brand-deep-text leading-relaxed whitespace-pre-wrap">
-                          {session.objective || (
-                            <span className="italic text-brand-soft-text">Sin observaciones objetivas</span>
-                          )}
-                        </p>
-                      </div>
+                        )}
 
-                      <div className={`rounded-lg border ${soapMeta.A.border} ${soapMeta.A.bg} p-4 space-y-2`}>
-                        <div className="flex items-center gap-2">
-                          <span className="flex h-5 w-5 items-center justify-center rounded bg-[#7A6035] text-white font-bold text-[10px] font-mono">
-                            A
-                          </span>
-                          <span className="text-[11px] font-semibold tracking-[0.08em] uppercase text-warning-deep-text">
-                            Evaluación
-                          </span>
+                        {session.assessment?.trim() && (
+                          <div className={`rounded-lg border ${soapMeta.A.border} ${soapMeta.A.bg} p-2.5 sm:p-4 space-y-1 sm:space-y-2`}>
+                            <div className="flex items-center gap-2">
+                              <span className="flex h-5 w-5 items-center justify-center rounded bg-[#7A6035] text-white font-bold text-[10px] font-mono">
+                                A
+                              </span>
+                              <span className="text-[11px] font-semibold tracking-[0.08em] uppercase text-warning-deep-text">
+                                Evaluación
+                              </span>
+                            </div>
+                            <p className="text-xs text-warning-deep-text leading-relaxed whitespace-pre-wrap">
+                              {session.assessment}
+                            </p>
                         </div>
-                        <p className="text-xs text-warning-deep-text leading-relaxed whitespace-pre-wrap">
-                          {session.assessment || (
-                            <span className="italic text-warning-muted2-text">Sin evaluación diagnóstica</span>
-                          )}
-                        </p>
-                      </div>
+                        )}
 
-                      <div className={`rounded-lg border ${soapMeta.P.border} ${soapMeta.P.bg} p-4 space-y-2`}>
-                        <div className="flex items-center gap-2">
-                          <span className="flex h-5 w-5 items-center justify-center rounded bg-[#5C554E] text-white font-bold text-[10px] font-mono">
-                            P
-                          </span>
-                          <span className="text-[11px] font-semibold tracking-[0.08em] uppercase text-ink-strong">
-                            Plan
-                          </span>
+                        {session.plan?.trim() && (
+                          <div className={`rounded-lg border ${soapMeta.P.border} ${soapMeta.P.bg} p-2.5 sm:p-4 space-y-1 sm:space-y-2`}>
+                            <div className="flex items-center gap-2">
+                              <span className="flex h-5 w-5 items-center justify-center rounded bg-[#5C554E] text-white font-bold text-[10px] font-mono">
+                                P
+                              </span>
+                              <span className="text-[11px] font-semibold tracking-[0.08em] uppercase text-ink-strong">
+                                Plan
+                              </span>
+                            </div>
+                            <p className="text-xs text-ink-strong leading-relaxed whitespace-pre-wrap">
+                              {session.plan}
+                            </p>
                         </div>
-                        <p className="text-xs text-ink-strong leading-relaxed whitespace-pre-wrap">
-                          {session.plan || (
-                            <span className="italic text-ink-faint">Sin plan de intervención</span>
-                          )}
-                        </p>
+                        )}
                       </div>
-                    </div>
+                    )}
 
-                    {session.general_notes && (
-                      <div className="rounded-lg border border-line bg-surface-raised p-3.5 flex items-start gap-2.5 border-l-2 border-l-line-emphasis">
+                    {session.general_notes?.trim() && (
+                      <div className="rounded-lg border border-line bg-surface-raised p-2.5 sm:p-3.5 flex items-start gap-2 border-l-2 border-l-line-emphasis">
                         <FileText className="h-3.5 w-3.5 text-ink-faint flex-shrink-0 mt-0.5" />
                         <div className="text-xs">
                           <span className="font-semibold tracking-[0.08em] uppercase text-[9px] text-ink-ghost">
@@ -253,10 +265,10 @@ export default function SessionTimeline({
                   </div>
                 ) : (
                   <div
-                    onClick={() => toggleExpand(session.id)}
-                    className="px-4 sm:px-5 py-3 cursor-pointer hover:bg-surface flex flex-wrap items-center gap-3 text-xs text-ink-muted transition-colors"
+                    id={`session-details-${session.id}`}
+                    className="flex flex-wrap items-center gap-3 px-4 py-3 text-sm text-ink-muted sm:px-5"
                   >
-                    <div className="flex-1 min-w-[200px] truncate text-ink-soft">
+                    <div className="min-w-0 flex-1 break-words text-ink-soft">
                       <span className="font-semibold text-ink">Resumen: </span>
                       {session.assessment || session.subjective || session.general_notes || 'Detalles registrados'}
                     </div>

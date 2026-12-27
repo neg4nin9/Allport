@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { CalendarDots, IdentificationCard, EnvelopeSimple, Pencil, UserCircle, type Icon as PhosphorIcon } from '@phosphor-icons/react';
+import { CalendarDotsIcon as CalendarDots, IdentificationCardIcon as IdentificationCard, EnvelopeSimpleIcon as EnvelopeSimple, PencilIcon as Pencil, UserCircleIcon as UserCircle, type Icon as PhosphorIcon } from '@phosphor-icons/react';
 import { useAuth } from '../../contexts/AuthContext';
 import { usePageMeta } from '../../hooks/usePageMeta';
 import { formatDate } from '../../utils/dateFormat';

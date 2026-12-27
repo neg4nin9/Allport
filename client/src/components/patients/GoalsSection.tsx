@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { WarningCircle, Calendar, CheckCircle, Clock, PencilSimple, Plus, ArrowsClockwise, Target, Trash, TrendUp } from '@phosphor-icons/react';
+import { WarningCircleIcon as WarningCircle, CalendarIcon as Calendar, CheckCircleIcon as CheckCircle, ClockIcon as Clock, PencilSimpleIcon as PencilSimple, PlusIcon as Plus, ArrowsClockwiseIcon as ArrowsClockwise, TargetIcon as Target, TrashIcon as Trash, TrendUpIcon as TrendUp } from '@phosphor-icons/react';
 import { patientService } from '../../services/patient.service';
 import type { TherapeuticGoal, TherapeuticGoalStatus } from '../../types/patient';
 import GoalModal from './GoalModal';

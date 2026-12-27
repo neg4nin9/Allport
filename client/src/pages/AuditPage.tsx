@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { DownloadSimple, ArrowsClockwise, X } from '@phosphor-icons/react';
+import { DownloadSimpleIcon as DownloadSimple, ArrowsClockwiseIcon as ArrowsClockwise, XIcon as X } from '@phosphor-icons/react';
 import { api } from '../services/api';
 import { useAuth } from '../contexts/AuthContext';
 import { LoadingStatus } from '../components/ui/Loading';

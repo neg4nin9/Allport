@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { CalendarCheck, CaretDown, DownloadSimple, FileText, ArrowsClockwise, Target, UsersThree } from '@phosphor-icons/react';
+import { CalendarCheckIcon as CalendarCheck, CaretDownIcon as CaretDown, DownloadSimpleIcon as DownloadSimple, FileTextIcon as FileText, ArrowsClockwiseIcon as ArrowsClockwise, TargetIcon as Target, UsersThreeIcon as UsersThree } from '@phosphor-icons/react';
 import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { api } from '../../services/api';

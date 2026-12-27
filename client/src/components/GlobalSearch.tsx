@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { FileText, MagnifyingGlass, Note, UserCircle, X } from '@phosphor-icons/react';
+import { FileTextIcon as FileText, MagnifyingGlassIcon as MagnifyingGlass, NoteIcon as Note, UserCircleIcon as UserCircle, XIcon as X } from '@phosphor-icons/react';
 import {
   searchService,
   type SearchPatientResult,

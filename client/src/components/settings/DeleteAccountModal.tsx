@@ -1,6 +1,6 @@
 import { ErrorPopover, SubmitAction, handleFormInvalid, focusFormField } from '../ui/FormFeedback';
 import { useEffect, useState } from 'react';
-import { Warning, Lock, Trash } from '@phosphor-icons/react';
+import { WarningIcon as Warning, LockIcon as Lock, TrashIcon as Trash } from '@phosphor-icons/react';
 import { userService } from '../../services/user.service';
 import RequiredMark from '../ui/RequiredMark';
 import { LoadingSpinner } from '../ui/Loading';

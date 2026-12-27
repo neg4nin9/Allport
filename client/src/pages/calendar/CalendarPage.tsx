@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Plus, WarningCircle, ArrowsClockwise } from '@phosphor-icons/react';
+import { PlusIcon as Plus, WarningCircleIcon as WarningCircle, ArrowsClockwiseIcon as ArrowsClockwise } from '@phosphor-icons/react';
 import { appointmentService } from '../../services/appointment.service';
 import { userService } from '../../services/user.service';
 import type { Appointment, AppointmentStatus } from '../../types/appointment';

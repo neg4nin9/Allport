@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { X, DownloadSimple, MagnifyingGlassPlus, MagnifyingGlassMinus, ArrowClockwise, ArrowSquareOut, FileText, FileTxt, FileCsv, File, WarningCircle, ArrowsClockwise } from '@phosphor-icons/react';
+import { XIcon as X, DownloadSimpleIcon as DownloadSimple, MagnifyingGlassPlusIcon as MagnifyingGlassPlus, MagnifyingGlassMinusIcon as MagnifyingGlassMinus, ArrowClockwiseIcon as ArrowClockwise, ArrowSquareOutIcon as ArrowSquareOut, FileTextIcon as FileText, FileTxtIcon as FileTxt, FileCsvIcon as FileCsv, FileIcon as File, WarningCircleIcon as WarningCircle, ArrowsClockwiseIcon as ArrowsClockwise } from '@phosphor-icons/react';
 import type { PatientFile } from '../../types/patient';
 import { formatDate } from '../../utils/dateFormat';
 import { patientService } from '../../services/patient.service';

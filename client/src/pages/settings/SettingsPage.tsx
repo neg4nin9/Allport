@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { type Icon as PhosphorIcon, UserCircle, ShieldCheck, Palette, EnvelopeSimple, IdentificationCard, CalendarDots, Key, CheckCircle, Check, Monitor, Moon, Sun, Trash, Pencil } from '@phosphor-icons/react';
+import { type Icon as PhosphorIcon, UserCircleIcon as UserCircle, ShieldCheckIcon as ShieldCheck, PaletteIcon as Palette, EnvelopeSimpleIcon as EnvelopeSimple, IdentificationCardIcon as IdentificationCard, CalendarDotsIcon as CalendarDots, KeyIcon as Key, CheckCircleIcon as CheckCircle, CheckIcon as Check, MonitorIcon as Monitor, MoonIcon as Moon, SunIcon as Sun, TrashIcon as Trash, PencilIcon as Pencil } from '@phosphor-icons/react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useTheme, type ThemeMode } from '../../contexts/ThemeContext';
 import type { UserRole } from '../../types/auth';

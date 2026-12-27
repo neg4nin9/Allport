@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Bell, Check, CaretRight, SignOut, List, User as UserIcon, CaretDown, MagnifyingGlass } from '@phosphor-icons/react';
+import { BellIcon as Bell, CheckIcon as Check, CaretRightIcon as CaretRight, SignOutIcon as SignOut, ListIcon as List, UserIcon, CaretDownIcon as CaretDown, MagnifyingGlassIcon as MagnifyingGlass } from '@phosphor-icons/react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useNotifications } from '../../hooks/useNotifications';
 import { Skeleton } from '../ui/Loading';

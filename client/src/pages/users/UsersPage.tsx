@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { UsersThree, UserPlus, WarningCircle, Warning, ShieldWarning } from '@phosphor-icons/react';
+import { UsersThreeIcon as UsersThree, UserPlusIcon as UserPlus, WarningCircleIcon as WarningCircle, WarningIcon as Warning, ShieldWarningIcon as ShieldWarning } from '@phosphor-icons/react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useUsers } from '../../hooks/useUsers';
 import UserModal from '../../components/users/UserModal';

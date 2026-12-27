@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { CalendarDots, UserPlus, CalendarPlus, BellSimple, WarningCircle, ArrowRight, ClockCountdown } from '@phosphor-icons/react';
+import { CalendarDotsIcon as CalendarDots, UserPlusIcon as UserPlus, CalendarPlusIcon as CalendarPlus, BellSimpleIcon as BellSimple, WarningCircleIcon as WarningCircle, ArrowRightIcon as ArrowRight, ClockCountdownIcon as ClockCountdown } from '@phosphor-icons/react';
 import { useAuth } from '../contexts/AuthContext';
 import {
   dashboardService,
@@ -259,21 +259,21 @@ export default function DashboardPage() {
                       aria-label={`Abrir expediente de ${appt.patient_name}`}
                       className="absolute inset-0 z-0 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-ring/40"
                     />
-                    <div className="pointer-events-none relative flex flex-col items-start justify-between gap-3 px-5 py-3.5 sm:flex-row sm:items-center sm:px-6">
-                      <div className="flex w-full min-w-0 flex-1 items-center gap-3.5 sm:w-auto">
-                        <div
-                          className="h-8 w-1 shrink-0 rounded-full"
-                          style={{ backgroundColor: appt.type_color || '#3F5E4D' }}
-                        />
-                        <div className="min-w-0">
-                          <p className="truncate text-sm font-medium text-ink">
-                            {appt.patient_name}
-                          </p>
-                          <p className="truncate text-xs text-ink-muted">{appt.title}</p>
-                        </div>
+                    <div className="pointer-events-none relative flex items-center gap-2.5 px-4 py-2.5 sm:gap-3 sm:px-5 sm:py-3">
+                      <div
+                        className="h-6 w-1 shrink-0 rounded-full"
+                        style={{ backgroundColor: appt.type_color || '#3F5E4D' }}
+                      />
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-sm font-medium text-ink">
+                          {appt.patient_name}
+                        </p>
+                        <p className="hidden truncate text-xs text-ink-muted sm:block">
+                          {appt.title}
+                        </p>
                       </div>
-                      <div className="flex w-full shrink-0 items-center justify-between gap-3 sm:w-auto sm:justify-end sm:gap-4">
-                        <span className="font-mono text-xs text-ink-muted tabular-nums">
+                      <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+                        <span className="whitespace-nowrap font-mono text-xs font-medium text-ink-soft tabular-nums">
                           {startTime} – {endTime}
                         </span>
                         <AppointmentStatusBadge

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { WarningCircle, BellSimple, Check, DotsThree, Plus, MagnifyingGlass, Trash, UserPlus, UsersThree, X } from '@phosphor-icons/react';
+import { WarningCircleIcon as WarningCircle, BellSimpleIcon as BellSimple, CheckIcon as Check, DotsThreeIcon as DotsThree, PlusIcon as Plus, MagnifyingGlassIcon as MagnifyingGlass, TrashIcon as Trash, UserPlusIcon as UserPlus, UsersThreeIcon as UsersThree, XIcon as X } from '@phosphor-icons/react';
 import Modal from '../ui/Modal';
 import DynamicCollapsible from '../ui/DynamicCollapsible';
 import NotificationModal from '../notifications/NotificationModal';

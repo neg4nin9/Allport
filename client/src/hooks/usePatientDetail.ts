@@ -12,6 +12,7 @@ import type { SessionItem } from '../types/session';
 import type { Appointment, AppointmentStatus } from '../types/appointment';
 
 export type TabType = 'expediente' | 'citas' | 'archivos' | 'notas' | 'objetivos' | 'historial';
+type DataTab = 'expediente' | 'citas' | 'archivos' | 'notas';
 
 export function usePatientDetail(patientId: number) {
   const [patient, setPatient] = useState<Patient | null>(null);
@@ -37,8 +38,9 @@ export function usePatientDetail(patientId: number) {
 
   const [quickNotes, setQuickNotes] = useState<QuickNote[]>([]);
   const [loadingNotes, setLoadingNotes] = useState(false);
+  const [sectionErrors, setSectionErrors] = useState<Partial<Record<DataTab, string>>>({});
+  const [retryVersion, setRetryVersion] = useState(0);
 
-  const [isMarginDrawerOpen, setIsMarginDrawerOpen] = useState(false);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
 
   const [toastMessage, setToastMessage] = useState<string | null>(null);
@@ -102,46 +104,44 @@ export function usePatientDetail(patientId: number) {
     if (!patientId || isNaN(patientId) || patientId <= 0) return;
 
     const loadOnce = <T,>(
-      tab: TabType,
+      tab: DataTab,
       load: () => Promise<T>,
       setLoading: (loading: boolean) => void,
       apply: (data: T) => void,
-      reportError: (err: unknown) => void,
     ) => {
       if (loadedTabs.current.has(tab)) return;
       setLoading(true);
+      setSectionErrors((previous) => ({ ...previous, [tab]: undefined }));
       requestTabData(patientId, tab, load)
         .then((data) => {
           if (!mountedRef.current || patientIdRef.current !== patientId) return;
           apply(data);
           loadedTabs.current.add(tab);
         })
-        .catch((err: unknown) => {
-          if (mountedRef.current && patientIdRef.current === patientId) reportError(err);
+        .catch(() => {
+          if (mountedRef.current && patientIdRef.current === patientId) {
+            setSectionErrors((previous) => ({
+              ...previous,
+              [tab]: 'No se pudo cargar esta sección. Inténtalo de nuevo.',
+            }));
+          }
         })
         .finally(() => {
           if (mountedRef.current && patientIdRef.current === patientId) setLoading(false);
         });
     };
 
-    if (activeTab === 'expediente') {
-      loadOnce(
-        'expediente',
-        () => patientService.getSessions(patientId),
-        setLoadingSessions,
-        (res) => setSessions(res.data),
-        (err) => console.error('Error fetching sessions:', String(err instanceof Error ? err.message : err).replace(/[\r\n\t\x00-\x1F\x7F[\]]/g, ' ')),
-      );
-    }
+    loadOnce(
+      'expediente',
+      () => patientService.getSessions(patientId),
+      setLoadingSessions,
+      (res) => setSessions(res.data),
+    );
+    loadOnce('citas', () => patientService.getAppointments(patientId), setLoadingAppointments, setAppointments);
+    loadOnce('archivos', () => patientService.getFiles(patientId), setLoadingFiles, setFiles);
+    loadOnce('notas', () => patientService.getQuickNotes(patientId), setLoadingNotes, setQuickNotes);
 
-    loadOnce('citas', () => patientService.getAppointments(patientId), setLoadingAppointments, setAppointments,
-      (err) => console.error('Error fetching appointments:', err));
-    loadOnce('archivos', () => patientService.getFiles(patientId), setLoadingFiles, setFiles,
-      (err) => console.error('Error fetching files:', err));
-    loadOnce('notas', () => patientService.getQuickNotes(patientId), setLoadingNotes, setQuickNotes,
-      (err) => console.error('Error fetching quick notes:', err));
-
-  }, [patientId, activeTab]);
+  }, [patientId, retryVersion]);
 
   useLayoutEffect(() => {
     loadedTabs.current.clear();
@@ -152,6 +152,7 @@ export function usePatientDetail(patientId: number) {
     setAppointments([]);
     setFiles([]);
     setQuickNotes([]);
+    setSectionErrors({});
     setLoadingSessions(false);
     setLoadingAppointments(false);
     setLoadingFiles(false);
@@ -284,20 +285,21 @@ export function usePatientDetail(patientId: number) {
     loadingPatient: !hasCurrentPatient || loadingPatient,
     patientError: hasCurrentPatient ? patientError : null,
     activeTab, setActiveTab,
-    sessions, loadingSessions,
+    sectionErrors,
+    retrySections: () => setRetryVersion((version) => version + 1),
+    sessions, loadingSessions: loadingSessions || (!loadedTabs.current.has('expediente') && !sectionErrors.expediente),
     isSessionModalOpen, setIsSessionModalOpen,
     sessionToEdit, setSessionToEdit,
     sessionToDelete, setSessionToDelete,
     deletingSession,
     handleOpenNewSession, handleEditSession, handleSessionSaved, handleDeleteSession,
-    appointments, loadingAppointments,
+    appointments, loadingAppointments: loadingAppointments || (!loadedTabs.current.has('citas') && !sectionErrors.citas),
     isAppointmentModalOpen, setIsAppointmentModalOpen, appointmentToEdit,
     handleOpenNewAppointment, handleEditAppointment, handleCloseAppointmentModal,
     handleAppointmentSaved, handleAppointmentDeleted, handleAppointmentStatusChange,
     handleSeriesChanged,
-    files, loadingFiles, handleFileUploaded, handleFileDeleted,
-    quickNotes, loadingNotes, handleNoteCreated, handleNoteUpdated, handleNoteDeleted,
-    isMarginDrawerOpen, setIsMarginDrawerOpen,
+    files, loadingFiles: loadingFiles || (!loadedTabs.current.has('archivos') && !sectionErrors.archivos), handleFileUploaded, handleFileDeleted,
+    quickNotes, loadingNotes: loadingNotes || (!loadedTabs.current.has('notas') && !sectionErrors.notas), handleNoteCreated, handleNoteUpdated, handleNoteDeleted,
     isEditModalOpen, setIsEditModalOpen,
     toastMessage, setToastMessage, showToast,
   };

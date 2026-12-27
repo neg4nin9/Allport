@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom';
-import { PencilSimple, Trash, Archive, ArrowCounterClockwise, Warning, Phone } from '@phosphor-icons/react';
+import { PencilSimpleIcon as PencilSimple, TrashIcon as Trash, ArchiveIcon as Archive, ArrowCounterClockwiseIcon as ArrowCounterClockwise, WarningIcon as Warning, PhoneIcon as Phone } from '@phosphor-icons/react';
 import type { Patient } from '../../types/patient';
 import { LoadingSpinner } from '../ui/Loading';
 

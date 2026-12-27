@@ -1,7 +1,7 @@
 import { useFormDialogFocus } from '../ui/useFormDialogFocus';
 import { ErrorPopover, SubmitAction, handleFormInvalid, focusFormField } from '../ui/FormFeedback';
 import React, { useState, useEffect } from 'react';
-import { X, Target, Calendar, FileText, Flag } from '@phosphor-icons/react';
+import { XIcon as X, TargetIcon as Target, CalendarIcon as Calendar, FileTextIcon as FileText, FlagIcon as Flag } from '@phosphor-icons/react';
 import { patientService } from '../../services/patient.service';
 import type {
   TherapeuticGoal,

@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { X, Note, Paperclip } from '@phosphor-icons/react';
+import { XIcon as X, NoteIcon as Note, PaperclipIcon as Paperclip } from '@phosphor-icons/react';
 import type { PatientFile, QuickNote } from '../../types/patient';
 import QuickNotesManager from './QuickNotesManager';
 import AttachmentsManager from './AttachmentsManager';

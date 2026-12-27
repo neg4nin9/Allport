@@ -1,5 +1,5 @@
 import { useLayoutEffect, useState, useId, useRef, type ButtonHTMLAttributes, type FormEvent, type ReactNode } from 'react';
-import { WarningCircle, Info } from '@phosphor-icons/react';
+import { WarningCircleIcon as WarningCircle, InfoIcon as Info } from '@phosphor-icons/react';
 import { createPortal } from 'react-dom';
 
 export function ErrorPopover({ message, children }: { message: string; children?: ReactNode }) {

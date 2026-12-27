@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { MagnifyingGlass, X, ArrowsDownUp, CaretDown } from '@phosphor-icons/react';
+import { MagnifyingGlassIcon as MagnifyingGlass, XIcon as X, ArrowsDownUpIcon as ArrowsDownUp, CaretDownIcon as CaretDown } from '@phosphor-icons/react';
 import type { SortBy } from '../../hooks/usePatientsPage';
 
 interface Props {

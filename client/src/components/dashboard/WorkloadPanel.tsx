@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { WarningCircle, Users, CalendarDots, Warning } from '@phosphor-icons/react';
+import { WarningCircleIcon as WarningCircle, UsersIcon as Users, CalendarDotsIcon as CalendarDots, WarningIcon as Warning } from '@phosphor-icons/react';
 import { dashboardService, type TherapistWorkload } from '../../services/dashboard.service';
 import { LoadingStatus } from '../ui/Loading';
 

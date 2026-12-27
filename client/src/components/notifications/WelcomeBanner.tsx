@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Key, X } from '@phosphor-icons/react';
+import { KeyIcon as Key, XIcon as X } from '@phosphor-icons/react';
 import { useAuth } from '../../contexts/AuthContext';
 import { notificationService } from '../../services/notification.service';
 import type { Notification } from '../../types/notification';

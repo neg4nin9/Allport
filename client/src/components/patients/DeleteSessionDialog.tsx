@@ -1,6 +1,6 @@
 import type { SessionItem } from '../../types/session';
 import { formatDate } from '../../utils/dateFormat';
-import { Warning, Trash } from '@phosphor-icons/react';
+import { WarningIcon as Warning, TrashIcon as Trash } from '@phosphor-icons/react';
 import Modal from '../ui/Modal';
 
 interface DeleteSessionDialogProps {

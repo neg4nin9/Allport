@@ -1,4 +1,4 @@
-import { Users, UserPlus, WarningCircle, ArrowUUpLeft } from '@phosphor-icons/react';
+import { UsersIcon as Users, UserPlusIcon as UserPlus, WarningCircleIcon as WarningCircle, ArrowUUpLeftIcon as ArrowUUpLeft } from '@phosphor-icons/react';
 import { usePatientsPage } from '../../hooks/usePatientsPage';
 import { useAuth } from '../../contexts/AuthContext';
 import PatientModal from '../../components/patients/PatientModal';

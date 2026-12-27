@@ -1,5 +1,5 @@
 import { ErrorPopover, SubmitAction } from '../ui/FormFeedback';
-import { PencilSimple, Trash, Copy, Check, X } from '@phosphor-icons/react';
+import { PencilSimpleIcon as PencilSimple, TrashIcon as Trash, CopyIcon as Copy, CheckIcon as Check, XIcon as X } from '@phosphor-icons/react';
 import { LoadingSpinner } from '../ui/Loading';
 import type { QuickNote } from '../../types/patient';
 import { PRESET_NOTE_TAGS, getTagConfig } from './tagUtils';

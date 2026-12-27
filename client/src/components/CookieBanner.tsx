@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Cookie } from '@phosphor-icons/react';
+import { CookieIcon as Cookie } from '@phosphor-icons/react';
 
 export const COOKIES_CONSENT_KEY = 'allport_cookies_consent';
 

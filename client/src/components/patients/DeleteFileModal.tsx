@@ -1,4 +1,4 @@
-import { Trash } from '@phosphor-icons/react';
+import { TrashIcon as Trash } from '@phosphor-icons/react';
 import { LoadingSpinner } from '../ui/Loading';
 import type { PatientFile } from '../../types/patient';
 import Modal from '../ui/Modal';

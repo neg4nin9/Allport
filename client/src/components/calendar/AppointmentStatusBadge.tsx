@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Check, CaretDown } from '@phosphor-icons/react';
+import { CheckIcon as Check, CaretDownIcon as CaretDown } from '@phosphor-icons/react';
 import type { AppointmentStatus } from '../../types/appointment';
 import { APPOINTMENT_STATUS_CONFIG } from '../../types/appointment';
 

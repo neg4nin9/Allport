@@ -1,4 +1,4 @@
-import { EnvelopeSimple, CalendarDots, PencilSimple, Key, Trash, UserCircle } from '@phosphor-icons/react';
+import { EnvelopeSimpleIcon as EnvelopeSimple, CalendarDotsIcon as CalendarDots, PencilSimpleIcon as PencilSimple, KeyIcon as Key, TrashIcon as Trash, UserCircleIcon as UserCircle } from '@phosphor-icons/react';
 import { useAuth } from '../../contexts/AuthContext';
 import type { User } from '../../types/user';
 import type { UserRole } from '../../types/auth';

@@ -4,7 +4,7 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { usePageMeta } from '../hooks/usePageMeta';
 import LoginBackdrop from '../components/login/LoginBackdrop';
-import { EnvelopeSimple, Lock, Eye, EyeSlash } from '@phosphor-icons/react';
+import { EnvelopeSimpleIcon as EnvelopeSimple, LockIcon as Lock, EyeIcon as Eye, EyeSlashIcon as EyeSlash } from '@phosphor-icons/react';
 import { LoadingSpinner } from '../components/ui/Loading';
 
 export default function LoginPage() {

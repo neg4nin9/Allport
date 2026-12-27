@@ -1,7 +1,7 @@
 import { useFormDialogFocus } from '../ui/useFormDialogFocus';
 import { ErrorPopover, SubmitAction } from '../ui/FormFeedback';
 import { useCallback, useEffect, useState } from 'react';
-import { X, Users, ShareNetwork, ArrowsLeftRight, WarningCircle, ShieldCheck, UserMinus, UserCheck } from '@phosphor-icons/react';
+import { XIcon as X, UsersIcon as Users, ShareNetworkIcon as ShareNetwork, ArrowsLeftRightIcon as ArrowsLeftRight, WarningCircleIcon as WarningCircle, ShieldCheckIcon as ShieldCheck, UserMinusIcon as UserMinus, UserCheckIcon as UserCheck } from '@phosphor-icons/react';
 import { patientService } from '../../services/patient.service';
 import type { Patient, PatientSharingInfo } from '../../types/patient';
 import { formatDate } from '../../utils/dateFormat';

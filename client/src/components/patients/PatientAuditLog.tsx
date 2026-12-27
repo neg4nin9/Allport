@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { WarningCircle, CaretLeft, CaretRight, ClockCounterClockwise, Lock, ArrowsClockwise } from '@phosphor-icons/react';
+import { WarningCircleIcon as WarningCircle, CaretLeftIcon as CaretLeft, CaretRightIcon as CaretRight, ClockCounterClockwiseIcon as ClockCounterClockwise, LockIcon as Lock, ArrowsClockwiseIcon as ArrowsClockwise } from '@phosphor-icons/react';
 import { ApiError } from '../../services/api';
 import { patientService } from '../../services/patient.service';
 import { LoadingStatus } from '../ui/Loading';
@@ -97,13 +97,13 @@ function ValueCell({ value, tone }: { value: string | null; tone: 'old' | 'new' 
 
   const toneClass =
     tone === 'old'
-      ? 'bg-surface-raised text-ink-muted line-through decoration-ink-faint/60'
+      ? 'bg-surface-raised text-ink-muted'
       : 'bg-success-tint/60 text-ink';
 
   return (
     <span
       title={value}
-      className={`inline-block max-w-[220px] break-words rounded px-1.5 py-0.5 text-xs leading-relaxed ${toneClass}`}
+      className={`inline-block max-w-full break-words rounded px-1.5 py-0.5 text-xs leading-relaxed sm:max-w-[280px] ${toneClass}`}
     >
       {value}
     </span>
@@ -194,14 +194,14 @@ export function PatientAuditLog({ patientId }: PatientAuditLogProps) {
       <div className="flex flex-col gap-4 border-b border-line-soft pb-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h3 className="text-base font-semibold leading-snug text-ink">
-            Historial de Cambios
+            Historial de cambios
           </h3>
         </div>
 
         <div
           role="group"
           aria-label="Filtrar historial por tipo de acción"
-          className="flex flex-wrap items-center gap-1 rounded-lg border border-line bg-surface p-1"
+          className="flex min-w-0 flex-wrap items-center gap-1 rounded-lg border border-line bg-surface p-1"
         >
           {ACTION_FILTERS.map(({ value, label }) => {
             const active = actionFilter === value;
@@ -211,7 +211,7 @@ export function PatientAuditLog({ patientId }: PatientAuditLogProps) {
                 type="button"
                 onClick={() => handleFilterChange(value)}
                 aria-pressed={active}
-                className={`whitespace-nowrap rounded-md border px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 ${
+                className={`whitespace-nowrap rounded-md border px-2.5 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 sm:px-3 ${
                   active
                     ? 'border-success-border bg-success-tint text-brand-deep-text'
                     : 'border-transparent text-ink-muted hover:bg-surface-muted hover:text-ink'
@@ -290,7 +290,40 @@ export function PatientAuditLog({ patientId }: PatientAuditLogProps) {
 
       {!loading && !error && entries.length > 0 && (
         <div className="overflow-hidden rounded-lg border border-line bg-surface">
-          <div className="overflow-x-auto">
+          <div className="divide-y divide-line-soft xl:hidden">
+            {entries.map((entry) => (
+              <article key={entry.id} className="space-y-2.5 px-3 py-3 sm:px-4">
+                <div className="flex items-center justify-between gap-2">
+                  <time dateTime={entry.created_at} className="min-w-0 text-xs tabular-nums text-ink-muted">
+                    {formatDateTime(entry.created_at) || entry.created_at}
+                  </time>
+                  <div className="shrink-0"><ActionBadge action={entry.action} /></div>
+                </div>
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
+                  <span className="break-words font-medium text-ink">{entry.user_name || entry.user_email || 'Sistema'}</span>
+                  {entry.field && (
+                    <>
+                      <span aria-hidden="true" className="h-1 w-1 shrink-0 rounded-full bg-ink-faint" />
+                      <span className="break-words text-ink-muted">{formatFieldLabel(entry.field)}</span>
+                    </>
+                  )}
+                </div>
+                {(entry.old_value || entry.new_value) && (
+                  <dl className="grid gap-1">
+                    <div className="flex items-baseline gap-2">
+                      <dt className="w-14 shrink-0 text-[11px] text-ink-muted">Anterior</dt>
+                      <dd className="min-w-0 flex-1"><ValueCell value={entry.old_value} tone="old" /></dd>
+                    </div>
+                    <div className="flex items-baseline gap-2">
+                      <dt className="w-14 shrink-0 text-[11px] text-ink-muted">Nuevo</dt>
+                      <dd className="min-w-0 flex-1"><ValueCell value={entry.new_value} tone="new" /></dd>
+                    </div>
+                  </dl>
+                )}
+              </article>
+            ))}
+          </div>
+          <div className="hidden overflow-x-auto xl:block">
             <table className="w-full min-w-[720px] border-collapse text-left text-xs">
               <thead>
                 <tr className="border-b border-line bg-surface-raised font-mono text-[10px] uppercase tracking-[0.14em] text-ink-ghost">

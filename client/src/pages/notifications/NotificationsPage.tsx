@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { MagnifyingGlass, BellSimple, Tray, PaperPlaneTilt, WarningCircle, Warning, UsersThree, CaretLeft, X } from '@phosphor-icons/react';
+import { MagnifyingGlassIcon as MagnifyingGlass, BellSimpleIcon as BellSimple, TrayIcon as Tray, PaperPlaneTiltIcon as PaperPlaneTilt, WarningCircleIcon as WarningCircle, WarningIcon as Warning, UsersThreeIcon as UsersThree, CaretLeftIcon as CaretLeft, XIcon as X } from '@phosphor-icons/react';
 import { useAuth } from '../../contexts/AuthContext';
 import { notificationService } from '../../services/notification.service';
 import { notifyNotificationsChanged, useNotifications } from '../../hooks/useNotifications';

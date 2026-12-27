@@ -1,4 +1,4 @@
-import { Warning } from '@phosphor-icons/react';
+import { WarningIcon as Warning } from '@phosphor-icons/react';
 import type { AppointmentScope } from '../../types/appointment';
 import Modal from '../ui/Modal';
 import ScopeRadioGroup, { type ScopeOption } from './ScopeRadioGroup';

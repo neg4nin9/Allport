@@ -1,6 +1,6 @@
 import { ErrorPopover, SubmitAction, handleFormInvalid } from '../ui/FormFeedback';
 import { useEffect, useState, type ReactNode } from 'react';
-import { Calendar, Clock, User, Trash, Palette, FileText, Repeat, List, Lightbulb } from '@phosphor-icons/react';
+import { CalendarIcon as Calendar, ClockIcon as Clock, UserIcon as User, TrashIcon as Trash, PaletteIcon as Palette, FileTextIcon as FileText, RepeatIcon as Repeat, ListIcon as List, LightbulbIcon as Lightbulb } from '@phosphor-icons/react';
 import { APPOINTMENT_COLOR_PRESETS } from '../../types/appointment';
 import { useAppointmentModal, type AppointmentModalProps, type RecurrenceOption } from './useAppointmentModal';
 import AppointmentStatusBadge from './AppointmentStatusBadge';

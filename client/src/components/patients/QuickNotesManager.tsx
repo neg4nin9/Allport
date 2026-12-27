@@ -1,5 +1,5 @@
 import { useState, useMemo } from 'react';
-import { MagnifyingGlass, Note } from '@phosphor-icons/react';
+import { MagnifyingGlassIcon as MagnifyingGlass, NoteIcon as Note, PlusIcon as Plus, XIcon as X } from '@phosphor-icons/react';
 import type { QuickNote } from '../../types/patient';
 import { getTagConfig } from './tagUtils';
 import { useQuickNotes } from './useQuickNotes';
@@ -10,6 +10,7 @@ import { Skeleton } from '../ui/Loading';
 
 interface QuickNotesManagerProps {
   patientId: number;
+  title?: string;
   notes: QuickNote[];
   loading?: boolean;
   compact?: boolean;
@@ -20,13 +21,14 @@ interface QuickNotesManagerProps {
 }
 
 export default function QuickNotesManager({
-  patientId, notes, loading = false, compact = false,
+  patientId, title, notes, loading = false, compact = false,
   onNoteCreated, onNoteUpdated, onNoteDeleted, onNotify,
 }: QuickNotesManagerProps) {
   const [searchTerm, setSearchTerm] = useState('');
   const [tagFilter, setTagFilter] = useState('all');
+  const [showComposer, setShowComposer] = useState(false);
 
-  const qn = useQuickNotes({ patientId, onNoteCreated, onNoteUpdated, onNoteDeleted, onNotify });
+  const qn = useQuickNotes({ patientId, onNoteCreated: (note) => { onNoteCreated?.(note); setShowComposer(false); }, onNoteUpdated, onNoteDeleted, onNotify });
 
   const availableTags = useMemo(() => {
     const set = new Set<string>();
@@ -62,7 +64,15 @@ export default function QuickNotesManager({
 
   return (
     <div className="space-y-4">
-      <NoteComposer
+      <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
+        {title && <h3 className="text-base font-semibold text-ink">{title}</h3>}
+        <button type="button" onClick={() => setShowComposer(!showComposer)} disabled={qn.isCreating}
+          aria-expanded={showComposer} className="primary-action self-start flex-shrink-0 sm:self-auto">
+          {showComposer ? <X className="h-3.5 w-3.5" aria-hidden="true" /> : <Plus className="h-3.5 w-3.5" aria-hidden="true" />}
+          {showComposer ? 'Cerrar nota' : 'Nueva nota'}
+        </button>
+      </div>
+      {showComposer && <NoteComposer
         error={qn.createError}
         content={qn.content} setContent={qn.setContent}
         selectedTag={qn.selectedTag} setSelectedTag={qn.setSelectedTag}
@@ -72,13 +82,14 @@ export default function QuickNotesManager({
         compact={compact}
         onSubmit={qn.handleCreateNote}
         onConfirmCustomTag={qn.handleConfirmCustomTag}
-      />
+      />}
 
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-1">
         <div className="relative flex-1 max-w-sm">
           <MagnifyingGlass className="absolute left-3 top-2.5 h-4 w-4 text-ink-faint" />
           <input
             type="text"
+            aria-label="Buscar en notas rápidas"
             placeholder="Buscar en notas..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
@@ -87,6 +98,7 @@ export default function QuickNotesManager({
           {searchTerm && (
             <button
               onClick={() => setSearchTerm('')}
+              aria-label="Limpiar búsqueda de notas"
               className="absolute right-2.5 top-2 text-ink-faint hover:text-ink-soft text-xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-brand-ring/30 rounded"
             >
               ×
@@ -98,6 +110,7 @@ export default function QuickNotesManager({
           <button
             type="button"
             onClick={() => setTagFilter('all')}
+            aria-pressed={tagFilter === 'all'}
             className={`shrink-0 rounded-md border px-2.5 py-1 text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30 ${
               tagFilter === 'all'
                 ? 'border-success-border bg-success-tint font-semibold text-brand-deep-text'
@@ -115,6 +128,7 @@ export default function QuickNotesManager({
                 key={tagName}
                 type="button"
                 onClick={() => setTagFilter(tagName)}
+                aria-pressed={isSelected}
                 className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-[11px] font-medium border border-l-[3px] ${tagCfg.accent} transition-colors shrink-0 focus-visible:ring-2 focus-visible:ring-brand-ring/30 focus-visible:outline-none ${
                   isSelected
                     ? `${tagCfg.bg} ${tagCfg.text} ${tagCfg.border} ring-2 ring-brand-ring/30 font-semibold`
@@ -153,6 +167,9 @@ export default function QuickNotesManager({
               ? 'Intenta restablecer la búsqueda o el filtro de etiquetas.'
               : 'Escribe recordatorios rápidos, acuerdos con el paciente o pendientes que quieras consultar al instante.'}
           </p>
+          {(searchTerm || tagFilter !== 'all') && <button type="button" onClick={() => { setSearchTerm(''); setTagFilter('all'); }} className="mt-3 min-h-[44px] rounded-md border border-line px-3 text-sm font-medium text-brand-deep-text focus-visible:ring-2 focus-visible:ring-brand-ring/40">
+            Limpiar filtros
+          </button>}
         </div>
       ) : (
         <div className="space-y-3">

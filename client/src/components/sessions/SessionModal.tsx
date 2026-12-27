@@ -1,6 +1,6 @@
 import { ErrorPopover, SubmitAction, handleFormInvalid } from '../ui/FormFeedback';
 import React, { useState, useEffect } from 'react';
-import { Calendar, FloppyDisk, FileText, ClipboardText, Layout } from '@phosphor-icons/react';
+import { CalendarIcon as Calendar, FloppyDiskIcon as FloppyDisk, FileTextIcon as FileText, ClipboardTextIcon as ClipboardText, LayoutIcon as Layout } from '@phosphor-icons/react';
 import { sessionService } from '../../services/session.service';
 import { sessionTemplateService } from '../../services/session-template.service';
 import type { SessionItem, CreateSessionData, UpdateSessionData } from '../../types/session';

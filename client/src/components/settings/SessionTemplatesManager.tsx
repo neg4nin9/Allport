@@ -1,7 +1,7 @@
 import { useFormDialogFocus } from '../ui/useFormDialogFocus';
 import { ErrorPopover, SubmitAction, handleFormInvalid } from '../ui/FormFeedback';
 import React, { useEffect, useState } from 'react';
-import { Plus, Pencil, Trash, X, FloppyDisk, Layout } from '@phosphor-icons/react';
+import { PlusIcon as Plus, PencilIcon as Pencil, TrashIcon as Trash, XIcon as X, FloppyDiskIcon as FloppyDisk, LayoutIcon as Layout } from '@phosphor-icons/react';
 import { sessionTemplateService } from '../../services/session-template.service';
 import type { SessionTemplate, CreateSessionTemplateData } from '../../types/session-template';
 import EmptyState from '../EmptyState';

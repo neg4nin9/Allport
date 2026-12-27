@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Compass, SquaresFour, ArrowLeft } from '@phosphor-icons/react';
+import { CompassIcon as Compass, SquaresFourIcon as SquaresFour, ArrowLeftIcon as ArrowLeft } from '@phosphor-icons/react';
 import { usePageMeta } from '../hooks/usePageMeta';
 
 export default function NotFoundPage() {

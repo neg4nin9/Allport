@@ -1,27 +1,27 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useParams, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, Phone, EnvelopeSimple, Calendar, Heartbeat, FileText, WarningCircle, PencilSimple, Plus, Users, Archive, ArrowUUpLeft, Warning, DownloadSimple, DotsThree } from '@phosphor-icons/react';
-import { usePatientDetail } from '../../hooks/usePatientDetail';
+import { ArrowLeftIcon as ArrowLeft, PhoneIcon as Phone, EnvelopeSimpleIcon as EnvelopeSimple, FileTextIcon as FileText, WarningCircleIcon as WarningCircle, PencilSimpleIcon as PencilSimple, PlusIcon as Plus, UsersIcon as Users, ArchiveIcon as Archive, ArrowUUpLeftIcon as ArrowUUpLeft, WarningIcon as Warning, DownloadSimpleIcon as DownloadSimple, DotsThreeIcon as DotsThree, CaretDownIcon as CaretDown } from '@phosphor-icons/react';
+import { usePatientDetail, type TabType } from '../../hooks/usePatientDetail';
 import { patientService } from '../../services/patient.service';
 import { exportService } from '../../services/exportService';
 import DeleteConfirmDialog from '../../components/patients/DeleteConfirmDialog';
 import { useAuth } from '../../contexts/AuthContext';
 import {
   PatientModal, QuickNotesManager, AttachmentsManager,
-  PatientMarginDrawer, AppointmentsTab, DeleteSessionDialog, TabNav,
+  AppointmentsTab, DeleteSessionDialog, TabNav,
   PatientSharingModal, PatientAuditLog, GoalsSection,
 } from '../../components/patients';
 import { SessionModal, SessionTimeline } from '../../components/sessions';
 import { AppointmentModal } from '../../components/calendar';
 import Toast from '../../components/ui/Toast';
 import { usePageMeta } from '../../hooks/usePageMeta';
-import { LoadingSpinner, LoadingStatus } from '../../components/ui/Loading';
+import { LoadingStatus } from '../../components/ui/Loading';
 import { formatDate } from '../../utils/dateFormat';
 
 export default function PatientDetailPage() {
   const { id } = useParams<{ id: string }>();
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const patientId = Number(id);
   const { user } = useAuth();
   const [isSharingModalOpen, setIsSharingModalOpen] = useState(false);
@@ -30,6 +30,28 @@ export default function PatientDetailPage() {
   const [restoring, setRestoring] = useState(false);
   const [exporting, setExporting] = useState(false);
   const [goalsCount, setGoalsCount] = useState(0);
+  const goalsCountVersion = useRef(0);
+  const updateGoalsCount = useCallback((count: number) => {
+    goalsCountVersion.current += 1;
+    setGoalsCount(count);
+  }, []);
+
+  useEffect(() => {
+    let current = true;
+    const version = ++goalsCountVersion.current;
+    setGoalsCount(0);
+    if (!Number.isFinite(patientId) || patientId <= 0) return;
+    patientService.getGoals(patientId).then((goals) => {
+      if (current && goalsCountVersion.current === version) setGoalsCount(goals.length);
+    }).catch(() => {
+      // GoalsSection handles errors when the tab is opened.
+    });
+    return () => { current = false; };
+  }, [patientId]);
+  const [actionsOpen, setActionsOpen] = useState(false);
+  const [showPersonalDetails, setShowPersonalDetails] = useState(false);
+  const actionsRef = useRef<HTMLDivElement>(null);
+  const actionsButtonRef = useRef<HTMLButtonElement>(null);
 
   const {
     patient, setPatient, loadingPatient, patientError,
@@ -47,15 +69,46 @@ export default function PatientDetailPage() {
     handleSeriesChanged,
     files, loadingFiles, handleFileUploaded, handleFileDeleted,
     quickNotes, loadingNotes, handleNoteCreated, handleNoteUpdated, handleNoteDeleted,
-    isMarginDrawerOpen, setIsMarginDrawerOpen,
+    sectionErrors, retrySections,
     isEditModalOpen, setIsEditModalOpen,
     toastMessage, setToastMessage, showToast,
   } = usePatientDetail(patientId);
 
+  const canViewAudit = Boolean(user && patient && (user.role === 'admin' || user.id === patient.therapist_id));
   const requestedTab = searchParams.get('tab');
   useEffect(() => {
-    if (requestedTab === 'notas' || requestedTab === 'expediente' || requestedTab === 'citas') setActiveTab(requestedTab);
-  }, [requestedTab, setActiveTab]);
+    const tabs: TabType[] = ['expediente', 'citas', 'archivos', 'notas', 'objetivos'];
+    if (canViewAudit) tabs.push('historial');
+    setActiveTab(tabs.find((tab) => tab === requestedTab) ?? 'expediente');
+  }, [requestedTab, patientId, canViewAudit, setActiveTab]);
+
+  useEffect(() => {
+    if (!actionsOpen) return;
+    const onPointerDown = (event: PointerEvent) => {
+      if (!actionsRef.current?.contains(event.target as Node)) setActionsOpen(false);
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setActionsOpen(false);
+        actionsButtonRef.current?.focus();
+      }
+    };
+    document.addEventListener('pointerdown', onPointerDown);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [actionsOpen]);
+
+  const changeTab = (tab: TabType) => {
+    setActiveTab(tab);
+    setSearchParams((previous) => {
+      const next = new URLSearchParams(previous);
+      next.set('tab', tab);
+      return next;
+    }, { replace: true });
+  };
 
   usePageMeta(
     patient ? `Paciente: ${patient.first_name} ${patient.last_name}` : 'Expediente de paciente',
@@ -97,13 +150,13 @@ export default function PatientDetailPage() {
 
   const age = (() => {
     if (!patient.dob) return null;
-    const birth = new Date(patient.dob);
+    const birth = new Date(/^\d{4}-\d{2}-\d{2}$/.test(patient.dob) ? `${patient.dob}T00:00:00` : patient.dob);
     if (isNaN(birth.getTime())) return null;
     const today = new Date();
     let a = today.getFullYear() - birth.getFullYear();
     const m = today.getMonth() - birth.getMonth();
     if (m < 0 || (m === 0 && today.getDate() < birth.getDate())) a--;
-    return a;
+    return a >= 0 ? a : null;
   })();
 
   const initials = `${patient.first_name[0] || ''}${patient.last_name[0] || ''}`.toUpperCase();
@@ -120,10 +173,6 @@ export default function PatientDetailPage() {
   const canManageSharing =
     user?.role === 'admin' ||
     (user?.role === 'therapist' && patient.therapist_id === user.id);
-
-  const canViewAudit = Boolean(
-    user && (user.role === 'admin' || user.id === patient.therapist_id),
-  );
 
   const isArchived = patient.status === 'archived';
   const canArchive = canManageSharing && !isArchived;
@@ -175,250 +224,106 @@ export default function PatientDetailPage() {
       <div>
         <Link
           to="/pacientes"
-          className="group inline-flex items-center gap-1.5 rounded-sm text-xs font-medium text-ink-muted transition-colors hover:text-brand-deep-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40"
+          className="group inline-flex min-h-[44px] items-center gap-1.5 rounded-sm text-sm font-medium text-ink-muted transition-colors hover:text-brand-deep-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40"
         >
           <ArrowLeft className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-0.5" weight="regular" />
           Volver al listado de pacientes
         </Link>
       </div>
 
-      <section className="rounded-lg border border-line border-t-2 border-t-brand-border/60 bg-surface p-5 sm:p-7" aria-labelledby="patient-name">
-        <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_auto] xl:items-start">
-          <div className="flex min-w-0 items-start gap-3.5 sm:gap-5">
-            <div className="flex h-14 w-14 flex-shrink-0 items-center justify-center rounded-md border border-line bg-surface-muted font-serif text-lg tracking-wide text-brand-text sm:h-16 sm:w-16 sm:text-xl">
+      <section className="rounded-lg border border-line border-t-2 border-t-brand-border/60 bg-surface p-4 sm:p-6" aria-labelledby="patient-name">
+        <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-x-3 gap-y-1 sm:gap-x-4">
+            <div aria-hidden="true" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-line bg-surface-muted font-serif text-lg text-brand-text sm:row-span-2 sm:h-14 sm:w-14">
               {initials}
             </div>
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                <h1 id="patient-name" className="font-serif text-2xl leading-tight text-ink sm:text-[1.75rem]">
-                  {patient.first_name} {patient.last_name}
-                </h1>
-                <span className="inline-flex items-center gap-1 rounded border border-line bg-surface-raised px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.14em] text-ink-ghost">
-                  Expediente
-                  <span className="tabular-nums text-ink-soft">#{patient.id}</span>
-                </span>
-                {isArchived && (
-                  <span className="inline-flex items-center gap-1 rounded border border-warning-border bg-warning-tint px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.14em] text-warning-text">
-                    <Archive className="h-2.5 w-2.5" weight="bold" />
-                    Archivado
-                  </span>
-                )}
-                {!isArchived && patient.overdue_session && (
-                  <span
-                    title="La última sesión supera la frecuencia configurada"
-                    className="inline-flex items-center gap-1 rounded border border-danger-border bg-danger-tint px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.14em] text-danger-text"
-                  >
-                    <Warning className="h-2.5 w-2.5" weight="bold" />
-                    Seguimiento pendiente
-                  </span>
-                )}
-              </div>
-              <div className="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-ink-muted">
-                {age !== null ? (
-                  <span className="font-medium tabular-nums text-ink-soft">{age} años</span>
-                ) : (
-                  <span className="italic text-ink-faint">Edad sin especificar</span>
-                )}
-                {patient.dob && (
-                  <>
-                    <span aria-hidden="true" className="text-[#C9C2B8]">·</span>
-                    <span className="flex items-center gap-1">
-                      <Calendar className="h-3.5 w-3.5 text-ink-faint" weight="regular" />
-                      <span className="text-ink-faint">Nacimiento</span>
-                      <time className="font-mono tabular-nums text-ink-ghost" dateTime={patient.dob}>
-                        {formatBirthDate(patient.dob)}
-                      </time>
-                    </span>
-                  </>
-                )}
-                <span aria-hidden="true" className="text-[#C9C2B8]">·</span>
-                <time className="font-mono tabular-nums text-ink-ghost" dateTime={patient.created_at}>
-                  Registrado el {formatRegisteredDate(patient.created_at)}
-                </time>
-              </div>
-              <dl className="mt-4 grid gap-2 sm:grid-cols-2">
-                {patient.phone ? (
-                  <div className="min-w-0">
-                    <dt className="text-[10px] font-medium uppercase tracking-[0.12em] text-ink-faint">Teléfono</dt>
-                    <dd className="mt-0.5">
-                      <a
-                        href={`tel:${patient.phone}`}
-                        className="group inline-flex max-w-full items-center gap-1.5 rounded-sm text-xs text-ink-soft underline-offset-4 transition-colors hover:text-brand-deep-text hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40"
-                      >
-                        <Phone className="h-3.5 w-3.5 flex-shrink-0 text-ink-faint transition-colors group-hover:text-brand-text" weight="regular" />
-                        <span className="truncate tabular-nums">{patient.phone}</span>
-                      </a>
-                    </dd>
-                  </div>
-                ) : (
-                  <div>
-                    <dt className="text-[10px] font-medium uppercase tracking-[0.12em] text-ink-faint">Teléfono</dt>
-                    <dd className="mt-1 flex items-center gap-1.5 text-xs italic text-ink-faint">
-                      <Phone className="h-3.5 w-3.5" weight="regular" />Sin registrar
-                    </dd>
-                  </div>
-                )}
-                {patient.email ? (
-                  <div className="min-w-0">
-                    <dt className="text-[10px] font-medium uppercase tracking-[0.12em] text-ink-faint">Correo</dt>
-                    <dd className="mt-0.5">
-                      <a
-                        href={`mailto:${patient.email}`}
-                        className="group inline-flex max-w-full items-center gap-1.5 rounded-sm text-xs text-ink-soft underline-offset-4 transition-colors hover:text-brand-deep-text hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40"
-                      >
-                        <EnvelopeSimple className="h-3.5 w-3.5 flex-shrink-0 text-ink-faint transition-colors group-hover:text-brand-text" weight="regular" />
-                        <span className="truncate">{patient.email}</span>
-                      </a>
-                    </dd>
-                  </div>
-                ) : (
-                  <div>
-                    <dt className="text-[10px] font-medium uppercase tracking-[0.12em] text-ink-faint">Correo</dt>
-                    <dd className="mt-1 flex items-center gap-1.5 text-xs italic text-ink-faint">
-                      <EnvelopeSimple className="h-3.5 w-3.5" weight="regular" />Sin registrar
-                    </dd>
-                  </div>
-                )}
-                {patient.emergency_contact_name && (
-                  <div className="sm:col-span-2">
-                    <dt className="text-[10px] font-medium uppercase tracking-[0.12em] text-ink-faint">Contacto de emergencia</dt>
-                    <dd className="mt-0.5 flex items-center gap-1.5 text-xs text-ink-soft">
-                      <Heartbeat className="h-3.5 w-3.5 flex-shrink-0 text-ink-faint" weight="regular" />
-                      <span>{patient.emergency_contact_name}</span>
-                      {patient.emergency_contact_phone && (
-                        <a href={`tel:${patient.emergency_contact_phone}`} className="tabular-nums underline-offset-4 hover:underline">
-                          {patient.emergency_contact_phone}
-                        </a>
-                      )}
-                    </dd>
-                  </div>
-                )}
-              </dl>
+            <div className="min-w-0 self-center sm:self-start">
+              <h1 id="patient-name" className="break-words font-serif text-2xl leading-tight text-ink sm:text-3xl">
+                {patient.first_name} {patient.last_name}
+              </h1>
             </div>
+          <div ref={actionsRef} className="relative col-start-3 row-start-1 justify-self-end">
+            <button ref={actionsButtonRef} type="button" aria-label="Más acciones del paciente" aria-expanded={actionsOpen} aria-controls="patient-actions" onClick={() => setActionsOpen(!actionsOpen)} className="flex h-11 w-11 items-center justify-center rounded-full border border-line-strong bg-surface text-ink-soft hover:bg-surface-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40">
+              <DotsThree className="h-5 w-5" aria-hidden="true" />
+            </button>
+            {actionsOpen && <div id="patient-actions" className="absolute right-0 z-20 mt-2 w-56 rounded-md border border-line bg-surface p-1.5 shadow-lg">
+              <button type="button" onClick={() => { setActionsOpen(false); setIsEditModalOpen(true); }} className="flex min-h-[44px] w-full items-center gap-2 rounded px-3 text-left text-sm text-ink-soft hover:bg-success-tint focus-visible:ring-2 focus-visible:ring-brand-ring/40"><PencilSimple className="h-4 w-4" aria-hidden="true" />Editar</button>
+              {canManageSharing && <button type="button" onClick={() => { setActionsOpen(false); setIsSharingModalOpen(true); }} className="flex min-h-[44px] w-full items-center gap-2 rounded px-3 text-left text-sm text-ink-soft hover:bg-success-tint focus-visible:ring-2 focus-visible:ring-brand-ring/40"><Users className="h-4 w-4" aria-hidden="true" />Compartir / Transferir</button>}
+              {canManageSharing && <button type="button" disabled={exporting} onClick={() => { setActionsOpen(false); void handleExport(); }} className="flex min-h-[44px] w-full items-center gap-2 rounded px-3 text-left text-sm text-ink-soft hover:bg-success-tint disabled:opacity-50 focus-visible:ring-2 focus-visible:ring-brand-ring/40"><DownloadSimple className="h-4 w-4" aria-hidden="true" />{exporting ? 'Exportando...' : 'Exportar (PDF)'}</button>}
+              {canRestore && <button type="button" disabled={restoring} onClick={() => { setActionsOpen(false); void handleRestore(); }} className="flex min-h-[44px] w-full items-center gap-2 rounded px-3 text-left text-sm text-ink-soft hover:bg-success-tint disabled:opacity-50 focus-visible:ring-2 focus-visible:ring-brand-ring/40"><ArrowUUpLeft className="h-4 w-4" aria-hidden="true" />{restoring ? 'Restaurando...' : 'Restaurar'}</button>}
+              {canArchive && <button type="button" onClick={() => { setActionsOpen(false); setIsArchiveDialogOpen(true); }} className="flex min-h-[44px] w-full items-center gap-2 rounded px-3 text-left text-sm text-danger-text hover:bg-danger-tint focus-visible:ring-2 focus-visible:ring-danger-text/40"><Archive className="h-4 w-4" aria-hidden="true" />Archivar</button>}
+            </div>}
           </div>
-
-          <div className="flex items-center justify-end gap-2">
-            <details className="relative">
-              <summary
-                className="flex h-[42px] w-[42px] cursor-pointer list-none items-center justify-center rounded-full border border-line bg-surface text-ink-soft transition-colors hover:border-brand-border/40 hover:bg-success-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 [&::-webkit-details-marker]:hidden"
-                aria-label="Más acciones del paciente"
-              >
-                <DotsThree className="h-5 w-5" weight="regular" />
-              </summary>
-              <div className="absolute right-0 z-20 mt-2 w-56 rounded-md border border-line bg-surface p-1.5 shadow-lg">
-                <button
-                  type="button"
-                  onClick={() => setIsEditModalOpen(true)}
-                  className="flex w-full items-center gap-2 rounded px-3 py-2 text-left text-sm text-ink-soft hover:bg-success-tint hover:text-brand-deep-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-ring/40"
-                >
-                  <PencilSimple className="h-4 w-4" weight="regular" />
-                  Editar paciente
-                </button>
-                {canManageSharing && (
-                  <button
-                    type="button"
-                    onClick={() => setIsSharingModalOpen(true)}
-                    className="flex w-full items-center gap-2 rounded px-3 py-2 text-left text-sm text-ink-soft hover:bg-success-tint hover:text-brand-deep-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-ring/40"
-                  >
-                    <Users className="h-4 w-4" weight="regular" />
-                    Compartir / Transferir
-                  </button>
-                )}
-                {canManageSharing && (
-                  <button
-                    type="button"
-                    onClick={handleExport}
-                    disabled={exporting}
-                    className="flex w-full items-center gap-2 rounded px-3 py-2 text-left text-sm text-ink-soft hover:bg-success-tint hover:text-brand-deep-text disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-ring/40"
-                  >
-                    {exporting ? (
-                      <LoadingSpinner className="text-current" />
-                    ) : (
-                      <DownloadSimple className="h-4 w-4" weight="regular" />
-                    )}
-                    {exporting ? 'Exportando...' : 'Exportar expediente'}
-                  </button>
-                )}
-                {canRestore && (
-                  <button
-                    type="button"
-                    onClick={handleRestore}
-                    disabled={restoring}
-                    className="flex w-full items-center gap-2 rounded px-3 py-2 text-left text-sm text-brand-deep-text hover:bg-success-tint disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-ring/40"
-                  >
-                    {restoring ? (
-                      <LoadingSpinner className="text-current" />
-                    ) : (
-                      <ArrowUUpLeft className="h-4 w-4" weight="regular" />
-                    )}
-                    Restaurar
-                  </button>
-                )}
-                {canArchive && (
-                  <button
-                    type="button"
-                    onClick={() => setIsArchiveDialogOpen(true)}
-                    className="flex w-full items-center gap-2 rounded px-3 py-2 text-left text-sm text-ink-soft hover:bg-danger-tint hover:text-danger-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-danger-text/40"
-                  >
-                    <Archive className="h-4 w-4" weight="regular" />
-                    Archivar
-                  </button>
-                )}
-              </div>
-            </details>
+          <div className="col-span-3 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-sm text-ink-muted sm:col-span-1 sm:col-start-2">
+                {patient.phone && <a href={'tel:' + patient.phone} className="inline-flex min-h-[32px] max-w-full items-center gap-1.5 rounded-sm text-ink-soft underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40"><Phone className="h-4 w-4 shrink-0 text-brand-text" aria-hidden="true" /><span className="break-words">{patient.phone}</span></a>}
+                {patient.email && <a href={'mailto:' + patient.email} className="inline-flex min-h-[32px] max-w-full items-center gap-1.5 rounded-sm text-ink-soft underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40"><EnvelopeSimple className="h-4 w-4 shrink-0 text-brand-text" aria-hidden="true" /><span className="min-w-0 break-all">{patient.email}</span></a>}
+                {isArchived && <span className="rounded border border-warning-border bg-warning-tint px-2 py-0.5 text-xs font-medium text-warning-text"><Archive className="mr-1 inline h-3.5 w-3.5" aria-hidden="true" />Archivado</span>}
+                {!isArchived && patient.overdue_session && <span className="rounded border border-danger-border bg-danger-tint px-2 py-0.5 text-xs font-medium text-danger-text" title="La última sesión supera la frecuencia configurada"><Warning className="mr-1 inline h-3.5 w-3.5" aria-hidden="true" />Seguimiento pendiente</span>}
           </div>
         </div>
-
-        {patient.medical_history && (
-          <div className="mt-6 border-t border-line-soft pt-5">
-            <div className="border-l-2 border-line-emphasis pl-4">
-              <div className="flex items-center gap-2 text-[10px] font-medium uppercase tracking-[0.16em] text-ink-ghost">
-                <FileText className="h-3.5 w-3.5 text-ink-faint" weight="regular" />
-                Antecedentes y Resumen Clínico
-              </div>
-              <p className="mt-1.5 whitespace-pre-wrap text-sm leading-relaxed text-ink-soft">
-                {patient.medical_history}
-              </p>
-            </div>
-          </div>
-        )}
+        <div className="my-2 border-t border-line-soft pt-1">
+          <button
+            type="button"
+            aria-expanded={showPersonalDetails}
+            aria-controls="patient-personal-details"
+            onClick={() => setShowPersonalDetails((value) => !value)}
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md px-1 text-sm font-medium text-brand-deep-text transition-colors hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 sm:min-h-[32px]"
+          >
+            Datos personales
+            <CaretDown className={`h-3.5 w-3.5 transition-transform ${showPersonalDetails ? 'rotate-180' : ''}`} aria-hidden="true" />
+          </button>
+          {showPersonalDetails && (
+            <dl id="patient-personal-details" className="mt-2 grid grid-cols-1 gap-x-4 gap-y-3 text-sm sm:grid-cols-2 sm:gap-x-6 xl:grid-cols-3">
+              {patient.emergency_contact_name && <div className="min-w-0"><dt className="font-medium text-ink-muted">Contacto de emergencia</dt><dd className="mt-0.5 break-words text-ink-soft">{patient.emergency_contact_name}{patient.emergency_contact_phone && <> · <a href={'tel:' + patient.emergency_contact_phone} className="underline underline-offset-4">{patient.emergency_contact_phone}</a></>}</dd></div>}
+              {patient.dob && <div><dt className="font-medium text-ink-muted">Nacimiento</dt><dd className="mt-0.5 text-ink-soft"><time dateTime={patient.dob}>{formatBirthDate(patient.dob)}</time>{age !== null && ` · ${age} años`}</dd></div>}
+              <div><dt className="font-medium text-ink-muted">Fecha de registro</dt><dd className="mt-0.5 text-ink-soft"><time dateTime={patient.created_at}>{formatRegisteredDate(patient.created_at)}</time></dd></div>
+            </dl>
+          )}
+        </div>
+        {patient.medical_history && <div className="mt-1 border-t border-line-soft pt-3">
+          <h2 className="flex items-center gap-2 text-sm font-semibold text-ink"><FileText className="h-4 w-4 text-brand-text" aria-hidden="true" />Antecedentes y resumen clínico</h2>
+          {patient.medical_history.length > 280 ? <details className="group mt-2">
+            <summary className="cursor-pointer text-sm font-medium text-brand-deep-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40">
+              <span className="mb-1 block line-clamp-3 whitespace-pre-wrap font-normal text-ink-soft group-open:hidden">{patient.medical_history}</span>
+              <span className="group-open:hidden">Ver antecedentes completos</span><span className="hidden group-open:inline">Ocultar antecedentes</span>
+            </summary>
+            <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-relaxed text-ink-soft">{patient.medical_history}</p>
+          </details> : <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-relaxed text-ink-soft">{patient.medical_history}</p>}
+        </div>}
       </section>
 
       <TabNav
         activeTab={activeTab}
-        onTabChange={setActiveTab}
+        onTabChange={changeTab}
         counts={{ sessions: sessions.length, appointments: appointments.length, files: files.length, notes: quickNotes.length, goals: goalsCount }}
         showHistory={canViewAudit}
       />
 
-      <div>
-        {activeTab === 'expediente' && (
+      <div id="patient-section-panel" role="tabpanel" aria-label={`Sección: ${activeTab}`} tabIndex={0} className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40">
+        {sectionErrors[activeTab as keyof typeof sectionErrors] && <div role="alert" className="rounded-lg border border-danger-border bg-danger-tint p-4 text-sm text-danger-text">
+          <p>{sectionErrors[activeTab as keyof typeof sectionErrors]}</p>
+          <button type="button" onClick={retrySections} className="mt-2 min-h-[44px] rounded-md border border-danger-border bg-surface px-3 font-medium focus-visible:ring-2 focus-visible:ring-danger-text/40">Reintentar</button>
+        </div>}
+        {!(activeTab in sectionErrors && sectionErrors[activeTab as keyof typeof sectionErrors]) && activeTab === 'expediente' && (
           <div className="md:space-y-6 space-y-3">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
               <div>
-                <h3 className="text-base font-bold text-ink">Línea de Tiempo Clínica (Historial y Notas SOAP)</h3>
-                <p className="text-xs text-ink-muted">Evolución cronológica de consultas con formato estructurado SOAP y notas clínicas libres.</p>
+                <h3 className="text-base font-bold text-ink">Sesiones SOAP</h3>
               </div>
-              <button
-  type="button"
-  onClick={handleOpenNewSession}
-  className="primary-action self-start flex-shrink-0 sm:self-auto"
->
-  <Plus className="h-4 w-4" weight="regular" />
-  Nueva Sesión (SOAP)
-</button>
+              <button type="button" onClick={handleOpenNewSession} className="primary-action self-start flex-shrink-0 sm:self-auto">
+                <Plus className="h-4 w-4" aria-hidden="true" />
+                Nueva sesión
+              </button>
             </div>
             <SessionTimeline
               sessions={sessions}
               loading={loadingSessions}
-              onNewSession={handleOpenNewSession}
               onEditSession={handleEditSession}
               onDeleteSession={(session) => setSessionToDelete(session)}
             />
           </div>
         )}
 
-        {activeTab === 'citas' && (
+        {!sectionErrors.citas && activeTab === 'citas' && (
           <AppointmentsTab
             appointments={appointments}
             loading={loadingAppointments}
@@ -428,44 +333,36 @@ export default function PatientDetailPage() {
           />
         )}
 
-        {activeTab === 'archivos' && (
-          <div className="space-y-5">
-            <div>
-              <h3 className="text-base font-semibold text-ink">Documentos y Archivos Clínicos</h3>
-            </div>
-            <AttachmentsManager
-              patientId={patientId}
-              files={files}
-              loading={loadingFiles}
-              onFileUploaded={handleFileUploaded}
-              onFileDeleted={handleFileDeleted}
-              onNotify={showToast}
-            />
-          </div>
+        {!sectionErrors.archivos && activeTab === 'archivos' && (
+          <AttachmentsManager
+            title="Archivos y documentos"
+            patientId={patientId}
+            files={files}
+            loading={loadingFiles}
+            onFileUploaded={handleFileUploaded}
+            onFileDeleted={handleFileDeleted}
+            onNotify={showToast}
+          />
         )}
 
-        {activeTab === 'notas' && (
-          <div className="space-y-5">
-            <div>
-              <h3 className="text-base font-semibold text-ink">Notas rápidas</h3>
-            </div>
-            <QuickNotesManager
-              patientId={patientId}
-              notes={quickNotes}
-              loading={loadingNotes}
-              onNoteCreated={handleNoteCreated}
-              onNoteUpdated={handleNoteUpdated}
-              onNoteDeleted={handleNoteDeleted}
-              onNotify={showToast}
-            />
-          </div>
+        {!sectionErrors.notas && activeTab === 'notas' && (
+          <QuickNotesManager
+            title="Notas rápidas"
+            patientId={patientId}
+            notes={quickNotes}
+            loading={loadingNotes}
+            onNoteCreated={handleNoteCreated}
+            onNoteUpdated={handleNoteUpdated}
+            onNoteDeleted={handleNoteDeleted}
+            onNotify={showToast}
+          />
         )}
 
         {activeTab === 'objetivos' && (
           <GoalsSection
             patientId={patientId}
             onNotify={showToast}
-            onCountChange={setGoalsCount}
+            onCountChange={updateGoalsCount}
           />
         )}
 
@@ -473,23 +370,6 @@ export default function PatientDetailPage() {
           <PatientAuditLog patientId={patientId} />
         )}
       </div>
-
-      <PatientMarginDrawer
-        isOpen={isMarginDrawerOpen}
-        onClose={() => setIsMarginDrawerOpen(false)}
-        patientId={patientId}
-        patientName={`${patient.first_name} ${patient.last_name}`}
-        quickNotes={quickNotes}
-        loadingNotes={loadingNotes}
-        onNoteCreated={handleNoteCreated}
-        onNoteUpdated={handleNoteUpdated}
-        onNoteDeleted={handleNoteDeleted}
-        files={files}
-        loadingFiles={loadingFiles}
-        onFileUploaded={handleFileUploaded}
-        onFileDeleted={handleFileDeleted}
-        onNotify={showToast}
-      />
 
       <PatientModal
         isOpen={isEditModalOpen}

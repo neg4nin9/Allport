@@ -5,7 +5,7 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from 'react';
 import { createPortal } from 'react-dom';
-import { BellRinging, CaretDown, DotsThreeVertical, Pencil, PaperPlaneTilt, Trash } from '@phosphor-icons/react';
+import { BellRingingIcon as BellRinging, CaretDownIcon as CaretDown, DotsThreeVerticalIcon as DotsThreeVertical, PencilIcon as Pencil, PaperPlaneTiltIcon as PaperPlaneTilt, TrashIcon as Trash } from '@phosphor-icons/react';
 import type { Notification } from '../../types/notification';
 import {
   formatNotificationCardDate,

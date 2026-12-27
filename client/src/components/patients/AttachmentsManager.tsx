@@ -1,6 +1,6 @@
 import { ErrorPopover } from '../ui/FormFeedback';
 import React, { useState, useRef } from 'react';
-import { UploadSimple, Paperclip, FileText, FileTxt, FileCsv, File, DownloadSimple, Trash, MagnifyingGlass, GridFour, List, ArrowsDownUp } from '@phosphor-icons/react';
+import { UploadSimpleIcon as UploadSimple, PaperclipIcon as Paperclip, FileTextIcon as FileText, FileTxtIcon as FileTxt, FileCsvIcon as FileCsv, FileIcon as File, DownloadSimpleIcon as DownloadSimple, TrashIcon as Trash, MagnifyingGlassIcon as MagnifyingGlass, GridFourIcon as GridFour, ListIcon as List, ArrowsDownUpIcon as ArrowsDownUp, PlusIcon as Plus, XIcon as X } from '@phosphor-icons/react';
 import type { PatientFile } from '../../types/patient';
 import { patientService } from '../../services/patient.service';
 import { formatDate } from '../../utils/dateFormat';
@@ -13,6 +13,7 @@ import { formatFileSize } from './tagUtils';
 
 interface AttachmentsManagerProps {
   patientId: number;
+  title?: string;
   files: PatientFile[];
   loading?: boolean;
   compact?: boolean;
@@ -23,6 +24,7 @@ interface AttachmentsManagerProps {
 
 export default function AttachmentsManager({
   patientId,
+  title,
   files,
   loading = false,
   compact = false,
@@ -32,6 +34,7 @@ export default function AttachmentsManager({
 }: AttachmentsManagerProps) {
   const { searchTerm, setSearchTerm, categoryFilter, setCategoryFilter, sortBy, setSortBy, filteredFiles, imageCount, pdfCount, docCount } = useFileFilters(files);
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
+  const [showUpload, setShowUpload] = useState(false);
 
   const [isDragging, setIsDragging] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
@@ -67,6 +70,7 @@ export default function AttachmentsManager({
             : 'Archivo subido con éxito.',
         );
       }
+      setShowUpload(false);
     } catch (err: any) {
       console.error('Error al subir archivo:', err);
       const msg = err?.message || 'Error al subir el archivo.';
@@ -151,6 +155,14 @@ export default function AttachmentsManager({
 
   return (
     <div className="space-y-4">
+      <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
+        {title && <h3 className="text-base font-semibold text-ink">{title}</h3>}
+        <button type="button" onClick={() => setShowUpload(!showUpload)} disabled={isUploading}
+          aria-expanded={showUpload} className="primary-action self-start flex-shrink-0 sm:self-auto">
+          {showUpload ? <X className="h-3.5 w-3.5" aria-hidden="true" /> : <Plus className="h-3.5 w-3.5" aria-hidden="true" />}
+          {showUpload ? 'Cerrar adjunto' : 'Nuevo documento'}
+        </button>
+      </div>
       <input
         ref={fileInputRef}
         type="file"
@@ -160,12 +172,11 @@ export default function AttachmentsManager({
         disabled={isUploading}
       />
 
-      <div
+      {showUpload && <div
         onDragOver={handleDragOver}
         onDragLeave={handleDragLeave}
         onDrop={handleDrop}
-        onClick={() => !isUploading && fileInputRef.current?.click()}
-        className={`relative flex flex-col items-center justify-center cursor-pointer rounded-lg border-2 border-dashed transition-colors select-none ${
+        className={`relative flex flex-col items-center justify-center rounded-lg border-2 border-dashed transition-colors ${
           compact ? 'p-4' : 'p-6 sm:p-8'
         } ${
           isDragging
@@ -199,7 +210,7 @@ export default function AttachmentsManager({
               ? 'Subiendo documentos...'
               : isDragging
                 ? 'Suelta los archivos aquí para cargarlos'
-                : 'Arrastra y suelta tus archivos aquí'}
+                : 'Agregar documentos'}
           </h4>
 
           <p
@@ -211,16 +222,15 @@ export default function AttachmentsManager({
               'Guardando en el expediente...'
             ) : (
               <>
-                o{' '}
-                <span className="font-semibold text-brand-text underline decoration-[#C9D9CB] underline-offset-2">
-                  explora en tu equipo
-                </span>{' '}
-                (PDF, imágenes, Word, Excel, hasta 25 MB)
+                PDF, imágenes, Word o Excel, hasta 25 MB. También puedes arrastrar archivos aquí.
               </>
             )}
           </p>
+          {!isUploading && <button type="button" onClick={() => fileInputRef.current?.click()} className="primary-action mt-3">
+            <UploadSimple className="h-4 w-4" aria-hidden="true" />Seleccionar archivos
+          </button>}
         </div>
-      </div>
+      </div>}
 
       {uploadError && (
         <ErrorPopover message={uploadError}>
@@ -230,11 +240,12 @@ export default function AttachmentsManager({
         </ErrorPopover>
       )}
 
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-1">
-        <div className="relative flex-1 max-w-sm">
+      <div className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 sm:gap-3 pt-1">
+        <div className="relative w-full sm:w-auto sm:flex-1 max-w-sm">
           <MagnifyingGlass className="absolute left-3 top-2.5 h-4 w-4 text-ink-faint" />
           <input
             type="text"
+            aria-label="Buscar archivos por nombre o tipo"
             placeholder="Buscar por nombre o tipo..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
@@ -243,6 +254,7 @@ export default function AttachmentsManager({
           {searchTerm && (
             <button
               onClick={() => setSearchTerm('')}
+              aria-label="Limpiar búsqueda de archivos"
               className="absolute right-2.5 top-2 text-ink-faint hover:text-ink text-xs rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30"
             >
               ×
@@ -250,7 +262,7 @@ export default function AttachmentsManager({
           )}
         </div>
 
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
+        <div className="flex min-w-0 flex-1 sm:flex-none items-center gap-1.5 overflow-x-auto">
           <button
             type="button"
             onClick={() => setCategoryFilter('all')}
@@ -300,14 +312,14 @@ export default function AttachmentsManager({
         </div>
 
         {!compact && (
-          <div className="flex items-center gap-2 self-end sm:self-auto shrink-0">
-            <div className="flex items-center gap-1.5 bg-surface border border-line-strong hover:border-line-emphasis rounded-lg px-2.5 py-1 text-xs text-ink-soft transition-colors">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <div className="relative flex items-center gap-1.5 bg-surface border border-line-strong hover:border-line-emphasis rounded-lg px-2 py-1.5 sm:px-2.5 sm:py-1 text-xs text-ink-soft transition-colors focus-within:ring-2 focus-within:ring-brand-ring/30" title="Ordenar archivos">
               <ArrowsDownUp className="h-3.5 w-3.5 text-ink-faint" />
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value as SortOption)}
                 aria-label="Ordenar archivos por"
-                className="bg-transparent text-xs font-medium text-ink focus:outline-none cursor-pointer"
+                className="absolute inset-0 h-full w-full opacity-0 sm:static sm:h-auto sm:w-auto sm:opacity-100 bg-transparent text-xs font-medium text-ink focus:outline-none cursor-pointer"
               >
                 <option value="newest">Más recientes</option>
                 <option value="oldest">Más antiguos</option>
@@ -316,7 +328,7 @@ export default function AttachmentsManager({
               </select>
             </div>
 
-            <div className="flex items-center bg-surface-muted p-0.5 rounded-lg border border-line">
+            <div className="hidden sm:flex items-center bg-surface-muted p-0.5 rounded-lg border border-line">
               <button
                 type="button"
                 onClick={() => setViewMode('grid')}
@@ -392,20 +404,20 @@ export default function AttachmentsManager({
           {filteredFiles.map((file) => (
             <div
               key={file.id}
-              onClick={() => setPreviewFile(file)}
-              className="flex items-center justify-between p-3 hover:bg-surface-raised transition-colors gap-3 cursor-pointer group"
+              className="flex flex-wrap items-center justify-between gap-3 p-3 group"
             >
               <div className="flex items-center gap-3 min-w-0 flex-1">
                 <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-surface-muted border border-line group-hover:border-success-border group-hover:bg-success-tint transition-colors">
                   {renderFileIcon(file)}
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p
-                    className="text-xs font-semibold text-ink truncate group-hover:text-brand-text transition-colors"
-                    title={file.original_name}
+                  <button
+                    type="button"
+                    onClick={() => setPreviewFile(file)}
+                    className="break-all text-left text-sm font-semibold text-brand-deep-text underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-brand-ring/40"
                   >
                     {file.original_name}
-                  </p>
+                  </button>
                   <p className="text-[11px] font-mono tabular-nums text-ink-faint flex items-center gap-2 mt-0.5">
                     <span>{formatFileSize(file.size)}</span>
                     <span>•</span>
@@ -420,6 +432,7 @@ export default function AttachmentsManager({
                   onClick={(e) => { e.stopPropagation(); handleDownloadFile(file); }}
                   className="p-1.5 rounded text-ink-muted hover:text-brand-text hover:bg-success-tint transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30"
                   title="Descargar archivo"
+                  aria-label={`Descargar ${file.original_name}`}
                 >
                   <DownloadSimple className="h-4 w-4" />
                 </button>
@@ -428,6 +441,7 @@ export default function AttachmentsManager({
                   onClick={(e) => { e.stopPropagation(); setFileToDelete(file); }}
                   className="p-1.5 rounded text-ink-faint hover:text-danger-text hover:bg-danger-tint transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger-text/30"
                   title="Eliminar archivo"
+                  aria-label={`Eliminar ${file.original_name}`}
                 >
                   <Trash className="h-4 w-4" />
                 </button>
@@ -440,20 +454,20 @@ export default function AttachmentsManager({
           {filteredFiles.map((file) => (
             <div
               key={file.id}
-              onClick={() => setPreviewFile(file)}
-              className="flex flex-col rounded-lg border border-line bg-surface p-4 hover:border-line-emphasis transition-colors cursor-pointer group"
+              className="flex flex-col rounded-lg border border-line bg-surface p-4 group"
             >
               <div className="flex items-start gap-3">
                 <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-surface-muted border border-line group-hover:bg-success-tint group-hover:border-success-border transition-colors">
                   {renderFileIcon(file)}
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p
-                    className="text-xs font-semibold text-ink truncate group-hover:text-brand-text transition-colors"
-                    title={file.original_name}
+                  <button
+                    type="button"
+                    onClick={() => setPreviewFile(file)}
+                    className="break-all text-left text-sm font-semibold text-brand-deep-text underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-brand-ring/40"
                   >
                     {file.original_name}
-                  </p>
+                  </button>
                   <div className="flex items-center gap-2 text-[11px] font-mono tabular-nums text-ink-faint mt-1">
                     <span>{formatFileSize(file.size)}</span>
                     <span>•</span>
@@ -467,6 +481,7 @@ export default function AttachmentsManager({
                     onClick={(e) => { e.stopPropagation(); handleDownloadFile(file); }}
                     className="p-1.5 rounded text-ink-muted hover:text-brand-text hover:bg-success-tint transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30"
                     title="Descargar archivo"
+                    aria-label={`Descargar ${file.original_name}`}
                   >
                     <DownloadSimple className="h-3.5 w-3.5" />
                   </button>
@@ -475,6 +490,7 @@ export default function AttachmentsManager({
                     onClick={(e) => { e.stopPropagation(); setFileToDelete(file); }}
                     className="p-1.5 rounded text-ink-faint hover:text-danger-text hover:bg-danger-tint transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger-text/30"
                     title="Eliminar archivo"
+                    aria-label={`Eliminar ${file.original_name}`}
                   >
                     <Trash className="h-3.5 w-3.5" />
                   </button>

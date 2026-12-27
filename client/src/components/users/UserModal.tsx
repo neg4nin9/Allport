@@ -1,6 +1,6 @@
 import { ErrorPopover, SubmitAction, handleFormInvalid, focusFormField } from '../ui/FormFeedback';
 import React, { useState, useEffect } from 'react';
-import { User, EnvelopeSimple, Lock, ShieldCheck, UserCircle } from '@phosphor-icons/react';
+import { UserIcon as User, EnvelopeSimpleIcon as EnvelopeSimple, LockIcon as Lock, ShieldCheckIcon as ShieldCheck, UserCircleIcon as UserCircle } from '@phosphor-icons/react';
 import { userService } from '../../services/user.service';
 import { useAuth } from '../../contexts/AuthContext';
 import type { User as AppUser } from '../../types/user';

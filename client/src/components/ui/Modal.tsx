@@ -1,6 +1,6 @@
 import { useFormDialogFocus } from './useFormDialogFocus';
 import type { CSSProperties, ReactNode } from 'react';
-import { X } from '@phosphor-icons/react';
+import { XIcon as X } from '@phosphor-icons/react';
 import ModalPortal from '../ModalPortal';
 
 const ACCENT_CLASS: Record<'brand' | 'danger' | 'none', string> = {

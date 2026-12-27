@@ -1,4 +1,4 @@
-import { Warning, Archive } from '@phosphor-icons/react';
+import { WarningIcon as Warning, ArchiveIcon as Archive } from '@phosphor-icons/react';
 import type { Patient } from '../../types/patient';
 import { LoadingSpinner } from '../ui/Loading';
 import Modal from '../ui/Modal';

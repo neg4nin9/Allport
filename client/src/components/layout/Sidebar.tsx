@@ -1,5 +1,5 @@
 import { Link, NavLink } from 'react-router-dom';
-import { type Icon as PhosphorIcon, SquaresFour, Users, CalendarDots, UsersThree, BellRinging, ChartBar, ShieldCheck, Gear, X } from '@phosphor-icons/react';
+import { type Icon as PhosphorIcon, SquaresFourIcon as SquaresFour, UsersIcon as Users, CalendarDotsIcon as CalendarDots, UsersThreeIcon as UsersThree, BellRingingIcon as BellRinging, ChartBarIcon as ChartBar, ShieldCheckIcon as ShieldCheck, GearIcon as Gear, XIcon as X } from '@phosphor-icons/react';
 import { useAuth } from '../../contexts/AuthContext';
 
 interface NavItem {

@@ -1,7 +1,7 @@
 import { useFormDialogFocus } from '../ui/useFormDialogFocus';
 import { ErrorPopover, SubmitAction, handleFormInvalid, focusFormField } from '../ui/FormFeedback';
 import React, { useState, useEffect } from 'react';
-import { X, User, Phone, EnvelopeSimple, Calendar, FileText, Heartbeat, Clock } from '@phosphor-icons/react';
+import { XIcon as X, UserIcon as User, PhoneIcon as Phone, EnvelopeSimpleIcon as EnvelopeSimple, CalendarIcon as Calendar, FileTextIcon as FileText, HeartbeatIcon as Heartbeat, ClockIcon as Clock } from '@phosphor-icons/react';
 import { patientService } from '../../services/patient.service';
 import type { Patient, CreatePatientInput, UpdatePatientInput } from '../../types/patient';
 import { createPortal } from 'react-dom';

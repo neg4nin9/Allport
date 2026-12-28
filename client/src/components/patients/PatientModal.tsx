@@ -215,6 +215,7 @@ export default function PatientModal({
                   <div className="group relative">
                     <User className={iconClass} weight="regular" />
                     <input
+                      autoComplete="off"
                       id="patient-first-name"
                       type="text"
                       name="first_name"
@@ -234,6 +235,7 @@ export default function PatientModal({
                   <div className="group relative">
                     <User className={iconClass} weight="regular" />
                     <input
+                      autoComplete="off"
                       id="patient-last-name"
                       type="text"
                       name="last_name"
@@ -277,6 +279,7 @@ export default function PatientModal({
                   <div className="group relative">
                     <Phone className={iconClass} weight="regular" />
                     <input
+                      autoComplete="off"
                       id="patient-phone"
                       type="tel"
                       name="phone"
@@ -295,6 +298,7 @@ export default function PatientModal({
                   <div className="group relative">
                     <EnvelopeSimple className={iconClass} weight="regular" />
                     <input
+                      autoComplete="off"
                       id="patient-email"
                       type="email"
                       name="email"
@@ -321,6 +325,7 @@ export default function PatientModal({
                     Nombre del Contacto
                   </label>
                   <input
+                    autoComplete="off"
                     id="patient-emergency-name"
                     type="text"
                     name="emergency_contact_name"
@@ -336,6 +341,7 @@ export default function PatientModal({
                     Teléfono del Contacto
                   </label>
                   <input
+                    autoComplete="off"
                     id="patient-emergency-phone"
                     type="tel"
                     name="emergency_contact_phone"
@@ -359,6 +365,7 @@ export default function PatientModal({
                 </label>
               </div>
               <textarea
+                autoComplete="off"
                 id="patient-medical-history"
                 name="medical_history"
                 rows={3}

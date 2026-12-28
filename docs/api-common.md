@@ -11,17 +11,13 @@ Implementación de las convenciones de [`api-contract.md`](api-contract.md) (§1
 | `functions/lib/validation.ts` | Esquemas para cuerpos, query strings y parámetros; lectura del cuerpo JSON, paginación y búsqueda. |
 | `functions/lib/limits.ts` | Límites compartidos: cuerpo JSON de 1 MiB, búsqueda de 100 caracteres y `limit` máximo 200 por defecto 50. |
 
-Las rutas no construyen a mano mensajes de error, `request_id` ni envoltorios de listado.
+Usa los helpers de respuesta para mantener el formato del contrato.
 
 ## 2. Respuestas y errores
 
 `withApi` añade a toda respuesta las cabeceras de `api-contract.md` §1.7. Para `X-Request-Id`, reutiliza el valor entrante si cumple `^[A-Za-z0-9._-]{8,128}$`; si no, genera `req_...`.
 
-Los formatos de éxito (`ok`, `created`, `deleted`, `paginated`), la tabla de estados y el envoltorio de error están definidos en `api-contract.md` §1.3–§1.5. Garantías de seguridad:
-
-- Un error no controlado se convierte en un 500 genérico; mensaje y traza solo se registran en desarrollo.
-- En producción, un 500 creado con `internalServerError()` también oculta `message` y `details`.
-- Las respuestas nunca incluyen SQL, trazas, secretos ni cuerpos clínicos.
+Los formatos de éxito y error están en [api-contract.md](api-contract.md), §1.3–§1.5. Los errores inesperados devuelven un 500 genérico. En producción, los errores 500 también ocultan el mensaje interno y los detalles. Los errores esperados pueden incluir detalles definidos por la ruta.
 
 ## 3. Validación
 
@@ -35,19 +31,7 @@ Los formatos de éxito (`ok`, `created`, `deleted`, `paginated`), la tabla de es
 - `paginationFields(max, default)` fija los límites de cada endpoint; `pagination(max, default)` devuelve el esquema completo.
 - `isoDateTime()` exige zona explícita (`Z` o `±hh:mm`) y normaliza a UTC; `dateOnly()` exige `YYYY-MM-DD` con calendario real; `dateOrDateTime()` acepta ambas formas.
 
-Esquemas disponibles: `string`, `email`, `integer`, `boolean`, `oneOf`, `dateOnly`, `isoDateTime`, `dateOrDateTime`, `object`, `optional`, `withDefault`, `idParam`, `search` y `pagination`. Todos admiten `.optional()` y `.default(valor)`.
-
-Ejemplo de uso:
-
-```ts
-export const onRequestGet = withApi<Env>((context) => {
-  const { id } = parseParams(context.params, object({ id: idParam() }));
-  const query = parseQuery(context.request, pagination(100, 50));
-  return context.ok({ id, ...query });
-});
-```
-
-`withApi` calcula el `request_id`, construye los helpers de respuesta, ejecuta el handler, aplica las cabeceras comunes y captura `ApiError` y errores inesperados.
+Los esquemas admiten `.optional()` y `.default(valor)`. Consulta `functions/lib/validation.ts` para los tipos disponibles y sus opciones.
 
 ## 4. Verificación
 

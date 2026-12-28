@@ -88,6 +88,7 @@ export default function QuickNotesManager({
         <div className="relative flex-1 max-w-sm">
           <MagnifyingGlass className="absolute left-3 top-2.5 h-4 w-4 text-ink-faint" />
           <input
+            autoComplete="off"
             type="text"
             aria-label="Buscar en notas rápidas"
             placeholder="Buscar en notas..."

@@ -59,6 +59,7 @@ export function NoteComposer({
       </div>
 
       <textarea
+        autoComplete="off"
         id="quick-note-textarea"
         rows={compact ? 2 : 3}
         value={content}
@@ -95,6 +96,7 @@ export function NoteComposer({
           {isAddingCustomTag && (
             <div className="inline-flex items-center gap-1 bg-success-tint border border-success-border rounded-lg p-0.5">
               <input
+                autoComplete="off"
                 type="text"
                 placeholder="Nombre etiqueta..."
                 value={customTagInput}

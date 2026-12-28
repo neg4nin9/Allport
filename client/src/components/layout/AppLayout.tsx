@@ -10,6 +10,7 @@ export default function AppLayout() {
   const [globalSearchOpen, setGlobalSearchOpen] = useState(false);
   const { pathname } = useLocation();
   const isDashboard = pathname === '/dashboard';
+  const showFooter = pathname === '/ajustes';
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -46,7 +47,8 @@ export default function AppLayout() {
             <Outlet />
           </div>
         </main>
-        <footer className="border-t border-line bg-surface">
+        {showFooter && (
+          <footer className="border-t border-line bg-surface">
           <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-5 text-xs text-ink-muted sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-10">
             <p className="text-ink-faint">
               Allport © {new Date().getFullYear()} — Gestión Clínica.
@@ -72,7 +74,8 @@ export default function AppLayout() {
               </Link>
             </nav>
           </div>
-        </footer>
+          </footer>
+        )}
       </div>
       <GlobalSearch
         open={globalSearchOpen}

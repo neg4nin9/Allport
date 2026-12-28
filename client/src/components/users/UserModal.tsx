@@ -262,6 +262,7 @@ export default function UserModal({
                 <div className="group relative">
                   <User className={iconClass} weight="regular" />
                   <input
+                    autoComplete="off"
                     id="user-full-name"
                     type="text"
                     name="full_name"

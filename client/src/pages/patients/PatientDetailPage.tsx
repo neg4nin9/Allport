@@ -51,6 +51,7 @@ export default function PatientDetailPage() {
   }, [patientId]);
   const [actionsOpen, setActionsOpen] = useState(false);
   const [showPersonalDetails, setShowPersonalDetails] = useState(false);
+  const [isMedicalHistoryExpanded, setIsMedicalHistoryExpanded] = useState(false);
   const actionsRef = useRef<HTMLDivElement>(null);
   const actionsButtonRef = useRef<HTMLButtonElement>(null);
   const tabNavRef = useRef<HTMLDivElement>(null);
@@ -80,6 +81,10 @@ export default function PatientDetailPage() {
   useEffect(() => {
     if (activeTab === 'objetivos') setVisitedGoalsPatientId(patientId);
   }, [activeTab, patientId]);
+
+  useEffect(() => {
+    setIsMedicalHistoryExpanded(false);
+  }, [patientId]);
 
   const canViewAudit = Boolean(user && patient && (user.role === 'admin' || user.id === patient.therapist_id));
   const requestedTab = searchParams.get('tab');
@@ -298,14 +303,28 @@ export default function PatientDetailPage() {
           )}
         </div>
         {patient.medical_history && <div className="mt-1 border-t border-line-soft pt-3">
-          <h2 className="flex items-center gap-2 text-sm font-semibold text-ink"><FileText className="h-4 w-4 text-brand-text" aria-hidden="true" />Antecedentes y resumen clínico</h2>
-          {patient.medical_history.length > 280 ? <details className="group mt-2">
-            <summary className="cursor-pointer text-sm font-medium text-brand-deep-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40">
-              <span className="mb-1 block line-clamp-3 whitespace-pre-wrap font-normal text-ink-soft group-open:hidden">{patient.medical_history}</span>
-              <span className="group-open:hidden">Ver antecedentes completos</span><span className="hidden group-open:inline">Ocultar antecedentes</span>
-            </summary>
+          <h2 className="flex items-center gap-2 text-sm font-semibold text-ink"><FileText className="h-4 w-4 text-brand-text" aria-hidden="true" />Información clínica</h2>
+          {patient.medical_history.length > 280 ? (
+            <div className="mt-2">
+              <p
+                id="patient-medical-history"
+                className={`whitespace-pre-wrap break-words text-sm leading-relaxed text-ink-soft ${isMedicalHistoryExpanded ? '' : 'line-clamp-3'}`}
+              >
+                {patient.medical_history}
+              </p>
+              <button
+                type="button"
+                aria-expanded={isMedicalHistoryExpanded}
+                aria-controls="patient-medical-history"
+                onClick={() => setIsMedicalHistoryExpanded((value) => !value)}
+                className="mt-1.5 inline-flex min-h-[32px] items-center rounded-sm text-sm font-medium text-brand-deep-text hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40"
+              >
+                {isMedicalHistoryExpanded ? 'Ocultar información' : 'Ver información completa'}
+              </button>
+            </div>
+          ) : (
             <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-relaxed text-ink-soft">{patient.medical_history}</p>
-          </details> : <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-relaxed text-ink-soft">{patient.medical_history}</p>}
+          )}
         </div>}
       </section>
 

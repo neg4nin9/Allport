@@ -2,6 +2,41 @@
 @tailwind components;
 @tailwind utilities;
 
+.toast-slide {
+  --toast-offset: calc(-100vw - 1rem);
+}
+
+.toast-slide-in { animation: toast-enter 260ms cubic-bezier(0.2, 0.75, 0.25, 1) both; }
+.toast-slide-out { animation: toast-exit 260ms ease-in both; }
+
+@keyframes toast-enter {
+  from { transform: translateX(var(--toast-offset)); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+@keyframes toast-exit {
+  from { transform: translateX(0); opacity: 1; }
+  to { transform: translateX(var(--toast-offset)); opacity: 0; }
+}
+
+@media (min-width: 640px) {
+  .toast-slide { --toast-offset: calc(100% + 2rem); }
+}
+
+@media (max-width: 639px) {
+  body:has([data-toast-action]) .toast-slide {
+    inset: auto 5.75rem calc(3rem + env(safe-area-inset-bottom)) auto;
+    margin: 0;
+    max-width: calc(100vw - 6.5rem);
+    translate: 0 50%;
+    overflow-wrap: anywhere;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast-slide-in, .toast-slide-out { animation: none; }
+}
+
 @keyframes modal-backdrop-enter {
   from { opacity: 0; }
   to { opacity: 1; }

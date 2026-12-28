@@ -259,6 +259,7 @@ export default function AppointmentModal(props: AppointmentModalProps) {
             </FieldLabel>
             <div className="relative">
               <input
+                autoComplete="off"
                 id="appointment-title"
                 type="text"
                 required
@@ -517,6 +518,7 @@ export default function AppointmentModal(props: AppointmentModalProps) {
           <div>
             <FieldLabel className="mb-1.5">Notas u Observaciones</FieldLabel>
             <textarea
+              autoComplete="off"
               rows={3}
               value={notes}
               onChange={(e) => setNotes(e.target.value)}

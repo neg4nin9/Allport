@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { MagnifyingGlassIcon as MagnifyingGlass, BellSimpleIcon as BellSimple, TrayIcon as Tray, PaperPlaneTiltIcon as PaperPlaneTilt, WarningCircleIcon as WarningCircle, WarningIcon as Warning, UsersThreeIcon as UsersThree, CaretLeftIcon as CaretLeft, XIcon as X } from '@phosphor-icons/react';
+import { MagnifyingGlassIcon as MagnifyingGlass, BellSimpleIcon as BellSimple, TrayIcon as Tray, PaperPlaneTiltIcon as PaperPlaneTilt, WarningCircleIcon as WarningCircle, WarningIcon as Warning, UsersThreeIcon as UsersThree, CaretLeftIcon as CaretLeft, CaretDownIcon as CaretDown, XIcon as X } from '@phosphor-icons/react';
 import { useAuth } from '../../contexts/AuthContext';
 import { notificationService } from '../../services/notification.service';
 import { notifyNotificationsChanged, useNotifications } from '../../hooks/useNotifications';
@@ -165,6 +165,7 @@ export default function NotificationsPage() {
   const [deleteError, setDeleteError] = useState<string | null>(null);
 
   const [expandedIds, setExpandedIds] = useState<Set<number>>(() => new Set());
+  const [overdueExpanded, setOverdueExpanded] = useState(false);
   const [markingIds, setMarkingIds] = useState<Set<number>>(() => new Set());
   const [openMenuId, setOpenMenuId] = useState<number | null>(null);
   const [menuPosition, setMenuPosition] = useState({ top: 0, right: 0 });
@@ -254,12 +255,12 @@ export default function NotificationsPage() {
       invalid: 'Sin fecha válida',
     };
     const order: NotificationCardGroup[] = [
-      'overdue',
       'today',
       'tomorrow',
       'week',
       'later',
       'invalid',
+      'overdue',
     ];
     return order
       .filter((key) => buckets.has(key))
@@ -503,6 +504,7 @@ export default function NotificationsPage() {
               <div className="relative hidden sm:block sm:min-w-48 sm:flex-1">
                 <MagnifyingGlass aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" />
                 <input
+                  autoComplete="off"
                   type="search"
                   value={search}
                   onChange={(event) => setSearch(event.target.value)}
@@ -536,6 +538,7 @@ export default function NotificationsPage() {
               <div id="notifications-mobile-search" className="relative sm:hidden">
                 <MagnifyingGlass aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" />
                 <input
+                  autoComplete="off"
                   autoFocus
                   type="search"
                   value={search}
@@ -634,14 +637,32 @@ export default function NotificationsPage() {
               {notificationGroups.map((group) => (
                 <section key={group.key} aria-labelledby={`notification-group-${group.key}`}>
                   <div className="mb-1.5 flex items-center justify-between sm:mb-2">
-                    <h2
-                      id={`notification-group-${group.key}`}
-                      className="text-xs font-semibold text-ink-soft"
-                    >
-                      {group.label}
-                    </h2>
+                    {group.key === 'overdue' ? (
+                      <button
+                        type="button"
+                        aria-expanded={overdueExpanded || hasSearchQuery}
+                        aria-controls="overdue-notifications"
+                        onClick={() => setOverdueExpanded((expanded) => !expanded)}
+                        disabled={hasSearchQuery}
+                        className="flex w-full items-center justify-between gap-2 rounded-md border border-line bg-surface-muted px-3 py-2 text-left text-xs font-semibold text-ink-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40"
+                      >
+                        <span id="notification-group-overdue">{group.label} ({group.notifications.length})</span>
+                        <CaretDown aria-hidden="true" className={`h-4 w-4 transition-transform motion-reduce:transition-none ${overdueExpanded || hasSearchQuery ? 'rotate-180' : ''}`} />
+                      </button>
+                    ) : (
+                      <h2
+                        id={`notification-group-${group.key}`}
+                        className="text-xs font-semibold text-ink-soft"
+                      >
+                        {group.label}
+                      </h2>
+                    )}
                   </div>
-                  <ul className="space-y-1.5">
+                  <ul
+                    id={group.key === 'overdue' ? 'overdue-notifications' : undefined}
+                    hidden={group.key === 'overdue' && !overdueExpanded && !hasSearchQuery}
+                    className="space-y-1.5"
+                  >
                     {group.notifications.map((notification) => (
                       <NotificationCard
                         key={notification.id}
@@ -688,12 +709,9 @@ export default function NotificationsPage() {
           type="button"
           onClick={handleOpenCreate}
           aria-label="Nueva notificación"
+          data-toast-action
           title="Nueva notificación"
-          className={`fixed right-5 z-40 flex h-14 w-14 items-center justify-center rounded-full border border-brand-border bg-[#3F5E4D] text-white shadow-lg transition-[background-color,bottom] duration-200 hover:bg-[#35503F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/50 motion-reduce:transition-none sm:hidden ${
-            toastMessage
-              ? 'bottom-[calc(6.5rem+env(safe-area-inset-bottom))]'
-              : 'bottom-[calc(1.25rem+env(safe-area-inset-bottom))]'
-          }`}
+          className="fixed bottom-[calc(1.25rem+env(safe-area-inset-bottom))] right-5 z-40 flex h-14 w-14 items-center justify-center rounded-full border border-brand-border bg-[#3F5E4D] text-white shadow-lg transition-colors duration-200 hover:bg-[#35503F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/50 motion-reduce:transition-none sm:hidden"
         >
           <BellSimple className="h-6 w-6" weight="regular" />
         </button>

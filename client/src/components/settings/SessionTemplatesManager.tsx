@@ -133,6 +133,7 @@ function TemplateModal({ template, onClose, onSaved }: TemplateModalProps) {
                 Nombre <RequiredMark />
               </label>
               <input
+                autoComplete="off"
                 id="tpl-name"
                 type="text"
                 required
@@ -150,6 +151,7 @@ function TemplateModal({ template, onClose, onSaved }: TemplateModalProps) {
                   {label}
                 </label>
                 <textarea
+                  autoComplete="off"
                   id={`tpl-${key}`}
                   rows={3}
                   maxLength={MAX_FIELD}

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { CalendarCheckIcon as CalendarCheck, CaretDownIcon as CaretDown, DownloadSimpleIcon as DownloadSimple, FileTextIcon as FileText, ArrowsClockwiseIcon as ArrowsClockwise, TargetIcon as Target, UsersThreeIcon as UsersThree } from '@phosphor-icons/react';
+import { CalendarCheckIcon as CalendarCheck, CaretDownIcon as CaretDown, DownloadSimpleIcon as DownloadSimple, FileTextIcon as FileText, TargetIcon as Target, UsersThreeIcon as UsersThree } from '@phosphor-icons/react';
 import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { api } from '../../services/api';
@@ -187,6 +187,17 @@ export default function ReportsPage() {
         ? 'La fecha inicial debe ser igual o anterior a la fecha final.'
         : '';
 
+  useEffect(() => {
+    if (preset !== 'custom' || draftRangeError || (draftFrom === from && draftTo === to)) return;
+    const timeout = window.setTimeout(() => {
+      setFrom(draftFrom);
+      setTo(draftTo);
+      const days = wholeDaysBetween(draftFrom, draftTo) ?? 0;
+      setGroupBy(days > 120 ? 'month' : 'week');
+    }, 400);
+    return () => window.clearTimeout(timeout);
+  }, [preset, draftRangeError, draftFrom, draftTo, from, to]);
+
   const filterQuery = useMemo(() => {
     const params = new URLSearchParams({ from, to });
     if (therapistId && isAdmin) params.set('therapistId', therapistId);
@@ -297,14 +308,6 @@ export default function ReportsPage() {
     setGroupBy(value === '365' ? 'month' : 'week');
   }
 
-  function applyCustomRange() {
-    if (draftRangeError) return;
-    setFrom(draftFrom);
-    setTo(draftTo);
-    const days = wholeDaysBetween(draftFrom, draftTo) ?? 0;
-    setGroupBy(days > 120 ? 'month' : 'week');
-  }
-
   function exportCsv() {
     const params = new URLSearchParams({ from, to });
     if (therapistId && isAdmin) params.set('therapistId', therapistId);
@@ -395,8 +398,8 @@ export default function ReportsPage() {
   }
 
   return (
-    <div className="md:space-y-6 pb-8 space-y-3">
-      <header className="flex flex-wrap items-end justify-between gap-4">
+    <div className="space-y-3 pb-4 md:space-y-5 md:pb-8">
+      <header className="flex items-center justify-between gap-2">
         <div className="max-w-2xl">
           <h1 className="page-title">Reportes clínicos</h1>
         </div>
@@ -405,18 +408,18 @@ export default function ReportsPage() {
             <DownloadSimple className="h-4 w-4" /><CaretDown className="h-4 w-4 text-ink-muted transition-transform group-open:rotate-180" />
           </summary>
           <div className="absolute right-0 z-20 mt-2 rounded-md border border-line bg-surface p-1.5 shadow-lg">
-            <button type="button" onClick={(event) => { event.currentTarget.closest('details')?.removeAttribute('open'); exportPdf(); }} disabled={!reportReady || !timelineReady} className="flex w-full items-center gap-2 rounded px-3 py-2 text-left text-sm text-ink hover:bg-surface-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 disabled:cursor-not-allowed disabled:opacity-50">
+            <button type="button" onClick={(event) => { event.currentTarget.closest('details')?.removeAttribute('open'); exportPdf(); }} disabled={!reportReady || !timelineReady || (preset === 'custom' && (Boolean(draftRangeError) || draftFrom !== from || draftTo !== to))} className="flex w-full items-center gap-2 rounded px-3 py-2 text-left text-sm text-ink hover:bg-surface-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 disabled:cursor-not-allowed disabled:opacity-50">
               <FileText className="h-4 w-4 text-ink-muted" />PDF
             </button>
-            <button type="button" onClick={(event) => { event.currentTarget.closest('details')?.removeAttribute('open'); exportCsv(); }} disabled={!reportReady} className="flex w-full items-center gap-2 rounded px-3 py-2 text-left text-sm text-ink hover:bg-surface-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 disabled:cursor-not-allowed disabled:opacity-50">
+            <button type="button" onClick={(event) => { event.currentTarget.closest('details')?.removeAttribute('open'); exportCsv(); }} disabled={!reportReady || (preset === 'custom' && (Boolean(draftRangeError) || draftFrom !== from || draftTo !== to))} className="flex w-full items-center gap-2 rounded px-3 py-2 text-left text-sm text-ink hover:bg-surface-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 disabled:cursor-not-allowed disabled:opacity-50">
               <DownloadSimple className="h-4 w-4 text-ink-muted" />CSV
             </button>
           </div>
         </details>
       </header>
 
-      <section aria-label="Filtros de reportes" className="flex flex-col gap-3 border-y border-line py-3 sm:flex-row sm:flex-wrap sm:items-end">
-        <label className="min-w-0 text-xs font-medium text-ink-muted sm:w-48">
+      <section aria-label="Filtros de reportes" className="grid grid-cols-2 items-end gap-x-2 gap-y-2 border-y border-line py-2.5 sm:flex sm:flex-wrap sm:gap-3 sm:py-3">
+        <label className={`min-w-0 text-xs font-medium text-ink-muted sm:w-48 ${preset === 'custom' ? 'col-span-2' : ''}`}>
           Periodo
           <select value={preset} onChange={(event) => changePreset(event.target.value as RangePreset)} className="mt-1 block min-h-10 w-full rounded-md border border-line bg-surface px-3 py-2 text-sm text-ink focus:border-brand-border focus:outline-none focus:ring-2 focus:ring-brand-ring/20">
             <option value="30">Últimos 30 días</option>
@@ -442,16 +445,10 @@ export default function ReportsPage() {
             {therapists.map((therapist) => <option key={therapist.id} value={therapist.id}>{therapist.full_name}</option>)}
           </select>
         </label>}
-        {preset === 'custom' && <button type="button" onClick={applyCustomRange} disabled={Boolean(draftRangeError) || !rangeIsValid || loading} className="inline-flex min-h-10 items-center justify-center rounded-md bg-brand-text px-3.5 text-sm font-medium text-white transition-colors hover:bg-brand-deep-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 disabled:cursor-not-allowed disabled:opacity-50">
-          Aplicar fechas
-        </button>}
-        <button type="button" onClick={() => setRetryKey((value) => value + 1)} disabled={!rangeIsValid || loading} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-md border border-line bg-surface px-3 text-sm font-medium text-ink transition-colors hover:bg-surface-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 disabled:cursor-not-allowed disabled:opacity-50" aria-label="Actualizar reportes">
-          <ArrowsClockwise className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />Actualizar
-        </button>
-        {preset === 'custom' && draftRangeError && <p role="alert" className="w-full text-sm text-danger-text">{draftRangeError}</p>}
-        {preset === 'custom' && !draftRangeError && (draftFrom !== from || draftTo !== to)
-          ? <p className="w-full text-xs text-ink-muted">Se muestra {formatDate(from)} – {formatDate(to)}; aplica las fechas nuevas para actualizar.</p>
-          : <p className="w-full text-xs text-ink-muted">Periodo aplicado: {formatDate(from)} – {formatDate(to)}</p>}
+        {preset === 'custom' && draftRangeError && <p role="alert" className="col-span-2 w-full text-xs text-danger-text">{draftRangeError} Se mantiene el periodo anterior.</p>}
+        <p className="col-span-2 w-full text-xs text-ink-muted" aria-live="polite">
+          {loading ? 'Actualizando reportes…' : `Periodo aplicado: ${formatDate(from)} – ${formatDate(to)}`}
+        </p>
       </section>
 
       {rangeError && <div role="alert" className="rounded-md border border-danger-border bg-danger-tint p-3 text-sm text-danger-text">
@@ -466,20 +463,19 @@ export default function ReportsPage() {
 
       {reportReady && overview && attendance && <>
         <section aria-labelledby="follow-up-title" className="overflow-hidden rounded-lg border border-line bg-surface">
-          <div className="flex flex-wrap items-start justify-between gap-3 border-b border-line p-5">
-            <div className="flex items-start gap-3">
-              <div className="mt-0.5 rounded-full border border-line bg-surface-raised p-2 text-brand-text"><UsersThree className="h-4 w-4" /></div>
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line p-3 sm:p-5">
+            <div className="flex items-start gap-2 sm:gap-3">
+              <div className="mt-0.5 shrink-0 rounded-full border border-line bg-surface-raised p-1.5 text-brand-text sm:p-2"><UsersThree className="h-4 w-4" /></div>
               <div>
                 <h2 id="follow-up-title" className="font-semibold text-ink">Continuidad de atención</h2>
-                <p className="mt-1 text-xs text-ink-muted">Pacientes activos sin cita futura registrada · datos de hoy.</p>
               </div>
             </div>
-            {followUps.length > 0 && <div className="text-right text-xs text-ink-muted">
+            {followUps.length > 0 && <div className="flex flex-wrap gap-x-3 text-xs text-ink-muted sm:block sm:text-right">
               <p><span className="font-semibold tabular-nums text-ink">{followUps.length}</span> sin cita próxima</p>
               <p className={overduePatients ? 'text-danger-text' : ''}>{overduePatients} con frecuencia superada</p>
             </div>}
           </div>
-          {followUps.length === 0 ? <div className="p-5">
+          {followUps.length === 0 ? <div className="p-3 sm:p-5">
             <p className="text-sm font-medium text-ink">Sin revisiones de agenda pendientes</p>
             <p className="mt-1 text-sm text-ink-muted">Todos los pacientes activos tienen una cita futura registrada.</p>
           </div> : <>
@@ -487,69 +483,42 @@ export default function ReportsPage() {
               <span>Paciente</span><span>Última sesión</span><span>Frecuencia</span><span>Agenda</span>
             </div>
             <div className="divide-y divide-line">
-              {visibleFollowUps.map(({ patient, status }) => <article key={patient.id} className="grid gap-3 px-5 py-4 xl:grid-cols-[minmax(12rem,1fr)_9rem_10rem_minmax(10rem,auto)] xl:items-center">
+              {visibleFollowUps.map(({ patient, status }) => <article key={patient.id} className="grid grid-cols-2 items-center gap-x-2 gap-y-1.5 px-3 py-2.5 sm:px-5 xl:grid-cols-[minmax(12rem,1fr)_9rem_10rem_minmax(10rem,auto)] xl:items-center">
                 <div className="min-w-0">
                   <Link className="truncate text-sm font-medium text-brand-text hover:underline focus-visible:rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40" to={`/pacientes/${patient.id}`}>
                     {patient.first_name} {patient.last_name}
                   </Link>
                 </div>
                 <div>
-                  <p className="text-[11px] font-medium text-ink-muted xl:hidden">Última sesión</p>
+                  <p className="text-xs font-medium text-ink-muted xl:hidden">Última sesión</p>
                   <p className="mt-0.5 text-sm text-ink">{formatDate(patient.last_session)}</p>
                 </div>
                 <div>
-                  <p className="text-[11px] font-medium text-ink-muted xl:hidden">Frecuencia</p>
+                  <p className="text-xs font-medium text-ink-muted xl:hidden">Frecuencia</p>
                   <p className="mt-0.5 text-sm text-ink">{patient.session_frequency_weeks ? `Cada ${patient.session_frequency_weeks} semanas` : 'Sin definir'}</p>
                 </div>
-                <span className={`inline-flex w-fit items-center rounded-full border px-2.5 py-1 text-xs font-medium ${status.style}`}>{status.label}</span>
+                <span className={`col-start-2 row-start-1 inline-flex w-fit justify-self-end items-center rounded-full border px-2 py-0.5 text-xs font-medium xl:col-auto xl:row-auto ${status.style}`}>{status.label}</span>
               </article>)}
             </div>
-            {followUps.length > 5 && <div className="border-t border-line px-5 py-3">
+            {followUps.length > 8 && <div className="border-t border-line px-3 py-2 sm:px-5">
               <button type="button" onClick={() => setShowAllPatients((value) => !value)} className="text-sm font-medium text-brand-text hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40">
                 {showAllPatients ? 'Mostrar menos' : `Ver los ${followUps.length} pacientes`}
               </button>
             </div>}
-            <p className="border-t border-line bg-surface-raised/50 px-5 py-3 text-xs leading-relaxed text-ink-muted">
-              La frecuencia se compara con los días desde la última sesión. Es una señal para revisar la agenda, no una valoración clínica.
+            <p className="border-t border-line bg-surface-raised/50 px-3 py-2 text-xs leading-relaxed text-ink-muted sm:px-5">
+              Pacientes activos sin cita futura registrada.
             </p>
           </>}
         </section>
 
-        <section aria-labelledby="activity-summary-title">
-          <h2 id="activity-summary-title" className="sr-only">Resumen de actividad del periodo</h2>
-          <dl className="grid gap-x-6 sm:grid-cols-2 xl:grid-cols-4">
-            <div className="min-w-0 border-t border-line py-3">
-              <dt className="text-xs font-medium text-ink-muted">Citas completadas</dt>
-              <dd className="mt-1 text-2xl font-semibold tabular-nums text-ink">{attendance.completed}</dd>
-              <p className="mt-0.5 text-xs text-ink-muted">de {attendance.scheduled} citas registradas</p>
-            </div>
-            <div className="min-w-0 border-t border-line py-3">
-              <dt className="text-xs font-medium text-ink-muted">Tasa de asistencia</dt>
-              <dd className="mt-1 text-2xl font-semibold tabular-nums text-ink">{resolvedCount ? `${(attendance.attendance_rate * 100).toFixed(1)}%` : '—'}</dd>
-              <p className="mt-0.5 text-xs text-ink-muted">de {resolvedCount} citas con estado final</p>
-            </div>
-            <div className="min-w-0 border-t border-line py-3">
-              <dt className="text-xs font-medium text-ink-muted">Ausencias</dt>
-              <dd className="mt-1 text-2xl font-semibold tabular-nums text-ink">{attendance.no_show}</dd>
-              <p className="mt-0.5 text-xs text-ink-muted">{percentage(attendance.no_show, resolvedCount)} de estados finales</p>
-            </div>
-            <div className="min-w-0 border-t border-line py-3">
-              <dt className="text-xs font-medium text-ink-muted">Canceladas</dt>
-              <dd className="mt-1 text-2xl font-semibold tabular-nums text-ink">{attendance.cancelled}</dd>
-              <p className="mt-0.5 text-xs text-ink-muted">{percentage(attendance.cancelled, resolvedCount)} de estados finales</p>
-            </div>
-          </dl>
-          <p className="border-t border-line pt-3 text-xs text-ink-muted">
-            {notFinalized} citas pendientes o confirmadas; se excluyen del cálculo de asistencia.
-          </p>
-        </section>
-
-        <div className="grid gap-5 xl:grid-cols-[minmax(0,1.7fr)_minmax(18rem,0.8fr)]">
-          <section aria-labelledby="attendance-trend-title" className="rounded-lg border border-line bg-surface p-5">
-            <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
+        <div className="grid gap-3 xl:gap-5 xl:grid-cols-[minmax(0,1.7fr)_minmax(18rem,0.8fr)]">
+          <section aria-labelledby="attendance-trend-title" className="rounded-lg border border-line bg-surface p-3 sm:p-5">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h2 id="attendance-trend-title" className="font-semibold text-ink">Citas por periodo</h2>
-                <p className="mt-1 text-xs text-ink-muted">El ancho compara el volumen; los colores muestran el estado.</p>
+                <p className="mt-1 text-xs text-ink-muted">
+                  {attendance.scheduled} citas · {resolvedCount ? `${(attendance.attendance_rate * 100).toFixed(1)}% de asistencia` : 'Sin citas con estado final'}
+                </p>
               </div>
               <label className="text-xs font-medium text-ink-muted">
                 Intervalo
@@ -563,16 +532,16 @@ export default function ReportsPage() {
               ? <LoadingStatus label="Cargando tendencia…" className="min-h-24 justify-start" />
               : <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-md bg-danger-tint p-4 text-sm text-danger-text"><span>{timelineError || 'No se pudo cargar la tendencia de citas.'}</span><button type="button" onClick={() => setRetryKey((value) => value + 1)} className="font-medium underline underline-offset-2">Reintentar</button></div>
               : timeline.length === 0 || timeline.every((row) => row.scheduled === 0) ? <p className="rounded-md bg-surface-raised p-4 text-sm text-ink-muted">No hay citas en este periodo.</p> : <>
-              <ul className="max-h-80 space-y-3 overflow-y-auto pr-1" aria-label={`Citas agrupadas por ${groupBy === 'week' ? 'semana' : 'mes'}`}>
+              <ul className="max-h-80 space-y-2 overflow-y-auto pr-1" aria-label={`Citas agrupadas por ${groupBy === 'week' ? 'semana' : 'mes'}`}>
                 {timeline.map((row) => {
                   const open = Math.max(0, row.scheduled - row.completed - row.cancelled - row.no_show);
                   const totalWidth = (row.scheduled / maxScheduled) * 100;
-                  const attendedWidth = (row.completed / row.scheduled) * 100;
-                  const noShowWidth = (row.no_show / row.scheduled) * 100;
-                  const cancelledWidth = (row.cancelled / row.scheduled) * 100;
-                  const openWidth = (open / row.scheduled) * 100;
-                  return <li key={row.period} className="grid grid-cols-[5.5rem_minmax(0,1fr)_4.5rem] items-center gap-3 text-xs sm:grid-cols-[8rem_minmax(0,1fr)_5rem]">
-                    <span className="truncate text-ink-muted" title={formatPeriod(row.period, groupBy)}>{formatPeriod(row.period, groupBy)}</span>
+                  const attendedWidth = row.scheduled ? (row.completed / row.scheduled) * 100 : 0;
+                  const noShowWidth = row.scheduled ? (row.no_show / row.scheduled) * 100 : 0;
+                  const cancelledWidth = row.scheduled ? (row.cancelled / row.scheduled) * 100 : 0;
+                  const openWidth = row.scheduled ? (open / row.scheduled) * 100 : 0;
+                  return <li key={row.period} className="grid grid-cols-[minmax(0,7rem)_minmax(0,1fr)_2.5rem] items-center gap-2 text-xs sm:grid-cols-[8rem_minmax(0,1fr)_5rem]">
+                    <span className="truncate text-ink-muted" title={formatPeriod(row.period, groupBy)}>{groupBy === 'week' && <span className="sm:hidden">Sem. del {formatDate(row.period, { day: 'numeric', month: 'short' })}</span>}<span className={groupBy === 'week' ? 'hidden sm:inline' : ''}>{formatPeriod(row.period, groupBy)}</span></span>
                     <div role="img" title={`${row.scheduled} citas · ${row.completed} completadas · ${row.no_show} ausencias · ${row.cancelled} canceladas · ${open} pendientes o confirmadas`} aria-label={`${formatPeriod(row.period, groupBy)}: ${row.scheduled} citas; ${row.completed} completadas, ${row.no_show} ausencias, ${row.cancelled} canceladas y ${open} pendientes o confirmadas`}>
                       {row.scheduled === 0 ? <span className="text-[11px] text-ink-faint">Sin citas</span> : <div className="flex h-3 overflow-hidden rounded-full" style={{ width: `${totalWidth}%` }}>
                         <span className="h-full bg-brand-text" style={{ width: `${attendedWidth}%` }} />
@@ -585,51 +554,61 @@ export default function ReportsPage() {
                   </li>;
                 })}
               </ul>
-              <div className="mt-5 flex flex-wrap gap-x-4 gap-y-2 border-t border-line pt-4 text-xs text-ink-muted" aria-label="Leyenda de estados">
+              <div className="mt-3 flex flex-wrap gap-x-3 gap-y-1.5 border-t border-line pt-2.5 text-xs text-ink-muted" aria-label="Leyenda de estados">
                 <span className="inline-flex items-center gap-1.5"><i className="h-2 w-2 rounded-full bg-brand-text" />Completadas</span>
                 <span className="inline-flex items-center gap-1.5"><i className="h-2 w-2 rounded-full bg-danger-text" />Ausencias</span>
                 <span className="inline-flex items-center gap-1.5"><i className="h-2 w-2 rounded-full bg-warning-accent-text" />Canceladas</span>
                 <span className="inline-flex items-center gap-1.5"><i className="h-2 w-2 rounded-full bg-ink-ghost/45" />Pendientes o confirmadas</span>
               </div>
+              <p className="mt-2 text-xs text-ink-muted">La asistencia se calcula sobre {resolvedCount} citas con estado final.</p>
             </>}
           </section>
 
-          <section aria-labelledby="goals-title" className="rounded-lg border border-line bg-surface p-5">
-            <div className="flex items-start gap-3">
-              <div className="mt-0.5 rounded-full border border-line bg-surface-raised p-2 text-brand-text"><Target className="h-4 w-4" /></div>
+          <section aria-labelledby="goals-title" className="rounded-lg border border-line bg-surface p-3 sm:p-5">
+            <div className="flex items-start gap-2 sm:gap-3">
+              <div className="mt-0.5 shrink-0 rounded-full border border-line bg-surface-raised p-1.5 text-brand-text sm:p-2"><Target className="h-4 w-4" /></div>
               <div>
                 <h2 id="goals-title" className="font-semibold text-ink">Objetivos terapéuticos</h2>
-                <p className="mt-1 text-xs text-ink-muted">Estado actual · fuera del rango de fechas</p>
               </div>
             </div>
             {goalsTotal === 0 ? <p className="mt-5 rounded-md bg-surface-raised p-4 text-sm text-ink-muted">No hay objetivos terapéuticos registrados.</p> : <>
-              <div className="mt-5 flex items-baseline justify-between gap-3">
+              <div className="mt-3 flex items-baseline justify-between gap-3">
                 <p className="text-3xl font-semibold tabular-nums text-ink">{goalsTotal}</p>
                 <p className="text-xs text-ink-muted">{percentage(overview.goals.achieved, goalsTotal)} alcanzados</p>
               </div>
-              <div className="mt-3 flex h-2.5 overflow-hidden rounded-full bg-surface-muted" role="img" aria-label={`${overview.goals.achieved} alcanzados, ${overview.goals.in_progress} en progreso, ${overview.goals.pending} pendientes`}>
+              <div className="mt-2 flex h-2.5 overflow-hidden rounded-full bg-surface-muted" role="img" aria-label={`${overview.goals.achieved} alcanzados, ${overview.goals.in_progress} en progreso, ${overview.goals.pending} pendientes`}>
                 <span className="bg-brand-text" style={{ width: `${(overview.goals.achieved / goalsTotal) * 100}%` }} />
                 <span className="bg-warning-accent2-text" style={{ width: `${(overview.goals.in_progress / goalsTotal) * 100}%` }} />
                 <span className="bg-ink-ghost/45" style={{ width: `${(overview.goals.pending / goalsTotal) * 100}%` }} />
               </div>
-              <dl className="mt-4 divide-y divide-line text-sm">
-                <div className="flex items-center justify-between gap-3 py-2"><dt className="flex items-center gap-2 text-ink-muted"><i className="h-2 w-2 rounded-full bg-brand-text" />Alcanzados</dt><dd className="font-medium tabular-nums text-ink">{overview.goals.achieved}</dd></div>
-                <div className="flex items-center justify-between gap-3 py-2"><dt className="flex items-center gap-2 text-ink-muted"><i className="h-2 w-2 rounded-full bg-warning-accent2-text" />En progreso</dt><dd className="font-medium tabular-nums text-ink">{overview.goals.in_progress}</dd></div>
-                <div className="flex items-center justify-between gap-3 py-2"><dt className="flex items-center gap-2 text-ink-muted"><i className="h-2 w-2 rounded-full bg-ink-ghost/45" />Pendientes</dt><dd className="font-medium tabular-nums text-ink">{overview.goals.pending}</dd></div>
+              <dl className="mt-2 divide-y divide-line text-sm">
+                <div className="flex items-center justify-between gap-3 py-1.5"><dt className="flex items-center gap-2 text-ink-muted"><i className="h-2 w-2 rounded-full bg-brand-text" />Alcanzados</dt><dd className="font-medium tabular-nums text-ink">{overview.goals.achieved}</dd></div>
+                <div className="flex items-center justify-between gap-3 py-1.5"><dt className="flex items-center gap-2 text-ink-muted"><i className="h-2 w-2 rounded-full bg-warning-accent2-text" />En progreso</dt><dd className="font-medium tabular-nums text-ink">{overview.goals.in_progress}</dd></div>
+                <div className="flex items-center justify-between gap-3 py-1.5"><dt className="flex items-center gap-2 text-ink-muted"><i className="h-2 w-2 rounded-full bg-ink-ghost/45" />Pendientes</dt><dd className="font-medium tabular-nums text-ink">{overview.goals.pending}</dd></div>
               </dl>
             </>}
           </section>
         </div>
 
         {isAdmin && workload.length > 0 && <section aria-labelledby="workload-title" className="overflow-hidden rounded-lg border border-line bg-surface">
-          <div className="flex items-start gap-3 border-b border-line p-5">
-            <div className="mt-0.5 rounded-full border border-line bg-surface-raised p-2 text-brand-text"><CalendarCheck className="h-4 w-4" /></div>
+          <div className="flex items-start gap-3 border-b border-line p-3 sm:p-5">
+            <div className="mt-0.5 shrink-0 rounded-full border border-line bg-surface-raised p-1.5 text-brand-text sm:p-2"><CalendarCheck className="h-4 w-4" /></div>
             <div>
               <h2 id="workload-title" className="font-semibold text-ink">Carga del equipo</h2>
               <p className="mt-1 text-xs text-ink-muted">Citas y sesiones realizadas en el periodo; pacientes activos actuales.</p>
             </div>
           </div>
-          <div className="overflow-x-auto">
+          <div className="divide-y divide-line sm:hidden">
+            {workload.map((row) => <article key={row.therapist_id} className="px-3 py-2.5">
+              <h3 className="text-sm font-medium text-ink">{row.therapist_name}</h3>
+              <dl className="mt-1 grid grid-cols-3 gap-2 text-xs text-ink-muted">
+                <div><dt>Citas completadas</dt><dd className="font-semibold tabular-nums text-ink">{row.completed_appointments}</dd></div>
+                <div><dt>Sesiones</dt><dd className="font-semibold tabular-nums text-ink">{row.soap_sessions}</dd></div>
+                <div><dt>Pacientes activos</dt><dd className="font-semibold tabular-nums text-ink">{row.active_patients}</dd></div>
+              </dl>
+            </article>)}
+          </div>
+          <div className="hidden overflow-x-auto sm:block">
             <table className="w-full min-w-[36rem] text-left text-sm">
               <thead className="bg-surface-raised text-xs font-medium text-ink-muted"><tr>
                 <th scope="col" className="px-5 py-3">Terapeuta</th>

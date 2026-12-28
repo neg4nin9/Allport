@@ -244,6 +244,7 @@ export default function AttachmentsManager({
         <div className="relative w-full sm:w-auto sm:flex-1 max-w-sm">
           <MagnifyingGlass className="absolute left-3 top-2.5 h-4 w-4 text-ink-faint" />
           <input
+            autoComplete="off"
             type="text"
             aria-label="Buscar archivos por nombre o tipo"
             placeholder="Buscar por nombre o tipo..."

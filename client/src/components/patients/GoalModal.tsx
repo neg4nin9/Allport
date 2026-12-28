@@ -201,6 +201,7 @@ export default function GoalModal({
               <div className="group relative">
                 <Target className={iconClass} weight="regular" />
                 <input
+                  autoComplete="off"
                   id="goal-title"
                   type="text"
                   name="title"
@@ -223,6 +224,7 @@ export default function GoalModal({
                 Descripción y criterios de logro
               </label>
               <textarea
+                autoComplete="off"
                 id="goal-description"
                 name="description"
                 rows={3}

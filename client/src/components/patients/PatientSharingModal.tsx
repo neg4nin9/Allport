@@ -466,6 +466,7 @@ export default function PatientSharingModal({
                   Notas de traspaso <span className="normal-case tracking-normal">(opcional)</span>
                 </label>
                 <textarea
+                  autoComplete="off"
                   id="handover-notes"
                   value={handoverNotes}
                   onChange={(e) => {

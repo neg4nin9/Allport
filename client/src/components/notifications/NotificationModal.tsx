@@ -342,6 +342,7 @@ export default function NotificationModal({
               <div className="group relative">
                 <UserCircle className={iconClass} weight="regular" />
                 <input
+                  autoComplete="off"
                   id="notification-title"
                   type="text"
                   name="title"
@@ -361,6 +362,7 @@ export default function NotificationModal({
               <div className="group relative">
                 <TextAlignLeft className="pointer-events-none absolute left-3.5 top-3.5 h-4 w-4 text-ink-faint transition-colors group-focus-within:text-brand-text" weight="regular" />
                 <textarea
+                  autoComplete="off"
                   id="notification-message"
                   name="message"
                   rows={3}

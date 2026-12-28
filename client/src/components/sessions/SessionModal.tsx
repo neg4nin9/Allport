@@ -149,7 +149,6 @@ export default function SessionModal({
     id: string;
     letter: string;
     title: string;
-    hint: string;
     placeholder: string;
     letterBg: string;
     sectionBg: string;
@@ -165,8 +164,7 @@ export default function SessionModal({
       id: 'soap-subjective',
       letter: 'S',
       title: 'Subjetivo (Relato del Paciente)',
-      hint: 'Motivo de consulta, síntomas expresados, evolución referida y estado emocional.',
-      placeholder: 'El paciente refiere mejoría en el estado de ánimo, refiere dificultades para conciliar el sueño...',
+      placeholder: 'Motivo de consulta, síntomas, evolución y estado emocional...',
       letterBg: 'bg-[#3F5E4D]',
       sectionBg: 'bg-surface-muted',
       sectionBorder: 'border-line-emphasis',
@@ -181,8 +179,7 @@ export default function SessionModal({
       id: 'soap-objective',
       letter: 'O',
       title: 'Objetivo (Observaciones Clínicas)',
-      hint: 'Conducta observable, signos clínicos, afecto congruente, lenguaje y postura.',
-      placeholder: 'Orientado en tiempo y espacio, contacto visual sostenido, discurso coherente sin fuga de ideas...',
+      placeholder: 'Conducta observable, signos clínicos, afecto, lenguaje y postura...',
       letterBg: 'bg-[#4A7260]',
       sectionBg: 'bg-success-tint',
       sectionBorder: 'border-success-border',
@@ -197,8 +194,7 @@ export default function SessionModal({
       id: 'soap-assessment',
       letter: 'A',
       title: 'Evaluación / Diagnóstico',
-      hint: 'Hipótesis diagnóstica, análisis de progreso y respuesta terapéutica observada.',
-      placeholder: 'F32.1 Episodio depresivo moderado en fase de remisión parcial. Buena adherencia a tareas conductuales...',
+      placeholder: 'Hipótesis diagnóstica, progreso y respuesta terapéutica...',
       letterBg: 'bg-[#7A6035]',
       sectionBg: 'bg-surface-muted',
       sectionBorder: 'border-line-emphasis',
@@ -213,8 +209,7 @@ export default function SessionModal({
       id: 'soap-plan',
       letter: 'P',
       title: 'Plan de Intervención',
-      hint: 'Metas para la próxima sesión, tareas entre sesiones y recomendaciones.',
-      placeholder: 'Continuar con registro de pensamientos automáticos disfuncionales. Próxima sesión en 7 días...',
+      placeholder: 'Metas, tareas entre sesiones y recomendaciones...',
       letterBg: 'bg-[#5C554E]',
       sectionBg: 'bg-surface-elevated',
       sectionBorder: 'border-line-emphasis',
@@ -293,36 +288,24 @@ export default function SessionModal({
             </div>
           </div>
 
-          <div className="flex items-center gap-3 pt-1">
-            <span className="field-label mb-0">
-              Estructura SOAP
-            </span>
-            <div className="flex-1 h-px bg-surface-hover" />
-          </div>
-
-          <div className="space-y-3">
+          <div className="space-y-5">
             {soapFields.map((f) => (
-              <div
-                key={f.key}
-                className="space-y-2 rounded-lg border border-line bg-surface p-3.5"
-              >
-                <div className="flex items-start gap-2.5">
+              <div key={f.key} className="space-y-2">
+                <div className="flex items-center gap-2.5">
                   <span
                     className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-md bg-success-tint font-mono text-[10px] font-bold text-brand-text"
                   >
                     {f.letter}
                   </span>
-                  <div>
-                    <label
-                      htmlFor={f.id}
-                      className="field-label mb-0 block"
-                    >
-                      {f.title}
-                    </label>
-                    <span className="text-[11px] text-ink-muted">{f.hint}</span>
-                  </div>
+                  <label
+                    htmlFor={f.id}
+                    className="field-label mb-0 block flex-1 min-w-0"
+                  >
+                    {f.title}
+                  </label>
                 </div>
                 <textarea
+                  autoComplete="off"
                   id={f.id}
                   rows={3}
                   placeholder={f.placeholder}
@@ -334,24 +317,20 @@ export default function SessionModal({
             ))}
           </div>
 
-          <div className="space-y-2 rounded-lg border border-line bg-surface p-3.5">
-            <div className="flex items-start gap-2.5">
-              <div className="flex h-5 w-5 items-center justify-center rounded bg-surface-chip flex-shrink-0 mt-0.5">
+          <div className="space-y-2">
+            <div className="flex items-center gap-2.5">
+              <div className="flex h-5 w-5 items-center justify-center rounded bg-surface-chip flex-shrink-0">
                 <FileText className="h-3 w-3 text-ink-muted" />
               </div>
-              <div>
-                <label
-                  htmlFor="session-general-notes"
-                  className="field-label mb-0 block"
-                >
-                  Notas Libres y Anotaciones Adicionales
-                </label>
-                <span className="text-[11px] text-ink-ghost">
-                  Comentarios confidenciales del terapeuta, recordatorios o contexto logístico.
-                </span>
-              </div>
+              <label
+                htmlFor="session-general-notes"
+                className="field-label mb-0 block flex-1 min-w-0"
+              >
+                Notas Libres y Anotaciones Adicionales
+              </label>
             </div>
             <textarea
+              autoComplete="off"
               id="session-general-notes"
               rows={2}
               placeholder="Anotaciones complementarias o notas internas..."

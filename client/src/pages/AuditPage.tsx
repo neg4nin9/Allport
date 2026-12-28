@@ -104,10 +104,10 @@ export default function AuditPage() {
       </div>
 
       <section className="grid gap-3 rounded-lg border border-line bg-surface p-4 sm:grid-cols-2 xl:grid-cols-6">
-        <label className="text-xs font-medium text-ink-muted">Actor ID<input value={actorId} onChange={(e) => setActorId(e.target.value)} className="mt-1 block w-full rounded-md border border-line bg-surface px-3 py-2 text-sm text-ink" /></label>
+        <label className="text-xs font-medium text-ink-muted">Actor ID<input autoComplete="off" value={actorId} onChange={(e) => setActorId(e.target.value)} className="mt-1 block w-full rounded-md border border-line bg-surface px-3 py-2 text-sm text-ink" /></label>
         <label className="text-xs font-medium text-ink-muted">Entidad<select value={entityType} onChange={(e) => setEntityType(e.target.value)} className="mt-1 block w-full rounded-md border border-line bg-surface px-3 py-2 text-sm text-ink"><option value="">Todas</option>{['auth','patient','session','appointment','quick_note','file','user','share','goal'].map((value) => <option key={value} value={value}>{value}</option>)}</select></label>
-        <label className="text-xs font-medium text-ink-muted">Acción<input value={action} onChange={(e) => setAction(e.target.value)} placeholder="created" className="mt-1 block w-full rounded-md border border-line bg-surface px-3 py-2 text-sm text-ink" /></label>
-        <label className="text-xs font-medium text-ink-muted">Paciente ID<input value={patientId} onChange={(e) => setPatientId(e.target.value)} className="mt-1 block w-full rounded-md border border-line bg-surface px-3 py-2 text-sm text-ink" /></label>
+        <label className="text-xs font-medium text-ink-muted">Acción<input autoComplete="off" value={action} onChange={(e) => setAction(e.target.value)} placeholder="created" className="mt-1 block w-full rounded-md border border-line bg-surface px-3 py-2 text-sm text-ink" /></label>
+        <label className="text-xs font-medium text-ink-muted">Paciente ID<input autoComplete="off" value={patientId} onChange={(e) => setPatientId(e.target.value)} className="mt-1 block w-full rounded-md border border-line bg-surface px-3 py-2 text-sm text-ink" /></label>
         <label className="text-xs font-medium text-ink-muted">Desde<input type="date" value={from} onChange={(e) => setFrom(e.target.value)} className="mt-1 block w-full rounded-md border border-line bg-surface px-3 py-2 text-sm text-ink" /></label>
         <label className="text-xs font-medium text-ink-muted">Hasta<input type="date" value={to} onChange={(e) => setTo(e.target.value)} className="mt-1 block w-full rounded-md border border-line bg-surface px-3 py-2 text-sm text-ink" /></label>
       </section>

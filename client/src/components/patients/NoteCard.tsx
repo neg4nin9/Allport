@@ -51,6 +51,7 @@ export function NoteCard({
 
         <ErrorPopover message={error || ''} />
         <textarea
+          autoComplete="off"
           rows={compact ? 2 : 3}
           value={editContent}
           onChange={(e) => setEditContent(e.target.value)}

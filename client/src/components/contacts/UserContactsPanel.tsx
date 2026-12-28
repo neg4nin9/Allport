@@ -452,6 +452,7 @@ export default function UserContactsPanel() {
           <div className="relative">
             <MagnifyingGlass aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" />
             <input
+              autoComplete="off"
               autoFocus
               type="search"
               value={search}

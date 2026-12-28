@@ -110,7 +110,7 @@ export default function PatientsPage() {
             {hasActiveFilters
               ? 'No hay pacientes que coincidan con los filtros'
               : isArchivedView
-                ? 'La papelera está vacía'
+                ? 'El archivo está vacío'
                 : 'Aún no hay pacientes registrados'}
           </h3>
           <p className="mx-auto mt-1 max-w-sm text-sm text-ink-muted">

@@ -207,7 +207,7 @@ export default function PatientDetailPage() {
       const result = await patientService.archive(patient.id);
       setPatient(result.patient);
       setIsArchiveDialogOpen(false);
-      showToast('Paciente archivado. Puedes restaurarlo desde la papelera.');
+      showToast('Paciente archivado. Puedes restaurarlo desde el archivo.');
     } catch (err: any) {
       showToast(err?.message || 'No se pudo archivar al paciente.');
     } finally {

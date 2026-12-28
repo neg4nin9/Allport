@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { PlusIcon as Plus, WarningCircleIcon as WarningCircle, ArrowsClockwiseIcon as ArrowsClockwise } from '@phosphor-icons/react';
+import { PlusIcon as Plus, WarningCircleIcon as WarningCircle } from '@phosphor-icons/react';
 import { appointmentService } from '../../services/appointment.service';
 import { userService } from '../../services/user.service';
 import type { Appointment, AppointmentStatus } from '../../types/appointment';
@@ -251,16 +251,6 @@ export default function CalendarPage() {
               )}
             </div>
           )}
-          <button
-            type="button"
-            onClick={() => loadAppointments()}
-            disabled={loading}
-            title="Refrescar agenda"
-            className="flex items-center gap-1.5 rounded-lg border border-line-strong bg-surface px-3 py-2 text-sm font-medium text-ink hover:bg-surface-raised hover:border-line-emphasis active:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30 transition-colors disabled:bg-surface-hover disabled:text-ink-faint disabled:cursor-not-allowed"
-          >
-            <ArrowsClockwise className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
-            <span className="hidden sm:inline">Actualizar</span>
-          </button>
           <button
             type="button"
             onClick={() => handleOpenCreateModal()}

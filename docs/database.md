@@ -4,17 +4,7 @@ El contrato HTTP define campos y comportamiento en [`api-contract.md`](api-contr
 
 ## 1. Migraciones
 
-Las migraciones están en `functions/db/migrations/` y se aplican en orden:
-
-| Migración | Contenido |
-|---|---|
-| `0001`–`0003` | Esquema inicial, índices, restricciones y triggers. |
-| `0004` | Sesiones de autenticación. |
-| `0005`–`0006` | Cola de limpieza R2 y archivado de pacientes. |
-| `0007`–`0009` | Auditoría de pacientes, objetivos terapéuticos y frecuencia de sesiones. |
-| `0010`–`0011` | Plantillas de sesión y notas de traspaso. |
-| `0012`–`0013` | Series de citas recurrentes e índices analíticos. |
-| `0014` | Bitácora global de actividad. |
+Las migraciones están en `functions/db/migrations/` y se aplican en orden. `0001_initial_schema.sql` crea directamente el esquema actual para bases nuevas, incluidos índices, restricciones y triggers.
 
 Comandos:
 
@@ -25,7 +15,7 @@ npm run db:migrate:staging
 npm run db:migrate:production
 ```
 
-Las migraciones son acumulativas: no se editan las ya aplicadas y cada cambio nuevo usa el siguiente número consecutivo. El esquema actual requiere todas las migraciones. En desarrollo, el seed genera datos sintéticos.
+El esquema inicial consolida las migraciones `0001` a `0016`. Las bases que ya aplicaron esas migraciones conservan su historial en `d1_migrations` y omiten `0001`. Esta consolidación presupone que las bases existentes ya están actualizadas. Para cambios futuros, añadir migraciones desde `0017` y mantenerlas intactas una vez aplicadas. En desarrollo, el seed genera datos sintéticos.
 
 ## 2. Modelo de tablas
 
@@ -46,6 +36,7 @@ Las migraciones son acumulativas: no se editan las ya aplicadas y cada cambio nu
 | `appointment_series` | Reglas de citas recurrentes | `patient_id → patients.id`, `therapist_id → users.id` |
 | `file_cleanup_queue` | Claves R2 huérfanas pendientes de borrado | Sin FK: el objeto puede no existir en D1 |
 | `notifications` | Notificaciones | `sender_id`, `recipient_id → users.id` |
+| `user_contacts` | Contactos guardados por usuario | `user_id`, `contact_id → users.id` |
 | `activity_audit_log` | Bitácora global de acciones | `actor_id → users.id`; referencias a entidades sin FK |
 
 Campos y restricciones destacadas:
@@ -103,7 +94,7 @@ npm run db:verify:local
 
 `db:verify:local` comprueba `foreign_key_check` y muestra conteos de tablas seleccionadas.
 
-> **Staging:** `wrangler.jsonc` define la D1 `allport-db-staging` bajo `preview`, pero los scripts derivan el nombre de `--env`. No uses `--env staging` (ni `db:verify:local --remote --env staging`) hasta alinear esa configuración.
+La migración de staging usa el entorno `preview` de Wrangler. Verificar la configuración del destino antes de ejecutar operaciones remotas.
 
 ## 6. Alta segura del primer administrador
 
@@ -111,11 +102,9 @@ No existe contraseña por defecto ni credenciales en el repositorio.
 
 ```bash
 npm run db:create-admin
-npm run db:create-admin -- --remote
-npm run db:create-admin -- --env production --remote
 ```
 
 - Aplica las migraciones pendientes antes de insertar y pide correo, nombre y contraseña de forma interactiva (sin mostrar la contraseña en terminal).
 - Exige 12–128 caracteres, una mayúscula y un dígito, y guarda el hash PBKDF2-SHA-256.
-- Se niega a crear otro administrador si ya existe uno activo, salvo `--force` para una cuenta de emergencia.
-- En remoto exige confirmar el nombre del entorno. Para automatización admite `ALLPORT_ADMIN_EMAIL`, `ALLPORT_ADMIN_NAME` y `ALLPORT_ADMIN_PASSWORD`; la contraseña no se imprime y el archivo SQL temporal se elimina al terminar.
+- Si ya existe un administrador activo, el script se detiene por defecto.
+- Para operaciones remotas, verificar el destino y gestionar las credenciales mediante la configuración segura del entorno. La contraseña no se imprime.

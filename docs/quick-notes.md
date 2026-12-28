@@ -1,6 +1,6 @@
 # Notas rápidas
 
-Contrato HTTP completo en [api-contract.md](api-contract.md), secciones 2.3 y 8.
+El contrato de la API está en [api-contract.md](api-contract.md).
 
 ## Acceso y consultas
 

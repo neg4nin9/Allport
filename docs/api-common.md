@@ -1,6 +1,6 @@
 # Validación y respuestas comunes — Allport
 
-Implementación de las convenciones de [`api-contract.md`](api-contract.md) (§1) en Pages Functions.
+Pages Functions aplica las convenciones generales del [contrato HTTP](api-contract.md#1-convenciones-generales).
 
 ## 1. Helpers
 
@@ -15,9 +15,9 @@ Usa los helpers de respuesta para mantener el formato del contrato.
 
 ## 2. Respuestas y errores
 
-`withApi` añade a toda respuesta las cabeceras de `api-contract.md` §1.7. Para `X-Request-Id`, reutiliza el valor entrante si cumple `^[A-Za-z0-9._-]{8,128}$`; si no, genera `req_...`.
+`withApi` añade a toda respuesta las cabeceras definidas en el [contrato HTTP](api-contract.md#17-identificador-de-petición-y-cabeceras-de-seguridad). Para `X-Request-Id`, reutiliza el valor entrante si cumple `^[A-Za-z0-9._-]{8,128}$`; si no, genera `req_...`.
 
-Los formatos de éxito y error están en [api-contract.md](api-contract.md), §1.3–§1.5. Los errores inesperados devuelven un 500 genérico. En producción, los errores 500 también ocultan el mensaje interno y los detalles. Los errores esperados pueden incluir detalles definidos por la ruta.
+Los formatos de éxito y error están en las [convenciones del contrato HTTP](api-contract.md#1-convenciones-generales). Los errores inesperados devuelven un 500 genérico. En producción, los errores 500 también ocultan el mensaje interno y los detalles. Los errores esperados pueden incluir detalles definidos por la ruta.
 
 ## 3. Validación
 
@@ -35,4 +35,4 @@ Los esquemas admiten `.optional()` y `.default(valor)`. Consulta `functions/lib/
 
 ## 4. Verificación
 
-La suite vigente se ejecuta con `npm test`; alcance en [`verification-phase-13.md`](verification-phase-13.md).
+Ejecuta `npm test` para verificar la suite. Consulta su alcance en [`verification.md`](verification.md).

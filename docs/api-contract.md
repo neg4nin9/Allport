@@ -75,7 +75,7 @@ Envoltorio único:
 }
 ```
 
-- `error`: etiqueta estable en inglés (ver §1.5).
+- `error`: etiqueta estable en inglés (ver Códigos HTTP).
 - `message`: mensaje legible en español, sin datos clínicos.
 - `details`: opcional; solo para errores de validación.
 - `request_id`: siempre presente; mismo valor que el encabezado
@@ -166,7 +166,7 @@ Las descargas de archivos añaden las cabeceras del apartado 9.6.
 2. **Un asistente sin tutor no accede a datos clínicos.** Recibe `403` en
    pacientes, sesiones, citas, notas, archivos y dashboard. Puede usar
    autenticación, su propio perfil y notificaciones.
-3. **Alcance de paciente:** el de la matriz §2.3. La condición SQL se aplica
+3. **Alcance de paciente:** el definido en la matriz de permisos. La condición SQL se aplica
    también al listado, por lo que `total` nunca incluye filas fuera de alcance.
 4. **Rutas anidadas** (`/patients/:patientId/...`) comprueban el permiso del
    paciente; no basta con que el ID exista. Si no hay acceso: `403`. Si el
@@ -277,8 +277,7 @@ Nunca incluye `password_hash` ni datos de sesión.
 
 - **Cookie:** `Set-Cookie: allport_session=...; HttpOnly; Path=/; SameSite=...; Max-Age=86400` (+ `Secure` en producción).
 - **Errores:** `400` campos faltantes; `401` credenciales inválidas con
-  mensaje genérico `Correo o contraseña incorrectos.`; `429` tras 5 intentos
-  fallidos por IP+email en 15 minutos.
+  mensaje genérico `Correo o contraseña incorrectos.`; `429` si se supera el límite de intentos.
 - **No devuelve token.**
 
 ### 4.2 `POST /api/auth/logout`
@@ -359,9 +358,8 @@ Nunca incluye `password_hash` ni datos de sesión.
   cookie; no se puede eliminar al último `admin` activo; no se puede eliminar
   un usuario que sea responsable de pacientes (primero debe transferirlos); si
   es tutor de asistentes, esos asistentes quedan sin tutor (`tutor_id = NULL`).
-- Si `OWNER_ADMIN_EMAIL` está configurado, esa cuenta no se puede eliminar ni
-  cambiar a un rol distinto de `admin` desde la API. Para eliminarla, debe
-  hacerse directamente en la base de datos desde la consola.
+- La cuenta de administración protegida, si está configurada, no se puede eliminar ni
+  cambiar a un rol distinto de `admin` desde la API.
 - **Respuesta 200:** `{ "message": "Usuario eliminado correctamente", "id": 12 }`
   (o `"Tu cuenta se eliminó correctamente"` en la autoeliminación).
 - **Errores:** `400` contraseña actual ausente o incorrecta; `404`; `409` último
@@ -855,12 +853,10 @@ Estados: `pending`, `confirmed`, `completed`, `cancelled`, `no_show`.
   `.msi`, `.dll`, `.com`, `.scr`) se rechazan siempre con `415`.
 - **Nombre original:** se conserva para mostrar y descargar; se sanea para
   cabeceras y se limita a 255 caracteres.
-- **Clave R2:** `patients/{patient_id}/{uuid_v4}` sin extensión predecible. No
-  se deriva del nombre original. El bucket es privado y no tiene dominio
-  público.
+- **Almacenamiento:** la clave se genera independientemente del nombre original. El bucket es privado.
 - **Metadatos D1:** `id`, `patient_id`, `object_key`, `original_name`,
   `mime_type`, `size`, `uploaded_by_id`, `created_at`.
-- `object_key` se devuelve únicamente a administradores y se omite para el resto.
+- La respuesta incluye `filename` únicamente para administradores; se omite para el resto.
 
 ### 9.2 Forma pública de archivo
 
@@ -868,7 +864,7 @@ Estados: `pending`, `confirmed`, `completed`, `cancelled`, `no_show`.
 {
   "id": 400,
   "patient_id": 42,
-  "filename": "patients/42/7f1c2b9e-4a1d-4d6f-9f0a-3c2b1a0d9e8f",
+  "filename": "<clave interna>",
   "original_name": "informe.pdf",
   "mime_type": "application/pdf",
   "size": 348211,
@@ -1118,30 +1114,30 @@ Content-Security-Policy: sandbox
 
 | Ámbito | Implementación actual |
 |---|---|
-| Login | 5 intentos fallidos / 15 min por IP+email; `429` |
-| API general por sesión | 300 peticiones / minuto |
-| Subidas | 20 archivos / hora por usuario |
+| Inicio de sesión | `429` al superar el límite de intentos |
+| API general | Límite por sesión |
+| Subidas | Límite por usuario |
 | Búsquedas | Sin limitador específico |
 | Cuerpo JSON | 1 MiB |
 | Archivo | 25 MiB |
 
-El limitador vive en memoria por instancia; con varias instancias los contadores no se comparten. Son protección básica, no cuotas globales. Configuración y limitaciones en [`operations.md`](operations.md) §3.
+El limitador vive en memoria por instancia; con varias instancias los contadores no se comparten. Son protección básica, no cuotas globales. Configuración y limitaciones en [límites de operación](operations.md#3-rate-limiting).
 
 ### 12.2 CORS
 
-Por defecto no se emite CORS (mismo origen). Si cliente y API se separan, se configura una allowlist por entorno sin comodines, con `credentials: true`, métodos y cabeceras explícitos (ver [`operations.md`](operations.md) §2).
+Por defecto no se emite CORS (mismo origen). Si cliente y API se separan, se configura una allowlist por entorno sin comodines, con `credentials: true`, métodos y cabeceras explícitos (ver [CORS](operations.md#2-cors)).
 
 ### 12.3 Logs
 
-Se registra `request_id`, método, ruta, estado, duración, ID de usuario, rol e identificador de error. Nunca se registran cuerpos clínicos, contraseñas, tokens, cookies, nombres de pacientes ni claves R2 completas. Los 500 guardan traza solo en logs internos. Detalle en [`operations.md`](operations.md) §5.
+Se registra `request_id`, método, ruta, estado, duración, ID de usuario, rol e identificador de error. Nunca se registran cuerpos clínicos, contraseñas, tokens, cookies, nombres de pacientes ni claves R2 completas. Los 500 guardan traza solo en logs internos. Detalle en [logs operativos](operations.md#5-logs-operativos).
 
 ### 12.4 Secretos
 
-Solo en configuración segura de Cloudflare por entorno; el repositorio no contiene secretos ni valores por defecto utilizables en producción. El primer administrador se crea con `npm run db:create-admin` (ver [`database.md`](database.md) §6 y [`operations.md`](operations.md) §4).
+Solo en configuración segura de Cloudflare por entorno; el repositorio no contiene secretos ni valores por defecto utilizables en producción. El primer administrador se crea con `npm run db:create-admin` (ver [alta del primer administrador](database.md#6-alta-segura-del-primer-administrador) y [secretos y variables](operations.md#4-secretos-y-variables)).
 
 ## 13. Retención y eliminación
 
-La política propuesta (plazos y acción al vencer) está en [`operations.md`](operations.md) §6; no se aplica automáticamente.
+La política propuesta (plazos y acción al vencer) está en [retención de datos](operations.md#6-retención-de-datos); no se aplica automáticamente.
 
 - Un `admin` puede archivar un paciente y purgarlo desde la papelera; la purga borra datos clínicos, archivos R2 y accesos. Los archivos siguen la misma retención que el paciente y se eliminan de R2 antes que sus metadatos.
 - Una eliminación puede persistir en backups hasta 30 días; esa ventana se documenta al paciente.

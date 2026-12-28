@@ -1,6 +1,6 @@
 # Archivos clínicos — Allport
 
-Contrato HTTP: [`api-contract.md`](api-contract.md), sección 9.
+Consulta el apartado de archivos clínicos del [contrato HTTP](api-contract.md#9-archivos-clínicos-r2).
 
 El binding R2 es `FILES` (`wrangler.jsonc`), configurado como bucket privado.
 `patient_files.object_key` apunta a los binarios registrados y
@@ -12,7 +12,7 @@ El binding R2 es `FILES` (`wrangler.jsonc`), configurado como bucket privado.
 {
   "id": 400,
   "patient_id": 42,
-  "filename": "patients/42/7f1c2b9e-4a1d-4d6f-9f0a-3c2b1a0d9e8f",
+  "filename": "<clave interna>",
   "original_name": "informe.pdf",
   "mime_type": "application/pdf",
   "size": 348211,
@@ -46,8 +46,7 @@ El binding R2 es `FILES` (`wrangler.jsonc`), configurado como bucket privado.
   rechazan siempre con `415`.
 - **Nombre y clave:** el nombre original se reduce a su base, se eliminan
   caracteres de control y se limita a 255 caracteres conservando la extensión.
-  La clave R2 es `patients/{patient_id}/{uuid_v4}`, no se deriva del nombre y no
-  lleva extensión.
+  La clave R2 se genera independientemente del nombre original.
 - **Borrado:** puede hacerlo quien subió el archivo, el responsable del paciente
   o un `admin`. Se elimina primero R2 y después D1; si R2 falla, la fila D1 se
   conserva y se devuelve `503`.
@@ -59,8 +58,7 @@ El binding R2 es `FILES` (`wrangler.jsonc`), configurado como bucket privado.
 
 ## 3. Consistencia R2/D1
 
-El flujo y los códigos de error están definidos en el contrato §9.11. Puntos a
-tener en cuenta:
+El [contrato HTTP](api-contract.md#911-consistencia-r2d1-y-reintentos) describe el flujo de errores. Puntos a tener en cuenta:
 
 - Si D1 falla y tampoco se puede borrar el objeto recién subido, la clave se
   registra en `file_cleanup_queue` (sin incluirla en logs) y se devuelve `503`.
@@ -75,4 +73,4 @@ público y los binarios solo salen por `/api/files/:id/download`.
 
 ## 4. Verificación
 
-La suite vigente se ejecuta con `npm test`; alcance en [`verification-phase-13.md`](verification-phase-13.md).
+Ejecuta `npm test` para verificar la suite. Consulta su alcance en [`verification.md`](verification.md).

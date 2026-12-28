@@ -117,9 +117,9 @@ sesiones clínicas (estructura SOAP, fechas y permisos), en
 [`docs/sessions.md`](docs/sessions.md). Los archivos clínicos con R2, en
 [`docs/files.md`](docs/files.md). Las notificaciones, en
 [`docs/notifications.md`](docs/notifications.md). Las cifras y citas del
-dashboard, en [`docs/dashboard.md`](docs/dashboard.md). La matriz de cobertura
+dashboard, en [`docs/dashboard.md`](docs/dashboard.md). La cobertura de pruebas
 del contrato y el checklist manual de staging, en
-[`docs/verification-phase-13.md`](docs/verification-phase-13.md).
+[`docs/verification.md`](docs/verification.md).
 
 All endpoints are prefixed with `/api` and protected by session-cookie
 authentication (except the public health and login endpoints).
@@ -158,7 +158,7 @@ La suite HTTP aplica las migraciones desde cero, carga datos sintéticos con una
 contraseña efímera y recorre todos los endpoints con los seis roles del seed.
 Requiere `client/dist` (`npm run build`). No toca `.wrangler/state` ni
 ningún entorno remoto. El detalle está en
-[`docs/verification-phase-13.md`](docs/verification-phase-13.md).
+[`docs/verification.md`](docs/verification.md).
 
 Para staging o producción, usa los comandos `db:migrate:staging` y
 `db:migrate:production` con las credenciales de Cloudflare correspondientes.

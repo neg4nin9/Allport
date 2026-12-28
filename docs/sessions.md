@@ -1,6 +1,6 @@
 # Sesiones clínicas (SOAP) — Allport
 
-Contrato HTTP: [`api-contract.md`](api-contract.md), secciones 1.2, 2 y 6.
+Contrato HTTP: [`api-contract.md`](api-contract.md).
 
 ## 1. Estructura clínica de la nota
 
@@ -21,7 +21,7 @@ El contrato no exige ningún apartado: una sesión puede guardar solo la fecha,
 solo notas generales o cualquier combinación. Enviar `null` limpia un campo en
 una edición; las cadenas vacías se rechazan.
 
-Los valores públicos son los de la sección 6 del contrato (`SessionRow`):
+Los valores públicos de `SessionRow` incluyen
 identificador, paciente, terapeuta, fecha, secciones SOAP, `created_at` y los
 nombres del paciente y del terapeuta. Nunca se exponen datos de autenticación.
 
@@ -64,7 +64,3 @@ nombres del paciente y del terapeuta. Nunca se exponen datos de autenticación.
 
 El desfase se calcula con `Intl.DateTimeFormat`, por lo que el horario de verano
 se aplica sin tablas propias ni dependencias externas.
-
-## 4. Verificación
-
-La suite vigente se ejecuta con `npm test`; alcance en [`verification-phase-13.md`](verification-phase-13.md).

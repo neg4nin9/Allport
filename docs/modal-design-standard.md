@@ -1,6 +1,6 @@
 # Estándar visual para modales
 
-Basado en `AppointmentModal.tsx`, este estándar guía formularios, selectores, previsualizaciones y confirmaciones. Cada tipo conserva los controles que necesita su flujo.
+Este estándar guía formularios, selectores, previsualizaciones y confirmaciones. Cada tipo conserva los controles que necesita su flujo.
 
 ## Estructura
 

@@ -1,6 +1,6 @@
 # Notificaciones — Allport
 
-Contrato HTTP: [`api-contract.md`](api-contract.md), sección 10.
+Contrato HTTP: [`api-contract.md`](api-contract.md).
 
 ## 1. Forma pública
 
@@ -51,7 +51,3 @@ La respuesta incluye los IDs y nombres de emisor y destinatario. No expone sus c
   `read_at` si ya estaba leída.
 - **Borrado:** pueden borrar emisor y destinatario. Respuesta
   `{ "message": "Notificación eliminada correctamente", "id": 500 }`.
-
-## 3. Verificación
-
-La suite vigente se ejecuta con `npm test`; alcance en [`verification-phase-13.md`](verification-phase-13.md).

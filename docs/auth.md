@@ -1,13 +1,13 @@
 # Autenticación y usuarios — Allport
 
-Contrato HTTP: [`api-contract.md`](api-contract.md), sección 4.
+Consulta la autenticación y los usuarios en el [contrato HTTP](api-contract.md#4-autenticación-y-usuarios).
 
 ## 1. Contraseñas
 
 - PBKDF2-SHA-256 con 100 000 iteraciones, salt aleatorio de 16 bytes y hash de 32 bytes.
-- Formato almacenado: `pbkdf2_sha256$<iteraciones>$<salt base64url>$<hash base64url>`. La verificación compara en tiempo constante y es compatible con `scripts/lib/password.mjs` y con el alta del primer administrador.
+- La verificación compara en tiempo constante. El alta del primer administrador utiliza el mismo formato.
 - Política pública: 8–128 caracteres, al menos una mayúscula y un dígito. La nueva contraseña debe ser distinta de la actual.
-- El login con correo inexistente ejecuta igualmente una derivación para no revelar por tiempo si la cuenta existe; el mensaje de error es siempre `Correo o contraseña incorrectos.`
+- El inicio de sesión devuelve `Correo o contraseña incorrectos.` cuando las credenciales no son válidas, sin revelar si existe la cuenta.
 
 ## 2. Sesiones
 
@@ -20,14 +20,14 @@ Contrato HTTP: [`api-contract.md`](api-contract.md), sección 4.
 
 ## 3. Roles y reglas aplicadas
 
-- `requireAuth` resuelve la sesión; `requireRole`, `requireAdmin` y los helpers de pacientes restringen cada operación según la matriz del contrato (§2.3).
+- `requireAuth` resuelve la sesión; `requireRole`, `requireAdmin` y los helpers de pacientes restringen cada operación según la [matriz de permisos del contrato](api-contract.md#23-matriz-de-permisos-por-recurso).
 - Email único sin distinguir mayúsculas; un duplicado devuelve `409`.
 - `tutor_id` solo se acepta para `assistant` y debe ser un terapeuta activo; al cambiar de rol, el tutor se limpia.
 - La autoeliminación exige `current_password`. No se puede eliminar al último administrador activo ni a un usuario responsable de pacientes (`409`).
-- Si `OWNER_ADMIN_EMAIL` está configurado, esa cuenta no se puede eliminar ni degradar desde la API.
+- La cuenta de administración protegida, si está configurada, no se puede eliminar ni degradar desde la API.
 - Las respuestas usan la forma pública y nunca incluyen `password_hash`, tokens ni estado de sesión.
-- El límite de intentos de login (5 fallos por IP+email en 15 minutos) se implementa en `functions/lib/rate-limit.ts`; sus limitaciones están en [`operations.md`](operations.md) §3.
+- El inicio de sesión aplica un límite de intentos. Consulta los límites operativos en [operaciones](operations.md).
 
 ## 4. Verificación
 
-La suite vigente se ejecuta con `npm test`; alcance en [`verification-phase-13.md`](verification-phase-13.md).
+Ejecuta `npm test` para verificar la suite. Consulta su alcance en [`verification.md`](verification.md).

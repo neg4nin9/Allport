@@ -4,7 +4,7 @@ Guía de operación, copias y recuperación. Los plazos y servicios pendientes s
 
 ## 1. Cabeceras de seguridad
 
-Las cabeceras comunes y las de producción están definidas en [`api-contract.md`](api-contract.md) §1.7 y se aplican en `functions/lib/http.ts` y `functions/lib/security.ts`. Las descargas de archivos añaden las cabeceras descritas en [`files.md`](files.md).
+El contrato de la API describe las cabeceras comunes y las de producción en [`api-contract.md`](api-contract.md). Las descargas añaden las cabeceras descritas en [`files.md`](files.md).
 
 ## 2. CORS
 
@@ -18,20 +18,20 @@ Sin comodines. La allowlist habilita `credentials`, métodos `GET, POST, PUT, PA
 
 ## 3. Rate limiting
 
-Implementado en `functions/lib/rate-limit.ts`. Los límites (login, API general y subidas) están en `api-contract.md` §12.1.
+Los límites de acceso, uso de la API y subidas se describen en [`api-contract.md`](api-contract.md).
 
 El contador vive en memoria por instancia. No garantiza un límite global cuando hay varias instancias. Un contador distribuido requiere infraestructura adicional.
 
 ## 4. Secretos y variables
 
-- Ningún secreto se guarda en el repositorio ni en `wrangler.jsonc`; se configuran con `wrangler secret put <NAME> --env <ENV>`.
+- Configura los secretos mediante el gestor de secretos del entorno de despliegue. Evita incluirlos en el repositorio o en archivos de configuración versionados.
 - Para desarrollo local se usa `.dev.vars` (ignorado por git).
 - Variables no sensibles en `wrangler.jsonc`: `APP_ENV` (`development`, `preview`, `production`), `CLINIC_TIMEZONE` (IANA) y `CORS_ORIGINS` (vacío = mismo origen).
-- El primer administrador se crea con `npm run db:create-admin` (ver [`database.md`](database.md) §6).
+- Para crear el primer administrador, consulta [`database.md`](database.md).
 
 ## 5. Logs operativos
 
-Las peticiones se registran en JSON mediante `functions/lib/logger.ts`: identificador, método, ruta sin query, estado y duración. Pueden incluir ID y rol del usuario y una etiqueta de error. En producción los errores inesperados no registran mensaje ni traza.
+Las peticiones se registran en JSON con identificador, método, ruta sin parámetros de consulta, estado y duración. Pueden incluir ID y rol del usuario y una etiqueta de error. En producción los errores inesperados omiten el mensaje y la traza.
 
 Cloudflare puede capturar la salida de consola. La retención no se configura en el código; confirmar el plazo en la cuenta.
 
@@ -52,12 +52,10 @@ Un `admin` puede archivar un paciente (`DELETE /api/patients/:id`) y luego elimi
 
 ## 7. Backups de D1
 
-La disponibilidad y retención de copias automáticas dependen del servicio y plan configurados; confírmalas en Cloudflare. Exportaciones manuales:
+La disponibilidad y retención de copias automáticas dependen del servicio y plan configurados. Confírmalas en Cloudflare. Para una exportación manual, sustituye las variables por los valores del entorno autorizado.
 
 ```bash
-wrangler d1 export allport-db --local --output=backup_$(date +%Y%m%d).sql
-wrangler d1 export allport-db-staging --remote --env preview --output=backup_staging_$(date +%Y%m%d).sql
-wrangler d1 export allport-db-production --remote --env production --output=backup_prod_$(date +%Y%m%d).sql
+wrangler d1 export "$D1_DATABASE" --remote --env "$DEPLOY_ENV" --output="$BACKUP_FILE"
 ```
 
 Los archivos exportados contienen datos clínicos; deben cifrarse, almacenarse en un destino seguro con acceso restringido y no guardarse en el repositorio.
@@ -65,14 +63,13 @@ Los archivos exportados contienen datos clínicos; deben cifrarse, almacenarse e
 ### Restauración D1
 
 ```bash
-wrangler d1 execute allport-db --local --file=backup_20260101.sql
-wrangler d1 execute allport-db-staging --remote --env preview --file=backup_20260101.sql
+wrangler d1 execute "$D1_DATABASE" --remote --env "$DEPLOY_ENV" --file="$BACKUP_FILE"
 ```
 
 Antes de restaurar en producción:
 
 1. Validar el archivo SQL con una herramienta compatible con SQLite (`PRAGMA integrity_check` no funciona mediante `wrangler d1 execute`).
-2. Restaurar primero en staging y comprobar claves foráneas con `wrangler d1 execute allport-db-staging --remote --env preview --command "PRAGMA foreign_key_check;"`. El script `db:verify:local` construye el nombre de la base a partir del entorno y no corresponde al nombre de staging.
+2. Restaurar primero en un entorno de prueba y comprobar las claves foráneas con `PRAGMA foreign_key_check;`.
 3. Documentar la ventana de mantenimiento y notificar al equipo.
 
 ## 8. Backups de R2
@@ -90,9 +87,9 @@ El bucket de backup debe ser privado, sin dominio público y con acceso restring
 Si se elimina un objeto accidentalmente:
 
 1. Comprobar si existe en el bucket de backup.
-2. Copiarlo al bucket principal con la misma clave (`patients/{patient_id}/{uuid_v4}`).
+2. Copiarlo al bucket principal con su clave original.
 3. Verificar que los metadatos de `patient_files` coinciden con el objeto restaurado.
-4. Si se perdieron los metadatos, insertar manualmente la fila en D1 con los datos del backup.
+4. Si se perdieron los metadatos, recuperarlos desde una copia validada antes de modificar la base de datos.
 
 ## 10. Rollback de código
 

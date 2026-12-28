@@ -1,6 +1,6 @@
 # Autorización y pacientes — Allport
 
-Contrato HTTP: [`api-contract.md`](api-contract.md), secciones 2 y 5.
+Contrato HTTP: [`api-contract.md`](api-contract.md).
 
 ## 1. Alcance clínico
 
@@ -57,7 +57,3 @@ de comprobar la existencia.
   responsable ni receptor de un acceso compartido.
 - **Datos sensibles:** las respuestas usan la forma pública de paciente y nunca
   incluyen datos de autenticación.
-
-## 3. Verificación
-
-La suite vigente se ejecuta con `npm test`; alcance en [`verification-phase-13.md`](verification-phase-13.md).

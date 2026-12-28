@@ -1,22 +1,17 @@
 import { useEffect, useMemo, useState } from 'react';
-import { MagnifyingGlassIcon as MagnifyingGlass, BellSimpleIcon as BellSimple, TrayIcon as Tray, PaperPlaneTiltIcon as PaperPlaneTilt, WarningCircleIcon as WarningCircle, WarningIcon as Warning, UsersThreeIcon as UsersThree, CaretLeftIcon as CaretLeft, CaretDownIcon as CaretDown, XIcon as X } from '@phosphor-icons/react';
+import { MagnifyingGlassIcon as MagnifyingGlass, BellSimpleIcon as BellSimple, TrayIcon as Tray, PaperPlaneTiltIcon as PaperPlaneTilt, WarningCircleIcon as WarningCircle, UsersThreeIcon as UsersThree, CaretLeftIcon as CaretLeft, XIcon as X } from '@phosphor-icons/react';
 import { useAuth } from '../../contexts/AuthContext';
 import { notificationService } from '../../services/notification.service';
 import { notifyNotificationsChanged, useNotifications } from '../../hooks/useNotifications';
-import {
-  formatNotificationDateTime,
-  isNotificationUpcoming,
-  notificationDayOffset,
-  type NotificationCardGroup,
-} from '../../utils/notifications';
+import DeleteNotificationDialog from './DeleteNotificationDialog';
+import NotificationGroups from './NotificationGroups';
+import NotificationsSkeleton from './NotificationsSkeleton';
+import { groupNotifications } from './notificationPageUtils';
 import NotificationModal from '../../components/notifications/NotificationModal';
-import NotificationCard from '../../components/notifications/NotificationCard';
 import UserContactsPanel from '../../components/contacts/UserContactsPanel';
 import Toast from '../../components/ui/Toast';
-import Modal from '../../components/ui/Modal';
 import { usePageMeta } from '../../hooks/usePageMeta';
 import type { Notification } from '../../types/notification';
-import { LoadingSpinner, Skeleton } from '../../components/ui/Loading';
 
 type NotificationTab = 'received' | 'sent';
 
@@ -39,101 +34,6 @@ function useMediaQuery(query: string): boolean {
 function readableError(err: unknown, fallback: string): string {
   const message = (err as { message?: string } | null)?.message;
   return message && message.trim() !== '' ? message : fallback;
-}
-
-function NotificationsSkeleton() {
-  return (
-    <div className="space-y-2 sm:space-y-3" role="status" aria-label="Cargando notificaciones">
-      {[0, 1, 2, 3].map((row) => (
-        <div
-          key={row}
-          className="space-y-2.5 rounded-lg border border-line bg-surface p-3 sm:space-y-3 sm:p-5"
-          aria-hidden="true"
-        >
-          <div className="flex items-center gap-3">
-            <Skeleton className="h-8 w-8 rounded-md sm:h-9 sm:w-9" />
-            <div className="flex-1 space-y-2">
-              <Skeleton className="h-4 w-2/3" />
-              <Skeleton tone="muted" className="h-3 w-1/3" />
-            </div>
-          </div>
-          <Skeleton tone="muted" className="h-3 w-full" />
-        </div>
-      ))}
-    </div>
-  );
-}
-
-interface DeleteNotificationDialogProps {
-  notification: Notification;
-  deleting: boolean;
-  error: string | null;
-  onConfirm: () => void;
-  onCancel: () => void;
-}
-
-function DeleteNotificationDialog({
-  notification,
-  deleting,
-  error,
-  onConfirm,
-  onCancel,
-}: DeleteNotificationDialogProps) {
-  return (
-    <Modal
-      open
-      onClose={onCancel}
-      titleId="delete-notification-title"
-      title="¿Eliminar notificación?"
-      role="alertdialog"
-      accent="danger"
-      icon={<Warning className="h-4 w-4" weight="regular" />}
-      iconClassName="text-danger-text"
-      maxWidth="max-w-md"
-      closeDisabled={deleting}
-      mobileSheet
-      footer={
-        <div className="flex w-full flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-          <button
-            type="button"
-            onClick={onCancel}
-            disabled={deleting}
-            className="secondary-action min-h-11 w-full disabled:cursor-not-allowed disabled:opacity-60 sm:min-h-10 sm:w-auto"
-          >
-            Cancelar
-          </button>
-          <button
-            type="button"
-            onClick={onConfirm}
-            disabled={deleting}
-            className="danger-action min-h-11 w-full disabled:cursor-not-allowed sm:min-h-10 sm:w-auto"
-          >
-            {deleting && <LoadingSpinner size="sm" className="text-current" />}
-            Sí, eliminar notificación
-          </button>
-        </div>
-      }
-    >
-      <p className="text-sm leading-relaxed text-ink-soft">
-        Estás a punto de eliminar{' '}
-        <strong className="font-semibold text-ink">{notification.title}</strong>. Esta acción
-        no se puede deshacer y desaparecerá de la agenda de los participantes.
-      </p>
-      <div className="mt-3 rounded-md border-l-2 border-l-line-emphasis bg-surface-raised px-3 py-2">
-        <p className="font-mono text-[11px] tabular-nums text-ink-muted">
-          {formatNotificationDateTime(notification.scheduled_at)}
-        </p>
-      </div>
-      {error && (
-        <div
-          role="alert"
-          className="mt-4 rounded-md border border-danger-border bg-danger-tint px-3 py-2 text-xs text-danger-text"
-        >
-          {error}
-        </div>
-      )}
-    </Modal>
-  );
 }
 
 export default function NotificationsPage() {
@@ -226,54 +126,7 @@ export default function NotificationsPage() {
   }, [scope, received, sent, search]);
   const noSearchResults = hasSearchQuery && activeItems.length > 0 && visibleItems.length === 0;
 
-  const notificationGroups = useMemo(() => {
-    const buckets = new Map<NotificationCardGroup, Notification[]>();
-    for (const notification of visibleItems) {
-      const date = new Date(notification.scheduled_at);
-      let key: NotificationCardGroup = 'invalid';
-      if (!Number.isNaN(date.getTime())) {
-        if (!isNotificationUpcoming(notification.scheduled_at)) key = 'overdue';
-        else {
-          const dayOffset = notificationDayOffset(notification.scheduled_at) ?? 0;
-          if (dayOffset === 0) key = 'today';
-          else if (dayOffset === 1) key = 'tomorrow';
-          else if (dayOffset <= 7) key = 'week';
-          else key = 'later';
-        }
-      }
-      const bucket = buckets.get(key);
-      if (bucket) bucket.push(notification);
-      else buckets.set(key, [notification]);
-    }
-
-    const labels: Record<NotificationCardGroup, string> = {
-      overdue: 'Vencidas',
-      today: 'Hoy',
-      tomorrow: 'Mañana',
-      week: 'Esta semana',
-      later: 'Más adelante',
-      invalid: 'Sin fecha válida',
-    };
-    const order: NotificationCardGroup[] = [
-      'today',
-      'tomorrow',
-      'week',
-      'later',
-      'invalid',
-      'overdue',
-    ];
-    return order
-      .filter((key) => buckets.has(key))
-      .map((key) => ({
-        key,
-        label: labels[key],
-        notifications: [...(buckets.get(key) ?? [])].sort((a, b) => {
-          const aTime = new Date(a.scheduled_at).getTime();
-          const bTime = new Date(b.scheduled_at).getTime();
-          return aTime - bTime;
-        }),
-      }));
-  }, [visibleItems]);
+  const notificationGroups = useMemo(() => groupNotifications(visibleItems), [visibleItems]);
 
   const handleOpenCreate = () => {
     setNotificationToEdit(null);
@@ -633,58 +486,23 @@ export default function NotificationsPage() {
               </div>
             )
           ) : (
-            <div className="space-y-3 md:space-y-6">
-              {notificationGroups.map((group) => (
-                <section key={group.key} aria-labelledby={`notification-group-${group.key}`}>
-                  <div className="mb-1.5 flex items-center justify-between sm:mb-2">
-                    {group.key === 'overdue' ? (
-                      <button
-                        type="button"
-                        aria-expanded={overdueExpanded || hasSearchQuery}
-                        aria-controls="overdue-notifications"
-                        onClick={() => setOverdueExpanded((expanded) => !expanded)}
-                        disabled={hasSearchQuery}
-                        className="flex w-full items-center justify-between gap-2 rounded-md border border-line bg-surface-muted px-3 py-2 text-left text-xs font-semibold text-ink-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40"
-                      >
-                        <span id="notification-group-overdue">{group.label} ({group.notifications.length})</span>
-                        <CaretDown aria-hidden="true" className={`h-4 w-4 transition-transform motion-reduce:transition-none ${overdueExpanded || hasSearchQuery ? 'rotate-180' : ''}`} />
-                      </button>
-                    ) : (
-                      <h2
-                        id={`notification-group-${group.key}`}
-                        className="text-xs font-semibold text-ink-soft"
-                      >
-                        {group.label}
-                      </h2>
-                    )}
-                  </div>
-                  <ul
-                    id={group.key === 'overdue' ? 'overdue-notifications' : undefined}
-                    hidden={group.key === 'overdue' && !overdueExpanded && !hasSearchQuery}
-                    className="space-y-1.5"
-                  >
-                    {group.notifications.map((notification) => (
-                      <NotificationCard
-                        key={notification.id}
-                        notification={notification}
-                        scope={scope}
-                        groupKey={group.key}
-                        isExpanded={expandedIds.has(notification.id)}
-                        isOwnNotification={notification.sender_id === user?.id}
-                        menuOpen={openMenuId === notification.id}
-                        menuPosition={menuPosition}
-                        onToggle={(item) => void toggleExpanded(item)}
-                        onOpenEdit={handleOpenEdit}
-                        onRequestDelete={handleRequestDelete}
-                        onToggleMenu={toggleMenu}
-                        onOpenMenu={openMenuFromRect}
-                        onCloseMenu={() => setOpenMenuId(null)}
-                      />
-                    ))}
-                  </ul>
-                </section>
-              ))}
-            </div>
+            <NotificationGroups
+              groups={notificationGroups}
+              scope={scope}
+              userId={user?.id}
+              expandedIds={expandedIds}
+              overdueExpanded={overdueExpanded}
+              hasSearchQuery={hasSearchQuery}
+              onToggleOverdue={() => setOverdueExpanded((expanded) => !expanded)}
+              openMenuId={openMenuId}
+              menuPosition={menuPosition}
+              onToggle={(item) => void toggleExpanded(item)}
+              onOpenEdit={handleOpenEdit}
+              onRequestDelete={handleRequestDelete}
+              onToggleMenu={toggleMenu}
+              onOpenMenu={openMenuFromRect}
+              onCloseMenu={() => setOpenMenuId(null)}
+            />
           )}
         </section>
 

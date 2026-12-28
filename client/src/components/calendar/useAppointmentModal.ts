@@ -1,8 +1,8 @@
+import { useAppointmentPatientSearch } from './useAppointmentPatientSearch';
+import { formatDateToInput, formatTimeToInput, formatConflictLabel } from './appointmentFormUtils';
 import { useEffect, useState, type FormEvent } from 'react';
 import { ApiError } from '../../services/api';
 import { appointmentService } from '../../services/appointment.service';
-import { patientService } from '../../services/patient.service';
-import type { Patient } from '../../types/patient';
 import type {
   Appointment,
   AppointmentScope,
@@ -35,53 +35,18 @@ export interface AppointmentModalProps {
   initialPatientId?: number | null;
 }
 
-function pad2(n: number): string {
-  return n < 10 ? `0${n}` : `${n}`;
-}
-
-function formatDateToInput(d: Date): string {
-  return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
-}
-
-function formatTimeToInput(d: Date): string {
-  return `${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
-}
-
-function formatConflictLabel(conflict: SeriesConflict): string {
-  const [y, m, d] = conflict.date.split('-').map(Number);
-  const dateObj = new Date(y, (m || 1) - 1, d || 1);
-  const dateLabel = !isNaN(dateObj.getTime())
-    ? dateObj.toLocaleDateString('es-MX', {
-        weekday: 'short',
-        day: '2-digit',
-        month: 'short',
-        year: 'numeric',
-      })
-    : conflict.date;
-  const start = new Date(conflict.start_datetime);
-  const end = new Date(conflict.end_datetime);
-  const timeRange =
-    !isNaN(start.getTime()) && !isNaN(end.getTime())
-      ? `${formatTimeToInput(start)}–${formatTimeToInput(end)}`
-      : '';
-  return timeRange ? `${dateLabel} · ${timeRange}` : dateLabel;
-}
-
-
 export function useAppointmentModal({
   isOpen, onClose, onSaved, onDeleted, onSeriesChanged, appointmentToEdit,
   initialDate, initialTime, initialPatientId,
 }: AppointmentModalProps) {
   const isEditing = Boolean(appointmentToEdit);
 
-  const [patients, setPatients] = useState<Patient[]>([]);
-  const [loadingPatients, setLoadingPatients] = useState(false);
-  const [patientsLoadError, setPatientsLoadError] = useState(false);
-  const [patientsLoadAttempt, setPatientsLoadAttempt] = useState(0);
-  const [patientSearch, setPatientSearch] = useState('');
-  const [patientListOpen, setPatientListOpen] = useState(false);
-
   const [patientId, setPatientId] = useState<number | ''>('');
+  const {
+    patients, loadingPatients, patientsLoadError, setPatientsLoadAttempt,
+    patientSearch, setPatientSearch, setPatientListOpen, filteredPatients, showPatientResults,
+    selectedPatientName, handlePatientSearchChange, handleSelectPatient, togglePatientList,
+  } = useAppointmentPatientSearch(isOpen, patientId, setPatientId);
   const [title, setTitle] = useState('Sesión de Psicoterapia');
   const [startDate, setStartDate] = useState('');
   const [startTime, setStartTime] = useState('10:00');
@@ -104,44 +69,6 @@ export function useAppointmentModal({
   const [showEditScopeModal, setShowEditScopeModal] = useState(false);
   const [editScope, setEditScope] = useState<AppointmentScope>('single');
   const [deleteScope, setDeleteScope] = useState<AppointmentScope>('single');
-
-  useEffect(() => {
-    if (!isOpen) return;
-
-    let isMounted = true;
-    setLoadingPatients(true);
-    setPatientsLoadError(false);
-
-    patientService
-      .getAll({ limit: 200 })
-      .catch((err) => {
-        console.warn('patientService.getAll({ limit: 200 }) failed, retrying without limit:', String(err?.message ?? err).replace(/[\r\n\t\x00-\x1F\x7F[\]]/g, ' '));
-        return patientService.getAll();
-      })
-      .then((data: Patient[] | { data?: Patient[] }) => {
-        if (!isMounted) return;
-        const patientList = Array.isArray(data)
-          ? data
-          : Array.isArray(data?.data)
-            ? data.data
-            : [];
-        setPatients(patientList);
-      })
-      .catch((err) => {
-        console.error('Error loading patients for calendar modal:', String(err?.message ?? err).replace(/[\r\n\t\x00-\x1F\x7F[\]]/g, ' '));
-        if (isMounted) {
-          setPatients([]);
-          setPatientsLoadError(true);
-        }
-      })
-      .finally(() => {
-        if (isMounted) setLoadingPatients(false);
-      });
-
-    return () => {
-      isMounted = false;
-    };
-  }, [isOpen, patientsLoadAttempt]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -264,20 +191,6 @@ export function useAppointmentModal({
       setDurationMinutes(parsed);
     }
   };
-
-  const handlePatientSearchChange = (value: string) => {
-    setPatientSearch(value);
-    setPatientId('');
-    if (value.trim()) setPatientListOpen(true);
-  };
-
-  const handleSelectPatient = (id: number) => {
-    setPatientId(id);
-    setPatientSearch('');
-    setPatientListOpen(false);
-  };
-
-  const togglePatientList = () => setPatientListOpen((open) => !open);
 
   const handleClose = () => {
     if (!isEditing) clearAppointmentDraft();
@@ -520,20 +433,6 @@ export function useAppointmentModal({
       }
     }
   };
-
-  const selectedPatient = (Array.isArray(patients) ? patients : []).find((p) => p.id === patientId);
-  const selectedPatientName = selectedPatient
-    ? `${selectedPatient.first_name} ${selectedPatient.last_name}`
-    : '';
-  const patientTerm = patientSearch.trim().toLowerCase();
-  const showPatientResults = patientListOpen;
-  const filteredPatients = (Array.isArray(patients) ? patients : [])
-    .filter((p) => p.status !== 'archived')
-    .filter((p) => {
-      if (!patientTerm) return true;
-      const fullName = `${p.first_name} ${p.last_name}`.toLowerCase();
-      return fullName.includes(patientTerm) || (p.phone && p.phone.includes(patientTerm));
-    });
 
   const numericDuration =
     typeof durationMinutes === 'number' && !Number.isNaN(durationMinutes) ? durationMinutes : 0;

@@ -10,6 +10,7 @@ import type {
 } from '../types/patient';
 import type { SessionItem } from '../types/session';
 import type { Appointment, AppointmentStatus } from '../types/appointment';
+import { toPatientAppointment } from './patientAppointmentUtils';
 
 export type TabType = 'expediente' | 'citas' | 'archivos' | 'notas' | 'objetivos' | 'historial';
 type DataTab = 'expediente' | 'citas' | 'archivos' | 'notas';
@@ -208,21 +209,7 @@ export function usePatientDetail(patientId: number) {
 
   const handleAppointmentSaved = (saved: Appointment) => {
     const wasEditing = Boolean(appointmentToEdit);
-    const appt: PatientAppointment = {
-      id: saved.id,
-      patient_id: saved.patient_id,
-      therapist_id: saved.therapist_id,
-      title: saved.title,
-      start_datetime: saved.start_datetime,
-      end_datetime: saved.end_datetime,
-      status: saved.status,
-      type_color: saved.type_color,
-      notes: saved.notes,
-      series_id: saved.series_id ?? null,
-      occurrence_index: saved.occurrence_index ?? null,
-      is_exception: saved.is_exception ?? 0,
-      created_at: saved.created_at,
-    };
+    const appt = toPatientAppointment(saved);
     setAppointments((prev) => {
       const exists = prev.some((a) => a.id === appt.id);
       return exists ? prev.map((a) => (a.id === appt.id ? appt : a)) : [appt, ...prev];

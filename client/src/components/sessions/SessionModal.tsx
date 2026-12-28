@@ -1,11 +1,8 @@
+import { useSessionForm } from './useSessionForm';
 import { ErrorPopover, SubmitAction, handleFormInvalid } from '../ui/FormFeedback';
-import React, { useState, useEffect } from 'react';
+import { useEffect } from 'react';
 import { CalendarIcon as Calendar, FloppyDiskIcon as FloppyDisk, FileTextIcon as FileText, ClipboardTextIcon as ClipboardText, LayoutIcon as Layout } from '@phosphor-icons/react';
-import { sessionService } from '../../services/session.service';
-import { sessionTemplateService } from '../../services/session-template.service';
-import type { SessionItem, CreateSessionData, UpdateSessionData } from '../../types/session';
-import type { SessionTemplate } from '../../types/session-template';
-import { formatLocalDateKey } from '../../utils/dateFormat';
+import type { SessionItem } from '../../types/session';
 import { modalPrimaryActionClass, modalSecondaryActionClass } from '../ui/modalFormStyles';
 import RequiredMark from '../ui/RequiredMark';
 import Modal from '../ui/Modal';
@@ -25,66 +22,10 @@ export default function SessionModal({
   patientId,
   sessionToEdit,
 }: SessionModalProps) {
-  const isEditing = Boolean(sessionToEdit);
-
-  const [formData, setFormData] = useState({
-    session_date: formatLocalDateKey(),
-    subjective: '',
-    objective: '',
-    assessment: '',
-    plan: '',
-    general_notes: '',
-  });
-
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [templates, setTemplates] = useState<SessionTemplate[]>([]);
-  const [selectedTemplateId, setSelectedTemplateId] = useState<string>('');
-
-  useEffect(() => {
-    if (sessionToEdit) {
-      setFormData({
-        session_date: sessionToEdit.session_date || formatLocalDateKey(),
-        subjective: sessionToEdit.subjective || '',
-        objective: sessionToEdit.objective || '',
-        assessment: sessionToEdit.assessment || '',
-        plan: sessionToEdit.plan || '',
-        general_notes: sessionToEdit.general_notes || '',
-      });
-    } else {
-      setFormData({
-        session_date: formatLocalDateKey(),
-        subjective: '',
-        objective: '',
-        assessment: '',
-        plan: '',
-        general_notes: '',
-      });
-    }
-    setError(null);
-    setSelectedTemplateId('');
-  }, [sessionToEdit, isOpen]);
-
-  useEffect(() => {
-    if (isOpen && !sessionToEdit) {
-      sessionTemplateService.getAll().then(setTemplates).catch(() => setTemplates([]));
-    }
-  }, [isOpen, sessionToEdit]);
-
-  function applyTemplate(id: string) {
-    setSelectedTemplateId(id);
-    if (!id) return;
-    const tpl = templates.find((t) => String(t.id) === id);
-    if (!tpl) return;
-    setFormData((prev) => ({
-      ...prev,
-      subjective: tpl.subjective ?? '',
-      objective: tpl.objective ?? '',
-      assessment: tpl.assessment ?? '',
-      plan: tpl.plan ?? '',
-      general_notes: tpl.notes ?? '',
-    }));
-  }
+  const {
+    isEditing, formData, setFormData, loading, error, setError,
+    templates, selectedTemplateId, applyTemplate, handleSubmit,
+  } = useSessionForm({ isOpen, onClose, onSaved, patientId, sessionToEdit });
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -103,45 +44,6 @@ export default function SessionModal({
   }, [isOpen, onClose]);
 
   if (!isOpen) return null;
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setLoading(true);
-    setError(null);
-
-    try {
-      if (isEditing && sessionToEdit) {
-        const updatePayload: UpdateSessionData = {
-          session_date: formData.session_date,
-          subjective: formData.subjective.trim() || null,
-          objective: formData.objective.trim() || null,
-          assessment: formData.assessment.trim() || null,
-          plan: formData.plan.trim() || null,
-          general_notes: formData.general_notes.trim() || null,
-        };
-        const updated = await sessionService.update(sessionToEdit.id, updatePayload);
-        onSaved(updated);
-      } else {
-        const createPayload: CreateSessionData = {
-          patient_id: patientId,
-          session_date: formData.session_date,
-          subjective: formData.subjective.trim() || null,
-          objective: formData.objective.trim() || null,
-          assessment: formData.assessment.trim() || null,
-          plan: formData.plan.trim() || null,
-          general_notes: formData.general_notes.trim() || null,
-        };
-        const created = await sessionService.create(createPayload);
-        onSaved(created);
-      }
-      onClose();
-    } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : 'Error al guardar la sesión clínica';
-      setError(message);
-    } finally {
-      setLoading(false);
-    }
-  };
 
   type SoapKey = 'subjective' | 'objective' | 'assessment' | 'plan';
   const soapFields: Array<{

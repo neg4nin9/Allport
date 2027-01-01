@@ -5,6 +5,8 @@ import { formatDate, formatTime } from '../../utils/dateFormat';
 import EmptyState from '../EmptyState';
 import AppointmentStatusBadge from '../calendar/AppointmentStatusBadge';
 import { Skeleton } from '../ui/Loading';
+import { usePresence } from '../../hooks/usePresence';
+import DynamicCollapsible from '../ui/DynamicCollapsible';
 
 interface TimelineItemProps {
   appt: PatientAppointment;
@@ -29,7 +31,7 @@ function TimelineItem({ appt, isPast, onUpdateStatus, onEditAppointment }: Timel
         <div className="w-px flex-1 bg-surface-chip mt-1" />
       </div>
 
-      <div className={`mb-2 min-w-0 flex-1 rounded-lg border transition-colors ${
+      <div className={`card-interactive mb-2 min-w-0 flex-1 rounded-lg border ${
         isPast
           ? 'border-line bg-surface hover:border-line-emphasis'
           : 'border-success-border bg-surface hover:border-success-border'
@@ -51,7 +53,7 @@ function TimelineItem({ appt, isPast, onUpdateStatus, onEditAppointment }: Timel
                 onClick={() => onEditAppointment(appt)}
                 aria-label="Editar cita"
                 title="Editar cita"
-                className="flex h-8 w-8 items-center justify-center rounded text-ink-muted hover:text-brand-text hover:bg-success-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30"
+                className="flex min-h-10 min-w-10 items-center justify-center rounded text-ink-muted hover:text-brand-text hover:bg-success-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30"
               >
                 <PencilSimple className="h-3.5 w-3.5" weight="regular" />
               </button>
@@ -94,6 +96,7 @@ export function AppointmentsTab({
   onEditAppointment,
 }: AppointmentsTabProps) {
   const [showPast, setShowPast] = useState(false);
+  const pastPresence = usePresence(showPast, 260);
   const now = new Date();
   const upcoming: PatientAppointment[] = [];
   const past: PatientAppointment[] = [];
@@ -112,9 +115,9 @@ export function AppointmentsTab({
   );
 
   return (
-    <div className="space-y-5">
+    <div className="fade-enter space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 pb-4 border-b border-line-soft">
-        <div>
+        <div className="stagger-list">
           <h3 className="text-base font-semibold text-ink leading-snug">
             Historial y Citas Programadas
           </h3>
@@ -163,7 +166,7 @@ export function AppointmentsTab({
               <p className="mb-2 text-[10px] font-mono uppercase tracking-[0.16em] text-brand-text font-semibold">
                 Próximas · {upcoming.length}
               </p>
-              <div>
+              <div className="stagger-list">
                 {upcoming.map((appt) => (
                   <TimelineItem
                     key={appt.id}
@@ -183,24 +186,31 @@ export function AppointmentsTab({
                 type="button"
                 onClick={() => setShowPast((v) => !v)}
                 aria-expanded={showPast}
-                className="mb-3 flex items-center gap-2 text-[10px] font-mono uppercase tracking-[0.16em] text-ink-muted font-semibold hover:text-ink-soft transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30 rounded"
+                aria-controls="patient-past-appointments"
+                className="mb-3 flex min-h-10 items-center gap-2 rounded text-[10px] font-mono uppercase tracking-[0.16em] text-ink-muted font-semibold hover:text-ink-soft transition-colors active:scale-[0.99] motion-reduce:transform-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30"
               >
-                {showPast ? <CaretUp className="h-3.5 w-3.5" /> : <CaretDown className="h-3.5 w-3.5" />}
+                <span className={`transition-transform duration-150 motion-reduce:transition-none ${showPast ? 'rotate-180' : ''}`}>
+                  {showPast ? <CaretUp className="h-3.5 w-3.5" /> : <CaretDown className="h-3.5 w-3.5" />}
+                </span>
                 Anteriores · {past.length}
               </button>
-              {showPast && (
-                <div>
-                  {past.map((appt) => (
-                    <TimelineItem
-                      key={appt.id}
-                      appt={appt}
-                      isPast={true}
-                      onUpdateStatus={onUpdateStatus}
-                      onEditAppointment={onEditAppointment}
-                    />
-                  ))}
-                </div>
-              )}
+              <div id="patient-past-appointments">
+                <DynamicCollapsible open={showPast}>
+                  <div>
+                    {pastPresence.mounted && <div className="stagger-list">
+                      {past.map((appt) => (
+                        <TimelineItem
+                          key={appt.id}
+                          appt={appt}
+                          isPast={true}
+                          onUpdateStatus={onUpdateStatus}
+                          onEditAppointment={onEditAppointment}
+                        />
+                      ))}
+                    </div>}
+                  </div>
+                </DynamicCollapsible>
+              </div>
             </div>
           )}
         </div>

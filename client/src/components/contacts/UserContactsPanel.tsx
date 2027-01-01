@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { WarningCircleIcon as WarningCircle, BellSimpleIcon as BellSimple, CheckIcon as Check, DotsThreeIcon as DotsThree, PlusIcon as Plus, MagnifyingGlassIcon as MagnifyingGlass, TrashIcon as Trash, UsersThreeIcon as UsersThree, XIcon as X } from '@phosphor-icons/react';
+import { usePresence } from '../../hooks/usePresence';
 import DynamicCollapsible from '../ui/DynamicCollapsible';
 import NotificationModal from '../notifications/NotificationModal';
 import { Skeleton } from '../ui/Loading';
@@ -45,13 +46,23 @@ export default function UserContactsPanel() {
   const [adding, setAdding] = useState(false);
   const [notificationContact, setNotificationContact] = useState<Contact | null>(null);
   const [optionsId, setOptionsId] = useState<number | null>(null);
+  const [menuContact, setMenuContact] = useState<Contact | null>(null);
   const [menuPosition, setMenuPosition] = useState({ top: 0, right: 0 });
+  const menuTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const menuPresence = usePresence(optionsId !== null, 120);
+
+  useEffect(() => {
+    if (optionsId === null && !menuPresence.mounted) setMenuContact(null);
+  }, [menuPresence.mounted, optionsId]);
 
   useEffect(() => {
     if (optionsId === null) return;
     const close = () => setOptionsId(null);
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') close();
+      if (event.key === 'Escape') {
+        menuTriggerRef.current?.focus();
+        close();
+      }
     };
     document.addEventListener('click', close);
     document.addEventListener('keydown', onKeyDown);
@@ -83,6 +94,7 @@ export default function UserContactsPanel() {
           </h2>
         </div>
         <button
+          ref={menuTriggerRef}
           type="button"
           aria-label={searchOpen ? 'Cerrar búsqueda de contactos' : 'Buscar contactos'}
           aria-expanded={searchOpen}
@@ -238,7 +250,7 @@ export default function UserContactsPanel() {
                         </p>
                       </div>
                     </div>
-                    <div className="flex shrink-0 items-center gap-0.5 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:opacity-100 sm:gap-1">
+                    <div className="flex shrink-0 items-center gap-0.5 opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:opacity-100 sm:gap-1">
                       <button
                         type="button"
                         onClick={() => {
@@ -259,11 +271,13 @@ export default function UserContactsPanel() {
                         type="button"
                         onClick={(event) => {
                           event.stopPropagation();
+                          menuTriggerRef.current = event.currentTarget;
                           const rect = event.currentTarget.getBoundingClientRect();
                           setMenuPosition({
                             top: rect.bottom + 44 > window.innerHeight ? rect.top - 40 : rect.bottom + 4,
                             right: Math.max(8, window.innerWidth - rect.right),
                           });
+                          setMenuContact(contact);
                           setOptionsId((current) => current === contact.id ? null : contact.id);
                         }}
                         aria-label={`Opciones de ${contact.full_name}`}
@@ -275,31 +289,37 @@ export default function UserContactsPanel() {
                       </button>
                     </div>
                   </div>
-                  {optionsId === contact.id && createPortal(
-                    <div
-                      style={{ top: menuPosition.top, right: menuPosition.right }}
-                      className="fixed z-50 min-w-max rounded-md border border-line bg-surface p-1 shadow-lg"
-                    >
-                      <button
-                        type="button"
-                        autoFocus
-                        onClick={() => {
-                          setOptionsId(null);
-                          setDeleteError('');
-                          setContactToDelete(contact);
-                        }}
-                        className="inline-flex min-h-11 w-full items-center gap-2 rounded-md px-3 py-2 text-xs text-danger-text transition-colors hover:bg-danger-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40"
-                      >
-                        <Trash aria-hidden="true" className="h-3.5 w-3.5" weight="regular" />
-                        Eliminar contacto
-                      </button>
-                    </div>,
-                    document.body
-                  )}
                 </li>
               ))}
             </ul>
           </DynamicCollapsible>
+        )}
+        {menuPresence.mounted && menuContact && createPortal(
+          <div
+            aria-hidden={menuPresence.exiting || undefined}
+            ref={(element) => { element?.toggleAttribute('inert', menuPresence.exiting); }}
+            style={{ top: menuPosition.top, right: menuPosition.right }}
+            className={`fixed z-50 min-w-max rounded-md border border-line bg-surface p-1 shadow-lg ${
+              menuPresence.exiting
+                ? 'popover-exit'
+                : 'popover-enter'
+            }`}
+          >
+            <button
+              type="button"
+              autoFocus
+              onClick={() => {
+                setOptionsId(null);
+                setDeleteError('');
+                setContactToDelete(menuContact);
+              }}
+              className="inline-flex min-h-11 w-full items-center gap-2 rounded-md px-3 py-2 text-xs text-danger-text transition-colors hover:bg-danger-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40"
+            >
+              <Trash aria-hidden="true" className="h-3.5 w-3.5" weight="regular" />
+              Eliminar contacto
+            </button>
+          </div>,
+          document.body,
         )}
       </div>
 

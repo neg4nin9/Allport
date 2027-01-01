@@ -132,14 +132,14 @@ function ThemeSelector() {
               role="radio"
               aria-checked={selected}
               onClick={() => setTheme(id)}
-              className={`group relative flex items-start gap-3 rounded-md border px-3.5 py-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 ${
+              className={`group relative flex items-start gap-3 rounded-md border px-3.5 py-3 text-left transition-colors duration-200 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 ${
                 selected
                   ? 'border-brand-border bg-success-tint'
                   : 'border-line bg-surface hover:border-line-emphasis hover:bg-surface-raised'
               }`}
             >
               <span
-                className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border ${
+                className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border transition-colors duration-200 motion-reduce:transition-none ${
                   selected
                     ? 'border-brand-border/40 bg-surface text-brand-text'
                     : 'border-line bg-surface-muted text-ink-muted'
@@ -161,7 +161,7 @@ function ThemeSelector() {
               </span>
               {selected && (
                 <Check
-                  className="absolute right-3 top-3 h-4 w-4 text-brand-text"
+                  className="fade-enter absolute right-3 top-3 h-4 w-4 text-brand-text"
                   weight="bold"
                   aria-hidden="true"
                 />
@@ -250,7 +250,7 @@ export default function SettingsPage() {
             </div>
           </nav>
 
-          <div className="space-y-5">
+          <div className="space-y-5 stagger-list">
             <SettingsSection
               id="cuenta"
               title="Cuenta"
@@ -305,7 +305,7 @@ export default function SettingsPage() {
               {passwordSaved && (
                 <div
                   role="status"
-                  className="mt-4 flex items-start gap-2.5 rounded-md border border-success-border bg-success-tint px-3.5 py-3 text-[13px] leading-snug text-success-text"
+                  className="banner-enter mt-4 flex items-start gap-2.5 rounded-md border border-success-border bg-success-tint px-3.5 py-3 text-[13px] leading-snug text-success-text"
                 >
                   <CheckCircle className="mt-0.5 h-4 w-4 flex-shrink-0" weight="regular" aria-hidden="true" />
                   <span>Tu contraseña se actualizó correctamente.</span>

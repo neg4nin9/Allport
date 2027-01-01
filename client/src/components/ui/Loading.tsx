@@ -64,7 +64,7 @@ export function Skeleton({
   return (
     <div
       aria-hidden="true"
-      className={`animate-pulse rounded ${toneClass} ${className}`}
+      className={`skeleton-shimmer rounded ${toneClass} ${className}`}
       {...props}
     />
   );

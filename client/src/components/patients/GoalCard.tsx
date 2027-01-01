@@ -62,7 +62,7 @@ export function GoalCard({ goal, updatingGoalId, onMarkAchieved, onEdit, onDelet
   return (
     <article
       key={goal.id}
-      className={`rounded-lg border bg-surface transition-colors ${
+      className={`card-interactive rounded-lg border bg-surface ${
         isAchieved
           ? 'border-success-border/70 hover:border-success-border'
           : 'border-line hover:border-line-emphasis'
@@ -72,7 +72,8 @@ export function GoalCard({ goal, updatingGoalId, onMarkAchieved, onEdit, onDelet
         <div className="min-w-0 flex-1 space-y-2">
           <div className="flex flex-wrap items-center gap-2">
             <span
-              className={`inline-flex items-center gap-1.5 rounded border border-l-[3px] px-2 py-0.5 text-[11px] font-semibold tracking-[0.03em] ${cfg.accentClasses} ${cfg.badgeClasses}`}
+              key={goal.status}
+              className={`fade-enter inline-flex items-center gap-1.5 rounded border border-l-[3px] px-2 py-0.5 text-[11px] font-semibold tracking-[0.03em] ${cfg.accentClasses} ${cfg.badgeClasses}`}
             >
               {cfg.label}
             </span>
@@ -105,7 +106,7 @@ export function GoalCard({ goal, updatingGoalId, onMarkAchieved, onEdit, onDelet
                   {formatTargetDate(goal.target_date)}
                 </span>
                 {overdue && (
-                  <span className="rounded border border-danger-border bg-danger-tint px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.06em] text-danger-text">
+                  <span className="error-enter rounded border border-danger-border bg-danger-tint px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.06em] text-danger-text">
                     Vencida
                   </span>
                 )}
@@ -128,7 +129,7 @@ export function GoalCard({ goal, updatingGoalId, onMarkAchieved, onEdit, onDelet
               disabled={isUpdating}
               title="Marcar como conseguido"
               aria-label={`Marcar "${goal.title}" como conseguido`}
-              className="inline-flex items-center gap-1.5 rounded-md border border-success-border bg-success-tint px-2.5 py-1.5 text-xs font-medium text-brand-deep-text transition-colors hover:bg-success-tint-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 disabled:cursor-not-allowed disabled:opacity-60"
+              className="pressable inline-flex min-h-11 items-center gap-1.5 rounded-md border border-success-border bg-success-tint px-2.5 py-1.5 text-xs font-medium text-brand-deep-text transition-colors hover:bg-success-tint-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 disabled:cursor-not-allowed disabled:opacity-60"
             >
               {isUpdating ? (
                 <LoadingSpinner size="sm" className="text-current" />
@@ -144,7 +145,7 @@ export function GoalCard({ goal, updatingGoalId, onMarkAchieved, onEdit, onDelet
             onClick={() => onEdit(goal)}
             title="Editar objetivo"
             aria-label={`Editar objetivo "${goal.title}"`}
-            className="rounded-md border border-line bg-surface p-1.5 text-ink-muted transition-colors hover:border-line-emphasis hover:bg-surface-raised hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40"
+            className="pressable flex min-h-11 min-w-11 items-center justify-center rounded-md border border-line bg-surface p-1.5 text-ink-muted transition-colors hover:border-line-emphasis hover:bg-surface-raised hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40"
           >
             <PencilSimple className="h-3.5 w-3.5" weight="regular" />
           </button>
@@ -154,7 +155,7 @@ export function GoalCard({ goal, updatingGoalId, onMarkAchieved, onEdit, onDelet
             onClick={() => onDelete(goal)}
             title="Eliminar objetivo"
             aria-label={`Eliminar objetivo "${goal.title}"`}
-            className="rounded-md border border-line bg-surface p-1.5 text-ink-muted transition-colors hover:border-danger-border hover:bg-danger-tint hover:text-danger-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger-text/30"
+            className="pressable flex min-h-11 min-w-11 items-center justify-center rounded-md border border-line bg-surface p-1.5 text-ink-muted transition-colors hover:border-danger-border hover:bg-danger-tint hover:text-danger-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger-text/30"
           >
             <Trash className="h-3.5 w-3.5" weight="regular" />
           </button>

@@ -7,6 +7,7 @@ import type { Patient } from '../../types/patient';
 import { formatDate } from '../../utils/dateFormat';
 import { createPortal } from 'react-dom';
 import { LoadingSpinner, LoadingStatus } from '../ui/Loading';
+import { usePresence } from '../../hooks/usePresence';
 
 interface Props {
   isOpen: boolean;
@@ -37,6 +38,7 @@ export default function PatientSharingModal({
     loadSharingInfo, currentTherapistId, currentTherapistName, shares, availableForShare,
     handleShare, handleRevoke, handleTransfer,
   } = usePatientSharing({ isOpen, patient, onPatientUpdated, onNotify });
+  const { mounted, exiting } = usePresence(isOpen, 140);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -49,7 +51,7 @@ export default function PatientSharingModal({
 
   useFormDialogFocus(isOpen, 'patient-sharing-title');
 
-  if (!isOpen) return null;
+  if (!mounted) return null;
 
   const labelClass =
     'mb-1.5 block text-[10px] font-medium uppercase tracking-[0.14em] text-ink-muted';
@@ -61,14 +63,23 @@ export default function PatientSharingModal({
 
   return createPortal((
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#2C2824]/40 p-4 backdrop-blur-[2px]"
+      aria-hidden={exiting}
+      ref={(element) => {
+        if (!element) return;
+        element.inert = exiting;
+        if (exiting && document.activeElement instanceof HTMLElement && element.contains(document.activeElement)) {
+          document.activeElement.blur();
+        }
+      }}
+      className={`${exiting ? 'modal-backdrop-exit' : 'modal-backdrop-enter'} fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#2C2824]/40 p-4 backdrop-blur-[2px]`}
       onClick={() => { if (!busy) onClose(); }}
     >
       <div
         role="dialog"
-        aria-modal="true"
+        aria-modal={!exiting}
+        aria-hidden={exiting}
         aria-labelledby="patient-sharing-title"
-        className="relative flex max-h-[calc(100dvh-2rem)] w-full max-w-xl flex-col overflow-hidden rounded-lg border border-line bg-surface shadow-[0_18px_44px_-28px_rgba(44,40,36,0.5)]"
+        className={`${exiting ? 'modal-panel-exit' : 'modal-panel-enter'} relative flex max-h-[calc(100dvh-2rem)] w-full max-w-xl flex-col overflow-hidden rounded-lg border border-line bg-surface shadow-[0_18px_44px_-28px_rgba(44,40,36,0.5)]`}
         onClick={(e) => e.stopPropagation()}
       >
         <div aria-hidden="true" className="absolute inset-x-0 top-0 h-[2px] bg-[#3F5E4D]/70" />

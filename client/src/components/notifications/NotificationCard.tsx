@@ -5,6 +5,8 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from 'react';
 import { createPortal } from 'react-dom';
+import DynamicCollapsible from '../ui/DynamicCollapsible';
+import { usePresence } from '../../hooks/usePresence';
 import { BellRingingIcon as BellRinging, CaretDownIcon as CaretDown, DotsThreeVerticalIcon as DotsThreeVertical, PencilIcon as Pencil, PaperPlaneTiltIcon as PaperPlaneTilt, TrashIcon as Trash } from '@phosphor-icons/react';
 import type { Notification } from '../../types/notification';
 import {
@@ -49,6 +51,8 @@ export default function NotificationCard({
   const longPressTimerRef = useRef<number | null>(null);
   const longPressStartRef = useRef<{ x: number; y: number } | null>(null);
   const suppressClickRef = useRef(false);
+  const menuTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const menuPresence = usePresence(menuOpen, 120);
 
   useEffect(
     () => () => {
@@ -185,7 +189,7 @@ export default function NotificationCard({
         </div>
       </button>
 
-      {isExpanded && (
+      <DynamicCollapsible open={isExpanded}>
         <div className="px-3 pb-3 sm:px-4 sm:pb-4">
           <div className="ml-[42px] border-t border-line-soft pt-2 sm:ml-12">
             <p className="text-xs leading-relaxed text-ink-muted">
@@ -201,7 +205,7 @@ export default function NotificationCard({
             )}
           </div>
         </div>
-      )}
+      </DynamicCollapsible>
 
       {isExpanded && (
         <div
@@ -210,6 +214,7 @@ export default function NotificationCard({
         >
           <button
             type="button"
+            ref={menuTriggerRef}
             aria-label="Acciones de notificación"
             aria-haspopup="menu"
             aria-expanded={menuOpen}
@@ -228,13 +233,19 @@ export default function NotificationCard({
         </div>
       )}
 
-      {menuOpen &&
+      {menuPresence.mounted &&
         createPortal(
           <div
             data-notification-menu
             role="menu"
+            aria-hidden={menuPresence.exiting || undefined}
+            ref={(element) => { element?.toggleAttribute('inert', menuPresence.exiting); }}
             style={{ top: menuPosition.top, right: menuPosition.right }}
-            className="fixed z-50 rounded-md border border-line bg-surface p-1 shadow-lg"
+            className={`fixed z-50 rounded-md border border-line bg-surface p-1 shadow-lg ${
+              menuPresence.exiting
+                ? 'popover-exit'
+                : 'popover-enter'
+            }`}
           >
             {isOwnNotification && (
               <button
@@ -242,6 +253,7 @@ export default function NotificationCard({
                 role="menuitem"
                 autoFocus
                 onClick={() => {
+                  menuTriggerRef.current?.focus();
                   onCloseMenu();
                   onOpenEdit(notification);
                 }}
@@ -255,7 +267,10 @@ export default function NotificationCard({
               type="button"
               role="menuitem"
               autoFocus={!isOwnNotification}
-              onClick={() => onRequestDelete(notification)}
+              onClick={() => {
+                menuTriggerRef.current?.focus();
+                onRequestDelete(notification);
+              }}
               className={`flex w-full items-center gap-2 rounded px-2 py-2 text-left text-xs text-danger-text transition-colors hover:bg-danger-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger-text/30 active:bg-danger-tint-strong sm:text-xs ${
                 isOwnNotification ? 'mt-1 border-t border-line-soft' : ''
               }`}

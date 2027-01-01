@@ -80,7 +80,7 @@ export default function Sidebar({ mobileMenuOpen = false, onClose }: SidebarProp
               {({ isActive }: { isActive: boolean }) => (
                 <>
                   {isActive && (
-                    <span className="absolute -left-2 top-1/2 h-5 w-[2px] -translate-y-1/2 rounded-full bg-success-border" />
+                    <span className="fade-enter absolute -left-2 top-1/2 h-5 w-[2px] -translate-y-1/2 rounded-full bg-success-border" />
                   )}
                   <Icon
                     className={`h-4 w-4 flex-shrink-0 transition-colors ${
@@ -111,7 +111,7 @@ export default function Sidebar({ mobileMenuOpen = false, onClose }: SidebarProp
           {({ isActive }: { isActive: boolean }) => (
             <>
               {isActive && (
-                <span className="absolute -left-2 top-1/2 h-5 w-[2px] -translate-y-1/2 rounded-full bg-success-border" />
+                <span className="fade-enter absolute -left-2 top-1/2 h-5 w-[2px] -translate-y-1/2 rounded-full bg-success-border" />
               )}
               <Gear
                 className={`h-4 w-4 flex-shrink-0 transition-colors ${

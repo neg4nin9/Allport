@@ -47,13 +47,13 @@ export default function ProfilePage() {
           </button>
         </div>
         <div className="px-5 py-5 sm:px-6">
-          <dl className="divide-y divide-line-soft">
+          <dl className="divide-y divide-line-soft stagger-list">
             <DetailRow icon={UserCircle} label="Nombre completo" value={user.full_name || '—'} />
             <DetailRow icon={EnvelopeSimple} label="Correo electrónico" value={user.email || '—'} />
             <DetailRow icon={IdentificationCard} label="Rol" value={ROLE_LABELS[user.role] || user.role} />
             <DetailRow icon={CalendarDots} label="Fecha de incorporación" value={user.created_at ? formatDate(user.created_at) : '—'} />
           </dl>
-          {saved && <p role="status" className="mt-3 text-sm text-success-text">Perfil actualizado correctamente.</p>}
+          {saved && <p role="status" className="banner-enter mt-3 text-sm text-success-text">Perfil actualizado correctamente.</p>}
         </div>
       </section>
       <section aria-labelledby="templates-title" className="rounded-lg border border-line bg-surface">

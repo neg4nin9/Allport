@@ -1,9 +1,11 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { XIcon as X, NoteIcon as Note, PaperclipIcon as Paperclip } from '@phosphor-icons/react';
 import type { PatientFile, QuickNote } from '../../types/patient';
 import QuickNotesManager from './QuickNotesManager';
 import AttachmentsManager from './AttachmentsManager';
 import { createPortal } from 'react-dom';
+import { usePresence } from '../../hooks/usePresence';
+import { useFormDialogFocus } from '../ui/useFormDialogFocus';
 
 interface PatientMarginDrawerProps {
   isOpen: boolean;
@@ -39,29 +41,46 @@ export default function PatientMarginDrawer({
   onNotify,
 }: PatientMarginDrawerProps) {
   const [activeSubTab, setActiveSubTab] = useState<'notas' | 'adjuntos'>('notas');
+  const { mounted, exiting } = usePresence(isOpen, 200);
+  const drawerRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     if (!isOpen) return;
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
+      const activeDialog = Array.from(document.querySelectorAll('[aria-modal="true"]')).pop();
+      if (e.key === 'Escape' && (!activeDialog || activeDialog === drawerRef.current)) {
         onClose();
       }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen, onClose]);
+  useFormDialogFocus(isOpen, 'patient-margin-title');
 
-  if (!isOpen) return null;
+  if (!mounted) return null;
 
   return createPortal((
     <div className="fixed inset-0 z-50 overflow-hidden">
       <div
-        onClick={onClose}
-        className="fixed inset-0 bg-[#2C2824]/45 backdrop-blur-[2px] transition-opacity animate-fadeIn"
+      onClick={exiting ? undefined : onClose}
+      className={`fixed inset-0 bg-[#2C2824]/45 backdrop-blur-[2px] ${
+        exiting ? 'drawer-backdrop-exit' : 'drawer-backdrop-enter'
+      }`}
       />
 
       <div className="fixed inset-y-0 right-0 max-w-full flex pl-10">
-        <div className="w-screen max-w-md sm:max-w-lg bg-surface flex flex-col border-l border-line animate-slideInRight">
+      <div
+        role="dialog"
+        aria-modal={!exiting}
+        aria-labelledby="patient-margin-title"
+        aria-hidden={exiting || undefined}
+        ref={(element) => {
+          drawerRef.current = element;
+          element?.toggleAttribute('inert', exiting);
+        }}
+        className={`w-screen max-w-md sm:max-w-lg bg-surface flex flex-col border-l border-line ${
+        exiting ? 'drawer-panel-exit' : 'drawer-panel-enter'
+      }`}>
           <div className="p-4 sm:p-5 border-b border-line-soft bg-surface-raised">
             <div className="flex items-center justify-between">
               <div className="min-w-0 pr-3">
@@ -69,7 +88,7 @@ export default function PatientMarginDrawer({
                   <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-surface-muted border border-line text-brand-text">
                     <Note className="h-3.5 w-3.5" />
                   </span>
-                  <h3 className="text-sm font-serif font-semibold text-ink truncate">
+                  <h3 id="patient-margin-title" className="text-sm font-serif font-semibold text-ink truncate">
                     Panel al Margen
                   </h3>
                 </div>
@@ -141,6 +160,7 @@ export default function PatientMarginDrawer({
 
           <div className="flex-1 overflow-y-auto p-4 sm:p-5">
             {activeSubTab === 'notas' && (
+              <div key="notas" className="fade-enter">
               <QuickNotesManager
                 patientId={patientId}
                 notes={quickNotes}
@@ -151,9 +171,11 @@ export default function PatientMarginDrawer({
                 onNoteDeleted={onNoteDeleted}
                 onNotify={onNotify}
               />
+              </div>
             )}
 
             {activeSubTab === 'adjuntos' && (
+              <div key="adjuntos" className="fade-enter">
               <AttachmentsManager
                 patientId={patientId}
                 files={files}
@@ -163,6 +185,7 @@ export default function PatientMarginDrawer({
                 onFileDeleted={onFileDeleted}
                 onNotify={onNotify}
               />
+              </div>
             )}
           </div>
         </div>

@@ -6,6 +6,8 @@ interface Props {
 }
 
 export function WorkloadSection({ workload }: Props) {
+  const workloadKey = workload.map((row) => `${row.therapist_id}-${row.completed_appointments}-${row.soap_sessions}-${row.active_patients}`).join('|');
+
   return (
     <section aria-labelledby="workload-title" className="overflow-hidden rounded-lg border border-line bg-surface">
               <div className="flex items-start gap-3 border-b border-line p-3 sm:p-5">
@@ -15,8 +17,8 @@ export function WorkloadSection({ workload }: Props) {
                   <p className="mt-1 text-xs text-ink-muted">Citas y sesiones realizadas en el periodo; pacientes activos actuales.</p>
                 </div>
               </div>
-              <div className="divide-y divide-line sm:hidden">
-                {workload.map((row) => <article key={row.therapist_id} className="px-3 py-2.5">
+              <div key={`mobile-${workloadKey}`} className="stagger-list divide-y divide-line sm:hidden">
+                {workload.map((row) => <article key={row.therapist_id} className="px-3 py-2.5 transition-colors hover:bg-surface-raised">
                   <h3 className="text-sm font-medium text-ink">{row.therapist_name}</h3>
                   <dl className="mt-1 grid grid-cols-3 gap-2 text-xs text-ink-muted">
                     <div><dt>Citas completadas</dt><dd className="font-semibold tabular-nums text-ink">{row.completed_appointments}</dd></div>
@@ -33,7 +35,7 @@ export function WorkloadSection({ workload }: Props) {
                     <th scope="col" className="px-5 py-3 text-right">Sesiones registradas</th>
                     <th scope="col" className="px-5 py-3 text-right">Pacientes activos</th>
                   </tr></thead>
-                  <tbody>{workload.map((row) => <tr key={row.therapist_id} className="border-t border-line">
+                  <tbody key={workloadKey} className="stagger-list">{workload.map((row) => <tr key={row.therapist_id} className="border-t border-line transition-colors hover:bg-surface-raised">
                     <th scope="row" className="px-5 py-3 font-medium text-ink">{row.therapist_name}</th>
                     <td className="px-5 py-3 text-right tabular-nums text-ink">{row.completed_appointments}</td>
                     <td className="px-5 py-3 text-right tabular-nums text-ink">{row.soap_sessions}</td>

@@ -1,16 +1,28 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Outlet, Link, useLocation } from 'react-router-dom';
 import Sidebar from './Sidebar';
 import Topbar from './Topbar';
 import WelcomeBanner from '../notifications/WelcomeBanner';
 import GlobalSearch from '../GlobalSearch';
+import { usePresence } from '../../hooks/usePresence';
 
 export default function AppLayout() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [globalSearchOpen, setGlobalSearchOpen] = useState(false);
+  const mobileMenuTriggerRef = useRef<HTMLElement | null>(null);
+  const { mounted: mobileBackdropMounted, exiting: mobileBackdropExiting } = usePresence(mobileMenuOpen, 180);
   const { pathname } = useLocation();
   const isDashboard = pathname === '/dashboard';
   const showFooter = pathname === '/ajustes';
+  const openMobileMenu = useCallback(() => {
+    mobileMenuTriggerRef.current =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    setMobileMenuOpen(true);
+  }, []);
+  const closeMobileMenu = useCallback(() => {
+    setMobileMenuOpen(false);
+    if (mobileMenuTriggerRef.current?.isConnected) mobileMenuTriggerRef.current.focus();
+  }, []);
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -23,27 +35,40 @@ export default function AppLayout() {
     return () => document.removeEventListener('keydown', handleKeyDown);
   }, []);
 
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && !document.querySelector('[aria-modal="true"]')) {
+        closeMobileMenu();
+      }
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [mobileMenuOpen, closeMobileMenu]);
+
   return (
     <div className="min-h-screen bg-surface-sunken text-ink antialiased selection:bg-success-tint-strong selection:text-brand-deep-text">
-      {mobileMenuOpen && (
+      {mobileBackdropMounted && (
         <div
           role="presentation"
-          className="fixed inset-0 z-30 bg-[#2C2824]/35 backdrop-blur-[2px] transition-opacity md:hidden"
-          onClick={() => setMobileMenuOpen(false)}
+          className={`fixed inset-0 z-30 bg-[#2C2824]/35 backdrop-blur-[2px] md:hidden ${
+            mobileBackdropExiting ? 'modal-backdrop-exit' : 'modal-backdrop-enter'
+          }`}
+          onClick={mobileBackdropExiting ? undefined : closeMobileMenu}
         />
       )}
       <Sidebar
         mobileMenuOpen={mobileMenuOpen}
-        onClose={() => setMobileMenuOpen(false)}
+        onClose={closeMobileMenu}
       />
       <div className="pl-0 md:pl-64 flex flex-col min-h-screen">
         <Topbar
-          onOpenMobileMenu={() => setMobileMenuOpen(true)}
+          onOpenMobileMenu={openMobileMenu}
           onOpenGlobalSearch={() => setGlobalSearchOpen(true)}
         />
         <main className="px-4 py-2 sm:px-2 sm:py-3 lg:px-6 lg:py-4 flex-1 max-w-7xl w-full mx-auto">
           {isDashboard && <WelcomeBanner />}
-          <div key={pathname}>
+          <div key={pathname} className="route-enter">
             <Outlet />
           </div>
         </main>

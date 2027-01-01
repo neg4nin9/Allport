@@ -3,6 +3,7 @@ import { DownloadSimpleIcon as DownloadSimple, ArrowsClockwiseIcon as ArrowsCloc
 import { api } from '../services/api';
 import { useAuth } from '../contexts/AuthContext';
 import { LoadingStatus } from '../components/ui/Loading';
+import { usePresence } from '../hooks/usePresence';
 
 interface AuditRow {
   id: number;
@@ -50,8 +51,15 @@ export default function AuditPage() {
   const [from, setFrom] = useState('');
   const [to, setTo] = useState('');
   const [selected, setSelected] = useState<AuditRow | null>(null);
+  const [drawerRow, setDrawerRow] = useState<AuditRow | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const drawer = usePresence(selected !== null, 200);
+
+  useEffect(() => {
+    if (selected) setDrawerRow(selected);
+    else if (!drawer.mounted) setDrawerRow(null);
+  }, [selected, drawer.mounted]);
 
   const load = useCallback(async (cursor?: string) => {
     setLoading(true);
@@ -120,17 +128,43 @@ export default function AuditPage() {
           <button onClick={() => { setRows([]); void load(); }} className="rounded-md p-2 text-ink-muted hover:bg-surface-raised" aria-label="Actualizar auditoría"><ArrowsClockwise className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} /></button>
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
+          <table
+            key={`${actorId}|${entityType}|${action}|${patientId}|${from}|${to}|${rows.length}`}
+            className="fade-enter w-full text-left text-sm"
+          >
             <thead className="bg-surface-raised text-xs uppercase text-ink-muted"><tr><th className="px-4 py-3">Fecha</th><th className="px-4 py-3">Actor</th><th className="px-4 py-3">Entidad</th><th className="px-4 py-3">Acción</th><th className="px-4 py-3">Paciente</th><th className="px-4 py-3"></th></tr></thead>
-            <tbody>{rows.map((row) => <tr key={row.id} className="border-t border-line"><td className="whitespace-nowrap px-4 py-3 text-ink-muted">{row.created_at.replace('T', ' ').slice(0, 19)}</td><td className="px-4 py-3"><div className="font-medium text-ink">{row.actor_name ?? 'Sistema / eliminado'}</div><div className="text-xs text-ink-muted">{row.actor_role ?? ''}</div></td><td className="px-4 py-3 text-ink">{row.entity_type}{row.entity_id ? ` #${row.entity_id}` : ''}</td><td className="px-4 py-3"><span className="rounded-full border border-line bg-surface-raised px-2 py-1 text-xs text-ink">{actionLabels[row.action] ?? row.action}</span></td><td className="px-4 py-3 text-ink-muted">{row.patient_name ?? (row.patient_id ? `#${row.patient_id}` : '—')}</td><td className="px-4 py-3"><button onClick={() => setSelected(row)} className="text-sm font-medium text-brand-text hover:underline">Detalle</button></td></tr>)}</tbody>
+            <tbody className="stagger-list">{rows.map((row) => <tr key={row.id} className="border-t border-line transition-colors hover:bg-surface-raised"><td className="whitespace-nowrap px-4 py-3 text-ink-muted">{row.created_at.replace('T', ' ').slice(0, 19)}</td><td className="px-4 py-3"><div className="font-medium text-ink">{row.actor_name ?? 'Sistema / eliminado'}</div><div className="text-xs text-ink-muted">{row.actor_role ?? ''}</div></td><td className="px-4 py-3 text-ink">{row.entity_type}{row.entity_id ? ` #${row.entity_id}` : ''}</td><td className="px-4 py-3"><span className="rounded-full border border-line bg-surface-raised px-2 py-1 text-xs text-ink">{actionLabels[row.action] ?? row.action}</span></td><td className="px-4 py-3 text-ink-muted">{row.patient_name ?? (row.patient_id ? `#${row.patient_id}` : '—')}</td><td className="px-4 py-3"><button onClick={() => { setDrawerRow(row); setSelected(row); }} className="rounded-sm text-sm font-medium text-brand-text hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40">Detalle</button></td></tr>)}</tbody>
           </table>
         </div>
         {loading && rows.length === 0 && <LoadingStatus label="Cargando actividad..." className="justify-start p-5" />}
         {!loading && rows.length === 0 && <p className="p-5 text-sm text-ink-muted">No hay eventos para los filtros seleccionados.</p>}
-        {nextCursor && <div className="border-t border-line p-4"><button onClick={() => void load(nextCursor)} disabled={loading} className="rounded-md border border-line px-3 py-2 text-sm text-ink hover:bg-surface-raised disabled:opacity-50">Cargar más</button></div>}
+        {nextCursor && <div className="border-t border-line p-4"><button onClick={() => void load(nextCursor)} disabled={loading} aria-busy={loading} className="inline-flex items-center gap-2 rounded-md border border-line px-3 py-2 text-sm text-ink transition-colors hover:bg-surface-raised disabled:cursor-not-allowed disabled:opacity-50">{loading && <ArrowsClockwise className="h-4 w-4 animate-spin motion-reduce:animate-none" />}{loading ? 'Cargando...' : 'Cargar más'}</button></div>}
       </section>
 
-      {selected && <div className="fixed inset-0 z-50 flex justify-end bg-black/30" onMouseDown={(e) => { if (e.target === e.currentTarget) setSelected(null); }}><aside className="h-full w-full max-w-md overflow-y-auto bg-surface p-6 shadow-xl"><div className="flex items-start justify-between"><div><p className="text-xs uppercase tracking-wide text-ink-muted">Evento #{selected.id}</p><h2 className="mt-1 text-lg font-semibold text-ink">{actionLabels[selected.action] ?? selected.action}</h2></div><button onClick={() => setSelected(null)} className="rounded-md p-2 text-ink-muted hover:bg-surface-raised"><X className="h-5 w-5" /></button></div><dl className="mt-6 space-y-4 text-sm"><div><dt className="text-ink-muted">Resumen</dt><dd className="mt-1 text-ink">{selected.summary ?? '—'}</dd></div><div><dt className="text-ink-muted">Dirección IP</dt><dd className="mt-1 text-ink">{selected.ip_address ?? '—'}</dd></div><div><dt className="text-ink-muted">User-Agent</dt><dd className="mt-1 break-all text-ink">{selected.user_agent ?? '—'}</dd></div><div><dt className="text-ink-muted">Metadatos JSON</dt><dd className="mt-1"><pre className="overflow-x-auto whitespace-pre-wrap rounded-md border border-line bg-surface-raised p-3 text-xs text-ink">{selected.metadata_json ? JSON.stringify(JSON.parse(selected.metadata_json), null, 2) : '—'}</pre></dd></div></dl></aside></div>}
+      {drawer.mounted && drawerRow && (
+        <div
+          className={`fixed inset-0 z-50 flex justify-end bg-black/30 ${drawer.exiting ? 'drawer-backdrop-exit' : 'drawer-backdrop-enter'}`}
+          onMouseDown={(e) => { if (e.target === e.currentTarget) setSelected(null); }}
+        >
+          <aside className={`h-full w-full max-w-md overflow-y-auto bg-surface p-6 shadow-xl ${drawer.exiting ? 'drawer-panel-exit' : 'drawer-panel-enter'}`}>
+            <div className="flex items-start justify-between">
+              <div>
+                <p className="text-xs uppercase tracking-wide text-ink-muted">Evento #{drawerRow.id}</p>
+                <h2 className="mt-1 text-lg font-semibold text-ink">{actionLabels[drawerRow.action] ?? drawerRow.action}</h2>
+              </div>
+              <button onClick={() => setSelected(null)} aria-label="Cerrar detalle" className="rounded-md p-2 text-ink-muted hover:bg-surface-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40">
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <dl className="mt-6 space-y-4 text-sm">
+              <div><dt className="text-ink-muted">Resumen</dt><dd className="mt-1 text-ink">{drawerRow.summary ?? '—'}</dd></div>
+              <div><dt className="text-ink-muted">Dirección IP</dt><dd className="mt-1 text-ink">{drawerRow.ip_address ?? '—'}</dd></div>
+              <div><dt className="text-ink-muted">User-Agent</dt><dd className="mt-1 break-all text-ink">{drawerRow.user_agent ?? '—'}</dd></div>
+              <div><dt className="text-ink-muted">Metadatos JSON</dt><dd className="mt-1"><pre className="overflow-x-auto whitespace-pre-wrap rounded-md border border-line bg-surface-raised p-3 text-xs text-ink">{drawerRow.metadata_json ? JSON.stringify(JSON.parse(drawerRow.metadata_json), null, 2) : '—'}</pre></dd></div>
+            </dl>
+          </aside>
+        </div>
+      )}
     </div>
   );
 }

@@ -5,6 +5,7 @@ import type { SessionItem } from '../../types/session';
 import { formatDate, formatDateTime } from '../../utils/dateFormat';
 import EmptyState from '../EmptyState';
 import { Skeleton } from '../ui/Loading';
+import { usePresence } from '../../hooks/usePresence';
 
 interface SessionTimelineProps {
   sessions: SessionItem[];
@@ -22,6 +23,12 @@ export default function SessionTimeline({
   const [expandedIds, setExpandedIds] = useState<Record<number, boolean>>({});
   const [openMenuId, setOpenMenuId] = useState<number | null>(null);
   const menuRef = useRef<HTMLDivElement>(null);
+  const { mounted: menuMounted, exiting: menuExiting } = usePresence(openMenuId !== null, 120);
+  const [renderedMenuId, setRenderedMenuId] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (!menuMounted) setRenderedMenuId(null);
+  }, [menuMounted]);
 
   useEffect(() => {
     if (openMenuId === null) return;
@@ -113,7 +120,7 @@ export default function SessionTimeline({
                 </div>
               </div>
 
-              <div className="min-w-0 flex-1 rounded-lg border border-line bg-surface hover:border-line-emphasis transition-colors">
+              <div className="card-interactive min-w-0 flex-1 rounded-lg border border-line bg-surface hover:border-line-emphasis">
                 <div className="relative flex items-start justify-between gap-2 rounded-t-lg border-b border-line-soft px-3 sm:px-5 py-2.5 sm:py-3 bg-surface-raised">
                   <button
                     type="button"
@@ -124,7 +131,7 @@ export default function SessionTimeline({
                     className="absolute inset-0 rounded-t-lg hover:bg-surface-hover/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-ring/40"
                   />
                   <div className="flex min-w-0 flex-col sm:flex-row sm:flex-wrap sm:items-center gap-1 sm:gap-4">
-                    <div className="flex items-center gap-1.5 text-sm font-semibold text-ink" style={{ fontFamily: 'Georgia, serif' }}>
+                    <div className="flex items-center gap-1.5 text-sm font-semibold text-ink">
                       <Calendar className="h-3.5 w-3.5 text-brand-text" />
                       <span>Sesión del {formatDate(session.session_date)}</span>
                     </div>
@@ -146,15 +153,21 @@ export default function SessionTimeline({
                     <div ref={openMenuId === session.id ? menuRef : undefined} className="relative">
                       <button
                         type="button"
-                        onClick={() => setOpenMenuId(openMenuId === session.id ? null : session.id)}
+                        onClick={() => {
+                          const nextMenuId = openMenuId === session.id ? null : session.id;
+                          if (nextMenuId !== null) setRenderedMenuId(nextMenuId);
+                          setOpenMenuId(nextMenuId);
+                        }}
                         aria-label="Opciones de sesión"
                         aria-expanded={openMenuId === session.id}
                         className="flex h-9 w-9 items-center justify-center rounded-md text-ink-muted hover:bg-surface-hover hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30"
                       >
                         <DotsThreeVertical className="h-5 w-5" />
                       </button>
-                      {openMenuId === session.id && (
-                        <div className="absolute right-0 top-full z-20 min-w-36 rounded-md border border-line bg-surface-raised p-1 shadow-lg">
+                      {menuMounted && (openMenuId === session.id || (menuExiting && renderedMenuId === session.id)) && (
+                        <div className={`absolute right-0 top-full z-20 min-w-36 rounded-md border border-line bg-surface-raised p-1 shadow-lg ${
+                          menuExiting ? 'popover-exit' : 'popover-enter'
+                        }`}>
                           <button
                             type="button"
                             onClick={() => { setOpenMenuId(null); onEditSession(session); }}

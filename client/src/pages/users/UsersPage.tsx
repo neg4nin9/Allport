@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { UsersThreeIcon as UsersThree, UserPlusIcon as UserPlus, WarningCircleIcon as WarningCircle, WarningIcon as Warning, ShieldWarningIcon as ShieldWarning } from '@phosphor-icons/react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useUsers } from '../../hooks/useUsers';
@@ -9,6 +9,7 @@ import { usePageMeta } from '../../hooks/usePageMeta';
 import type { User } from '../../types/user';
 import Toast from '../../components/ui/Toast';
 import { LoadingSpinner, Skeleton } from '../../components/ui/Loading';
+import { usePresence } from '../../hooks/usePresence';
 
 function UsersSkeleton() {
   return (
@@ -44,6 +45,7 @@ interface DeleteUserDialogProps {
   user: User;
   deleting: boolean;
   error: string | null;
+  exiting: boolean;
   onConfirm: () => void;
   onCancel: () => void;
 }
@@ -52,12 +54,22 @@ function DeleteUserDialog({
   user,
   deleting,
   error,
+  exiting,
   onConfirm,
   onCancel,
 }: DeleteUserDialogProps) {
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#2C2824]/40 p-4 backdrop-blur-[2px]">
-      <div className="w-full max-w-md rounded-lg border border-line-strong border-t-2 border-t-danger-solid-border bg-surface p-6">
+    <div
+      aria-hidden={exiting}
+      className={`fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#2C2824]/40 p-4 backdrop-blur-[2px] ${
+        exiting ? 'modal-backdrop-exit' : 'modal-backdrop-enter'
+      }`}
+    >
+      <div
+        className={`w-full max-w-md rounded-lg border border-line-strong border-t-2 border-t-danger-solid-border bg-surface p-6 ${
+          exiting ? 'modal-panel-exit' : 'modal-panel-enter'
+        }`}
+      >
         <div className="mb-3 flex items-center gap-3">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-danger-border bg-danger-tint text-danger-text">
             <Warning className="h-5 w-5" />
@@ -75,7 +87,7 @@ function DeleteUserDialog({
         {error && (
           <div
             role="alert"
-            className="mt-4 rounded-md border border-danger-border bg-danger-tint px-3 py-2 text-xs text-danger-text"
+            className="error-enter mt-4 rounded-md border border-danger-border bg-danger-tint px-3 py-2 text-xs text-danger-text"
           >
             {error}
           </div>
@@ -84,7 +96,7 @@ function DeleteUserDialog({
           <button
             type="button"
             onClick={onCancel}
-            disabled={deleting}
+            disabled={deleting || exiting}
             className="rounded-lg border border-line-strong bg-surface px-4 py-2 text-sm font-medium text-ink-soft transition-colors hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30 active:bg-surface-chip disabled:opacity-50"
           >
             Cancelar
@@ -92,7 +104,7 @@ function DeleteUserDialog({
           <button
             type="button"
             onClick={onConfirm}
-            disabled={deleting}
+            disabled={deleting || exiting}
             className="flex items-center gap-2 rounded-lg bg-[#8E3B33] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#7A312A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger-text/30 active:bg-[#692923] disabled:cursor-not-allowed disabled:bg-surface-hover disabled:text-ink-faint"
           >
             {deleting && (
@@ -126,10 +138,19 @@ export default function UsersPage() {
   const [selectedUserName, setSelectedUserName] = useState('');
 
   const [userToDelete, setUserToDelete] = useState<User | null>(null);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const {
+    mounted: deleteDialogMounted,
+    exiting: deleteDialogExiting,
+  } = usePresence(deleteDialogOpen, 140);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
 
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!deleteDialogMounted) setUserToDelete(null);
+  }, [deleteDialogMounted]);
 
   const handleOpenCreateModal = () => {
     setUserToEdit(null);
@@ -153,6 +174,12 @@ export default function UsersPage() {
     setIsChangePasswordModalOpen(true);
   };
 
+  const handleRequestDelete = (user: User) => {
+    setDeleteError(null);
+    setUserToDelete(user);
+    setDeleteDialogOpen(true);
+  };
+
   const handleCloseChangePassword = () => {
     setIsChangePasswordModalOpen(false);
     setSelectedUserId(null);
@@ -165,7 +192,7 @@ export default function UsersPage() {
     setDeleteError(null);
     try {
       await deleteUser(userToDelete.id);
-      setUserToDelete(null);
+      setDeleteDialogOpen(false);
       setToastMessage('Usuario eliminado correctamente.');
     } catch (err: any) {
       setDeleteError(
@@ -177,7 +204,7 @@ export default function UsersPage() {
   };
 
   const handleCancelDelete = () => {
-    setUserToDelete(null);
+    setDeleteDialogOpen(false);
     setDeleteError(null);
   };
 
@@ -222,7 +249,7 @@ export default function UsersPage() {
       {isLoading ? (
         <UsersSkeleton />
       ) : error ? (
-        <div className="rounded-lg border border-danger-border bg-surface p-8 text-center">
+        <div className="fade-enter rounded-lg border border-danger-border bg-surface p-8 text-center">
           <WarningCircle
             className="mx-auto mb-2 h-8 w-8 text-danger-text"
             weight="regular"
@@ -240,7 +267,7 @@ export default function UsersPage() {
           </button>
         </div>
       ) : users.length === 0 ? (
-        <div className="rounded-lg border border-dashed border-line-emphasis bg-surface p-12 text-center">
+        <div className="fade-enter rounded-lg border border-dashed border-line-emphasis bg-surface p-12 text-center">
           <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-md border border-line bg-surface-muted text-brand-text">
             <UsersThree className="h-6 w-6" weight="regular" />
           </div>
@@ -261,14 +288,14 @@ export default function UsersPage() {
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <div className="stagger-list grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
           {users.map((user) => (
             <UserCard
               key={user.id}
               user={user}
               onEdit={handleOpenEditModal}
               onChangePassword={handleOpenChangePassword}
-              onDelete={setUserToDelete}
+              onDelete={handleRequestDelete}
             />
           ))}
         </div>
@@ -304,11 +331,12 @@ export default function UsersPage() {
         />
       )}
 
-      {userToDelete && (
+      {deleteDialogMounted && userToDelete && (
         <DeleteUserDialog
           user={userToDelete}
           deleting={deleting}
           error={deleteError}
+          exiting={deleteDialogExiting}
           onConfirm={handleConfirmDelete}
           onCancel={handleCancelDelete}
         />

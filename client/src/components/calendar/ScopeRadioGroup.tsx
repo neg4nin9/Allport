@@ -47,7 +47,7 @@ export default function ScopeRadioGroup({
       {options.map((opt) => (
         <label
           key={opt.value}
-          className={`flex items-start gap-2.5 rounded-lg border cursor-pointer transition-colors ${styles.option} ${
+          className={`flex items-start gap-2.5 rounded-lg border cursor-pointer transition-[background-color,border-color,box-shadow,transform] duration-150 active:scale-[0.995] motion-reduce:transform-none ${styles.option} ${
             value === opt.value ? styles.active : styles.idle
           }`}
         >

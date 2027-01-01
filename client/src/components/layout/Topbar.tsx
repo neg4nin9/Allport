@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { BellIcon as Bell, SignOutIcon as SignOut, ListIcon as List, UserIcon, CaretDownIcon as CaretDown, MagnifyingGlassIcon as MagnifyingGlass } from '@phosphor-icons/react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useNotifications } from '../../hooks/useNotifications';
+import { usePresence } from '../../hooks/usePresence';
 import TopbarNotifications from './TopbarNotifications';
 import {
   groupNotifications,
@@ -29,8 +30,11 @@ export default function Topbar({ onOpenMobileMenu, onOpenGlobalSearch }: TopbarP
   const [isUserOpen, setIsUserOpen] = useState(false);
   const [markingId, setMarkingId] = useState<number | null>(null);
   const [now, setNow] = useState(() => new Date());
+  const notificationsPresence = usePresence(isOpen, 140);
+  const userMenuPresence = usePresence(isUserOpen, 120);
   const popoverRef = useRef<HTMLDivElement | null>(null);
   const userMenuRef = useRef<HTMLDivElement | null>(null);
+  const notificationButtonRef = useRef<HTMLButtonElement | null>(null);
   const userButtonRef = useRef<HTMLButtonElement | null>(null);
 
   const pendingNotifications = useMemo(
@@ -63,7 +67,10 @@ export default function Topbar({ onOpenMobileMenu, onOpenGlobalSearch }: TopbarP
     };
 
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setIsOpen(false);
+      if (event.key === 'Escape') {
+        setIsOpen(false);
+        notificationButtonRef.current?.focus();
+      }
     };
 
     document.addEventListener('mousedown', handlePointerDown);
@@ -136,6 +143,7 @@ export default function Topbar({ onOpenMobileMenu, onOpenGlobalSearch }: TopbarP
     <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-4 border-b border-line bg-surface/95 px-4 backdrop-blur-md sm:px-6 lg:px-8">
       <div className="flex min-w-0 items-center gap-3">
         <button
+          ref={notificationButtonRef}
           type="button"
           onClick={onOpenMobileMenu}
           aria-label="Abrir menú de navegación"
@@ -198,19 +206,29 @@ export default function Topbar({ onOpenMobileMenu, onOpenGlobalSearch }: TopbarP
             )}
           </button>
 
-          {isOpen && (
-            <TopbarNotifications
-              pendingUnreadCount={pendingUnreadCount}
-              isLoading={isLoading}
-              error={error}
-              pendingNotifications={pendingNotifications}
-              notificationGroups={notificationGroups}
-              now={now}
-              markingId={markingId}
-              fetchNotifications={fetchNotifications}
-              handleMarkAsRead={handleMarkAsRead}
-              onClose={() => setIsOpen(false)}
-            />
+          {notificationsPresence.mounted && (
+            <div
+              aria-hidden={notificationsPresence.exiting || undefined}
+              ref={(element) => { element?.toggleAttribute('inert', notificationsPresence.exiting); }}
+              className={`fixed inset-x-4 top-16 z-30 mx-auto w-auto max-w-sm ${
+                notificationsPresence.exiting
+                  ? 'popover-exit'
+                  : 'popover-enter'
+              } md:absolute md:inset-x-auto md:right-0 md:top-full md:mx-0 md:mt-2 md:w-[calc(100vw-2rem)]`}
+            >
+              <TopbarNotifications
+                pendingUnreadCount={pendingUnreadCount}
+                isLoading={isLoading}
+                error={error}
+                pendingNotifications={pendingNotifications}
+                notificationGroups={notificationGroups}
+                now={now}
+                markingId={markingId}
+                fetchNotifications={fetchNotifications}
+                handleMarkAsRead={handleMarkAsRead}
+                onClose={() => setIsOpen(false)}
+              />
+            </div>
           )}
         </div>
 
@@ -238,12 +256,18 @@ export default function Topbar({ onOpenMobileMenu, onOpenGlobalSearch }: TopbarP
                 {user?.role ? roleLabels[user.role] || user.role : ''}
               </span>
             </span>
-            <CaretDown className={`h-4 w-4 ${isUserOpen ? 'rotate-180' : ''}`} />
+            <CaretDown className={`h-4 w-4 transition-transform duration-150 ${isUserOpen ? 'rotate-180' : ''}`} />
           </button>
-          {isUserOpen && (
+          {userMenuPresence.mounted && (
             <div
               id="topbar-user-menu"
-              className="absolute right-0 top-full z-30 mt-2 w-48 rounded-lg border border-line bg-surface p-1 shadow-xl"
+              aria-hidden={userMenuPresence.exiting || undefined}
+              ref={(element) => { element?.toggleAttribute('inert', userMenuPresence.exiting); }}
+              className={`absolute right-0 top-full z-30 mt-2 w-48 rounded-lg border border-line bg-surface p-1 shadow-xl ${
+                userMenuPresence.exiting
+                  ? 'popover-exit'
+                  : 'popover-enter'
+              }`}
             >
               {/* Oculto temporalmente: la página de perfil no se usa por ahora.
               <Link

@@ -1,5 +1,6 @@
 import { FileTextIcon as FileText } from '@phosphor-icons/react';
 import type { SessionItem } from '../../types/session';
+import DynamicCollapsible from '../ui/DynamicCollapsible';
 
 interface SessionTimelineDetailsProps {
   session: SessionItem;
@@ -15,14 +16,16 @@ export default function SessionTimelineDetails({ session, expanded }: SessionTim
   };
 
   return (
-    expanded ? (
-    <div id={`session-details-${session.id}`} className="p-3 sm:p-5 space-y-2 sm:space-y-4">
+    <>
+    <div id={`session-details-${session.id}`}>
+      <DynamicCollapsible open={expanded}>
+        <div className="p-3 sm:p-5 space-y-2 sm:space-y-4">
       {(session.subjective?.trim() || session.objective?.trim() || session.assessment?.trim() || session.plan?.trim()) && (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-2 sm:gap-3">
           {session.subjective?.trim() && (
             <div className={`rounded-lg border ${soapMeta.S.border} ${soapMeta.S.bg} p-2.5 sm:p-4 space-y-1 sm:space-y-2`}>
               <div className="flex items-center gap-2">
-                <span className={`flex h-5 w-5 items-center justify-center rounded bg-[#3F5E4D] text-white font-bold text-[10px] font-mono`}>
+                <span className={`flex h-5 w-5 items-center justify-center rounded bg-surface-hover text-ink-soft font-bold text-[10px] font-mono`}>
                   S
                 </span>
                 <span className="text-[11px] font-semibold tracking-[0.08em] uppercase text-ink-soft">
@@ -98,10 +101,11 @@ export default function SessionTimelineDetails({ session, expanded }: SessionTim
           </div>
         </div>
       )}
+        </div>
+      </DynamicCollapsible>
     </div>
-    ) : (
+    {!expanded && (
     <div
-      id={`session-details-${session.id}`}
       className="flex flex-wrap items-center gap-3 px-4 py-3 text-sm text-ink-muted sm:px-5"
     >
       <div className="min-w-0 flex-1 break-words text-ink-soft">
@@ -131,6 +135,7 @@ export default function SessionTimelineDetails({ session, expanded }: SessionTim
         )}
       </div>
     </div>
-    )
+    )}
+    </>
   );
 }

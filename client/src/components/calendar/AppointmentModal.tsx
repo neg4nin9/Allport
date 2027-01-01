@@ -11,6 +11,7 @@ import FieldLabel from './FieldLabel';
 import AppointmentRecurrence from './AppointmentRecurrence';
 import RequiredMark from '../ui/RequiredMark';
 import { LoadingSpinner, LoadingStatus } from '../ui/Loading';
+import { usePresence } from '../../hooks/usePresence';
 
 const TITLE_SUGGESTIONS = [
   'Entrevista inicial',
@@ -49,12 +50,12 @@ export default function AppointmentModal(props: AppointmentModalProps) {
   const { appointmentToEdit } = props;
   const activeColor = typeColor.toLowerCase();
   const [showTitleSuggestions, setShowTitleSuggestions] = useState(false);
+  const { mounted: titleSuggestionsMounted, exiting: titleSuggestionsExiting } = usePresence(showTitleSuggestions, 120);
+  const { mounted: patientResultsMounted, exiting: patientResultsExiting } = usePresence(showPatientResults, 120);
 
   useEffect(() => {
     if (!props.isOpen) setShowTitleSuggestions(false);
   }, [props.isOpen]);
-
-  if (!props.isOpen) return null;
 
   return (
     <>
@@ -99,7 +100,7 @@ export default function AppointmentModal(props: AppointmentModalProps) {
                 {saving ? (
                   <>
                     <LoadingSpinner className="text-white" />
-                    <span>Guardando...</span>
+                    <span key="saving" className="fade-enter">Guardando...</span>
                   </>
                 ) : (
                   <span>{isEditing ? 'Guardar cambios' : 'Agendar cita'}</span>
@@ -111,6 +112,7 @@ export default function AppointmentModal(props: AppointmentModalProps) {
       >
         <form onInvalidCapture={(event) => handleFormInvalid(event, setError)} id="appointment-form" onChangeCapture={clearError} onSubmit={handleSubmit} className="space-y-5">
           {error && (
+            <div className="error-enter">
             <ErrorPopover message={error}>
 
               {seriesConflicts.length > 0 && (
@@ -139,6 +141,7 @@ export default function AppointmentModal(props: AppointmentModalProps) {
                 </div>
               )}
             </ErrorPopover>
+            </div>
           )}
 
           <div>
@@ -186,10 +189,12 @@ export default function AppointmentModal(props: AppointmentModalProps) {
                     <List className="h-4 w-4" />
                   </button>
                 </div>
-                {showPatientResults && (
+                {props.isOpen && patientResultsMounted && (
                   <ul
                     id="appointment-patient-results"
-                    className="absolute inset-x-0 top-full z-20 mt-1 max-h-48 overflow-y-auto rounded-lg border border-line bg-surface shadow-lg"
+                    className={`absolute inset-x-0 top-full z-20 mt-1 max-h-48 overflow-y-auto rounded-lg border border-line bg-surface shadow-lg stagger-list ${
+                      patientResultsExiting ? 'popover-exit' : 'popover-enter'
+                    }`}
                   >
                     {filteredPatients.length > 0 ? filteredPatients.map((patient) => (
                       <li key={patient.id}>
@@ -241,10 +246,12 @@ export default function AppointmentModal(props: AppointmentModalProps) {
               >
                 <Lightbulb className="h-4 w-4" />
               </button>
-              {showTitleSuggestions && (
+              {props.isOpen && titleSuggestionsMounted && (
                 <ul
                   id="appointment-title-suggestions"
-                  className="absolute inset-x-0 top-full z-20 mt-1 max-h-48 overflow-y-auto rounded-lg border border-line bg-surface shadow-lg"
+                  className={`absolute inset-x-0 top-full z-20 mt-1 max-h-48 overflow-y-auto rounded-lg border border-line bg-surface shadow-lg stagger-list ${
+                    titleSuggestionsExiting ? 'popover-exit' : 'popover-enter'
+                  }`}
                 >
                   {TITLE_SUGGESTIONS.map((sug) => (
                     <li key={sug}>
@@ -275,7 +282,7 @@ export default function AppointmentModal(props: AppointmentModalProps) {
                 Fecha, hora y duración
               </FieldLabel>
               {calculatedEndTimeLabel && (
-                <span className="text-[11px] font-mono tabular-nums text-ink-muted">
+                <span key={calculatedEndTimeLabel} className="fade-enter text-[11px] font-mono tabular-nums text-ink-muted">
                   Finaliza: {calculatedEndTimeLabel}
                 </span>
               )}
@@ -363,10 +370,10 @@ export default function AppointmentModal(props: AppointmentModalProps) {
                     type="button"
                     key={preset.hex}
                     onClick={() => setTypeColor(preset.hex)}
-                    className={`rounded-full transition-transform flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 ${
+                    className={`rounded-full transition-[transform,box-shadow,border-color,opacity] duration-150 motion-reduce:transform-none flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 ${
                       isActive
-                        ? 'h-7 w-7 scale-110 ring-2 ring-[#2C2824]/25'
-                        : 'h-6 w-6 opacity-85 hover:scale-105 hover:opacity-100'
+                        ? 'h-7 w-7 ring-2 ring-[#2C2824]/25'
+                        : 'h-6 w-6 opacity-85 hover:opacity-100'
                     }`}
                     style={{ backgroundColor: preset.hex }}
                     title={preset.name}

@@ -8,6 +8,7 @@ import { createPortal } from 'react-dom';
 import { modalPrimaryActionClass, modalSecondaryActionClass } from '../ui/modalFormStyles';
 import RequiredMark from '../ui/RequiredMark';
 import { LoadingSpinner } from '../ui/Loading';
+import { usePresence } from '../../hooks/usePresence';
 
 interface PatientModalProps {
   isOpen: boolean;
@@ -38,6 +39,7 @@ export default function PatientModal({
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const { mounted, exiting } = usePresence(isOpen, 140);
 
   useEffect(() => {
     if (patientToEdit) {
@@ -88,7 +90,7 @@ export default function PatientModal({
 
   useFormDialogFocus(isOpen, 'patient-modal-title');
 
-  if (!isOpen) return null;
+  if (!mounted) return null;
 
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
@@ -162,12 +164,23 @@ export default function PatientModal({
     'font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-ink-muted';
 
   return createPortal((
-    <div className="modal-backdrop-enter fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#2C2824]/40 p-4 backdrop-blur-[2px]">
+    <div
+      aria-hidden={exiting}
+      ref={(element) => {
+        if (!element) return;
+        element.inert = exiting;
+        if (exiting && document.activeElement instanceof HTMLElement && element.contains(document.activeElement)) {
+          document.activeElement.blur();
+        }
+      }}
+      className={`${exiting ? 'modal-backdrop-exit' : 'modal-backdrop-enter'} fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#2C2824]/40 p-4 backdrop-blur-[2px]`}
+    >
       <div
         role="dialog"
-        aria-modal="true"
+        aria-modal={!exiting}
+        aria-hidden={exiting}
         aria-labelledby="patient-modal-title"
-        className="modal-panel-enter relative flex max-h-[calc(100vh-2rem)] w-full max-w-2xl flex-col overflow-hidden rounded-lg border border-line bg-surface shadow-[0_18px_44px_-28px_rgba(44,40,36,0.5)]"
+        className={`${exiting ? 'modal-panel-exit' : 'modal-panel-enter'} relative flex max-h-[calc(100vh-2rem)] w-full max-w-2xl flex-col overflow-hidden rounded-lg border border-line bg-surface shadow-[0_18px_44px_-28px_rgba(44,40,36,0.5)]`}
         onClick={(e) => e.stopPropagation()}
       >
         <div aria-hidden="true" className="absolute inset-x-0 top-0 h-[2px] bg-[#3F5E4D]/70" />

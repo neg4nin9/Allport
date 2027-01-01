@@ -10,6 +10,7 @@ import { notifyNotificationsChanged } from '../../hooks/useNotifications';
 import type { Notification, NotificationRecipient } from '../../types/notification';
 import RequiredMark from '../ui/RequiredMark';
 import { LoadingSpinner } from '../ui/Loading';
+import DynamicCollapsible from '../ui/DynamicCollapsible';
 
 interface NotificationModalProps {
   isOpen: boolean;
@@ -320,13 +321,13 @@ export default function NotificationModal({
               El destinatario no puede modificarse una vez creada la notificación.
             </p>
           ) : (
-            selectedRecipient &&
-            user &&
-            selectedRecipient.id === user.id && (
+            <DynamicCollapsible
+              open={Boolean(selectedRecipient && user && selectedRecipient.id === user.id)}
+            >
               <p className="mt-1.5 text-[11px] leading-relaxed text-ink-faint">
                 Es una notificación personal; aparecerá en tu bandeja de recibidos.
               </p>
-            )
+            </DynamicCollapsible>
           )}
         </section>
 

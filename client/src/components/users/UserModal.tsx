@@ -113,8 +113,6 @@ export default function UserModal({
     };
   }, [isOpen, onClose]);
 
-  if (!isOpen) return null;
-
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>,
   ) => {

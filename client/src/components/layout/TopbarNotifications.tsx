@@ -40,7 +40,7 @@ export default function TopbarNotifications({
   <div
     role="dialog"
     aria-label="Notificaciones"
-    className="fixed inset-x-4 top-16 z-30 mx-auto w-auto max-w-sm overflow-hidden rounded-lg border border-line border-t-2 border-t-brand-border bg-surface shadow-xl md:absolute md:inset-x-auto md:right-0 md:top-full md:mx-0 md:mt-2 md:w-[calc(100vw-2rem)]"
+    className="w-full overflow-hidden rounded-lg border border-line border-t-2 border-t-brand-border bg-surface shadow-xl"
   >
     <div className="flex items-center justify-between gap-3 border-b border-line-soft bg-surface-raised px-4 py-3">
       <div>

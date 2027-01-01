@@ -34,11 +34,11 @@ export default function TermsPage() {
           La plataforma debe utilizarse exclusivamente para fines asistenciales y de
           gestión clínica legítimos. Queda prohibido:
         </p>
-        <ul className="list-disc space-y-1.5 pl-5">
-          <li>Acceder a expedientes fuera del alcance clínico autorizado.</li>
-          <li>Compartir credenciales o ceder el acceso a terceros no autorizados.</li>
-          <li>Introducir contenido ilícito o que vulnere derechos de terceros.</li>
-          <li>Intentar comprometer la seguridad o el funcionamiento del servicio.</li>
+        <ul className="list-disc space-y-1.5 pl-5 marker:text-brand-text">
+          <li className="transition-colors hover:text-ink">Acceder a expedientes fuera del alcance clínico autorizado.</li>
+          <li className="transition-colors hover:text-ink">Compartir credenciales o ceder el acceso a terceros no autorizados.</li>
+          <li className="transition-colors hover:text-ink">Introducir contenido ilícito o que vulnere derechos de terceros.</li>
+          <li className="transition-colors hover:text-ink">Intentar comprometer la seguridad o el funcionamiento del servicio.</li>
         </ul>
       </LegalSection>
 

@@ -67,7 +67,7 @@ export default function DeleteNotificationDialog({
       {error && (
         <div
           role="alert"
-          className="mt-4 rounded-md border border-danger-border bg-danger-tint px-3 py-2 text-xs text-danger-text"
+          className="error-enter mt-4 rounded-md border border-danger-border bg-danger-tint px-3 py-2 text-xs text-danger-text"
         >
           {error}
         </div>

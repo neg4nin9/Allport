@@ -23,14 +23,14 @@ export default function PrivacyPage() {
 
       <LegalSection title="2. Datos que tratamos">
         <p>La plataforma puede tratar las siguientes categorías de datos:</p>
-        <ul className="list-disc space-y-1.5 pl-5">
-          <li>Datos de cuenta del profesional: nombre, correo electrónico y rol.</li>
-          <li>
+        <ul className="list-disc space-y-1.5 pl-5 marker:text-brand-text">
+          <li className="transition-colors hover:text-ink">Datos de cuenta del profesional: nombre, correo electrónico y rol.</li>
+          <li className="transition-colors hover:text-ink">
             Datos de pacientes: identificación, datos de contacto y la información
             clínica que el profesional decida registrar (sesiones SOAP, citas, notas y
             archivos adjuntos).
           </li>
-          <li>Datos técnicos de uso necesarios para la seguridad y el funcionamiento del servicio.</li>
+          <li className="transition-colors hover:text-ink">Datos técnicos de uso necesarios para la seguridad y el funcionamiento del servicio.</li>
         </ul>
       </LegalSection>
 

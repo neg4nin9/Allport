@@ -119,12 +119,13 @@ export default function ReportsPage() {
       <header className="flex items-center justify-between gap-2">
         <div className="max-w-2xl">
           <h1 className="page-title">Reportes clínicos</h1>
+          <p className="mt-1 text-sm text-ink-muted">Asistencia, continuidad de atención y objetivos terapéuticos.</p>
         </div>
         <details className="group relative">
           <summary aria-label="Opciones de exportación" className="inline-flex min-h-10 cursor-pointer list-none items-center gap-2 rounded-md border border-line bg-surface px-3.5 text-sm font-medium text-ink transition-colors hover:bg-surface-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 [&::-webkit-details-marker]:hidden">
             <DownloadSimple className="h-4 w-4" /><CaretDown className="h-4 w-4 text-ink-muted transition-transform group-open:rotate-180" />
           </summary>
-          <div className="absolute right-0 z-20 mt-2 rounded-md border border-line bg-surface p-1.5 shadow-lg">
+          <div className="popover-enter absolute right-0 z-20 mt-2 rounded-md border border-line bg-surface p-1.5 shadow-lg">
             <button type="button" onClick={(event) => { event.currentTarget.closest('details')?.removeAttribute('open'); exportPdf(); }} disabled={!reportReady || !timelineReady || (preset === 'custom' && (Boolean(draftRangeError) || draftFrom !== from || draftTo !== to))} className="flex w-full items-center gap-2 rounded px-3 py-2 text-left text-sm text-ink hover:bg-surface-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 disabled:cursor-not-allowed disabled:opacity-50">
               <FileText className="h-4 w-4 text-ink-muted" />PDF
             </button>
@@ -162,37 +163,39 @@ export default function ReportsPage() {
             {therapists.map((therapist) => <option key={therapist.id} value={therapist.id}>{therapist.full_name}</option>)}
           </select>
         </label>}
-        {preset === 'custom' && draftRangeError && <p role="alert" className="col-span-2 w-full text-xs text-danger-text">{draftRangeError} Se mantiene el periodo anterior.</p>}
+        {preset === 'custom' && draftRangeError && <p role="alert" className="error-enter col-span-2 w-full text-xs text-danger-text">{draftRangeError} Se mantiene el periodo anterior.</p>}
         <p className="col-span-2 w-full text-xs text-ink-muted" aria-live="polite">
           {loading ? 'Actualizando reportes…' : `Periodo aplicado: ${formatDate(from)} – ${formatDate(to)}`}
         </p>
       </section>
 
-      {rangeError && <div role="alert" className="rounded-md border border-danger-border bg-danger-tint p-3 text-sm text-danger-text">
+      {rangeError && <div role="alert" className="error-enter rounded-md border border-danger-border bg-danger-tint p-3 text-sm text-danger-text">
         {rangeError}
       </div>}
-      {summaryError && <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-danger-border bg-danger-tint p-3 text-sm text-danger-text">
+      {summaryError && <div role="alert" className="error-enter flex flex-wrap items-center justify-between gap-3 rounded-md border border-danger-border bg-danger-tint p-3 text-sm text-danger-text">
         <span>{summaryError}</span>
         <button type="button" onClick={() => setRetryKey((value) => value + 1)} className="rounded-md border border-danger-border px-3 py-1.5 font-medium hover:bg-danger-tint-strong">Reintentar</button>
       </div>}
 
-      {rangeIsValid && !reportReady && loadingSummary && <LoadingStatus label="Cargando actividad del periodo…" className="min-h-48" />}
+      {rangeIsValid && !reportReady && loadingSummary && <LoadingStatus label="Cargando actividad del periodo…" className="fade-enter min-h-48" />}
 
       {reportReady && overview && attendance && <>
-        <FollowUpSection followUps={followUps} visibleFollowUps={visibleFollowUps} overduePatients={overduePatients}
-          showAllPatients={showAllPatients} setShowAllPatients={setShowAllPatients} />
+        <div key={`${from}-${to}-${therapistId || 'all'}`} className="space-y-3 fade-enter">
+          <FollowUpSection followUps={followUps} visibleFollowUps={visibleFollowUps} overduePatients={overduePatients}
+            showAllPatients={showAllPatients} setShowAllPatients={setShowAllPatients} />
 
-        <div className="grid gap-3 xl:gap-5 xl:grid-cols-[minmax(0,1.7fr)_minmax(18rem,0.8fr)]">
-          <AttendanceSection attendance={attendance} resolvedCount={resolvedCount} groupBy={groupBy} setGroupBy={setGroupBy}
-            timelineReady={timelineReady} loadingTimeline={loadingTimeline} timelineError={timelineError}
-            onRetry={() => setRetryKey((value) => value + 1)} timeline={timeline} maxScheduled={maxScheduled} />
+          <div className="grid gap-3 xl:gap-5 xl:grid-cols-[minmax(0,1.7fr)_minmax(18rem,0.8fr)]">
+            <AttendanceSection attendance={attendance} resolvedCount={resolvedCount} groupBy={groupBy} setGroupBy={setGroupBy}
+              timelineReady={timelineReady} loadingTimeline={loadingTimeline} timelineError={timelineError}
+              onRetry={() => setRetryKey((value) => value + 1)} timeline={timeline} maxScheduled={maxScheduled} />
 
-          <GoalsSection goals={overview.goals} goalsTotal={goalsTotal} />
+            <GoalsSection goals={overview.goals} goalsTotal={goalsTotal} />
+          </div>
+
+          {isAdmin && workload.length > 0 && <WorkloadSection workload={workload} />}
+
+          <p className="text-xs text-ink-muted" aria-live="polite">{loading ? 'Actualizando…' : updatedAt ? `Actualizado ${updatedAt.toLocaleTimeString(LOCALE, { hour: '2-digit', minute: '2-digit' })}` : ''}</p>
         </div>
-
-        {isAdmin && workload.length > 0 && <WorkloadSection workload={workload} />}
-
-        <p className="text-xs text-ink-muted" aria-live="polite">{loading ? 'Actualizando…' : updatedAt ? `Actualizado ${updatedAt.toLocaleTimeString(LOCALE, { hour: '2-digit', minute: '2-digit' })}` : ''}</p>
       </>}
     </div>
   );

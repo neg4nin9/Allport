@@ -55,14 +55,14 @@ export default function WeekView({
         {weekDays.map((day) => {
           const count = (appointmentsByDate[day.key] || []).length;
           const isSelected = day.key === selectedKey;
-          return <button type="button" key={day.key} onClick={() => setSelectedDate(day.date)} aria-label={`${formatDate(day.date, { weekday: 'long', day: 'numeric' })}, ${count} citas`} aria-pressed={isSelected} className={`relative min-w-0 px-0.5 py-2 text-center border-r border-line last:border-r-0 ${day.isToday ? 'bg-success-tint/60' : 'bg-surface'} ${isSelected ? 'z-10 ring-2 ring-inset ring-[#3F5E4D]' : ''}`}>
+          return <button type="button" key={day.key} onClick={() => setSelectedDate(day.date)} aria-label={`${formatDate(day.date, { weekday: 'long', day: 'numeric' })}, ${count} citas`} aria-pressed={isSelected} className={`relative min-w-0 px-0.5 py-2 text-center border-r border-line last:border-r-0 transition-[background-color,box-shadow] duration-150 motion-reduce:transition-none motion-reduce:transform-none active:scale-[0.98] ${day.isToday ? 'bg-success-tint/60' : 'bg-surface'} ${isSelected ? 'z-10 ring-2 ring-inset ring-[#3F5E4D] shadow-sm' : ''}`}>
             <span className="block text-[10px] font-semibold uppercase text-ink-muted">{formatDate(day.date, { weekday: 'short' })}</span>
             <span className={`mx-auto mt-1 inline-flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold ${day.isToday ? 'bg-[#3F5E4D] text-white' : 'text-ink'}`}>{day.date.getDate()}</span>
             <span className={`mt-1 block text-[10px] font-semibold tabular-nums ${count ? 'text-brand-text' : 'text-ink-faint'}`}>{count || '·'}</span>
           </button>;
         })}
       </div>
-      <button type="button" onClick={() => setSelectedDate(weekDays.find((day) => day.isToday)?.date || weekDays[0].date)} className="w-full px-3 py-2 text-left text-xs text-ink-soft hover:bg-surface-raised">{appointmentCount} citas esta semana · Toca un día para ver su agenda</button>
+      <button type="button" onClick={() => setSelectedDate(weekDays.find((day) => day.isToday)?.date || weekDays[0].date)} className="w-full px-3 py-2 text-left text-xs text-ink-soft transition-colors hover:bg-surface-raised">{appointmentCount} citas esta semana · Toca un día para ver su agenda</button>
       <DayAgendaPanel
         key={selectedKey}
         date={selectedDate}
@@ -112,7 +112,7 @@ export default function WeekView({
                   onClick={(e) => {
                     if (e.target === e.currentTarget) onCreateAppointment(day.key, slotTimeStr);
                   }}
-                  className={`p-1 relative group cursor-pointer hover:bg-surface-raised/80 transition-colors ${day.isToday ? 'bg-success-tint/35' : ''}`}
+                  className={`p-1 relative group cursor-pointer hover:bg-surface-raised/80 transition-[background-color,box-shadow] duration-150 motion-reduce:transition-none ${day.isToday ? 'bg-success-tint/35' : ''}`}
                 >
                   {dayAppointments.map((appt) => {
                     const statusConfig = APPOINTMENT_STATUS_CONFIG[appt.status] || APPOINTMENT_STATUS_CONFIG.confirmed;
@@ -130,7 +130,7 @@ export default function WeekView({
                             onSelectAppointment(appt);
                           }
                         }}
-                        className={`p-1 rounded-md mb-1 border text-xs transition-colors hover:border-line-emphasis cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30 ${statusStyle.bg} ${statusStyle.border}`}
+                        className={`p-1 rounded-md mb-1 border text-xs transition-[transform,background-color,border-color] duration-150 hover:-translate-y-px hover:border-line-emphasis motion-reduce:transform-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30 ${statusStyle.bg} ${statusStyle.border}`}
                       >
                         <div className={`flex items-center justify-between text-[10px] font-mono tabular-nums font-semibold ${statusStyle.text}`}>
                           <span>{formatTime(appt.start_datetime)} - {formatTime(appt.end_datetime)}</span>

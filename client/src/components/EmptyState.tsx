@@ -22,7 +22,7 @@ export default function EmptyState({
     <div
       className={`text-center ${
         compact ? 'px-5 py-7 sm:px-8' : 'px-6 py-10 sm:px-8'
-      } ${className}`}
+      } ${compact ? '' : 'fade-enter'} ${className}`}
     >
       <Icon
         className={`mx-auto mb-3 text-ink-faint ${compact ? 'h-4 w-4' : 'h-5 w-5'}`}

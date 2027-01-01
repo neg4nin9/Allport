@@ -22,13 +22,35 @@ export default function CookiesPage() {
     'Qué cookies y almacenamiento local utiliza Allport, con qué finalidad y cómo gestionar tu consentimiento.'
   );
   const [consent, setConsent] = useState<string | null>(null);
+  const [previousConsent, setPreviousConsent] = useState<{ value: string | null } | null>(null);
 
   useEffect(() => {
-    setConsent(readConsent());
-    const handleChange = () => setConsent(readConsent());
+    let currentConsent: string | null = null;
+    let initialized = false;
+    let transitionTimeout: number | undefined;
+
+    const handleChange = () => {
+      const nextConsent = readConsent();
+      if (initialized && currentConsent !== nextConsent) {
+        setPreviousConsent({ value: currentConsent });
+        window.clearTimeout(transitionTimeout);
+        transitionTimeout = window.setTimeout(() => setPreviousConsent(null), 140);
+      }
+      currentConsent = nextConsent;
+      initialized = true;
+      setConsent(nextConsent);
+    };
+
+    handleChange();
     window.addEventListener(COOKIES_CONSENT_EVENT, handleChange);
-    return () => window.removeEventListener(COOKIES_CONSENT_EVENT, handleChange);
+    return () => {
+      window.removeEventListener(COOKIES_CONSENT_EVENT, handleChange);
+      window.clearTimeout(transitionTimeout);
+    };
   }, []);
+
+  const consentLabel = (value: string | null) =>
+    value ? CONSENT_LABELS[value] ?? value : 'Sin definir';
 
   return (
     <LegalPageLayout
@@ -56,14 +78,14 @@ export default function CookiesPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-line-soft">
-              <tr>
+              <tr className="transition-colors hover:bg-surface-hover">
                 <td className="px-3 py-2 font-mono text-xs text-ink">allport_cookies_consent</td>
                 <td className="px-3 py-2">Técnica · localStorage</td>
                 <td className="px-3 py-2">
                   Recordar si has aceptado o rechazado el aviso de cookies.
                 </td>
               </tr>
-              <tr>
+              <tr className="transition-colors hover:bg-surface-hover">
                 <td className="px-3 py-2 font-mono text-xs text-ink">allport-theme</td>
                 <td className="px-3 py-2">Técnica · localStorage</td>
                 <td className="px-3 py-2">
@@ -88,14 +110,29 @@ export default function CookiesPage() {
         <div className="flex flex-wrap items-center gap-3 rounded-lg border border-line bg-surface-raised px-4 py-3">
           <span className="text-[13px] text-ink-soft">
             Preferencia actual:{' '}
-            <strong className="font-semibold text-ink">
-              {consent ? CONSENT_LABELS[consent] ?? consent : 'Sin definir'}
-            </strong>
+            <span className="inline-grid align-middle">
+              {previousConsent && (
+                <strong
+                  key={`previous-${previousConsent.value ?? 'unset'}`}
+                  aria-hidden="true"
+                  className="modal-backdrop-exit col-start-1 row-start-1 font-semibold text-ink"
+                >
+                  {consentLabel(previousConsent.value)}
+                </strong>
+              )}
+              <strong
+                key={consent ?? 'unset'}
+                aria-live="polite"
+                className={`${previousConsent ? 'fade-enter' : ''} col-start-1 row-start-1 font-semibold text-ink`}
+              >
+                {consentLabel(consent)}
+              </strong>
+            </span>
           </span>
           <button
             type="button"
             onClick={resetCookiesConsent}
-            className="ml-auto rounded-md border border-line-strong bg-surface px-3 py-1.5 text-xs font-semibold text-ink-soft transition-colors hover:bg-surface-hover active:bg-surface-chip focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40"
+            className="pressable ml-auto rounded-md border border-line-strong bg-surface px-3 py-1.5 text-xs font-semibold text-ink-soft transition-colors hover:bg-surface-hover active:bg-surface-chip focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40"
           >
             Cambiar mi preferencia
           </button>

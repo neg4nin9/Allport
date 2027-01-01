@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { KeyIcon as Key, XIcon as X } from '@phosphor-icons/react';
 import { useAuth } from '../../contexts/AuthContext';
 import { notificationService } from '../../services/notification.service';
 import type { Notification } from '../../types/notification';
+import { usePresence } from '../../hooks/usePresence';
 
 const WELCOME_TYPE = 'welcome';
 
@@ -12,6 +13,12 @@ export default function WelcomeBanner() {
   const navigate = useNavigate();
   const [welcome, setWelcome] = useState<Notification | null>(null);
   const [isDismissing, setIsDismissing] = useState(false);
+  const lastWelcomeRef = useRef<Notification | null>(null);
+  if (!user) lastWelcomeRef.current = null;
+  if (welcome && user) lastWelcomeRef.current = welcome;
+  const hasWelcome = Boolean(user && welcome);
+  const visibleWelcome = hasWelcome ? welcome : user ? lastWelcomeRef.current : null;
+  const { mounted, exiting } = usePresence(hasWelcome, 180);
 
   useEffect(() => {
     if (!user) {
@@ -73,21 +80,23 @@ export default function WelcomeBanner() {
     }
   };
 
-  if (!welcome) return null;
+  if (!mounted || !visibleWelcome) return null;
 
   return (
     <div
       role="region"
       aria-label="Notificación de bienvenida"
-      className="mb-5 overflow-hidden rounded-lg border border-success-border border-l-4 border-l-brand-border bg-success-tint"
+      className={`mb-5 overflow-hidden rounded-lg border border-success-border border-l-4 border-l-brand-border bg-success-tint ${
+        exiting ? 'banner-exit' : 'banner-enter--top'
+      }`}
     >
       <div className="flex items-start gap-3.5 px-4 py-3.5 sm:px-5">
         <div className="min-w-0 flex-1">
           <h2 className="mt-0.5 font-serif text-[15px] leading-snug text-ink">
-            {welcome.title}
+            {visibleWelcome.title}
           </h2>
           <p className="mt-1 text-[13px] leading-relaxed text-ink-subtle">
-            {welcome.message ??
+            {visibleWelcome.message ??
               'Tu cuenta está lista. Te recomendamos cambiar tu contraseña inicial desde Ajustes.'}
           </p>
 

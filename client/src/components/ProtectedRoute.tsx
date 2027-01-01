@@ -20,5 +20,5 @@ export default function ProtectedRoute() {
     return <Navigate to="/login" state={{ from: location }} replace />;
   }
 
-  return <Outlet />;
+  return <div className="fade-enter"><Outlet /></div>;
 }

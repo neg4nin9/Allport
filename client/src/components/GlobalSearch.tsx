@@ -10,6 +10,7 @@ import {
 } from '../services/search.service';
 import { formatDate } from '../utils/dateFormat';
 import { LoadingStatus } from './ui/Loading';
+import { usePresence } from '../hooks/usePresence';
 
 interface GlobalSearchProps {
   open: boolean;
@@ -45,12 +46,15 @@ function readRecentSearches(): RecentResult[] {
 
 export default function GlobalSearch({ open, onClose }: GlobalSearchProps) {
   const navigate = useNavigate();
+  const dialogRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<GlobalSearchResults>(EMPTY_RESULTS);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
   const [recentSearches, setRecentSearches] = useState<RecentResult[]>(readRecentSearches);
+  const { mounted, exiting } = usePresence(open, 150);
 
   const rememberResult = (result: RecentResult) => {
     setRecentSearches((current) => {
@@ -70,17 +74,43 @@ export default function GlobalSearch({ open, onClose }: GlobalSearchProps) {
 
   useEffect(() => {
     if (!open) return;
+    previousFocusRef.current =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
     setQuery('');
     setResults(EMPTY_RESULTS);
     setError('');
-    window.setTimeout(() => inputRef.current?.focus(), 0);
+    const focusTimeout = window.setTimeout(() => inputRef.current?.focus(), 0);
+    return () => {
+      window.clearTimeout(focusTimeout);
+      if (previousFocusRef.current?.isConnected) previousFocusRef.current.focus();
+    };
   }, [open]);
 
   useEffect(() => {
     if (!open) return;
 
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose();
+      if (event.key === 'Escape') {
+        onClose();
+        return;
+      }
+      if (event.key !== 'Tab') return;
+
+      const controls = Array.from(
+        dialogRef.current?.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        ) ?? [],
+      ).filter((element) => element.getClientRects().length > 0 && !element.closest('[inert]'));
+      const first = controls[0];
+      const last = controls[controls.length - 1];
+      if (!first || !last) return;
+      if (event.shiftKey && (document.activeElement === first || !dialogRef.current?.contains(document.activeElement))) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && (document.activeElement === last || !dialogRef.current?.contains(document.activeElement))) {
+        event.preventDefault();
+        first.focus();
+      }
     };
     document.addEventListener('keydown', handleKeyDown);
     return () => document.removeEventListener('keydown', handleKeyDown);
@@ -120,7 +150,7 @@ export default function GlobalSearch({ open, onClose }: GlobalSearchProps) {
     };
   }, [query, open]);
 
-  if (!open) return null;
+  if (!mounted) return null;
 
   const hasResults =
     results.patients.length > 0 ||
@@ -135,15 +165,24 @@ export default function GlobalSearch({ open, onClose }: GlobalSearchProps) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center bg-[#2C2824]/35 px-4 pt-[12vh] backdrop-blur-[2px]"
+      ref={(element) => {
+        dialogRef.current = element;
+        element?.toggleAttribute('inert', exiting);
+      }}
+      className={`fixed inset-0 z-50 flex items-start justify-center bg-[#2C2824]/35 px-4 pt-[12vh] backdrop-blur-[2px] ${
+        exiting ? 'modal-backdrop-exit' : 'modal-backdrop-enter'
+      }`}
       role="dialog"
-      aria-modal="true"
+      aria-modal={!exiting}
       aria-label="Búsqueda global"
+      aria-hidden={exiting || undefined}
       onMouseDown={(event) => {
-        if (event.target === event.currentTarget) onClose();
+        if (!exiting && event.target === event.currentTarget) onClose();
       }}
     >
-      <div className="w-full max-w-2xl overflow-hidden rounded-xl border border-line border-t-2 border-t-brand-border bg-surface shadow-2xl">
+      <div className={`w-full max-w-2xl overflow-hidden rounded-xl border border-line border-t-2 border-t-brand-border bg-surface shadow-2xl ${
+        exiting ? 'modal-panel-exit' : 'modal-panel-enter'
+      }`}>
         <div className="flex items-center gap-3 border-b border-line px-4 py-3">
           <MagnifyingGlass className="h-5 w-5 shrink-0 text-ink-muted" weight="regular" />
           <input

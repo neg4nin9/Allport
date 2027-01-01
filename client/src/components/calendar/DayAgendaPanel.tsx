@@ -26,9 +26,9 @@ export default function DayAgendaPanel({
           {formatDate(date, { weekday: 'short', day: 'numeric', month: 'short' })} · {dayAppointments.length} citas
         </p>
       </div>
-      <div className="divide-y divide-line">
+      <div className={dayAppointments.length > 0 ? 'divide-y divide-line stagger-list' : 'divide-y divide-line'}>
         {dayAppointments.length === 0 ? (
-          <div className="px-4 py-8 text-center">
+          <div className="fade-enter px-4 py-8 text-center">
             <p className="text-sm font-medium text-ink">No hay citas para este día</p>
             <button
               type="button"
@@ -45,7 +45,7 @@ export default function DayAgendaPanel({
               type="button"
               key={appt.id}
               onClick={() => onSelectAppointment(appt)}
-              className="w-full px-4 py-3 text-left hover:bg-surface-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-ring/30"
+              className="w-full px-4 py-3 text-left transition-[background-color,transform] duration-150 hover:bg-surface-raised motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-ring/30"
             >
               <span className="block text-xs font-mono tabular-nums font-semibold text-ink">
                 {formatTime(appt.start_datetime)} - {formatTime(appt.end_datetime)}

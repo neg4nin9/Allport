@@ -44,7 +44,7 @@ export default function UserCard({ user, onEdit, onChangePassword, onDelete }: P
   const initials = getInitials(user.full_name);
 
   return (
-    <div className="group relative flex flex-col justify-between rounded-lg border border-line bg-surface p-5 transition-colors hover:border-brand-border/40 hover:bg-surface">
+    <div className="card-interactive group relative flex flex-col justify-between rounded-lg border border-line bg-surface p-5 transition-colors hover:border-brand-border/40 hover:bg-surface">
       <div>
         <div className="flex items-start justify-between gap-3">
           <div className="flex min-w-0 items-center gap-3">

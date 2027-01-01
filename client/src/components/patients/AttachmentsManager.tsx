@@ -41,12 +41,14 @@ export default function AttachmentsManager({
   } = useAttachmentActions({ patientId, onFileUploaded, onFileDeleted, onNotify });
 
   return (
-    <div className="space-y-4">
+    <div className="fade-enter space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
         {title && <h3 className="text-base font-semibold text-ink">{title}</h3>}
         <button type="button" onClick={() => setShowUpload(!showUpload)} disabled={isUploading}
-          aria-expanded={showUpload} className="primary-action self-start flex-shrink-0 sm:self-auto">
-          {showUpload ? <X className="h-3.5 w-3.5" aria-hidden="true" /> : <Plus className="h-3.5 w-3.5" aria-hidden="true" />}
+          aria-expanded={showUpload} aria-controls="patient-attachment-upload-area" className="primary-action self-start flex-shrink-0 sm:self-auto">
+          <span className={`transition-transform duration-150 motion-reduce:transition-none ${showUpload ? 'rotate-90' : ''}`}>
+            {showUpload ? <X className="h-3.5 w-3.5" aria-hidden="true" /> : <Plus className="h-3.5 w-3.5" aria-hidden="true" />}
+          </span>
           {showUpload ? 'Cerrar adjunto' : 'Nuevo documento'}
         </button>
       </div>
@@ -64,7 +66,7 @@ export default function AttachmentsManager({
 
       {uploadError && (
         <ErrorPopover message={uploadError}>
-          <button type="button" onClick={() => setUploadError(null)} className="mt-2 text-xs underline">
+          <button type="button" onClick={() => setUploadError(null)} className="mt-2 min-h-9 rounded-sm text-xs underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40">
             Cerrar aviso
           </button>
         </ErrorPopover>
@@ -80,13 +82,14 @@ export default function AttachmentsManager({
             placeholder="Buscar por nombre o tipo..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-9 pr-7 py-1.5 rounded-lg border border-line-strong bg-surface text-xs text-ink placeholder-ink-faint hover:border-line-emphasis focus:border-brand-border focus:outline-none focus:ring-2 focus:ring-brand-ring/20 transition-colors"
+            className="min-h-10 w-full pl-9 pr-10 py-2 rounded-lg border border-line-strong bg-surface text-xs text-ink placeholder-ink-faint hover:border-line-emphasis focus:border-brand-border focus:outline-none focus:ring-2 focus:ring-brand-ring/20 transition-colors"
           />
           {searchTerm && (
             <button
               onClick={() => setSearchTerm('')}
               aria-label="Limpiar búsqueda de archivos"
-              className="absolute right-2.5 top-2 text-ink-faint hover:text-ink text-xs rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30"
+              type="button"
+              className="absolute right-1 top-1 flex h-8 w-8 items-center justify-center rounded text-ink-faint hover:text-ink text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30"
             >
               ×
             </button>
@@ -97,9 +100,9 @@ export default function AttachmentsManager({
           <button
             type="button"
             onClick={() => setCategoryFilter('all')}
-            className={`px-2.5 py-1 rounded text-xs tabular-nums transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30 ${
+            className={`pressable min-h-9 px-2.5 py-1 rounded text-xs tabular-nums transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30 ${
               categoryFilter === 'all'
-                ? 'bg-[#3F5E4D] text-white font-semibold'
+                ? 'bg-brand-text text-white font-semibold'
                 : 'bg-surface border border-line text-ink-muted font-medium hover:bg-surface-raised hover:border-line-emphasis hover:text-ink'
             }`}
           >
@@ -108,9 +111,9 @@ export default function AttachmentsManager({
           <button
             type="button"
             onClick={() => setCategoryFilter('images')}
-            className={`px-2.5 py-1 rounded text-xs tabular-nums transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30 ${
+            className={`pressable min-h-9 px-2.5 py-1 rounded text-xs tabular-nums transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30 ${
               categoryFilter === 'images'
-                ? 'bg-[#3F5E4D] text-white font-semibold'
+                ? 'bg-brand-text text-white font-semibold'
                 : 'bg-surface border border-line text-ink-muted font-medium hover:bg-surface-raised hover:border-line-emphasis hover:text-ink'
             }`}
           >
@@ -119,9 +122,9 @@ export default function AttachmentsManager({
           <button
             type="button"
             onClick={() => setCategoryFilter('pdfs')}
-            className={`px-2.5 py-1 rounded text-xs tabular-nums transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30 ${
+            className={`pressable min-h-9 px-2.5 py-1 rounded text-xs tabular-nums transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30 ${
               categoryFilter === 'pdfs'
-                ? 'bg-[#3F5E4D] text-white font-semibold'
+                ? 'bg-brand-text text-white font-semibold'
                 : 'bg-surface border border-line text-ink-muted font-medium hover:bg-surface-raised hover:border-line-emphasis hover:text-ink'
             }`}
           >
@@ -131,9 +134,9 @@ export default function AttachmentsManager({
             <button
               type="button"
               onClick={() => setCategoryFilter('docs')}
-              className={`px-2.5 py-1 rounded text-xs tabular-nums transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30 ${
+              className={`pressable min-h-9 px-2.5 py-1 rounded text-xs tabular-nums transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30 ${
                 categoryFilter === 'docs'
-                  ? 'bg-[#3F5E4D] text-white font-semibold'
+                  ? 'bg-brand-text text-white font-semibold'
                   : 'bg-surface border border-line text-ink-muted font-medium hover:bg-surface-raised hover:border-line-emphasis hover:text-ink'
               }`}
             >
@@ -144,7 +147,7 @@ export default function AttachmentsManager({
 
         {!compact && (
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-            <div className="relative flex items-center gap-1.5 bg-surface border border-line-strong hover:border-line-emphasis rounded-lg px-2 py-1.5 sm:px-2.5 sm:py-1 text-xs text-ink-soft transition-colors focus-within:ring-2 focus-within:ring-brand-ring/30" title="Ordenar archivos">
+            <div className="relative flex min-h-10 items-center gap-1.5 bg-surface border border-line-strong hover:border-line-emphasis rounded-lg px-2 py-1.5 sm:px-2.5 sm:py-1 text-xs text-ink-soft transition-colors focus-within:ring-2 focus-within:ring-brand-ring/30" title="Ordenar archivos">
               <ArrowsDownUp className="h-3.5 w-3.5 text-ink-faint" />
               <select
                 value={sortBy}
@@ -159,11 +162,17 @@ export default function AttachmentsManager({
               </select>
             </div>
 
-            <div className="hidden sm:flex items-center bg-surface-muted p-0.5 rounded-lg border border-line">
+            <div className="relative hidden sm:flex items-center bg-surface-muted p-0.5 rounded-lg border border-line">
+              <span
+                aria-hidden="true"
+                className={`pointer-events-none absolute bottom-0.5 left-0.5 top-0.5 w-10 rounded-md bg-surface shadow-sm transition-transform duration-200 ease-out motion-reduce:transition-none ${viewMode === 'list' ? 'translate-x-10' : ''}`}
+              />
               <button
                 type="button"
                 onClick={() => setViewMode('grid')}
-                className={`p-1.5 rounded transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30 ${
+                aria-label="Vista en cuadrícula"
+                aria-pressed={viewMode === 'grid'}
+                className={`pressable relative z-10 flex min-h-10 min-w-10 items-center justify-center rounded transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30 ${
                   viewMode === 'grid'
                     ? 'bg-surface text-brand-text'
                     : 'text-ink-muted hover:text-ink'
@@ -175,7 +184,9 @@ export default function AttachmentsManager({
               <button
                 type="button"
                 onClick={() => setViewMode('list')}
-                className={`p-1.5 rounded transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30 ${
+                aria-label="Vista en lista"
+                aria-pressed={viewMode === 'list'}
+                className={`pressable relative z-10 flex min-h-10 min-w-10 items-center justify-center rounded transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30 ${
                   viewMode === 'list'
                     ? 'bg-surface text-brand-text'
                     : 'text-ink-muted hover:text-ink'
@@ -231,13 +242,15 @@ export default function AttachmentsManager({
           </p>
         </div>
       ) : (
-        <AttachmentFilesView
-          files={filteredFiles}
-          list={compact || viewMode === 'list'}
-          setPreviewFile={setPreviewFile}
-          setFileToDelete={setFileToDelete}
-          handleDownloadFile={handleDownloadFile}
-        />
+        <div key={`${viewMode}-${categoryFilter}-${sortBy}`} className="fade-enter">
+          <AttachmentFilesView
+            files={filteredFiles}
+            list={compact || viewMode === 'list'}
+            setPreviewFile={setPreviewFile}
+            setFileToDelete={setFileToDelete}
+            handleDownloadFile={handleDownloadFile}
+          />
+        </div>
       )}
 
       <FilePreviewModal

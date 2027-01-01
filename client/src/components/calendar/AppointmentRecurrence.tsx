@@ -36,7 +36,7 @@ export default function AppointmentRecurrence({
               type="button"
               key={opt.value}
               onClick={() => handleRecurrenceChange(opt.value)}
-              className={`px-3 py-1 rounded-lg text-xs font-medium border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30 ${
+              className={`px-3 py-1 rounded-lg text-xs font-medium border transition-[color,background-color,border-color,box-shadow,transform] duration-150 active:scale-[0.98] motion-reduce:transform-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30 ${
                 isSelected
                   ? 'bg-success-tint border-success-border text-brand-text font-semibold ring-2 ring-brand-ring/25'
                   : 'bg-surface border-line text-ink-muted hover:bg-surface-hover hover:border-line-emphasis hover:text-ink'
@@ -50,13 +50,13 @@ export default function AppointmentRecurrence({
 
       <div className="collapsible" data-open={recurrence !== 'none'}>
         <div>
-          <div className="mt-3 pt-2 border-t border-line-soft space-y-3">
+          <div className="fade-enter mt-3 pt-2 border-t border-line-soft space-y-3">
             <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-ink-muted">
               Finalización de la serie
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <label
-                className={`flex items-center gap-2.5 rounded-lg border p-2.5 cursor-pointer transition-colors ${
+                className={`flex items-center gap-2.5 rounded-lg border p-2.5 cursor-pointer transition-[background-color,border-color,box-shadow,opacity] duration-150 active:scale-[0.995] motion-reduce:transform-none ${
                   endMode === 'max_occurrences'
                     ? 'bg-surface border-brand-border ring-1 ring-brand-ring/20'
                     : 'bg-surface border-line hover:border-line-emphasis'
@@ -78,13 +78,13 @@ export default function AppointmentRecurrence({
                     disabled={endMode !== 'max_occurrences'}
                     value={maxOccurrences}
                     onChange={(e) => handleMaxOccurrencesChange(e.target.value)}
-                    className="w-20 rounded-lg border border-line-strong bg-surface px-2 py-1 text-xs font-mono tabular-nums text-ink disabled:opacity-50 focus:border-brand-border focus:outline-none focus:ring-2 focus:ring-brand-ring/20"
+                    className="w-20 rounded-lg border border-line-strong bg-surface px-2 py-1 text-xs font-mono tabular-nums text-ink transition-opacity duration-150 disabled:opacity-50 focus:border-brand-border focus:outline-none focus:ring-2 focus:ring-brand-ring/20"
                   />
                 </div>
               </label>
 
               <label
-                className={`flex items-center gap-2.5 rounded-lg border p-2.5 cursor-pointer transition-colors ${
+                className={`flex items-center gap-2.5 rounded-lg border p-2.5 cursor-pointer transition-[background-color,border-color,box-shadow,opacity] duration-150 active:scale-[0.995] motion-reduce:transform-none ${
                   endMode === 'until_date'
                     ? 'bg-surface border-brand-border ring-1 ring-brand-ring/20'
                     : 'bg-surface border-line hover:border-line-emphasis'
@@ -105,7 +105,7 @@ export default function AppointmentRecurrence({
                     disabled={endMode !== 'until_date'}
                     value={untilDate}
                     onChange={(e) => handleUntilDateChange(e.target.value)}
-                    className="w-36 rounded-lg border border-line-strong bg-surface px-2 py-1 text-xs font-mono tabular-nums text-ink disabled:opacity-50 focus:border-brand-border focus:outline-none focus:ring-2 focus:ring-brand-ring/20"
+                    className="w-36 rounded-lg border border-line-strong bg-surface px-2 py-1 text-xs font-mono tabular-nums text-ink transition-opacity duration-150 disabled:opacity-50 focus:border-brand-border focus:outline-none focus:ring-2 focus:ring-brand-ring/20"
                   />
                 </div>
               </label>

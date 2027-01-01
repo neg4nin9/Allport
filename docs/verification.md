@@ -4,7 +4,7 @@ La suite automatizada comprueba la API sobre recursos locales aislados. El contr
 
 ## Pruebas locales
 
-Antes de ejecutar la suite HTTP, compila el cliente si aún no existe su salida de compilación.
+La suite HTTP requiere `client/dist`. Compila el cliente si esa salida no existe o está desactualizada.
 
 ```bash
 npm run build:client
@@ -18,7 +18,13 @@ npm run test:files
 npm run test:api
 ```
 
-La suite HTTP recrea su estado local de pruebas, aplica las migraciones, carga datos sintéticos y arranca un servidor local. Al finalizar comprueba la integridad referencial y los conteos esperados. La opción `--keep-state` conserva el estado de pruebas al terminar. `--port` permite seleccionar otro puerto local.
+La suite HTTP reemplaza su estado temporal local al iniciar, aplica migraciones, carga datos sintéticos y arranca un servidor. Comprueba claves foráneas y conteos durante la ejecución. Por defecto elimina el estado temporal al terminar. `--keep-state` lo conserva al finalizar, pero la siguiente ejecución vuelve a crearlo.
+
+Para elegir un puerto o conservar el estado al finalizar:
+
+```bash
+npm run test:api -- --port 8791 --keep-state
+```
 
 ## Cobertura
 
@@ -45,4 +51,4 @@ Usar únicamente datos sintéticos y credenciales temporales. Confirmar la confi
 
 ## Límites de las pruebas
 
-El limitador de peticiones opera por instancia. La suite local no verifica un límite global entre instancias. Para comprobar las cabeceras de descarga, la suite solicita la respuesta sin compresión.
+El limitador de peticiones opera por instancia. La suite local no verifica un límite global entre instancias. La comprobación de cabeceras de descarga solicita la respuesta sin compresión.

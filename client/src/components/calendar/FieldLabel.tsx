@@ -11,7 +11,7 @@ interface FieldLabelProps {
 }
 
 export default function FieldLabel({ htmlFor, icon, required, trailing, className = '', children }: FieldLabelProps) {
-  const classes = `field-label ${className}`.trim();
+  const classes = `field-label transition-colors duration-150 focus-within:text-brand-text ${className}`.trim();
   const content = (
     <>
       <span className="flex items-center gap-1.5">

@@ -42,7 +42,7 @@ export default function PatientCard({
         }
       }}
       aria-label={`Ver expediente de ${patient.first_name} ${patient.last_name}`}
-      className="group relative flex cursor-pointer flex-col rounded-lg border border-line bg-surface px-3 py-2.5 transition-colors hover:border-brand-border/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40"
+      className="group card-interactive relative flex cursor-pointer flex-col rounded-lg border border-line bg-surface px-3 py-2.5 hover:border-brand-border/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40"
     >
       <div className="flex min-w-0 items-center justify-between gap-2">
         <div className="flex min-w-0 items-center gap-2.5">
@@ -63,14 +63,10 @@ export default function PatientCard({
             </div>
             <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-ink-muted">
               {patient.phone ? (
-                <a
-                  href={`tel:${patient.phone}`}
-                  onClick={(event) => event.stopPropagation()}
-                  className="inline-flex items-center gap-1 tabular-nums text-ink-soft hover:text-brand-deep-text hover:underline focus-visible:rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40"
-                >
+                <span className="inline-flex items-center gap-1 tabular-nums text-ink-soft">
                   <Phone className="h-3 w-3" weight="bold" />
                   {patient.phone}
-                </a>
+                </span>
               ) : (
                 <span className="italic text-ink-faint">Teléfono no registrado</span>
               )}

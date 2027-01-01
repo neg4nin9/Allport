@@ -10,7 +10,7 @@ export default function NotFoundPage() {
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-surface-sunken px-5 py-12 text-ink antialiased selection:bg-success-tint-strong selection:text-brand-deep-text">
-      <div className="w-full max-w-lg rounded-lg border border-line border-t-2 border-t-brand-border/70 bg-surface p-8 text-center sm:p-10">
+      <div className="route-enter w-full max-w-lg rounded-lg border border-line border-t-2 border-t-brand-border/70 bg-surface p-8 text-center sm:p-10">
         <div className="mx-auto mb-5 flex h-12 w-12 items-center justify-center rounded-md border border-line bg-surface-muted text-brand-text">
           <Compass className="h-6 w-6" weight="regular" />
         </div>
@@ -29,14 +29,14 @@ export default function NotFoundPage() {
         <div className="mt-7 flex flex-col items-center justify-center gap-2.5 sm:flex-row">
           <Link
             to="/dashboard"
-            className="primary-action w-full sm:w-auto"
+            className="primary-action pressable w-full sm:w-auto"
           >
             <SquaresFour className="h-4 w-4" weight="regular" />
             Ir al dashboard
           </Link>
           <Link
             to="/pacientes"
-            className="secondary-action w-full sm:w-auto"
+            className="secondary-action pressable w-full sm:w-auto"
           >
             <ArrowLeft className="h-4 w-4" weight="regular" />
             Ver pacientes

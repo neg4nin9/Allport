@@ -33,8 +33,6 @@ export default function DeleteAccountModal({
     }
   }, [isOpen, userId]);
 
-  if (!isOpen) return null;
-
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
     setError(null);

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { XIcon as X, DownloadSimpleIcon as DownloadSimple, MagnifyingGlassPlusIcon as MagnifyingGlassPlus, MagnifyingGlassMinusIcon as MagnifyingGlassMinus, ArrowClockwiseIcon as ArrowClockwise, ArrowSquareOutIcon as ArrowSquareOut, FileTextIcon as FileText, FileTxtIcon as FileTxt, FileCsvIcon as FileCsv, FileIcon as File, WarningCircleIcon as WarningCircle, ArrowsClockwiseIcon as ArrowsClockwise } from '@phosphor-icons/react';
 import type { PatientFile } from '../../types/patient';
 import { formatDate } from '../../utils/dateFormat';
@@ -7,6 +7,8 @@ import { formatFileSize } from './tagUtils';
 import { LoadingStatus } from '../ui/Loading';
 import { isImageFile, isPdfFile, isSpreadsheetFile } from './fileUtils';
 import { createPortal } from 'react-dom';
+import { usePresence } from '../../hooks/usePresence';
+import { useFormDialogFocus } from '../ui/useFormDialogFocus';
 
 interface FilePreviewModalProps {
   file: PatientFile | null;
@@ -28,13 +30,18 @@ export default function FilePreviewModal({
 
   const [zoom, setZoom] = useState(1);
   const [rotation, setRotation] = useState(0);
+  const { mounted, exiting } = usePresence(isOpen && Boolean(file), 140);
+  useFormDialogFocus(isOpen && Boolean(file), 'file-preview-title', onClose);
+  const lastFileRef = useRef<PatientFile | null>(null);
+  if (file) lastFileRef.current = file;
+  const previewFile = file ?? (mounted ? lastFileRef.current : null);
 
   useEffect(() => {
     if (!isOpen || !file) {
+      if (!isOpen && mounted) return;
       if (blobUrl) {
-        URL.revokeObjectURL(blobUrl);
+        setBlobUrl(null);
       }
-      setBlobUrl(null);
       setTextContent(null);
       setError(null);
       setZoom(1);
@@ -43,7 +50,6 @@ export default function FilePreviewModal({
     }
 
     let isMounted = true;
-    let createdUrl: string | null = null;
 
     const loadContent = async () => {
       setLoading(true);
@@ -52,8 +58,8 @@ export default function FilePreviewModal({
         const blob = await patientService.getFileBlob(file.id);
         if (!isMounted) return;
 
-        createdUrl = URL.createObjectURL(blob);
-        setBlobUrl(createdUrl);
+        const url = URL.createObjectURL(blob);
+        setBlobUrl(url);
 
         if (
           file.mime_type.includes('text') ||
@@ -87,16 +93,29 @@ export default function FilePreviewModal({
     return () => {
       isMounted = false;
       window.removeEventListener('keydown', handleKeyDown);
-      if (createdUrl) {
-        URL.revokeObjectURL(createdUrl);
-      }
     };
   }, [isOpen, file?.id]);
 
-  if (!isOpen || !file) return null;
+  useEffect(() => {
+    if (mounted) return;
+    lastFileRef.current = null;
+    if (isOpen) return;
+    setBlobUrl(null);
+    setTextContent(null);
+    setError(null);
+    setZoom(1);
+    setRotation(0);
+  }, [isOpen, mounted]);
 
-  const isImage = isImageFile(file);
-  const isPdf = isPdfFile(file);
+  useEffect(() => {
+    if (!blobUrl) return;
+    return () => URL.revokeObjectURL(blobUrl);
+  }, [blobUrl]);
+
+  if (!mounted || !previewFile) return null;
+
+  const isImage = isImageFile(previewFile);
+  const isPdf = isPdfFile(previewFile);
   const isText = Boolean(textContent !== null);
 
   const handleZoomIn = () => setZoom((prev) => Math.min(prev + 0.25, 3));
@@ -109,28 +128,39 @@ export default function FilePreviewModal({
 
   const handleDownloadClick = async () => {
     if (onDownload) {
-      onDownload(file);
+      onDownload(previewFile);
     } else {
-      await patientService.downloadFile(file.id, file.original_name);
+      await patientService.downloadFile(previewFile.id, previewFile.original_name);
     }
   };
 
   const getFileBadgeIcon = () => {
     if (isPdf) return <FileTxt className="h-5 w-5 text-danger-text" />;
     if (isImage) return <FileText className="h-5 w-5 text-brand-text" />;
-    if (isSpreadsheetFile(file)) {
+    if (isSpreadsheetFile(previewFile)) {
       return <FileCsv className="h-5 w-5 text-brand-mid-text" />;
     }
     return <File className="h-5 w-5 text-ink-muted" />;
   };
 
   return createPortal((
-    <div className="modal-backdrop-enter fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#2C2824]/40 p-3 backdrop-blur-[2px] sm:p-4">
+    <div
+      aria-hidden={exiting}
+      ref={(element) => {
+        if (!element) return;
+        element.inert = exiting;
+        if (exiting && document.activeElement instanceof HTMLElement && element.contains(document.activeElement)) {
+          document.activeElement.blur();
+        }
+      }}
+      className={`${exiting ? 'modal-backdrop-exit' : 'modal-backdrop-enter'} fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#2C2824]/40 p-3 backdrop-blur-[2px] sm:p-4`}
+    >
       <div
         role="dialog"
-        aria-modal="true"
+        aria-modal={!exiting}
+        aria-hidden={exiting}
         aria-labelledby="file-preview-title"
-        className="modal-panel-enter relative flex h-[min(88dvh,52rem)] w-full max-w-5xl flex-col overflow-hidden rounded-lg border border-line bg-surface shadow-[0_18px_44px_-28px_rgba(44,40,36,0.5)]"
+        className={`${exiting ? 'modal-panel-exit' : 'modal-panel-enter'} relative flex h-[min(88dvh,52rem)] w-full max-w-5xl flex-col overflow-hidden rounded-lg border border-line bg-surface shadow-[0_18px_44px_-28px_rgba(44,40,36,0.5)]`}
       >
         <div className="flex shrink-0 flex-col gap-3 border-b border-line px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5">
           <div className="flex min-w-0 items-center gap-3 pr-2">
@@ -141,14 +171,14 @@ export default function FilePreviewModal({
               <h3
                 id="file-preview-title"
                 className="truncate font-serif text-base leading-snug tracking-tight text-ink"
-                title={file.original_name}
+                title={previewFile.original_name}
               >
-                {file.original_name}
+                {previewFile.original_name}
               </h3>
               <p className="flex items-center gap-2 text-[11px] font-mono tabular-nums text-ink-muted">
-                <span>{formatFileSize(file.size)}</span>
+                <span>{formatFileSize(previewFile.size)}</span>
                 <span>-</span>
-                <span>Subido el {formatDate(file.created_at)}</span>
+                <span>Subido el {formatDate(previewFile.created_at)}</span>
               </p>
             </div>
           </div>
@@ -265,7 +295,7 @@ export default function FilePreviewModal({
             <div className="w-full h-full overflow-auto flex items-center justify-center p-4">
               <img
                 src={blobUrl}
-                alt={file.original_name}
+                alt={previewFile.original_name}
                 style={{
                   transform: `scale(${zoom}) rotate(${rotation}deg)`,
                   transition: 'transform 0.15s ease-out',
@@ -285,7 +315,7 @@ export default function FilePreviewModal({
                 <iframe
                   src={`${blobUrl}#toolbar=1`}
                   className="w-full h-full border-0"
-                  title={file.original_name}
+                  title={previewFile.original_name}
                 >
                   <div className="p-8 text-center">
                     <p className="text-sm text-ink-soft mb-3">
@@ -317,10 +347,10 @@ export default function FilePreviewModal({
               </div>
               <div>
                 <h4 className="text-base font-serif font-semibold text-ink mb-1">
-                  {file.original_name}
+                  {previewFile.original_name}
                 </h4>
                 <p className="text-xs text-ink-muted leading-relaxed">
-                  Este formato de archivo ({file.mime_type || 'documento'}) no cuenta con
+                  Este formato de archivo ({previewFile.mime_type || 'documento'}) no cuenta con
                   visor embebido interactivo en el navegador.
                 </p>
               </div>

@@ -63,9 +63,9 @@ export default function DayView({
                 <span className="text-xs font-mono tabular-nums font-semibold text-ink">{hourTimeStr}</span>
               </div>
 
-              <div className="flex-1 p-2.5 sm:pl-4 space-y-2">
+              <div className={`flex-1 p-2.5 sm:pl-4 space-y-2 ${hourAppointments.length > 0 ? 'stagger-list' : ''}`}>
                 {hourAppointments.length === 0 ? (
-                  <div className="flex items-center text-xs text-ink-faint italic group-hover:text-brand-text transition-colors">
+                  <div className="fade-enter flex items-center text-xs text-ink-faint italic group-hover:text-brand-text transition-[color,transform] duration-150 group-hover:translate-x-0.5 motion-reduce:transform-none">
                     Espacio disponible — clic para programar cita
                   </div>
                 ) : (
@@ -86,7 +86,7 @@ export default function DayView({
                           }
                         }}
                         style={{ borderLeftColor: appt.type_color || statusConfig.hexColor, borderLeftWidth: '4px' }}
-                        className={`rounded-lg border p-3.5 sm:p-4 transition-colors hover:border-line-emphasis cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30 ${statusStyle.bg} ${statusStyle.border}`}
+                        className={`rounded-lg border p-3.5 sm:p-4 transition-[transform,background-color,border-color,box-shadow] duration-150 hover:-translate-y-px hover:border-line-emphasis hover:shadow-sm motion-reduce:transform-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30 ${statusStyle.bg} ${statusStyle.border}`}
                       >
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                           <div className="flex items-center gap-3">

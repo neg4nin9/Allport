@@ -7,6 +7,8 @@ import { NoteComposer } from './NoteComposer';
 import { NoteCard } from './NoteCard';
 import { DeleteModal } from './DeleteModal';
 import { Skeleton } from '../ui/Loading';
+import { usePresence } from '../../hooks/usePresence';
+import DynamicCollapsible from '../ui/DynamicCollapsible';
 
 interface QuickNotesManagerProps {
   patientId: number;
@@ -27,6 +29,7 @@ export default function QuickNotesManager({
   const [searchTerm, setSearchTerm] = useState('');
   const [tagFilter, setTagFilter] = useState('all');
   const [showComposer, setShowComposer] = useState(false);
+  const composerPresence = usePresence(showComposer, 260);
 
   const qn = useQuickNotes({ patientId, onNoteCreated: (note) => { onNoteCreated?.(note); setShowComposer(false); }, onNoteUpdated, onNoteDeleted, onNotify });
 
@@ -63,26 +66,34 @@ export default function QuickNotesManager({
   }, [notes]);
 
   return (
-    <div className="space-y-4">
+    <div className="fade-enter space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
         {title && <h3 className="text-base font-semibold text-ink">{title}</h3>}
         <button type="button" onClick={() => setShowComposer(!showComposer)} disabled={qn.isCreating}
-          aria-expanded={showComposer} className="primary-action self-start flex-shrink-0 sm:self-auto">
+          aria-expanded={showComposer} aria-controls="quick-note-composer" className="primary-action self-start flex-shrink-0 sm:self-auto">
           {showComposer ? <X className="h-3.5 w-3.5" aria-hidden="true" /> : <Plus className="h-3.5 w-3.5" aria-hidden="true" />}
           {showComposer ? 'Cerrar nota' : 'Nueva nota'}
         </button>
       </div>
-      {showComposer && <NoteComposer
-        error={qn.createError}
-        content={qn.content} setContent={qn.setContent}
-        selectedTag={qn.selectedTag} setSelectedTag={qn.setSelectedTag}
-        customTagInput={qn.customTagInput} setCustomTagInput={qn.setCustomTagInput}
-        isAddingCustomTag={qn.isAddingCustomTag} setIsAddingCustomTag={qn.setIsAddingCustomTag}
-        isCreating={qn.isCreating}
-        compact={compact}
-        onSubmit={qn.handleCreateNote}
-        onConfirmCustomTag={qn.handleConfirmCustomTag}
-      />}
+      <div id="quick-note-composer">
+        <DynamicCollapsible open={showComposer}>
+          <div aria-hidden={!showComposer || composerPresence.exiting}>
+            {composerPresence.mounted && (
+              <NoteComposer
+                error={qn.createError}
+                content={qn.content} setContent={qn.setContent}
+                selectedTag={qn.selectedTag} setSelectedTag={qn.setSelectedTag}
+                customTagInput={qn.customTagInput} setCustomTagInput={qn.setCustomTagInput}
+                isAddingCustomTag={qn.isAddingCustomTag} setIsAddingCustomTag={qn.setIsAddingCustomTag}
+                isCreating={qn.isCreating}
+                compact={compact}
+                onSubmit={qn.handleCreateNote}
+                onConfirmCustomTag={qn.handleConfirmCustomTag}
+              />
+            )}
+          </div>
+        </DynamicCollapsible>
+      </div>
 
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-1">
         <div className="relative flex-1 max-w-sm">
@@ -94,13 +105,14 @@ export default function QuickNotesManager({
             placeholder="Buscar en notas..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-9 pr-3 py-1.5 rounded-lg border border-line-strong bg-surface text-xs text-ink placeholder-ink-faint hover:border-line-emphasis focus:border-brand-border focus:outline-none focus:ring-2 focus:ring-brand-ring/20"
+            className="min-h-10 w-full pl-9 pr-10 py-2 rounded-lg border border-line-strong bg-surface text-xs text-ink placeholder-ink-faint hover:border-line-emphasis focus:border-brand-border focus:outline-none focus:ring-2 focus:ring-brand-ring/20"
           />
           {searchTerm && (
             <button
+              type="button"
               onClick={() => setSearchTerm('')}
               aria-label="Limpiar búsqueda de notas"
-              className="absolute right-2.5 top-2 text-ink-faint hover:text-ink-soft text-xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-brand-ring/30 rounded"
+              className="absolute right-1 top-1 flex h-8 w-8 items-center justify-center rounded text-ink-faint hover:text-ink-soft text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30"
             >
               ×
             </button>
@@ -112,7 +124,7 @@ export default function QuickNotesManager({
             type="button"
             onClick={() => setTagFilter('all')}
             aria-pressed={tagFilter === 'all'}
-            className={`shrink-0 rounded-md border px-2.5 py-1 text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30 ${
+            className={`pressable min-h-9 shrink-0 rounded-md border px-2.5 py-1 text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/30 ${
               tagFilter === 'all'
                 ? 'border-success-border bg-success-tint font-semibold text-brand-deep-text'
                 : 'border-line bg-surface font-medium text-ink-muted hover:border-line-emphasis hover:bg-surface-raised'
@@ -130,7 +142,7 @@ export default function QuickNotesManager({
                 type="button"
                 onClick={() => setTagFilter(tagName)}
                 aria-pressed={isSelected}
-                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-[11px] font-medium border border-l-[3px] ${tagCfg.accent} transition-colors shrink-0 focus-visible:ring-2 focus-visible:ring-brand-ring/30 focus-visible:outline-none ${
+                className={`pressable inline-flex min-h-9 items-center gap-1.5 px-2.5 py-1 rounded text-[11px] font-medium border border-l-[3px] ${tagCfg.accent} transition-colors shrink-0 focus-visible:ring-2 focus-visible:ring-brand-ring/30 focus-visible:outline-none ${
                   isSelected
                     ? `${tagCfg.bg} ${tagCfg.text} ${tagCfg.border} ring-2 ring-brand-ring/30 font-semibold`
                     : 'bg-surface border-line text-ink-muted hover:bg-surface-raised hover:border-line-emphasis'
@@ -156,7 +168,7 @@ export default function QuickNotesManager({
           ))}
         </div>
       ) : filteredNotes.length === 0 ? (
-        <div className="rounded-lg border border-dashed border-line-emphasis bg-surface p-8 sm:p-12 text-center">
+        <div className="fade-enter rounded-lg border border-dashed border-line-emphasis bg-surface p-8 sm:p-12 text-center">
           <div className="mx-auto mb-3 w-10 h-10 rounded-lg bg-surface-muted border border-line flex items-center justify-center">
             <Note className="h-5 w-5 text-ink-faint" />
           </div>
@@ -173,7 +185,7 @@ export default function QuickNotesManager({
           </button>}
         </div>
       ) : (
-        <div className="space-y-3">
+        <div className="stagger-list space-y-3">
           {filteredNotes.map((note) => (
             <NoteCard
                 error={qn.editingNoteId === note.id ? qn.editError : undefined}

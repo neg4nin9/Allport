@@ -4,6 +4,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from 'react';
@@ -42,22 +43,40 @@ function readStoredTheme(): ThemeMode {
   return 'system';
 }
 
-function applyTheme(resolved: ResolvedTheme) {
+type ViewTransitionDocument = Document & {
+  startViewTransition?: (callback: () => void) => { finished: Promise<void> };
+};
+
+function applyTheme(resolved: ResolvedTheme, animate: boolean) {
   if (typeof document === 'undefined') return;
   const root = document.documentElement;
-  root.classList.toggle('dark', resolved === 'dark');
-  root.style.colorScheme = resolved;
+  const commit = () => {
+    root.classList.toggle('dark', resolved === 'dark');
+    root.style.colorScheme = resolved;
+  };
+  const doc = document as ViewTransitionDocument;
+  const reduceMotion =
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (animate && !reduceMotion && typeof doc.startViewTransition === 'function') {
+    doc.startViewTransition(commit);
+  } else {
+    commit();
+  }
 }
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setThemeState] = useState<ThemeMode>(readStoredTheme);
   const [systemTheme, setSystemTheme] = useState<ResolvedTheme>(getSystemTheme);
+  const hasAppliedTheme = useRef(false);
 
   const resolvedTheme: ResolvedTheme =
     theme === 'system' ? systemTheme : theme;
 
   useEffect(() => {
-    applyTheme(resolvedTheme);
+    applyTheme(resolvedTheme, hasAppliedTheme.current);
+    hasAppliedTheme.current = true;
   }, [resolvedTheme]);
 
   // Escucha cambios del tema del sistema solo mientras la preferencia es

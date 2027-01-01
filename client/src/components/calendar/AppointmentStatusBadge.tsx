@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { CheckIcon as Check, CaretDownIcon as CaretDown } from '@phosphor-icons/react';
 import type { AppointmentStatus } from '../../types/appointment';
 import { APPOINTMENT_STATUS_CONFIG } from '../../types/appointment';
+import { usePresence } from '../../hooks/usePresence';
+import { LoadingSpinner } from '../ui/Loading';
 
 const STATUS_ORDER: AppointmentStatus[] = [
   'pending',
@@ -65,6 +67,8 @@ export default function AppointmentStatusBadge({
   const [isOpen, setIsOpen] = useState(false);
   const [isUpdating, setIsUpdating] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const { mounted: menuMounted, exiting: menuExiting } = usePresence(isOpen, 120);
 
   const config = APPOINTMENT_STATUS_CONFIG[status] ?? APPOINTMENT_STATUS_CONFIG.confirmed;
   const style = STATUS_STYLES[status] ?? STATUS_STYLES.confirmed;
@@ -76,10 +80,14 @@ export default function AppointmentStatusBadge({
     const handleClickOutside = (event: MouseEvent) => {
       if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
         setIsOpen(false);
+        triggerRef.current?.focus();
       }
     };
     const handleEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setIsOpen(false);
+      if (event.key === 'Escape') {
+        setIsOpen(false);
+        triggerRef.current?.focus();
+      }
     };
 
     document.addEventListener('mousedown', handleClickOutside);
@@ -92,6 +100,7 @@ export default function AppointmentStatusBadge({
 
   const handleSelect = async (nextStatus: AppointmentStatus) => {
     setIsOpen(false);
+    triggerRef.current?.focus();
     if (!onChange || nextStatus === status || isUpdating) return;
     setIsUpdating(true);
     try {
@@ -120,27 +129,39 @@ export default function AppointmentStatusBadge({
       className={`relative inline-block ${className}`}
     >
       <button
+        ref={triggerRef}
         type="button"
         onClick={() => setIsOpen((open) => !open)}
         disabled={isUpdating}
         aria-haspopup="menu"
         aria-expanded={isOpen}
         title="Cambiar estado"
-        className={`${badgeClasses} cursor-pointer transition-colors hover:brightness-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 disabled:cursor-wait disabled:opacity-70`}
+        className={`${badgeClasses} cursor-pointer transition-[color,background-color,border-color,box-shadow,transform] duration-150 hover:brightness-[0.98] active:scale-[0.98] motion-reduce:transform-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 disabled:cursor-wait disabled:opacity-70`}
       >
-        <span>{config.label}</span>
+        {isUpdating ? (
+          <>
+            <LoadingSpinner className="h-3 w-3" />
+            <span className="fade-enter">Actualizando</span>
+          </>
+        ) : (
+          <span key={status} className="fade-enter">{config.label}</span>
+        )}
         <CaretDown
           className={`h-3 w-3 shrink-0 transition-transform ${isOpen ? 'rotate-180' : ''}`}
           weight="bold"
         />
       </button>
 
-      {isOpen && (
+      {menuMounted && (
         <div
           role="menu"
+          aria-hidden={menuExiting || undefined}
+          ref={(element) => { element?.toggleAttribute('inert', menuExiting); }}
           className={`absolute z-40 mt-1.5 w-44 rounded-lg border border-line bg-surface p-1.5 shadow-lg ${
+            menuExiting ? 'popover-exit' : 'popover-enter'
+          } ${
             align === 'left' ? 'left-0' : 'right-0'
-          }`}
+          } ${align === 'left' ? 'popover-origin-left' : ''}`}
         >
           {STATUS_ORDER.map((st) => {
             const stConfig = APPOINTMENT_STATUS_CONFIG[st];

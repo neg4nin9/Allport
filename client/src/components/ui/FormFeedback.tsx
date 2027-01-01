@@ -76,7 +76,11 @@ export function ErrorPopover({ message, children }: { message: string; children?
       aria-hidden={anchor ? true : undefined}
       onClick={!children ? () => setDismissed(true) : undefined}
       style={anchor ? { position: 'fixed', top: position?.top ?? 0, left: position?.left ?? 0, width: 'min(288px, calc(100vw - 24px))', visibility: position?.visible ? 'visible' : 'hidden' } : undefined}
-      className={`relative rounded-lg border border-danger-border bg-danger-tint px-4 py-3 text-[13px] leading-snug text-danger-text shadow-md ${anchor ? 'z-[100] cursor-pointer' : 'my-2'}`}
+      className={`relative rounded-lg border border-danger-border bg-danger-tint px-4 py-3 text-[13px] leading-snug text-danger-text shadow-md ${
+        anchor
+          ? 'z-[100] cursor-pointer popover-enter popover-origin-center'
+          : 'my-2 error-enter'
+      }`}
     >
       <span
         aria-hidden="true"
@@ -209,7 +213,7 @@ export function SubmitAction({ reason, disabled, children, onClick, 'aria-descri
               ref={bubbleRef}
               aria-hidden="true"
               onClick={() => setDismissed(true)}
-              className="cursor-pointer fixed z-[100] flex max-w-[min(18rem,calc(100vw-24px))] items-start gap-2 rounded-lg border border-danger-border bg-danger-tint px-3 py-2 text-xs leading-snug text-danger-text shadow-lg"
+              className="cursor-pointer fixed z-[100] flex max-w-[min(18rem,calc(100vw-24px))] items-start gap-2 rounded-lg border border-danger-border bg-danger-tint px-3 py-2 text-xs leading-snug text-danger-text shadow-lg popover-enter popover-origin-center"
               style={{
                 top: placement?.top ?? 0,
                 left: placement?.left ?? 0,

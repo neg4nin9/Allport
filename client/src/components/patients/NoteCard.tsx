@@ -34,7 +34,7 @@ export function NoteCard({
 
   if (isEditing) {
     return (
-      <div className="border-2 border-brand-border/40 bg-surface-raised rounded-lg p-4 space-y-3 animate-fadeIn">
+      <div className="border-2 border-brand-border/40 bg-surface-raised rounded-lg p-4 space-y-3 fade-enter">
         <div className="flex items-center justify-between">
           <span className="text-xs font-semibold text-brand-text flex items-center gap-1.5">
             <PencilSimple className="h-3.5 w-3.5 text-brand-text" />
@@ -101,7 +101,7 @@ export function NoteCard({
   }
 
   return (
-    <div className="group relative bg-surface border border-line rounded-lg p-4 hover:border-line-emphasis transition-colors">
+    <div className="group card-interactive relative rounded-lg border border-line bg-surface p-4 hover:border-line-emphasis">
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-center gap-2 flex-wrap">
           <span className={`inline-flex items-center gap-1 rounded border border-l-[3px] px-2.5 py-0.5 text-[11px] tracking-[0.03em] font-semibold ${tagCfg.accent} ${tagCfg.bg} ${tagCfg.text} ${tagCfg.border}`}>
@@ -113,7 +113,7 @@ export function NoteCard({
           {isEdited && <span className="text-[10px] text-ink-faint italic">(editado)</span>}
         </div>
 
-        <div className="flex items-center gap-1 shrink-0 opacity-80 group-hover:opacity-100 transition-opacity">
+        <div className="flex items-center gap-1 shrink-0 opacity-80 group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity duration-150">
           <button
             type="button"
             onClick={() => onCopy(note)}
@@ -124,7 +124,9 @@ export function NoteCard({
             }`}
             title="Copiar texto"
           >
-            {copiedId === note.id ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+            {copiedId === note.id
+              ? <Check key="copied" className="badge-pop h-3.5 w-3.5" />
+              : <Copy key="copy" className="badge-pop h-3.5 w-3.5" />}
           </button>
           <button
             type="button"

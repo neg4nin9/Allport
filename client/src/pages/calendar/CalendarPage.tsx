@@ -72,7 +72,8 @@ export default function CalendarPage() {
     const tryScroll = (attempts = 0) => {
       const el = document.getElementById(`appt-${apptId}`);
       if (el) {
-        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+        el.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'center' });
         el.classList.add('ring-2', 'ring-brand-ring', 'ring-offset-2');
         setTimeout(() => el.classList.remove('ring-2', 'ring-brand-ring', 'ring-offset-2'), 2500);
       } else if (attempts < 10) {
@@ -236,7 +237,7 @@ export default function CalendarPage() {
                 id="therapist-filter"
                 value={therapistFilter === 'all' ? 'all' : String(therapistFilter)}
                 onChange={(e) => setTherapistFilter(e.target.value === 'all' ? 'all' : Number(e.target.value))}
-                className="rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-brand-ring/30"
+                className="rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink transition-[color,background-color,border-color] duration-150 focus:outline-none focus:ring-2 focus:ring-brand-ring/30"
               >
                 <option value="all">Todos</option>
                 {therapists.map((t) => (
@@ -265,7 +266,7 @@ export default function CalendarPage() {
 
 
       {error && (
-        <div className="flex items-center gap-2.5 rounded-lg bg-danger-tint p-4 text-sm text-danger-text border border-danger-border">
+        <div className="error-enter flex items-center gap-2.5 rounded-lg bg-danger-tint p-4 text-sm text-danger-text border border-danger-border">
           <WarningCircle className="h-5 w-5 shrink-0" />
           <span>{error}</span>
         </div>
@@ -299,7 +300,7 @@ export default function CalendarPage() {
         aria-label="Nueva cita"
         data-toast-action
         title="Nueva cita"
-        className="fixed bottom-[calc(1.25rem+env(safe-area-inset-bottom))] right-5 z-40 flex h-14 w-14 items-center justify-center rounded-full border border-brand-border bg-[#3F5E4D] text-white shadow-lg transition-colors hover:bg-[#35503F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/50 sm:hidden"
+        className="fade-enter fixed bottom-[calc(1.25rem+env(safe-area-inset-bottom))] right-5 z-40 flex h-14 w-14 items-center justify-center rounded-full border border-brand-border bg-[#3F5E4D] text-white shadow-lg transition-[transform,background-color] duration-150 hover:bg-[#35503F] active:scale-[0.98] motion-reduce:transform-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/50 sm:hidden"
       >
         <Plus className="h-6 w-6" />
       </button>

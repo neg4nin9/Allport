@@ -2,6 +2,7 @@ import { useFormDialogFocus } from './useFormDialogFocus';
 import type { CSSProperties, ReactNode } from 'react';
 import { XIcon as X } from '@phosphor-icons/react';
 import ModalPortal from '../ModalPortal';
+import { usePresence } from '../../hooks/usePresence';
 
 const ACCENT_CLASS: Record<'brand' | 'danger' | 'none', string> = {
   brand: 'bg-[#3F5E4D]/70',
@@ -46,9 +47,10 @@ export default function Modal({
   footer,
   mobileSheet = false,
 }: ModalProps) {
+  const { mounted, exiting } = usePresence(open, 150);
   useFormDialogFocus(open, titleId, () => { if (!closeDisabled) onClose(); });
 
-  if (!open) return null;
+  if (!mounted) return null;
 
   const resolvedBodyClassName =
     bodyClassName ??
@@ -59,19 +61,21 @@ export default function Modal({
   return (
     <ModalPortal>
       <div
-        className={`modal-backdrop-enter fixed inset-0 z-50 flex justify-center overflow-y-auto bg-[#2C2824]/40 backdrop-blur-[2px] ${
+        className={`fixed inset-0 z-50 flex justify-center overflow-y-auto bg-[#2C2824]/40 backdrop-blur-[2px] ${
           mobileSheet ? 'items-end p-0 sm:items-center sm:p-4' : 'items-center p-4'
-        }`}
+        } ${exiting ? 'modal-backdrop-exit' : 'modal-backdrop-enter'}`}
       >
         <div
           role={role}
-          aria-modal="true"
+          aria-modal={!exiting}
           aria-labelledby={titleId}
-          className={`modal-panel-enter relative flex w-full ${maxWidth} flex-col overflow-hidden border border-line bg-surface shadow-[0_18px_44px_-28px_rgba(44,40,36,0.5)] ${
+          aria-hidden={exiting || undefined}
+          ref={(element) => { element?.toggleAttribute('inert', exiting); }}
+          className={`relative flex w-full ${maxWidth} flex-col overflow-hidden border border-line bg-surface shadow-[0_18px_44px_-28px_rgba(44,40,36,0.5)] ${
             mobileSheet
-              ? 'max-h-[calc(100dvh-2rem)] rounded-t-2xl border-x-0 border-b-0 sm:rounded-lg sm:border-x sm:border-b'
+              ? 'modal-sheet max-h-[calc(100dvh-2rem)] rounded-t-2xl border-x-0 border-b-0 sm:rounded-lg sm:border-x sm:border-b'
               : 'max-h-[calc(100vh-2rem)] rounded-lg'
-          }`}
+          } ${exiting ? 'modal-panel-exit' : 'modal-panel-enter'}`}
         >
           {accent !== 'none' && (
             <div aria-hidden="true" className={`absolute inset-x-0 top-0 h-[2px] ${ACCENT_CLASS[accent]}`} />

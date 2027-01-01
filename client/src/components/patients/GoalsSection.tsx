@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { WarningCircleIcon as WarningCircle, CheckCircleIcon as CheckCircle, PlusIcon as Plus, ArrowsClockwiseIcon as ArrowsClockwise, TargetIcon as Target, TrashIcon as Trash } from '@phosphor-icons/react';
 import type { TherapeuticGoalStatus } from '../../types/patient';
 import GoalModal from './GoalModal';
@@ -6,6 +6,8 @@ import { createPortal } from 'react-dom';
 import { LoadingSpinner, Skeleton } from '../ui/Loading';
 import { usePatientGoals } from './usePatientGoals';
 import { GoalCard } from './GoalCard';
+import { usePresence } from '../../hooks/usePresence';
+import { useFormDialogFocus } from '../ui/useFormDialogFocus';
 
 type GoalFilter = 'all' | TherapeuticGoalStatus;
 
@@ -33,6 +35,14 @@ export default function GoalsSection({
     handleGoalSaved, handleMarkAchieved, handleConfirmDelete,
   } = usePatientGoals({ patientId, onNotify, onCountChange });
   const [statusFilter, setStatusFilter] = useState<GoalFilter>('all');
+  const deleteOpen = Boolean(goalToDelete);
+  const lastGoalToDeleteRef = useRef(goalToDelete);
+  if (goalToDelete) lastGoalToDeleteRef.current = goalToDelete;
+  const displayedGoalToDelete = goalToDelete ?? (deleteOpen ? null : lastGoalToDeleteRef.current);
+  const { mounted: deleteMounted, exiting: deleteExiting } = usePresence(deleteOpen, 150);
+  useFormDialogFocus(deleteOpen, 'delete-goal-title', () => {
+    if (!deletingGoal) setGoalToDelete(null);
+  });
 
   const countsByStatus = useMemo(() => {
     const counts: Record<GoalFilter, number> = {
@@ -131,7 +141,7 @@ export default function GoalsSection({
       ) : error ? (
         <div
           role="alert"
-          className="flex flex-col items-center justify-center gap-3 rounded-lg border border-danger-border bg-danger-tint/40 p-8 text-center"
+          className="error-enter flex flex-col items-center justify-center gap-3 rounded-lg border border-danger-border bg-danger-tint/40 p-8 text-center"
         >
           <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-danger-border bg-danger-tint text-danger-text">
             <WarningCircle className="h-5 w-5" weight="regular" />
@@ -203,18 +213,24 @@ export default function GoalsSection({
         onSaved={handleGoalSaved}
       />
 
-      {goalToDelete && (
+      {deleteMounted && displayedGoalToDelete && (
         createPortal(<div
-          className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#2C2824]/40 p-4 backdrop-blur-[2px]"
-          onClick={() => {
+          className={`fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#2C2824]/40 p-4 backdrop-blur-[2px] ${
+            deleteExiting ? 'modal-backdrop-exit' : 'modal-backdrop-enter'
+          }`}
+          onClick={deleteExiting ? undefined : () => {
             if (!deletingGoal) setGoalToDelete(null);
           }}
         >
           <div
             role="dialog"
-            aria-modal="true"
+            aria-modal={!deleteExiting}
             aria-labelledby="delete-goal-title"
-            className="w-full max-w-md space-y-4 rounded-lg border border-line-strong border-t-2 border-t-danger-solid-border bg-surface p-6"
+            aria-hidden={deleteExiting || undefined}
+            ref={(element) => { element?.toggleAttribute('inert', deleteExiting); }}
+            className={`w-full max-w-md space-y-4 rounded-lg border border-line-strong border-t-2 border-t-danger-solid-border bg-surface p-6 ${
+              deleteExiting ? 'modal-panel-exit' : 'modal-panel-enter'
+            }`}
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center gap-3">
@@ -232,7 +248,7 @@ export default function GoalsSection({
             </div>
 
             <p className="rounded-lg border border-line border-l-2 border-l-line-emphasis bg-surface-raised p-3 text-xs font-medium leading-relaxed text-ink-soft">
-              {goalToDelete.title}
+              {displayedGoalToDelete.title}
             </p>
 
             <div className="flex items-center justify-end gap-3 pt-2">

@@ -40,7 +40,7 @@ export default function PatientsToolbar({
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value as SortBy)}
             aria-label="Ordenar pacientes"
-            className="h-9 w-44 max-w-full cursor-pointer appearance-none truncate rounded-md border border-line bg-surface pl-7 pr-7 text-xs font-medium text-ink-soft hover:border-line-emphasis focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40"
+            className="h-9 w-44 max-w-full cursor-pointer appearance-none truncate rounded-md border border-line bg-surface pl-7 pr-7 text-xs font-medium text-ink-soft transition-colors hover:border-line-emphasis focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40"
           >
             <option value="last_consultation">Visto recientemente</option>
             <option value="nearest_appointment">Cita más próxima</option>
@@ -58,9 +58,11 @@ export default function PatientsToolbar({
           aria-expanded={searchOpen}
           aria-controls="patient-search"
           title={searchOpen ? 'Cerrar búsqueda' : 'Buscar pacientes'}
-          className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-line bg-surface text-ink-soft hover:bg-surface-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40"
+          className="pressable inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-line bg-surface text-ink-soft hover:bg-surface-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40"
         >
-          {searchOpen ? <X className="h-4 w-4" /> : <MagnifyingGlass className="h-4 w-4" />}
+          {searchOpen
+            ? <X key="close-search" className="badge-pop h-4 w-4" />
+            : <MagnifyingGlass key="open-search" className="badge-pop h-4 w-4" />}
         </button>
       </div>
       <div id="patient-search" className="collapsible" data-open={searchOpen} aria-hidden={!searchOpen}>

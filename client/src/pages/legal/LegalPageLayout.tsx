@@ -41,15 +41,15 @@ export default function LegalPageLayout({
           <button
             type="button"
             onClick={() => navigate(-1)}
-            className="inline-flex items-center gap-1.5 rounded-md border border-line-strong bg-surface px-3 py-1.5 text-xs font-medium text-ink-soft transition-colors hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40"
+            className="pressable group inline-flex items-center gap-1.5 rounded-md border border-line-strong bg-surface px-3 py-1.5 text-xs font-medium text-ink-soft transition-colors hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40"
           >
-            <ArrowLeft className="h-3.5 w-3.5" weight="regular" />
+            <ArrowLeft className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-0.5 motion-reduce:transform-none motion-reduce:transition-none" weight="regular" />
             Volver
           </button>
         </div>
       </header>
 
-      <main className="mx-auto max-w-3xl px-5 py-10 sm:px-8 sm:py-14">
+      <main className="route-enter mx-auto max-w-3xl px-5 py-10 sm:px-8 sm:py-14">
         <div className="border-b border-line pb-6">
           <p className="text-[10px] font-medium uppercase tracking-[0.18em] text-ink-faint">
             Información legal
@@ -67,7 +67,7 @@ export default function LegalPageLayout({
           </p>
         </div>
 
-        <div className="legal-prose mt-8 space-y-8">{children}</div>
+        <div className="legal-prose stagger-list mt-8 space-y-8">{children}</div>
 
         <nav className="mt-12 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-line pt-6 text-xs text-ink-muted">
           <Link to="/privacidad" className="rounded hover:text-brand-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40">

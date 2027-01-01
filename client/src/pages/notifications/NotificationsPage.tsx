@@ -11,6 +11,7 @@ import NotificationModal from '../../components/notifications/NotificationModal'
 import UserContactsPanel from '../../components/contacts/UserContactsPanel';
 import Toast from '../../components/ui/Toast';
 import { usePageMeta } from '../../hooks/usePageMeta';
+import { usePrefersReducedMotion, usePresence } from '../../hooks/usePresence';
 import type { Notification } from '../../types/notification';
 
 type NotificationTab = 'received' | 'sent';
@@ -108,6 +109,9 @@ export default function NotificationsPage() {
   const hasSearchQuery = search.trim().length > 0;
   const showMobileSearch = mobileSearchOpen && activeItems.length > 0;
   const showContactsPanel = isXl || mobileSection === 'contacts';
+  const mobileSearchPresence = usePresence(showMobileSearch, 260);
+  const mobileFabPresence = usePresence(mobileSection === 'notifications', 180);
+  const prefersReducedMotion = usePrefersReducedMotion();
 
   useEffect(() => {
     if (activeItems.length === 0 && (mobileSearchOpen || search)) {
@@ -251,9 +255,9 @@ export default function NotificationsPage() {
   };
 
   const tabClass = (active: boolean) =>
-    `inline-flex min-h-9 min-w-0 items-center justify-center gap-2 whitespace-nowrap rounded-md px-2 py-1.5 text-[13px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 sm:px-3 sm:text-sm ${
+    `relative z-10 inline-flex min-h-9 min-w-0 items-center justify-center gap-2 whitespace-nowrap rounded-md px-2 py-1.5 text-[13px] font-medium transition-[background-color,box-shadow,color] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40 motion-reduce:transition-none sm:px-3 sm:text-sm ${
       active
-        ? 'bg-surface text-ink shadow-sm ring-1 ring-line/70'
+        ? 'text-ink sm:bg-surface sm:shadow-sm sm:ring-1 sm:ring-line/70'
         : 'text-ink-muted hover:bg-surface/70 hover:text-ink'
     }`;
 
@@ -294,10 +298,16 @@ export default function NotificationsPage() {
           <div className="space-y-2 border-b border-line pb-3">
             <div className="flex items-center gap-2 sm:flex-wrap">
               <div
-                className="grid min-w-0 flex-1 grid-cols-2 gap-1 rounded-lg border border-line bg-surface-muted p-1 sm:inline-flex sm:min-h-11 sm:w-auto sm:flex-none sm:items-center"
+                className="relative grid min-w-0 flex-1 grid-cols-2 rounded-lg border border-line bg-surface-muted p-1 sm:inline-flex sm:min-h-11 sm:w-auto sm:flex-none sm:items-center"
                 role="tablist"
                 aria-label="Bandejas de notificaciones"
               >
+                <span
+                  aria-hidden="true"
+                  className={`pointer-events-none absolute inset-y-1 left-1 w-[calc(50%-0.25rem)] rounded-md bg-surface shadow-sm ring-1 ring-line/70 transition-transform duration-200 ease-out motion-reduce:transition-none sm:hidden ${
+                    scope === 'sent' ? 'translate-x-full' : ''
+                  }`}
+                />
                 <button
                   type="button"
                   role="tab"
@@ -382,41 +392,50 @@ export default function NotificationsPage() {
                 onClick={handleOpenCreate}
                 aria-label="Nueva notificación"
                 title="Nueva notificación"
-                className="ml-auto hidden h-10 w-10 items-center justify-center rounded-full border border-brand-border bg-[#3F5E4D] text-white transition-colors hover:bg-[#35503F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/50 sm:inline-flex"
+                className="pressable ml-auto hidden h-10 w-10 items-center justify-center rounded-full border border-brand-border bg-brand-deeper-text text-surface transition-colors hover:bg-brand-mid-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/50 sm:inline-flex"
               >
                 <BellSimple aria-hidden="true" className="h-5 w-5" weight="regular" />
               </button>
             </div>
-            {showMobileSearch && (
-              <div id="notifications-mobile-search" className="relative sm:hidden">
-                <MagnifyingGlass aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" />
-                <input
-                  autoComplete="off"
-                  autoFocus
-                  type="search"
-                  value={search}
-                  onChange={(event) => setSearch(event.target.value)}
-                  placeholder={scope === 'received' ? 'Buscar en recibidas' : 'Buscar en enviadas'}
-                  aria-label={
-                    scope === 'received'
-                      ? 'Buscar en notificaciones recibidas'
-                      : 'Buscar en notificaciones enviadas'
-                  }
-                  className="form-input min-h-11 pl-9 pr-10 text-base [&::-webkit-search-cancel-button]:appearance-none sm:text-sm"
-                />
-                {search && (
-                  <button
-                    type="button"
-                    onClick={() => setSearch('')}
-                    aria-label="Limpiar búsqueda"
-                    title="Limpiar búsqueda"
-                    className="absolute right-1 top-1/2 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-md text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40"
-                  >
-                    <X aria-hidden="true" className="h-4 w-4" weight="regular" />
-                  </button>
-                )}
-              </div>
-            )}
+            <div
+              id="notifications-mobile-search"
+              className="collapsible"
+              data-open={showMobileSearch && mobileSearchPresence.mounted}
+              aria-hidden={!showMobileSearch}
+              {...(!showMobileSearch ? { inert: '' } : {})}
+              style={prefersReducedMotion ? { transitionDuration: '0ms' } : undefined}
+            >
+              {mobileSearchPresence.mounted && (
+                <div className="relative sm:hidden">
+                  <MagnifyingGlass aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" />
+                  <input
+                    autoComplete="off"
+                    autoFocus
+                    type="search"
+                    value={search}
+                    onChange={(event) => setSearch(event.target.value)}
+                    placeholder={scope === 'received' ? 'Buscar en recibidas' : 'Buscar en enviadas'}
+                    aria-label={
+                      scope === 'received'
+                        ? 'Buscar en notificaciones recibidas'
+                        : 'Buscar en notificaciones enviadas'
+                    }
+                    className="form-input min-h-11 pl-9 pr-10 text-base [&::-webkit-search-cancel-button]:appearance-none sm:text-sm"
+                  />
+                  {search && (
+                    <button
+                      type="button"
+                      onClick={() => setSearch('')}
+                      aria-label="Limpiar búsqueda"
+                      title="Limpiar búsqueda"
+                      className="absolute right-1 top-1/2 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-md text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40"
+                    >
+                      <X aria-hidden="true" className="h-4 w-4" weight="regular" />
+                    </button>
+                  )}
+                </div>
+              )}
+            </div>
           </div>
 
           {isLoading ? (
@@ -522,14 +541,16 @@ export default function NotificationsPage() {
         notificationToEdit={notificationToEdit}
         defaultRecipientId={user?.id ?? null}
       />
-      {mobileSection === 'notifications' && (
+      {mobileFabPresence.mounted && (
         <button
           type="button"
           onClick={handleOpenCreate}
           aria-label="Nueva notificación"
           data-toast-action
           title="Nueva notificación"
-          className="fixed bottom-[calc(1.25rem+env(safe-area-inset-bottom))] right-5 z-40 flex h-14 w-14 items-center justify-center rounded-full border border-brand-border bg-[#3F5E4D] text-white shadow-lg transition-colors duration-200 hover:bg-[#35503F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/50 motion-reduce:transition-none sm:hidden"
+          className={`pressable fixed bottom-[calc(1.25rem+env(safe-area-inset-bottom))] right-5 z-40 flex h-14 w-14 items-center justify-center rounded-full border border-brand-border bg-brand-deeper-text text-surface shadow-lg transition-colors duration-200 hover:bg-brand-mid-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/50 motion-reduce:transition-none sm:hidden ${
+            prefersReducedMotion ? '' : mobileFabPresence.exiting ? 'banner-exit' : 'fade-enter'
+          }`}
         >
           <BellSimple className="h-6 w-6" weight="regular" />
         </button>

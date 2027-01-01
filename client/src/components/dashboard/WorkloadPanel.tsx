@@ -19,13 +19,13 @@ export default function WorkloadPanel() {
 
   if (loading) {
     return (
-      <LoadingStatus label="Cargando carga de trabajo…" className="py-8" />
+      <LoadingStatus label="Cargando carga de trabajo…" className="fade-enter py-8" />
     );
   }
 
   if (error) {
     return (
-      <div className="flex items-center gap-2 rounded-lg border border-danger-border bg-danger-tint p-4 text-sm text-danger-text">
+      <div className="error-enter flex items-center gap-2 rounded-lg border border-danger-border bg-danger-tint p-4 text-sm text-danger-text">
         <WarningCircle className="h-4 w-4 shrink-0" />
         <span>{error}</span>
       </div>
@@ -34,7 +34,7 @@ export default function WorkloadPanel() {
 
   if (workload.length === 0) {
     return (
-      <p className="py-6 text-center text-sm text-ink-ghost">No hay terapeutas activos.</p>
+      <p className="fade-enter py-6 text-center text-sm text-ink-ghost">No hay terapeutas activos.</p>
     );
   }
 
@@ -61,7 +61,7 @@ export default function WorkloadPanel() {
             </th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-line-soft">
+        <tbody className="stagger-list divide-y divide-line-soft">
           {workload.map((row) => (
             <tr key={row.therapist_id} className="hover:bg-surface-raised transition-colors">
               <td className="py-3 pr-4 font-medium text-ink">{row.therapist_name}</td>
@@ -69,7 +69,7 @@ export default function WorkloadPanel() {
               <td className="py-3 pr-4 text-right font-mono tabular-nums text-ink">{row.sessions_this_month}</td>
               <td className="py-3 text-right">
                 {row.overdue_patients > 0 ? (
-                  <span className="inline-flex items-center gap-1 rounded-md border border-warning-border bg-warning-tint px-2 py-0.5 text-xs font-medium text-warning-text">
+                  <span className="error-enter inline-flex items-center gap-1 rounded-md border border-warning-border bg-warning-tint px-2 py-0.5 text-xs font-medium text-warning-text">
                     <Warning className="h-3 w-3" />
                     {row.overdue_patients}
                   </span>

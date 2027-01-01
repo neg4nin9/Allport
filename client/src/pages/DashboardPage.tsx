@@ -17,6 +17,7 @@ import { appointmentService } from '../services/appointment.service';
 import type { Appointment, AppointmentStatus } from '../types/appointment';
 import AppointmentStatusBadge from '../components/calendar/AppointmentStatusBadge';
 import Toast from '../components/ui/Toast';
+import { usePresence } from '../hooks/usePresence';
 
 function QuickLink({
   to,
@@ -44,7 +45,7 @@ function QuickLink({
         <p className="truncate text-xs text-ink-muted">{description}</p>
       </div>
       <ArrowRight
-        className="h-4 w-4 shrink-0 text-ink-ghost transition-[color,transform] duration-150 group-hover:translate-x-0.5 group-hover:text-brand-text"
+        className="h-4 w-4 shrink-0 text-ink-ghost transition-[color,transform] duration-150 group-hover:translate-x-0.5 group-hover:text-brand-text group-focus-visible:translate-x-0.5 group-focus-visible:text-brand-text"
         weight="regular"
       />
     </Link>
@@ -78,7 +79,7 @@ function QuickAction({
         <p className="truncate text-xs text-ink-muted">{description}</p>
       </div>
       <ArrowRight
-        className="h-4 w-4 shrink-0 text-ink-ghost transition-[color,transform] duration-150 group-hover:translate-x-0.5 group-hover:text-brand-text"
+        className="h-4 w-4 shrink-0 text-ink-ghost transition-[color,transform] duration-150 group-hover:translate-x-0.5 group-hover:text-brand-text group-focus-visible:translate-x-0.5 group-focus-visible:text-brand-text"
         weight="regular"
       />
     </button>
@@ -144,8 +145,6 @@ export default function DashboardPage() {
   const upcomingPendingAppts = sortedPendingAppts
     .filter((appt) => new Date(appt.start_datetime).getTime() >= now)
     .slice(0, 5);
-  const visiblePendingAppts = showOverduePending ? overduePendingAppts : upcomingPendingAppts;
-
   const handleStatusChange = async (appointmentId: number, status: AppointmentStatus) => {
     try {
       const updated = await appointmentService.updateStatus(appointmentId, status);
@@ -172,14 +171,14 @@ export default function DashboardPage() {
       <LoadingStatus
         label="Cargando tu agenda…"
         spinnerSize="lg"
-        className="h-[60vh]"
+        className="fade-enter h-[60vh]"
       />
     );
   }
 
   if (error) {
     return (
-      <div className="flex h-[60vh] flex-col items-center justify-center gap-3 rounded-lg border border-danger-border bg-surface p-6">
+      <div className="error-enter flex h-[60vh] flex-col items-center justify-center gap-3 rounded-lg border border-danger-border bg-surface p-6">
         <WarningCircle className="h-9 w-9 text-danger-text" weight="regular" />
         <p className="text-sm text-ink-soft">{error}</p>
       </div>
@@ -244,7 +243,7 @@ export default function DashboardPage() {
               }
             />
           ) : (
-            <ul className="divide-y divide-line-soft">
+            <ul className="stagger-list divide-y divide-line-soft">
               {sortedTodayAppts.map((appt) => {
                 const startTime = formatTime(appt.start_datetime);
                 const endTime = formatTime(appt.end_datetime);
@@ -347,39 +346,19 @@ export default function DashboardPage() {
                 </button>
               </div>
             </div>
-            {visiblePendingAppts.length === 0 ? (
-              <p className="px-4 py-4 text-xs text-ink-muted">
-                {showOverduePending
-                  ? 'No hay citas pendientes con la hora ya pasada.'
-                  : 'No hay citas pendientes de confirmación.'}
-              </p>
-            ) : (
-              <ul className="divide-y divide-line-soft">
-                {visiblePendingAppts.map((appt) => {
-                  const contact = appt.patient_phone || appt.patient_email;
-                  return (
-                    <li key={appt.id}>
-                      <Link
-                        to={`/pacientes/${appt.patient_id}?tab=citas`}
-                        className="flex min-w-0 items-center gap-2 px-4 py-2.5 transition-colors hover:bg-surface-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-ring/40"
-                      >
-                        <span className="min-w-0 flex-1 truncate text-sm font-medium text-ink">
-                          {appt.patient_first_name} {appt.patient_last_name}
-                        </span>
-                        {contact && (
-                          <span className="max-w-[42%] shrink-0 truncate text-xs text-ink-muted" title={contact}>
-                            {contact}
-                          </span>
-                        )}
-                        <span className="shrink-0 text-xs tabular-nums text-ink-soft">
-                          {formatDate(appt.start_datetime, { day: 'numeric', month: 'short' })} · {formatTime(appt.start_datetime)}
-                        </span>
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
+            <div className="relative">
+              {[upcomingPendingAppts, overduePendingAppts].map((appointments, index) => {
+                const active = showOverduePending === (index === 1);
+                return (
+                  <PendingAppointments
+                    key={index}
+                    appointments={appointments}
+                    active={active}
+                    overdue={index === 1}
+                  />
+                );
+              })}
+            </div>
           </section>
         </div>
       </div>
@@ -409,6 +388,64 @@ export default function DashboardPage() {
       />
 
       {toastMessage && <Toast message={toastMessage} onClose={() => setToastMessage(null)} />}
+    </div>
+  );
+}
+
+function PendingAppointments({
+  appointments,
+  active,
+  overdue,
+}: {
+  appointments: Appointment[];
+  active: boolean;
+  overdue: boolean;
+}) {
+  const { mounted, exiting } = usePresence(active);
+
+  if (!mounted) return null;
+
+  return (
+    <div
+      aria-hidden={!active}
+      className={`transition-opacity duration-150 motion-reduce:transition-none ${
+        exiting ? 'pointer-events-none absolute inset-x-0 top-0 opacity-0' : ''
+      }`}
+    >
+      {appointments.length === 0 ? (
+        <p className="px-4 py-4 text-xs text-ink-muted">
+          {overdue
+            ? 'No hay citas pendientes con la hora ya pasada.'
+            : 'No hay citas pendientes de confirmación.'}
+        </p>
+      ) : (
+        <ul className="stagger-list divide-y divide-line-soft">
+          {appointments.map((appt) => {
+            const contact = appt.patient_phone || appt.patient_email;
+            return (
+              <li key={appt.id}>
+                <Link
+                  to={`/pacientes/${appt.patient_id}?tab=citas`}
+                  tabIndex={active ? undefined : -1}
+                  className="flex min-w-0 items-center gap-2 px-4 py-2.5 transition-colors hover:bg-surface-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-ring/40"
+                >
+                  <span className="min-w-0 flex-1 truncate text-sm font-medium text-ink">
+                    {appt.patient_first_name} {appt.patient_last_name}
+                  </span>
+                  {contact && (
+                    <span className="max-w-[42%] shrink-0 truncate text-xs text-ink-muted" title={contact}>
+                      {contact}
+                    </span>
+                  )}
+                  <span className="shrink-0 text-xs tabular-nums text-ink-soft">
+                    {formatDate(appt.start_datetime, { day: 'numeric', month: 'short' })} · {formatTime(appt.start_datetime)}
+                  </span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      )}
     </div>
   );
 }

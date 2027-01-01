@@ -1,10 +1,12 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { PlusIcon as Plus, XIcon as X } from '@phosphor-icons/react';
 import type { Appointment, AppointmentStatus } from '../../types/appointment';
 import { APPOINTMENT_STATUS_CONFIG } from '../../types/appointment';
 import { WEEK_DAYS, formatDateKey, formatTime } from './calendarUtils';
 import { formatDate } from '../../utils/dateFormat';
 import DayAgendaPanel from './DayAgendaPanel';
+import { usePresence } from '../../hooks/usePresence';
+import { useFormDialogFocus } from '../ui/useFormDialogFocus';
 
 const CLINICAL_STATUS_STYLES: Record<
   AppointmentStatus,
@@ -41,7 +43,12 @@ export default function MonthView({
 }: MonthViewProps) {
   const [overflowDate, setOverflowDate] = useState<string | null>(null);
   const [selectedDate, setSelectedDate] = useState(currentDate);
-  const overflowAppointments = overflowDate ? appointmentsByDate[overflowDate] || [] : [];
+  const lastOverflowDateRef = useRef<string | null>(null);
+  if (overflowDate) lastOverflowDateRef.current = overflowDate;
+  const { mounted: overflowMounted, exiting: overflowExiting } = usePresence(Boolean(overflowDate), 180);
+  const displayedOverflowDate = overflowDate ?? lastOverflowDateRef.current;
+  const overflowAppointments = displayedOverflowDate ? appointmentsByDate[displayedOverflowDate] || [] : [];
+  useFormDialogFocus(Boolean(overflowDate), 'overflow-calendar-title', () => setOverflowDate(null));
 
   useEffect(() => {
     setSelectedDate(currentDate);
@@ -68,7 +75,7 @@ export default function MonthView({
           {monthCells.map((cell) => {
             const count = (appointmentsByDate[cell.key] || []).length;
             const isSelected = cell.key === selectedKey;
-            return <button key={cell.key} type="button" onClick={() => setSelectedDate(cell.date)} aria-label={`${formatDate(cell.date, { weekday: 'long', day: 'numeric', month: 'long' })}, ${count} citas`} aria-pressed={isSelected} className={`relative flex min-h-[54px] flex-col items-center justify-center gap-0.5 border-r border-b border-line py-1 ${cell.isCurrentMonth ? 'bg-surface' : 'bg-surface-muted/50 text-ink-faint'} ${cell.isToday ? 'bg-success-tint/50' : ''} ${isSelected ? 'z-10 ring-2 ring-inset ring-[#3F5E4D]' : ''}`}>
+            return <button key={cell.key} type="button" onClick={() => setSelectedDate(cell.date)} aria-label={`${formatDate(cell.date, { weekday: 'long', day: 'numeric', month: 'long' })}, ${count} citas`} aria-pressed={isSelected} className={`relative flex min-h-[54px] flex-col items-center justify-center gap-0.5 border-r border-b border-line py-1 transition-[background-color,box-shadow,border-color] duration-150 motion-reduce:transition-none motion-reduce:transform-none active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-ring/40 ${cell.isCurrentMonth ? 'bg-surface' : 'bg-surface-muted/50 text-ink-faint'} ${cell.isToday ? 'bg-success-tint/50' : ''} ${isSelected ? 'z-10 ring-2 ring-inset ring-[#3F5E4D] shadow-sm' : ''}`}>
               <span className={`inline-flex h-6 w-6 items-center justify-center rounded-full text-xs font-semibold ${cell.isToday ? 'bg-[#3F5E4D] text-white' : ''}`}>{cell.date.getDate()}</span>
               <span className={`text-[10px] leading-none font-semibold tabular-nums ${count ? 'text-brand-text' : 'text-transparent'}`}>{count || '0'}</span>
             </button>;
@@ -104,7 +111,7 @@ export default function MonthView({
               <div
                 key={cell.key}
                 onClick={() => setSelectedDate(cell.date)}
-                className={`min-h-[108px] p-1.5 flex flex-col justify-between transition-colors group cursor-pointer ${
+                className={`min-h-[108px] p-1.5 flex flex-col justify-between transition-[background-color,box-shadow,border-color] duration-150 motion-reduce:transition-none group cursor-pointer ${
                   cell.isCurrentMonth
                     ? cell.isToday
                       ? 'bg-success-tint/35 hover:bg-success-tint/60'
@@ -149,7 +156,7 @@ export default function MonthView({
                         key={appt.id}
                         onClick={(e) => { e.stopPropagation(); onSelectAppointment(appt); }}
                         style={{ borderLeftColor: appt.type_color || statusConfig.hexColor, borderLeftWidth: '3px' }}
-                        className={`px-1.5 py-0.5 rounded text-[11px] leading-tight font-medium border truncate transition-colors hover:border-line-emphasis cursor-pointer ${statusStyle.bg} ${statusStyle.border}`}
+                        className={`px-1.5 py-0.5 rounded text-[11px] leading-tight font-medium border truncate transition-[transform,background-color,border-color] duration-150 hover:-translate-y-px hover:border-line-emphasis motion-reduce:transform-none cursor-pointer ${statusStyle.bg} ${statusStyle.border}`}
                         title={`${timeStr} - ${appt.title} (${appt.patient_first_name || 'Paciente'} ${appt.patient_last_name || ''}) [${statusConfig.label}]`}
                       >
                         <span className={`font-mono tabular-nums font-semibold mr-1 ${statusStyle.text}`}>{timeStr}</span>
@@ -177,25 +184,27 @@ export default function MonthView({
       </div>
       </div>
 
-      {overflowDate && (
+      {overflowMounted && displayedOverflowDate && (
         <div
-          className="fixed inset-0 z-50 flex items-end justify-center bg-black/30 p-0 sm:items-center sm:p-6"
+          className={`fixed inset-0 z-50 flex items-end justify-center bg-[#2C2824]/40 p-0 sm:items-center sm:p-6 ${overflowExiting ? 'modal-backdrop-exit' : 'modal-backdrop-enter'}`}
           role="presentation"
           onMouseDown={(event) => {
-            if (event.target === event.currentTarget) setOverflowDate(null);
+            if (!overflowExiting && event.target === event.currentTarget) setOverflowDate(null);
           }}
         >
           <div
             role="dialog"
-            aria-modal="true"
+            aria-modal={!overflowExiting}
             aria-labelledby="overflow-calendar-title"
-            className="max-h-[80vh] w-full overflow-hidden rounded-t-xl border border-line bg-surface shadow-xl sm:max-w-lg sm:rounded-xl"
+            aria-hidden={overflowExiting || undefined}
+            ref={(element) => { element?.toggleAttribute('inert', overflowExiting); }}
+            className={`modal-sheet max-h-[calc(100dvh-2rem)] w-full overflow-hidden rounded-t-xl border border-line bg-surface shadow-xl sm:max-w-lg sm:rounded-xl ${overflowExiting ? 'modal-panel-exit' : 'modal-panel-enter'}`}
           >
             <div className="flex items-center justify-between border-b border-line px-4 py-3">
               <div>
                 <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-ink-muted">Agenda completa</p>
                 <h3 id="overflow-calendar-title" className="mt-0.5 text-base font-semibold text-ink">
-                  {formatDate(new Date(overflowDate + 'T12:00:00'), { weekday: 'long', day: 'numeric', month: 'long' })}
+                  {formatDate(new Date(displayedOverflowDate + 'T12:00:00'), { weekday: 'long', day: 'numeric', month: 'long' })}
                 </h3>
               </div>
               <button

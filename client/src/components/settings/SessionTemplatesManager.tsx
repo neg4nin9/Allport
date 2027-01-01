@@ -8,6 +8,7 @@ import EmptyState from '../EmptyState';
 import { createPortal } from 'react-dom';
 import RequiredMark from '../ui/RequiredMark';
 import { LoadingStatus } from '../ui/Loading';
+import { usePresence } from '../../hooks/usePresence';
 
 const MAX_FIELD = 20_000;
 
@@ -31,11 +32,13 @@ const EMPTY_FORM: TemplateFormData = {
 
 interface TemplateModalProps {
   template: SessionTemplate | null;
+  isOpen: boolean;
+  exiting: boolean;
   onClose: () => void;
   onSaved: (t: SessionTemplate) => void;
 }
 
-function TemplateModal({ template, onClose, onSaved }: TemplateModalProps) {
+function TemplateModal({ template, isOpen, exiting, onClose, onSaved }: TemplateModalProps) {
   const isEditing = Boolean(template);
   const [form, setForm] = useState<TemplateFormData>(
     template
@@ -53,10 +56,27 @@ function TemplateModal({ template, onClose, onSaved }: TemplateModalProps) {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    if (!isOpen) return;
+    setForm(template
+      ? {
+          name: template.name,
+          subjective: template.subjective ?? '',
+          objective: template.objective ?? '',
+          assessment: template.assessment ?? '',
+          plan: template.plan ?? '',
+          notes: template.notes ?? '',
+        }
+      : EMPTY_FORM);
+    setLoading(false);
+    setError(null);
+  }, [isOpen, template]);
+
+  useEffect(() => {
+    if (!isOpen) return;
     const handler = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
     window.addEventListener('keydown', handler);
     return () => window.removeEventListener('keydown', handler);
-  }, [onClose]);
+  }, [isOpen, onClose]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -91,15 +111,26 @@ function TemplateModal({ template, onClose, onSaved }: TemplateModalProps) {
     { key: 'notes', label: 'Notas libres', placeholder: 'Anotaciones adicionales...' },
   ];
 
-  useFormDialogFocus(true, 'template-modal-title');
+  useFormDialogFocus(isOpen, 'template-modal-title');
 
   return createPortal((
-    <div className="modal-backdrop-enter fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#2C2824]/40 p-4 backdrop-blur-[2px]">
+    <div
+      aria-hidden={exiting}
+      ref={(element) => {
+        if (!element) return;
+        element.inert = exiting;
+        if (exiting && document.activeElement instanceof HTMLElement && element.contains(document.activeElement)) {
+          document.activeElement.blur();
+        }
+      }}
+      className={`${exiting ? 'modal-backdrop-exit' : 'modal-backdrop-enter'} fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#2C2824]/40 p-4 backdrop-blur-[2px]`}
+    >
       <div
         role="dialog"
-        aria-modal="true"
+        aria-modal={!exiting}
+        aria-hidden={exiting}
         aria-labelledby="template-modal-title"
-        className="modal-panel-enter relative flex max-h-[calc(100vh-2rem)] w-full max-w-2xl flex-col overflow-hidden rounded-lg border border-line bg-surface shadow-[0_18px_44px_-28px_rgba(44,40,36,0.5)]"
+        className={`${exiting ? 'modal-panel-exit' : 'modal-panel-enter'} relative flex max-h-[calc(100vh-2rem)] w-full max-w-2xl flex-col overflow-hidden rounded-lg border border-line bg-surface shadow-[0_18px_44px_-28px_rgba(44,40,36,0.5)]`}
       >
         <div aria-hidden="true" className="absolute inset-x-0 top-0 h-[2px] bg-[#3F5E4D]/70" />
         <div className="flex shrink-0 items-start justify-between gap-4 border-b border-line px-6 pb-4 pt-5">
@@ -193,6 +224,7 @@ export default function SessionTemplatesManager() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
+  const [modalKey, setModalKey] = useState(0);
   const [editing, setEditing] = useState<SessionTemplate | null>(null);
   const [deletingId, setDeletingId] = useState<number | null>(null);
 
@@ -204,8 +236,9 @@ export default function SessionTemplatesManager() {
       .finally(() => setLoading(false));
   }, []);
 
-  const openCreate = () => { setEditing(null); setModalOpen(true); };
-  const openEdit = (t: SessionTemplate) => { setEditing(t); setModalOpen(true); };
+  const openCreate = () => { setEditing(null); setModalKey((key) => key + 1); setModalOpen(true); };
+  const openEdit = (t: SessionTemplate) => { setEditing(t); setModalKey((key) => key + 1); setModalOpen(true); };
+  const { mounted, exiting } = usePresence(modalOpen, 140);
 
   const handleSaved = (saved: SessionTemplate) => {
     setTemplates((prev) => {
@@ -302,9 +335,12 @@ export default function SessionTemplatesManager() {
         </ul>
       )}
 
-      {modalOpen && (
+      {mounted && (
         <TemplateModal
+          key={modalKey}
           template={editing}
+          isOpen={modalOpen}
+          exiting={exiting}
           onClose={() => setModalOpen(false)}
           onSaved={handleSaved}
         />

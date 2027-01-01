@@ -125,9 +125,9 @@ export default function CalendarView({
         onCreateAppointment={onCreateAppointment}
       />
 
-      <div className={`relative overflow-auto ${effectiveViewMode === 'day' ? 'min-h-[550px]' : 'min-h-0'}`}>
+      <div className={`relative overflow-auto transition-[height,min-height] duration-200 motion-reduce:transition-none ${effectiveViewMode === 'day' ? 'min-h-[550px]' : 'min-h-0'}`}>
         {loading && (
-          <div className="absolute inset-0 z-20 flex items-center justify-center bg-surface/70 backdrop-blur-xs">
+          <div className="fade-enter absolute inset-0 z-20 flex items-center justify-center bg-surface/70 backdrop-blur-xs">
             <LoadingStatus
               label="Cargando agenda..."
               className="rounded-lg border border-line bg-surface px-4 py-2"
@@ -135,37 +135,39 @@ export default function CalendarView({
           </div>
         )}
 
-        {effectiveViewMode === 'month' && (
-          <MonthView
-            currentDate={currentDate}
-            monthCells={monthCells}
-            appointmentsByDate={appointmentsByDate}
-            onCreateAppointment={onCreateAppointment}
-            onSelectAppointment={onSelectAppointment}
-          />
-        )}
+        <div key={`${effectiveViewMode}-${formatDateKey(currentDate)}`} className="fade-enter">
+          {effectiveViewMode === 'month' && (
+            <MonthView
+              currentDate={currentDate}
+              monthCells={monthCells}
+              appointmentsByDate={appointmentsByDate}
+              onCreateAppointment={onCreateAppointment}
+              onSelectAppointment={onSelectAppointment}
+            />
+          )}
 
-        {effectiveViewMode === 'week' && (
-          <WeekView
-            currentDate={currentDate}
-            weekDays={weekDays}
-            displayHours={displayHours}
-            appointmentsByDate={appointmentsByDate}
-            onCreateAppointment={onCreateAppointment}
-            onSelectAppointment={onSelectAppointment}
-          />
-        )}
+          {effectiveViewMode === 'week' && (
+            <WeekView
+              currentDate={currentDate}
+              weekDays={weekDays}
+              displayHours={displayHours}
+              appointmentsByDate={appointmentsByDate}
+              onCreateAppointment={onCreateAppointment}
+              onSelectAppointment={onSelectAppointment}
+            />
+          )}
 
-        {effectiveViewMode === 'day' && (
-          <DayView
-            currentDate={currentDate}
-            displayHours={displayHours}
-            appointmentsByDate={appointmentsByDate}
-            onCreateAppointment={onCreateAppointment}
-            onSelectAppointment={onSelectAppointment}
-            onUpdateStatus={onUpdateStatus}
-          />
-        )}
+          {effectiveViewMode === 'day' && (
+            <DayView
+              currentDate={currentDate}
+              displayHours={displayHours}
+              appointmentsByDate={appointmentsByDate}
+              onCreateAppointment={onCreateAppointment}
+              onSelectAppointment={onSelectAppointment}
+              onUpdateStatus={onUpdateStatus}
+            />
+          )}
+        </div>
       </div>
     </div>
   );

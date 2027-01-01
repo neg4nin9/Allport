@@ -68,13 +68,15 @@ export default function DeleteAppointmentConfirm({
             disabled={deleting}
             className="danger-action"
           >
-            {deleting ? 'Eliminando...' : 'Confirmar eliminación'}
+            <span key={deleting ? 'deleting' : 'confirm'} className="fade-enter">
+              {deleting ? 'Eliminando...' : 'Confirmar eliminación'}
+            </span>
           </button>
         </div>
       }
     >
       <div className="space-y-4">
-        <div className="rounded-lg border border-danger-border bg-danger-tint p-4 text-sm leading-relaxed text-danger-deep-text">
+        <div className="error-enter rounded-lg border border-danger-border bg-danger-tint p-4 text-sm leading-relaxed text-danger-deep-text">
           {isSeries
             ? 'Esta cita forma parte de una serie. Elige el alcance de la eliminación (las citas completadas se conservan).'
             : 'Esta acción quitará la cita permanentemente de la agenda. No podrá recuperarse.'}

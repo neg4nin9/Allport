@@ -70,7 +70,7 @@ export default function EditScopeDialog({
             {saving ? (
               <>
                 <LoadingSpinner />
-                <span>Guardando...</span>
+                <span key="saving" className="fade-enter">Guardando...</span>
               </>
             ) : (
               'Aplicar cambios'

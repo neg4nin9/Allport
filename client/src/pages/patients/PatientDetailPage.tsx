@@ -18,6 +18,7 @@ import Toast from '../../components/ui/Toast';
 import { usePageMeta } from '../../hooks/usePageMeta';
 import { LoadingStatus } from '../../components/ui/Loading';
 import { formatDate } from '../../utils/dateFormat';
+import { usePresence } from '../../hooks/usePresence';
 
 export default function PatientDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -52,6 +53,8 @@ export default function PatientDetailPage() {
   const [actionsOpen, setActionsOpen] = useState(false);
   const [showPersonalDetails, setShowPersonalDetails] = useState(false);
   const [isMedicalHistoryExpanded, setIsMedicalHistoryExpanded] = useState(false);
+  const actionsPresence = usePresence(actionsOpen, 120);
+  const medicalHistoryPresence = usePresence(isMedicalHistoryExpanded, 260);
   const actionsRef = useRef<HTMLDivElement>(null);
   const actionsButtonRef = useRef<HTMLButtonElement>(null);
   const tabNavRef = useRef<HTMLDivElement>(null);
@@ -268,7 +271,7 @@ export default function PatientDetailPage() {
             <button ref={actionsButtonRef} type="button" aria-label="Más acciones del paciente" aria-expanded={actionsOpen} aria-controls="patient-actions" onClick={() => setActionsOpen(!actionsOpen)} className="flex h-11 w-11 items-center justify-center rounded-full border border-line-strong bg-surface text-ink-soft hover:bg-surface-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40">
               <DotsThree className="h-5 w-5" aria-hidden="true" />
             </button>
-            {actionsOpen && <div id="patient-actions" className="absolute right-0 z-20 mt-2 w-56 rounded-md border border-line bg-surface p-1.5 shadow-lg">
+            {actionsPresence.mounted && <div id="patient-actions" aria-hidden={actionsPresence.exiting} className={`absolute right-0 z-20 mt-2 w-56 rounded-md border border-line bg-surface p-1.5 shadow-lg ${actionsPresence.exiting ? 'popover-exit' : 'popover-enter'}`}>
               <button type="button" onClick={() => { setActionsOpen(false); setIsEditModalOpen(true); }} className="flex min-h-[44px] w-full items-center gap-2 rounded px-3 text-left text-sm text-ink-soft hover:bg-success-tint focus-visible:ring-2 focus-visible:ring-brand-ring/40"><PencilSimple className="h-4 w-4" aria-hidden="true" />Editar</button>
               {canManageSharing && <button type="button" onClick={() => { setActionsOpen(false); setIsSharingModalOpen(true); }} className="flex min-h-[44px] w-full items-center gap-2 rounded px-3 text-left text-sm text-ink-soft hover:bg-success-tint focus-visible:ring-2 focus-visible:ring-brand-ring/40"><Users className="h-4 w-4" aria-hidden="true" />Compartir / Transferir</button>}
               {canManageSharing && <button type="button" disabled={exporting} onClick={() => { setActionsOpen(false); void handleExport(); }} className="flex min-h-[44px] w-full items-center gap-2 rounded px-3 text-left text-sm text-ink-soft hover:bg-success-tint disabled:opacity-50 focus-visible:ring-2 focus-visible:ring-brand-ring/40"><DownloadSimple className="h-4 w-4" aria-hidden="true" />{exporting ? 'Exportando...' : 'Exportar (PDF)'}</button>}
@@ -277,8 +280,8 @@ export default function PatientDetailPage() {
             </div>}
           </div>
           <div className="col-span-3 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-sm text-ink-muted sm:col-span-1 sm:col-start-2">
-                {patient.phone && <a href={'tel:' + patient.phone} className="inline-flex min-h-[32px] max-w-full items-center gap-1.5 rounded-sm text-ink-soft underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40"><Phone className="h-4 w-4 shrink-0 text-brand-text" aria-hidden="true" /><span className="break-words">{patient.phone}</span></a>}
-                {patient.email && <a href={'mailto:' + patient.email} className="inline-flex min-h-[32px] max-w-full items-center gap-1.5 rounded-sm text-ink-soft underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40"><EnvelopeSimple className="h-4 w-4 shrink-0 text-brand-text" aria-hidden="true" /><span className="min-w-0 break-all">{patient.email}</span></a>}
+                {patient.phone && <a href={'tel:' + patient.phone} className="inline-flex min-h-10 max-w-full items-center gap-1.5 rounded-sm text-ink-soft underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40"><Phone className="h-4 w-4 shrink-0 text-brand-text" aria-hidden="true" /><span className="break-words">{patient.phone}</span></a>}
+                {patient.email && <a href={'mailto:' + patient.email} className="inline-flex min-h-10 max-w-full items-center gap-1.5 rounded-sm text-ink-soft underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40"><EnvelopeSimple className="h-4 w-4 shrink-0 text-brand-text" aria-hidden="true" /><span className="min-w-0 break-all">{patient.email}</span></a>}
                 {isArchived && <span className="rounded border border-warning-border bg-warning-tint px-2 py-0.5 text-xs font-medium text-warning-text"><Archive className="mr-1 inline h-3.5 w-3.5" aria-hidden="true" />Archivado</span>}
                 {!isArchived && patient.overdue_session && <span className="rounded border border-danger-border bg-danger-tint px-2 py-0.5 text-xs font-medium text-danger-text" title="La última sesión supera la frecuencia configurada"><Warning className="mr-1 inline h-3.5 w-3.5" aria-hidden="true" />Seguimiento pendiente</span>}
           </div>
@@ -294,30 +297,29 @@ export default function PatientDetailPage() {
             Datos personales
             <CaretDown className={`h-3.5 w-3.5 transition-transform ${showPersonalDetails ? 'rotate-180' : ''}`} aria-hidden="true" />
           </button>
-          {showPersonalDetails && (
-            <dl id="patient-personal-details" className="mt-2 grid grid-cols-1 gap-x-4 gap-y-3 text-sm sm:grid-cols-2 sm:gap-x-6 xl:grid-cols-3">
-              {patient.emergency_contact_name && <div className="min-w-0"><dt className="font-medium text-ink-muted">Contacto de emergencia</dt><dd className="mt-0.5 break-words text-ink-soft">{patient.emergency_contact_name}{patient.emergency_contact_phone && <> · <a href={'tel:' + patient.emergency_contact_phone} className="underline underline-offset-4">{patient.emergency_contact_phone}</a></>}</dd></div>}
+          <div id="patient-personal-details" className="collapsible" data-open={showPersonalDetails} aria-hidden={!showPersonalDetails}>
+            <dl className="grid grid-cols-1 gap-x-4 gap-y-3 pt-2 text-sm sm:grid-cols-2 sm:gap-x-6 xl:grid-cols-3">
+              {patient.emergency_contact_name && <div className="min-w-0"><dt className="font-medium text-ink-muted">Contacto de emergencia</dt><dd className="mt-0.5 break-words text-ink-soft">{patient.emergency_contact_name}{patient.emergency_contact_phone && <> · <a href={'tel:' + patient.emergency_contact_phone} tabIndex={showPersonalDetails ? undefined : -1} className="rounded-sm underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40">{patient.emergency_contact_phone}</a></>}</dd></div>}
               {patient.dob && <div><dt className="font-medium text-ink-muted">Nacimiento</dt><dd className="mt-0.5 text-ink-soft"><time dateTime={patient.dob}>{formatBirthDate(patient.dob)}</time>{age !== null && ` · ${age} años`}</dd></div>}
               <div><dt className="font-medium text-ink-muted">Fecha de registro</dt><dd className="mt-0.5 text-ink-soft"><time dateTime={patient.created_at}>{formatRegisteredDate(patient.created_at)}</time></dd></div>
             </dl>
-          )}
+          </div>
         </div>
         {patient.medical_history && <div className="mt-1 border-t border-line-soft pt-3">
           <h2 className="flex items-center gap-2 text-sm font-semibold text-ink"><FileText className="h-4 w-4 text-brand-text" aria-hidden="true" />Información clínica</h2>
           {patient.medical_history.length > 280 ? (
             <div className="mt-2">
-              <p
-                id="patient-medical-history"
-                className={`whitespace-pre-wrap break-words text-sm leading-relaxed text-ink-soft ${isMedicalHistoryExpanded ? '' : 'line-clamp-3'}`}
-              >
-                {patient.medical_history}
-              </p>
+              <div id="patient-medical-history" className="collapsible" data-open={isMedicalHistoryExpanded} aria-hidden={!isMedicalHistoryExpanded}>
+                <p className={`whitespace-pre-wrap break-words text-sm leading-relaxed text-ink-soft ${isMedicalHistoryExpanded || medicalHistoryPresence.exiting ? '' : 'line-clamp-3'}`}>
+                  {patient.medical_history}
+                </p>
+              </div>
               <button
                 type="button"
                 aria-expanded={isMedicalHistoryExpanded}
                 aria-controls="patient-medical-history"
                 onClick={() => setIsMedicalHistoryExpanded((value) => !value)}
-                className="mt-1.5 inline-flex min-h-[32px] items-center rounded-sm text-sm font-medium text-brand-deep-text hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40"
+                className="mt-1.5 inline-flex min-h-[44px] items-center rounded-sm text-sm font-medium text-brand-deep-text hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ring/40"
               >
                 {isMedicalHistoryExpanded ? 'Ocultar información' : 'Ver información completa'}
               </button>
@@ -343,7 +345,7 @@ export default function PatientDetailPage() {
           <button type="button" onClick={retrySections} className="mt-2 min-h-[44px] rounded-md border border-danger-border bg-surface px-3 font-medium focus-visible:ring-2 focus-visible:ring-danger-text/40">Reintentar</button>
         </div>}
         {!(activeTab in sectionErrors && sectionErrors[activeTab as keyof typeof sectionErrors]) && activeTab === 'expediente' && (
-          <div className="md:space-y-6 space-y-3">
+          <div className="fade-enter md:space-y-6 space-y-3">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
               <div>
                 <h3 className="text-base font-bold text-ink">Sesiones SOAP</h3>

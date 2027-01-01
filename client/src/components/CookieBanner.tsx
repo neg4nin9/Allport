@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CookieIcon as Cookie } from '@phosphor-icons/react';
+import { usePresence } from '../hooks/usePresence';
 
 export const COOKIES_CONSENT_KEY = 'allport_cookies_consent';
 
@@ -34,6 +35,7 @@ export function resetCookiesConsent() {
 
 export default function CookieBanner() {
   const [visible, setVisible] = useState(false);
+  const { mounted, exiting } = usePresence(visible, 180);
 
   useEffect(() => {
     setVisible(!readConsent());
@@ -47,13 +49,15 @@ export default function CookieBanner() {
     setCookiesConsent(value);
   }
 
-  if (!visible) return null;
+  if (!mounted) return null;
 
   return (
     <div
       role="region"
       aria-label="Aviso de cookies"
-      className="fixed inset-x-0 bottom-0 z-50 px-3 pb-3 sm:px-4 sm:pb-4"
+      className={`cookie-banner fixed inset-x-0 bottom-0 z-50 px-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:px-4 sm:pb-4 ${
+        exiting ? 'banner-exit' : 'banner-enter'
+      }`}
     >
       <div className="mx-auto flex max-w-5xl flex-col gap-3 rounded-lg border border-line-strong border-t-2 border-t-brand-border bg-surface px-4 py-3.5 shadow-lg sm:flex-row sm:items-center sm:gap-4 sm:px-5">
         <div className="flex min-w-0 items-start gap-3">
